@@ -15,3 +15,4 @@
 - done: forward travel through each shot (restarts at the cut); text tilt removed; weather off by default; vignette; back-to-top
 - tests: 153 vitest, 99 playwright (3 engines) pass; budget 134 KB; frame time and Lighthouse not re-measured
 - note: owner chose "keep my film, push deeper" over real footage
+- 2026-11-30 travel deepened 22% -> 45% per shot; 153 vitest, 99 playwright pass

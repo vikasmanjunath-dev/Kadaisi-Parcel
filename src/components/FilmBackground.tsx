@@ -153,7 +153,7 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
       const view: View = {
         x: within(shot.x + (eye.x * 0.1 + sway) * weight, 0.095),
         y: within(shot.y + eye.y * 0.055 * weight, 0.055),
-        dolly: shot.dolly + (shot.travel ?? 0) * 0.35 * weight,
+        dolly: shot.dolly + (shot.travel ?? 0) * 0.5 * weight,
         travel: (shot.travel ?? 0) * weight * (watchingRef.current ? 0.5 : 1),
         still: shot.still,
         dof: shot.dof,
