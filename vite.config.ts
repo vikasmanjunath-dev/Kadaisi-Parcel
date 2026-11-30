@@ -13,7 +13,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/*.png', 'media/poster.jpg'],
+      includeAssets: ['icons/*.png', 'media/poster.webp'],
       manifest: {
         name: 'Kadaisi Parcel', short_name: 'Kadaisi', description: 'Same-day parcel delivery across Chennai.',
         start_url: '/', display: 'standalone', background_color: '#000000', theme_color: '#000000',

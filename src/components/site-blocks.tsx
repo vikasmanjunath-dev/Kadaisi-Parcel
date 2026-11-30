@@ -89,12 +89,13 @@ export function Quote({ compact }: { compact?: boolean } = {}) {
   const [to, setTo] = useState('Velachery')
   const [weight, setWeight] = useState(1)
   const [service, setService] = useState<Service>('express')
+  const Heading = compact ? 'h3' : 'h2' // directly under the page title on the pricing page
   const areas = Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)
   const price = quotePaise(AREAS[from], AREAS[to], weight, service) / 100
   return (
     <section aria-labelledby="quote" className={`${panel} grid gap-4 ${compact ? '' : 'narrow md:grid-cols-2'}`}>
       <div className="space-y-3">
-        <h3 id="quote" className="text-title3">Instant quote</h3>
+        <Heading id="quote" className="text-title3">Instant quote</Heading>
         <div className={compact ? 'grid grid-cols-2 gap-3' : 'space-y-3'}>
           <Select label="Pickup area" value={from} onChange={(e) => setFrom(e.target.value)}>{areas}</Select>
           <Select label="Drop area" value={to} onChange={(e) => setTo(e.target.value)}>{areas}</Select>

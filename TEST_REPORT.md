@@ -54,6 +54,10 @@ Every public and signed-in page measured at 320, 360, 768, 1024, 1280 and 1920 p
 - Image quality of the 3D was judged by eye from rendered frames; there is no automated check for edge artefacts.
 - The film opened on a black frame, and the footer covered its end title.
 
+## Hardening pass (2026-11-30)
+
+153 Vitest and 45 Playwright tests pass. Browser tests now run with the production security headers. Desktop Lighthouse (local preview): home, services, pricing, 3D world and login 100 in all four categories after the pricing heading fix; the not-found page scores low on SEO only because it asks not to be indexed. The 3D world once scored 89 for performance and 100 on the rerun.
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.

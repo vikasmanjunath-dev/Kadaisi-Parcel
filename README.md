@@ -59,7 +59,7 @@ Open http://localhost:5173.
 | 3D world | `src/world/path.ts` (scenes, text, camera), `models.ts` (people and vehicles), `scene.ts` |
 | Shot-by-shot 3D corrections | `scripts/film3d/tune.py` (what to cut out and how near it sits), then run `make.sh` |
 | Camera moves | `src/content/camera.ts`, one per shot |
-| Flat fallback | `public/media/film-wide.mp4`, `film-small.mp4` (browsers without WebGL), `poster.jpg`; subtitles in `src/content/film.ts` |
+| Flat fallback | `public/media/film-wide.mp4`, `film-small.mp4` (browsers without WebGL), `poster.webp`; subtitles in `src/content/film.ts` |
 | Story scenes | `src/pages/Landing.tsx`: each `film={…}` is the second of the film that scene shows; panels in `src/components/scene-panels.tsx` |
 
 ## End card

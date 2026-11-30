@@ -12,6 +12,11 @@ beforeAll(async () => {
 afterAll(cleanup)
 
 describe('private data', () => {
+  it('delivery codes are four digits from the cryptographic generator', () => {
+    expect(sql(`select otp from shipment_secrets where shipment_id = '${shipment}'`)).toMatch(/^\d{4}$/)
+    // a supplied value is replaced by the trigger
+    expect(sql(`begin; update shipment_secrets set otp = otp; delete from shipment_secrets where shipment_id = '${shipment}'; insert into shipment_secrets (shipment_id, otp) values ('${shipment}', 'zzzz') returning otp; rollback`)).toMatch(/\b\d{4}\b/)
+  })
   it('cannot read another user’s phone, email or vehicle number', async () => {
     const { data } = await c.db.from('private_contacts').select('*').eq('id', r.id)
     expect(data).toEqual([])

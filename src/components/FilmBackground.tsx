@@ -246,11 +246,11 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
     <>
       <div className="fixed inset-0 -z-10 overflow-hidden bg-black" aria-hidden>
         {/* with 3D the video only feeds the canvas, so it is invisible */}
-        <video ref={video} src={src} poster={threeD ? undefined : '/media/poster.jpg'} muted playsInline preload="auto" data-testid="film"
+        <video ref={video} src={src} poster={threeD ? undefined : '/media/poster.webp'} muted playsInline preload="auto" data-testid="film"
           onLoadedData={prime} onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} onSeeked={(e) => setTime(e.currentTarget.currentTime)}
           // edge to edge; on tall screens the end title is fitted so its lettering is not cut off
           className={`absolute inset-0 h-full w-full ${threeD ? 'opacity-0' : watching ? 'object-contain' : 'object-cover'} ${!threeD && time >= TITLE_FROM ? '[@media(max-aspect-ratio:3/2)]:object-contain' : ''}`} />
-        {threeD && !drawn && <img src="/media/poster.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />}
+        {threeD && !drawn && <img src="/media/poster.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
         {threeD && <canvas ref={canvas} data-testid="film-3d" className={`absolute inset-0 h-full w-full ${drawn ? '' : 'opacity-0'}`} />}
         <div className={`absolute inset-0 bg-gradient-to-b from-black/65 via-black/50 to-black/75 transition-opacity duration-300 ${watching ? 'opacity-0' : 'opacity-100'}`} />
       </div>
