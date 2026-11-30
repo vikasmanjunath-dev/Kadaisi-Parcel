@@ -25,12 +25,6 @@ export function timeAt(scrollY: number, anchors: Anchor[]) {
   const { a, b, progress } = locate(scrollY, anchors)
   return a.time + progress * (b.time - a.time)
 }
-/** Camera push, 0..1: walks forward through a section, steps back quickly at the next. Still on the end title. */
-export function pushAt(scrollY: number, anchors: Anchor[]) {
-  const { i, progress } = locate(scrollY, anchors)
-  if (i >= anchors.length - 2) return 0
-  return progress < 0.85 ? progress / 0.85 : (1 - progress) / 0.15
-}
 /** The film finishes as the footer comes into view, so the footer never covers the last scene. */
 export const scrubLength = (footerTop: number, pageHeight: number, viewport: number) =>
   footerTop - viewport > viewport ? footerTop - viewport : pageHeight - viewport

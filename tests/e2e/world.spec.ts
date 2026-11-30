@@ -35,24 +35,24 @@ test('3D world holds still under reduced motion', async ({ page }) => {
   expect(first.length, 'something was drawn').toBeGreaterThan(8000)
 })
 
-test('weather can be switched off and the choice is remembered', async ({ page }) => {
+test('weather is off until switched on, and the choice is remembered', async ({ page }) => {
   await page.goto('/')
   const rain = page.getByRole('button', { name: 'Rain and light effects' })
-  await expect(rain).toHaveAttribute('aria-pressed', 'true')
+  await expect(rain).toHaveAttribute('aria-pressed', 'false')
   await rain.click()
   await page.reload()
-  await expect(rain).toHaveAttribute('aria-pressed', 'false')
+  await expect(rain).toHaveAttribute('aria-pressed', 'true')
 })
 
-for (const [name, width, reducedMotion, moves] of [['desktop', 1440, 'no-preference', true], ['phone', 390, 'no-preference', false], ['reduced motion', 1440, 'reduce', false]] as const) {
-  test(`website text follows the film camera: ${name} ${moves ? 'yes' : 'no'}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 })
-    await page.emulateMedia({ reducedMotion })
-    await page.goto('/')
-    if (reducedMotion === 'no-preference') await expect(page.getByTestId('film')).toHaveAttribute('src', /^blob:/)
-    await page.mouse.move(20, 200)
-    const posed = () => page.locator('.site main .glass').evaluateAll((els) => els.filter((e) => (e as HTMLElement).style.getPropertyValue('--film-x') !== '').length)
-    if (moves) await expect.poll(posed).toBeGreaterThan(0)
-    else { await page.waitForTimeout(1200); expect(await posed()).toBe(0) }
-  })
-}
+
+test('text stays still, and back to top returns to the start', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/pricing')
+  await page.getByRole('heading', { level: 1 }).waitFor()
+  await expect(page.getByRole('button', { name: 'Back to top' })).toHaveCount(0)
+  await page.mouse.move(900, 300)
+  await page.evaluate(() => scrollTo({ top: 1600, behavior: 'instant' }))
+  await page.getByRole('button', { name: 'Back to top' }).click()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+  expect(await page.locator('main .glass').first().evaluate((e) => getComputedStyle(e).transform)).toBe('none')
+})

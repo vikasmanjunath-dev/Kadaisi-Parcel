@@ -99,8 +99,8 @@ Tests create accounts ending `@example.test` and remove them afterwards. They re
 - Map pins cluster below zoom 13 (the brief said 17, which would cluster almost everything at city scale).
 - Accent text colours and secondary label opacity are adjusted from the brief to meet AA contrast.
 - The film is made 3D from two surfaces per frame: subjects cut out by macOS's built-in subject detection, plus hand corrections, over a background filled in where they hide it. Each of the 29 shots has its own camera move. Captions are laid back flat and the end card tilts as one plate.
-- Rain, dust and glow are additions, not part of the film. On slow graphics they switch off by themselves.
-- On desktop, panels on screen tilt and drift with the film's camera. Phones and reduced motion keep text still.
+- As you scroll, each shot moves forward continuously and starts again at the cut. Rain, dust and glow are additions, off until the visitor turns them on.
+- Text and panels stay still; only the film moves.
 - The 3D world is a separate rebuild in simple shapes (three.js). It imitates the film; it is not the film. The hero has the film's cigar; set `SHOW_CIGAR` in `src/world/models.ts` to `false` to remove it. Tobacco imagery in commercial promotion is restricted in India, so get advice before publishing.
 - The film view is not a 3D remodel. Nothing behind a character was ever filmed, so look closely and the filled background can be soft. Smoke is not cut out; it moves with its smoker. `src/content/camera.ts` sets the camera.
 - "Watch in 3D" (or adding `?watch` to the address) plays the whole film with the camera moves. The viewpoint follows the mouse, or phone tilt where the browser allows it.

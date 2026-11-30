@@ -61,6 +61,10 @@ Every public and signed-in page measured at 320, 360, 768, 1024, 1280 and 1920 p
 
 React Router upgraded to 7.18.7; `npm audit --omit=dev` reports 0 vulnerabilities; initial JavaScript 134 KB gzipped. 105 Playwright tests pass: the full Chromium suite, plus website links and film, 3D world, headers, account and two-user flows in Playwright's Firefox and WebKit. Playwright WebKit is not the Safari app, and no iPhone was tried.
 
+## Forward-travel background (2026-11-30)
+
+153 Vitest and 99 Playwright tests pass in Chromium, Firefox and WebKit. Frame time and Lighthouse were not re-measured after this change.
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.

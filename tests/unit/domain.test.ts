@@ -3,7 +3,7 @@ import * as d from '../../src/lib/domain'
 import { AREAS } from '../../src/lib/config'
 import { CUTS, MOVES, filmCamera } from '../../src/content/camera'
 import { PIVOT, overscan } from '../../src/lib/film3d'
-import { cueAt, pushAt, scrubLength, timeAt } from '../../src/content/film'
+import { cueAt, scrubLength, timeAt } from '../../src/content/film'
 
 describe('request state machine', () => {
   const states: d.RequestStatus[] = ['none', 'pending', 'accepted', 'declined', 'cancelled', 'completed']
@@ -95,11 +95,17 @@ describe('film scroll mapping', () => {
     expect(timeAt(-10, marks)).toBe(1)
     expect(timeAt(9999, marks)).toBe(58)
   })
-  it('pushes the camera in through a section and rests on the end title', () => {
-    expect(pushAt(0, marks)).toBe(0)
-    expect(pushAt(850, marks)).toBeCloseTo(1)
-    expect(pushAt(999.999, marks)).toBeCloseTo(0)
-    expect(pushAt(3500, marks)).toBe(0)
+  it('only ever travels forward within a shot, starting again at the cut', () => {
+    for (let i = 0; i < CUTS.length - 1; i++) {
+      let last = -1
+      for (let t = CUTS[i]; t < Math.min(CUTS[i + 1], 56); t += 0.05) {
+        const { travel = 0, still } = filmCamera(t)
+        if (!still && last >= 0) expect(travel).toBeGreaterThanOrEqual(last - 1e-9)
+        expect(travel).toBeLessThanOrEqual(0.221)
+        last = still ? -1 : travel
+      }
+    }
+    expect(filmCamera(57).travel ?? 0).toBe(0) // the end card stays whole
   })
   it('ends at the footer on long pages, at the bottom on short ones', () => {
     expect(scrubLength(9000, 9600, 800)).toBe(8200)

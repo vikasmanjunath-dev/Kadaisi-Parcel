@@ -8,8 +8,8 @@ export const CUTS = [0, 2.5, 3.75, 6.25, 6.875, 9.375, 10.625, 12.5, 14.375, 17.
 /** On-screen captions at the lower left: their lettering is held still while the whole shot moves behind it. */
 const CAPTIONS = [[0, 2.5], [17.5, 18.75], [42.5, 45]]
 
-/** x, y: sideways viewpoint. dolly: walking in. still: a caption is on screen. dof: soften the far background. */
-export type Camera = { x: number; y: number; dolly: number; still: boolean; dof: number; tilt?: [number, number] }
+/** x, y: sideways viewpoint. dolly: walking in (near things grow more than far). travel: how far the whole view has moved forward. still: a caption is on screen. dof: soften the far background. */
+export type Camera = { x: number; y: number; dolly: number; still: boolean; dof: number; travel?: number; tilt?: [number, number] }
 
 // One hand-written move per shot: [x, y, dolly at the start, dolly at the end].
 // x and y sweep from minus to plus over the shot, so their sign sets the direction.
@@ -44,6 +44,8 @@ export const MOVES: [number, number, number, number][] = [
   [0.056, -0.006, 0.02, 0.14], // all together
 ]
 
+const TRAVEL = 0.22
+
 /** Movement at time t, in fractions of the frame. */
 export function filmCamera(t: number): Camera {
   if (t >= TITLE_FROM) {
@@ -67,5 +69,8 @@ export function filmCamera(t: number): Camera {
     dolly: (from + (to - from) * u) * calm * (still ? 0.4 : 1),
     still,
     dof: 1,
+    // Forward only, through the whole shot. It starts again at the cut, where the jump cannot be seen,
+    // so scrolling feels like going further and further in without ever backing out.
+    travel: TRAVEL * u * calm * (still ? 0.3 : 1),
   }
 }

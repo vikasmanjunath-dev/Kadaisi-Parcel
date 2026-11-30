@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CloudRain, Film, Volume2, VolumeX, X } from 'lucide-react'
-import { SCRUB_END, SCRUB_START, TITLE_FROM, cueAt, pushAt, scrubLength, timeAt, type Anchor } from '../content/film'
+import { ArrowUp, CloudRain, Film, Volume2, VolumeX, X } from 'lucide-react'
+import { SCRUB_END, SCRUB_START, TITLE_FROM, cueAt, scrubLength, timeAt, type Anchor } from '../content/film'
 import { filmCamera } from '../content/camera'
 import { atmosphereAt } from '../content/atmosphere'
 import { createFilm3D, supports3D, type View } from '../lib/film3d'
@@ -18,18 +18,24 @@ const file = (threeD: boolean) => `/media/${threeD ? 'film3d-layers' : 'film'}-$
 export default function FilmBackground({ watching, setWatching }: { watching: boolean; setWatching: (v: boolean) => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const push = useRef(0)
   const [threeD] = useState(supports3D)
   const [drawn, setDrawn] = useState(false)
   const [awake, setAwake] = useState(false)
   const [calmPage] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [airOn, setAirOn] = useState(() => { try { return localStorage.getItem('kp-air') !== 'off' } catch { return true } })
+  const [airOn, setAirOn] = useState(() => { try { return localStorage.getItem('kp-air') === 'on' } catch { return false } })
   const airRef = useRef(airOn)
   airRef.current = airOn
   const [src, setSrc] = useState<string>()
   const [loading, setLoading] = useState(false)
   const [muted, setMuted] = useState(watching) // opened straight into the film: no sound until asked
   const [time, setTime] = useState(0)
+  const [far, setFar] = useState(false) // past the first screen: offer a way back up
+  useEffect(() => {
+    const on = () => setFar(scrollY > innerHeight)
+    on()
+    addEventListener('scroll', on, { passive: true })
+    return () => removeEventListener('scroll', on)
+  }, [])
   const watchingRef = useRef(watching)
   watchingRef.current = watching
   const started = useRef(false)
@@ -72,7 +78,7 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
         .map((m) => ({ at: Math.max(0, m.getBoundingClientRect().top + scrollY - 60), time: Number(m.dataset.film) }))
       return marks.length ? [...marks, end] : [{ at: 0, time: SCRUB_START }, end]
     }
-    let lean = 0, before = 0
+    let before = 0
     const step = (now: number) => {
       // eased by elapsed time: a slow device arrives just as soon, in fewer steps
       const passed = before ? Math.min(250, now - before) : 16.7
@@ -80,15 +86,11 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
       const follow = 1 - Math.exp(-passed / 75)
       const marks = anchors()
       const goal = timeAt(scrollY, marks)
-      const reach = pushAt(scrollY, marks)
       shown += (goal - shown) * follow
-      lean += (reach - lean) * follow * 0.75
       if (Math.abs(goal - shown) < 0.02) shown = goal
-      if (Math.abs(reach - lean) < 0.005) lean = reach
-      push.current = lean
-      if (!threeD) v.style.transform = `scale(${1 + lean * 0.14})`
+      if (!threeD) v.style.transform = `scale(${1 + (filmCamera(v.currentTime).travel ?? 0)})`
       if (!v.seeking && Math.abs(v.currentTime - shown) > 0.02) v.currentTime = shown
-      frame = shown === goal && lean === reach && !v.seeking && Math.abs(v.currentTime - goal) <= 0.02 ? 0 : requestAnimationFrame(step)
+      frame = shown === goal && !v.seeking && Math.abs(v.currentTime - goal) <= 0.02 ? 0 : requestAnimationFrame(step)
       if (!frame) before = 0
     }
     const wake = () => { if (!frame) frame = requestAnimationFrame(step) }
@@ -99,7 +101,7 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
     v.addEventListener('loadeddata', wake)
     wake()
     return () => {
-      cancelAnimationFrame(frame); resized.disconnect(); v.style.transform = ''; push.current = 0
+      cancelAnimationFrame(frame); resized.disconnect(); v.style.transform = ''
       removeEventListener('scroll', wake); removeEventListener('resize', wake); v.removeEventListener('loadeddata', wake)
     }
   }, [src, watching, threeD])
@@ -124,8 +126,7 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const touch = matchMedia('(pointer: coarse)').matches
     const aim = { x: 0, y: 0 }, eye = { x: 0, y: 0 }
-    let frame = 0, fresh = true, first = true, last = performance.now(), drawnView = '', draws = 0, slow = 0, shared = '', drawnAt = 0, posedAt = 0
-    const page = c.closest<HTMLElement>('.site')
+    let frame = 0, fresh = true, first = true, last = performance.now(), drawnView = '', draws = 0, slow = 0, drawnAt = 0
     const move = (e: PointerEvent) => { aim.x = e.clientX / innerWidth - 0.5; aim.y = e.clientY / innerHeight - 0.5 }
     const tilt = (e: DeviceOrientationEvent) => {
       if (e.gamma == null || e.beta == null) return
@@ -152,33 +153,20 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
       const view: View = {
         x: within(shot.x + (eye.x * 0.1 + sway) * weight, 0.095),
         y: within(shot.y + eye.y * 0.055 * weight, 0.055),
-        dolly: shot.dolly + (watchingRef.current ? 0 : push.current * 0.13 * weight),
+        dolly: shot.dolly + (shot.travel ?? 0) * 0.35 * weight,
+        travel: (shot.travel ?? 0) * weight * (watchingRef.current ? 0.5 : 1),
         still: shot.still,
         dof: shot.dof,
         // the end card answers the pointer by turning
         tilt: ending && !still ? [(shot.tilt?.[0] ?? 0) + eye.x * 0.14, (shot.tilt?.[1] ?? 0) + eye.y * 0.08] : undefined,
         fit: watchingRef.current || (ending && tall) ? 'contain' : 'cover',
       }
-      // The website's text shares the film's space: panels on screen follow the same camera (see index.css).
-      // Each panel is set on its own, a few times a second; restyling the whole page every frame is far too
-      // slow. Phones skip it.
-      if (!still && !phone && !watchingRef.current && now - posedAt > 66) {
-        posedAt = now
-        const pose = [shot.x + eye.x * 0.1 * weight, shot.y + eye.y * 0.055 * weight, view.dolly].map((n) => n.toFixed(3))
-        const key = `${pose} ${Math.round(scrollY / 40)}`
-        if (key !== shared) {
-          shared = key
-          const panels = [...(page?.querySelectorAll<HTMLElement>('main .glass, aside .glass') ?? [])]
-          const onScreen = panels.filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight })
-          for (const el of onScreen) { el.style.setProperty('--film-x', pose[0]); el.style.setProperty('--film-y', pose[1]); el.style.setProperty('--film-d', pose[2]) }
-        }
-      }
       if (airRef.current && !still) {
         const air = atmosphereAt(v.currentTime)
         if (air.rain || air.dust || air.glows.length) view.air = { ...air, time: now / 1000 }
       }
       // nothing new to show: leave the last picture up and spare the battery
-      const key = `${view.still} ${view.x.toFixed(5)} ${view.y.toFixed(5)} ${view.dolly.toFixed(5)} ${view.tilt?.map((n) => n.toFixed(5))} ${view.fit} ${!!view.air} ${c.clientWidth}x${c.clientHeight}`
+      const key = `${view.still} ${view.x.toFixed(5)} ${view.y.toFixed(5)} ${view.dolly.toFixed(5)} ${view.travel?.toFixed(5)} ${view.tilt?.map((n) => n.toFixed(5))} ${view.fit} ${!!view.air} ${c.clientWidth}x${c.clientHeight}`
       if (!newPicture && key === drawnView && !(view.air && now - drawnAt > 30)) return // weather alone: 30 a second
       drawnView = key
       drawnAt = now
@@ -201,7 +189,6 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
       cancelAnimationFrame(frame)
       events.forEach((name) => v.removeEventListener(name, changed))
       removeEventListener('pointermove', move); removeEventListener('deviceorientation', tilt)
-      for (const el of page?.querySelectorAll<HTMLElement>('.glass') ?? []) for (const name of ['--film-x', '--film-y', '--film-d']) el.style.removeProperty(name)
       film.dispose()
     }
   }, [src, threeD, awake || watching]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -252,7 +239,8 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
           className={`absolute inset-0 h-full w-full ${threeD ? 'opacity-0' : watching ? 'object-contain' : 'object-cover'} ${!threeD && time >= TITLE_FROM ? '[@media(max-aspect-ratio:3/2)]:object-contain' : ''}`} />
         {threeD && !drawn && <img src="/media/poster.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
         {threeD && <canvas ref={canvas} data-testid="film-3d" className={`absolute inset-0 h-full w-full ${drawn ? '' : 'opacity-0'}`} />}
-        <div className={`absolute inset-0 bg-gradient-to-b from-black/65 via-black/50 to-black/75 transition-opacity duration-300 ${watching ? 'opacity-0' : 'opacity-100'}`} />
+        <div className={`absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,0,.4))] ${watching ? 'opacity-40' : ''}`} />
+        <div className={`absolute inset-0 bg-gradient-to-b from-black/50 via-black/35 to-black/65 transition-opacity duration-300 ${watching ? 'opacity-0' : 'opacity-100'}`} />
       </div>
       {cue && (
         <p data-testid="subtitle" lang="ta-Latn"
@@ -262,6 +250,11 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
         </p>
       )}
       <div className="fixed bottom-[calc(16px+env(safe-area-inset-bottom))] right-4 z-40 flex items-center gap-2">
+        {far && !watching && (
+          <button type="button" className={btn} aria-label="Back to top" onClick={() => scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' })}>
+            <ArrowUp size={20} strokeWidth={1.75} aria-hidden />
+          </button>
+        )}
         {loading && <span role="status" className={btn}>Loading film…</span>}
         {threeD && !calmPage && (
           <button type="button" className={`${btn} ${airOn ? '' : 'opacity-70'}`} onClick={toggleAir} aria-pressed={airOn} aria-label="Rain and light effects">

@@ -99,7 +99,7 @@ void main() {
 `
 
 export const FRAME_ASPECT = 1920 / 804
-export type View = { x: number; y: number; dolly: number; still: boolean; dof: number; tilt?: [number, number]; air?: Air & { time: number }; fit: 'cover' | 'contain' }
+export type View = { x: number; y: number; dolly: number; still: boolean; dof: number; travel?: number; tilt?: [number, number]; air?: Air & { time: number }; fit: 'cover' | 'contain' }
 export type Film3D = { upload: () => boolean; draw: (view: View) => void; cost: () => number; limit: (maxWidth: number) => void; dispose: () => void }
 
 /** The least magnification that keeps the frame edges off screen for this viewpoint. */
@@ -183,11 +183,12 @@ export function createFilm3D(canvas: HTMLCanvasElement, video: HTMLVideoElement,
       gl.enable(gl.SCISSOR_TEST)
       const w = Math.min(width, Math.round(width / sx)), h = Math.min(height, Math.round(height / sy))
       gl.scissor(Math.round((width - w) / 2), Math.round((height - h) / 2), w, h)
+      const zoom = overscan(view) * (1 + (view.travel ?? 0))
       gl.useProgram(program)
       gl.uniform2f(u.scale, sx, sy)
       gl.uniform2f(u.cam, view.x, view.y)
       gl.uniform1f(u.dolly, view.dolly)
-      gl.uniform1f(u.zoom, overscan(view))
+      gl.uniform1f(u.zoom, zoom)
       gl.uniform1f(u.still, view.still ? 1 : 0)
       gl.uniform1f(u.dof, view.dof)
       gl.uniform2f(u.tilt, view.tilt?.[0] ?? 0, view.tilt?.[1] ?? 0)
@@ -202,7 +203,7 @@ export function createFilm3D(canvas: HTMLCanvasElement, video: HTMLVideoElement,
         gl.drawElements(gl.TRIANGLES, triangles.length, gl.UNSIGNED_INT, 0)
       }
       // rain, dust and glow go last, tested against the depth of what was just drawn
-      if (view.air) air?.draw(view.air, { scale: [sx, sy], cam: [view.x, view.y], dolly: view.dolly, zoom: overscan(view), tilt: view.tilt ?? [0, 0] })
+      if (view.air) air?.draw(view.air, { scale: [sx, sy], cam: [view.x, view.y], dolly: view.dolly, zoom, tilt: view.tilt ?? [0, 0] })
     },
     // time for the graphics chip to finish what was just drawn: reading one pixel waits for it
     cost() {

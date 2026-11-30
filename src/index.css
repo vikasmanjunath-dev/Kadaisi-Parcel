@@ -73,24 +73,6 @@
 .site .section-head .uppercase { color: #FFD08A; font-weight: 800; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 4px #000, 0 1px 2px #000; }
 /* anything reached by keyboard is shown, whatever the scroll position */
 .site .walk:focus-within { opacity: 1 !important; }
-/* Text in the film's space: panels turn and drift with its camera, headings float a little nearer.
-   The panel being typed in or focused stays flat. */
-.site :is(main, aside) { overflow-x: clip; }
-@media (prefers-reduced-motion: no-preference) {
-  .site :is(main, aside) .glass:not(button):not(.rounded-btn) {
-    transform: perspective(1400px) rotateY(calc(var(--film-x, 0) * 44deg)) rotateX(calc(var(--film-y, 0) * -44deg))
-      translate3d(calc(var(--film-x, 0) * -180px), calc(var(--film-y, 0) * -140px), 0) scale(calc(1 + var(--film-d, 0) * 0.07));
-    transition: transform .2s linear;
-  }
-  .site :is(main, aside) .glass:not(button) :is(h1, h2, h3) {
-    transform: translate3d(calc(var(--film-x, 0) * -90px), calc(var(--film-y, 0) * -70px), 0);
-    transition: transform .2s linear;
-  }
-  .site :is(main, aside) .glass:focus-within:not(button), .site :is(main, aside) .glass:focus-within :is(h1, h2, h3) { transform: none; }
-  /* cards keep their press and hover response: these properties add to the transform above */
-  .site main .glass.press:active { scale: .97; opacity: .85; }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .site main .glass.lift:hover { translate: 0 -2px; } }
 /* near-opaque panels need no blur, and scrolling stays smooth */
 .site :is(main, aside) .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
