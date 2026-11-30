@@ -25,7 +25,6 @@ Initial JavaScript: about 123 KB gzipped (limit 250 KB). The map loads only when
 - Frame time on an Apple M5, scrolling and resting, website and 3D world, desktop and phone size with the processor slowed 4×: median and 95th percentile 16.7 ms. A real phone's graphics chip is much weaker and was not measured.
 - Lighthouse mobile: home 98 / 100 / 100; 3D world performance 95 to 96, accessibility 100, best practices 100.
 - Initial JavaScript about 130 KB gzipped. The 3D library (about 145 KB) loads only on the 3D world page.
-- `npm audit --omit=dev` still reports 2 moderate issues (page-routing library).
 
 ## Text size and layout pass
 
@@ -58,10 +57,14 @@ Every public and signed-in page measured at 320, 360, 768, 1024, 1280 and 1920 p
 
 153 Vitest and 45 Playwright tests pass. Browser tests now run with the production security headers. Desktop Lighthouse (local preview): home, services, pricing, 3D world and login 100 in all four categories after the pricing heading fix; the not-found page scores low on SEO only because it asks not to be indexed. The 3D world once scored 89 for performance and 100 on the rerun.
 
+## Engines and router upgrade (2026-11-30)
+
+React Router upgraded to 7.18.7; `npm audit --omit=dev` reports 0 vulnerabilities; initial JavaScript 134 KB gzipped. 105 Playwright tests pass: the full Chromium suite, plus website links and film, 3D world, headers, account and two-user flows in Playwright's Firefox and WebKit. Playwright WebKit is not the Safari app, and no iPhone was tried.
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.
-- Only Chromium was tested. No Safari, Firefox or physical phone.
+- No real Safari app or physical phone (Firefox and WebKit engines are covered above).
 - Visual snapshots use a still poster and blank map tiles, and were re-recorded after intended design changes in this session, so they catch future changes only.
 - Scroll-driven film and pinned scenes were not tried on iPhone Safari, where video seeking and scrolling behave differently.
 - Smoothness of the scroll animation was judged from screenshots, not measured as frame rate.

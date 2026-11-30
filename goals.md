@@ -11,7 +11,7 @@
 | KR2.1 | Desktop Lighthouse >=95 in all four scores on public pages | met on last desktop run |
 | KR2.2 | 0 serious/critical axe violations | met |
 | KR2.3 | Initial JS <=250 KB gzip | 128 KB |
-| KR2.4 | Works in Chrome, Safari, Firefox | Chrome only |
+| KR2.4 | Works in Chrome, Safari, Firefox | pass in Chromium, WebKit, Firefox test engines |
 
 **Non-goals:** online payment, native apps, anything marked Planned in the service catalogue, new phone-only work.
 **Kill criteria:** no permitted way to publish the film or its tobacco imagery; no riders in the first area after launch trial.

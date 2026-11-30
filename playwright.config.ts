@@ -17,6 +17,10 @@ export default defineConfig({
     { name: 'a11y', testMatch: 'a11y.spec.ts', use: { viewport: sizes.mobile } },
     { name: 'account', testMatch: 'account.spec.ts', use: { viewport: sizes.mobile } },
     { name: 'site', testMatch: 'site.spec.ts' },
+    // other engines run the desktop website: pages, film, 3D world and headers
+    ...(['firefox', 'webkit'] as const).map((browserName) => ({
+      name: browserName, testMatch: /(site|world|hardening|account|flow)\.spec\.ts/, use: { browserName, viewport: { width: 1440, height: 900 } },
+    })),
     { name: 'hardening', testMatch: 'hardening.spec.ts', use: { serviceWorkers: 'block' } },
     { name: 'world', testMatch: 'world.spec.ts', use: { viewport: sizes.mobile } },
     { name: 'perf', testMatch: 'perf.spec.ts' },

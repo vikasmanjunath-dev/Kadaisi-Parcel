@@ -24,8 +24,8 @@
 | R-003 | 200 enquiries/hour global cap lets one abuser block the form | per-IP limit or CAPTCHA at the edge |
 | R-004 | closed: code now from gen_random_bytes (migration 20261130000000) | run `supabase db push` at deploy |
 | R-005 | enquiries have no alert; may go unread | email/webhook |
-| R-006 | untested in Safari/Firefox; film seeking differs | T-012 |
-| R-007 | react-router 6 advisories (2 moderate); app builds track paths only from encoded input | T-011 |
+| R-006 | engines pass in Playwright; real Safari and iPhone not tried | manual check before launch |
+| R-007 | closed: react-router 7, `npm audit --omit=dev` 0 | - |
 | R-008 | public OSM tile server is for light use only | paid/own tiles before launch |
 
 ## Assumptions (defaults used; change any)

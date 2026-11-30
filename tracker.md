@@ -11,18 +11,16 @@
 | T-008 | M2 | cryptographic delivery code | P2 | 1 | done (applied locally only) | | migration + test | R-004 |
 | T-009 | M2 | enquiry abuse limit per source | P2 | 3 | todo | hosting | test | R-003 |
 | T-010 | M2 | poster as WebP | P3 | 0.5 | done (32 -> 22 KB) | | smaller file, same look | KR2.1 |
-| T-011 | M2 | react-router 7 | P2 | 3 | blocked | owner OK to download | audit 0, suite green | R-007 |
-| T-012 | M3 | Safari + Firefox runs | P1 | 4 | blocked | owner OK to download browsers | e2e green | KR2.4 |
+| T-011 | M2 | react-router 7 | P2 | 3 | done (7.18.7) | owner approved | audit 0, suite green | R-007 |
+| T-012 | M3 | Safari + Firefox runs | P1 | 4 | done (Playwright WebKit + Firefox) | owner approved | e2e green | KR2.4 |
 | T-013 | M3 | domain, hosting, support contacts, legal review | P0 | - | blocked | owner | values provided | KR1.1, KR1.2 |
 
 ## Blocked: question (recommended default)
-1. T-011 download react-router-dom 7 from npm (about 1 MB)? (yes)
-2. T-012 download Playwright WebKit and Firefox (about 200 MB; disk 97% full)? (yes)
-3. T-013 which domain and hosting? (Vercel + Supabase free tiers; you create the accounts)
-4. T-013 support phone and email? (leave unset until you have them)
+1. T-013 which domain and hosting? (Vercel + Supabase free tiers; you create the accounts)
+2. T-013 support phone and email? (leave unset until you have them)
 
 ## Next 5
-answers to the questions above, T-009, B-004 test, support-contact UI once values exist.
+answers to the questions above, check on real Safari, T-009, B-004 test, support-contact UI once values exist.
 
 ## Changelog
 - 2026-11-30 git started (main = baseline); branch work/hardening: T-001..T-006.
