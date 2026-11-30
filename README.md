@@ -1,0 +1,121 @@
+# Kadaisi Parcel
+
+Website and installable web app for same-day parcel delivery in Chennai. Your 60-second film fills the screen behind the public website in 3D and moves scene by scene as the visitor scrolls.
+
+## Run it on this Mac
+
+Needs Node 20+, Docker (running) and `psql`.
+
+```bash
+npm install
+```
+
+```bash
+npm run db:start
+```
+
+```bash
+cp .env.example .env.local
+```
+
+Paste the publishable key printed by `db:start` into `VITE_SUPABASE_ANON_KEY` (skip these two steps if `.env.local` already exists).
+
+```bash
+npm run dev
+```
+
+Open http://localhost:5173.
+
+- Demo accounts and their test password are in `supabase/seed.sql`. They are for local use only.
+- To keep the 30 seeded riders visible on the map, run this in a second terminal:
+
+```bash
+./scripts/keep-riders-live.sh
+```
+
+## What is in it
+
+- **Public website:** home, a service catalogue with a page for each service, solutions and industries, pricing and quote calculator, a fare page for each area, partners, riders, business, about, careers, guides, contact, support and FAQ, policies, tracking.
+- **Customers:** book, find riders, live map, request a pickup, delivery code, contact after acceptance.
+- **Riders:** go on duty (with consent), ghost mode, accept or decline, update status, close a delivery with the receiver's code.
+- **Safety:** block, report, account deletion, row-level security on every table.
+- **`/world`:** the film's story rebuilt as a real 3D street with nine scenes. Scroll to travel, drag to look around.
+- **`/design`:** every component in light and dark.
+
+## Configure
+
+| What | Where |
+|---|---|
+| Service area | `VITE_AREA_BOUNDS` **and** the `app_config` table (both must match) |
+| Areas, vehicle types, tags | `src/lib/config.ts` (map centre and prices use each area's coordinates) |
+| Fares | `SERVICES` in `src/lib/domain.ts` **and** `quote_paise` in the migration (a test checks they agree) |
+| Services and their status | `src/content/services.ts`: `live` shows a Book button; `planned` shows an enquiry form and no price |
+| Website text | `src/content/` and `src/pages/site/` |
+| Enquiries from the contact forms | `enquiries` table in the database (there is no email alert) |
+| Support phone and email | `VITE_SUPPORT_PHONE`, `VITE_SUPPORT_EMAIL` |
+| Email domain restriction | Not used: anyone with a valid email can sign up |
+| The 3D film | `public/media/film3d-layers-wide.mp4`, `film3d-layers-small.mp4` (picture, cut-outs, filled background, depths and caption corner stacked); rebuild with `scripts/film3d/make.sh` (macOS) |
+| Rain, dust and headlight glow | `src/content/atmosphere.ts` (visitors can switch it off with the cloud button) |
+| 3D world | `src/world/path.ts` (scenes, text, camera), `models.ts` (people and vehicles), `scene.ts` |
+| Shot-by-shot 3D corrections | `scripts/film3d/tune.py` (what to cut out and how near it sits), then run `make.sh` |
+| Camera moves | `src/content/camera.ts`, one per shot |
+| Flat fallback | `public/media/film-wide.mp4`, `film-small.mp4` (browsers without WebGL), `poster.jpg`; subtitles in `src/content/film.ts` |
+| Story scenes | `src/pages/Landing.tsx`: each `film={…}` is the second of the film that scene shows; panels in `src/components/scene-panels.tsx` |
+
+## End card
+
+The two credit lines on the end card are removed from the site's videos. Before rebuilding with `make.sh`, clean the film and build from the cleaned copy: `scripts/film3d/endcard.sh FILM.mp4 CLEAN.mp4 17 400,640,1120,106`.
+
+## Deploy
+
+1. Create a Supabase project. Run `npx supabase link`, then `npx supabase db push`. **Do not run `seed.sql` on it.**
+2. In Auth settings: turn email confirmation on, set the site URL, allow `https://YOUR-DOMAIN/reset`, add your own SMTP sender.
+3. Build with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set, using `npm run build`.
+4. Host `dist/` on any static host with HTTPS (needed for location and install). `vercel.json` and `public/_redirects` handle page routing.
+5. Use a map tile provider whose terms cover your traffic. The default OpenStreetMap server is for light use only.
+
+## Tests
+
+The local database must be running.
+
+```bash
+npm run lint && npm run typecheck && npm test
+```
+
+```bash
+npm run test:e2e
+```
+
+Tests create accounts ending `@example.test` and remove them afterwards. They refuse to run against a non-local database. Screenshot baselines are macOS-specific. Results are in `TEST_REPORT.md`.
+
+## Decisions made
+
+- The college-campus brief was applied to delivery: student → customer or rider, connect request → pickup request, campus → Chennai service area, USN → vehicle registration, vibes → rider specialities.
+- Only riders publish a location. Customers do not appear on the map.
+- A connection ends when the parcel is delivered, and contact access ends with it.
+- A parcel already picked up stays assigned through a block, and blocks account deletion until delivered.
+- Photos are stored as small images in the profile row, so deleting an account removes them with no storage service.
+- Writes go through database functions; clients can only read tables, plus edit their own profile.
+- Map pins cluster below zoom 13 (the brief said 17, which would cluster almost everything at city scale).
+- Accent text colours and secondary label opacity are adjusted from the brief to meet AA contrast.
+- The film is made 3D from two surfaces per frame: subjects cut out by macOS's built-in subject detection, plus hand corrections, over a background filled in where they hide it. Each of the 29 shots has its own camera move. Captions are laid back flat and the end card tilts as one plate.
+- Rain, dust and glow are additions, not part of the film. On slow graphics they switch off by themselves.
+- On desktop, panels on screen tilt and drift with the film's camera. Phones and reduced motion keep text still.
+- The 3D world is a separate rebuild in simple shapes (three.js). It imitates the film; it is not the film. The hero has the film's cigar; set `SHOW_CIGAR` in `src/world/models.ts` to `false` to remove it. Tobacco imagery in commercial promotion is restricted in India, so get advice before publishing.
+- The film view is not a 3D remodel. Nothing behind a character was ever filmed, so look closely and the filled background can be soft. Smoke is not cut out; it moves with its smoker. `src/content/camera.ts` sets the camera.
+- "Watch in 3D" (or adding `?watch` to the address) plays the whole film with the camera moves. The viewpoint follows the mouse, or phone tilt where the browser allows it.
+- 3D starts at the visitor's first scroll, touch or mouse move. Under reduced motion the camera does not move. Slow devices draw fewer pixels.
+- The 3D files are about 23 MB (wide) and 9 MB (small), downloaded once after the page loads.
+- The film fills the screen edge to edge, so the sides are cropped on screens narrower than the picture, heavily on phones. The end title is fitted on tall screens.
+- The film's black bars were removed in the web copies. Its subtitles sat in those bars, so the site draws them as text.
+- The home page tells one delivery in five scenes that stay put while the film and camera move, then pass by. A scene that cannot fit a very short screen, and every scene under reduced motion, is shown as ordinary content.
+- Scrolling moves the film; it does not autoplay. "Watch the film" plays it whole with sound. With reduced motion or data saver, only the poster shows until then.
+
+## Not built
+
+- Everything marked Planned in the service catalogue, including heavy goods, house shifting, freight, warehousing, API, cash on delivery, insurance and online payment.
+- Admin or dispatch screen. Reports are stored in the `reports` table and read from the database.
+- Push or SMS notifications. In-app updates appear while the app is open.
+- Address search. Distance, price and map pickup point use the selected area's centre, not the street address.
+- Location sharing while the app is closed or in the background.
+- From the motion spec: pin exit animation; the go-live ripple is on the duty card rather than the map pin; the "layers" map button is a list view; dark map tiles use a colour filter.

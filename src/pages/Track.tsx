@@ -1,0 +1,51 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { PackageSearch } from 'lucide-react'
+import { Button, Empty, Loading, Page, TextField, buttonClass } from '../components/ui'
+import Timeline from '../components/Timeline'
+import { rpc, type Tracking } from '../lib/api'
+import { SERVICES, STATUS_LABEL } from '../lib/domain'
+
+export default function Track() {
+  const { awb } = useParams()
+  const nav = useNavigate()
+  const [code, setCode] = useState(awb ?? '')
+  const [state, setState] = useState<{ loading: boolean; data: Tracking | null; error: string }>({ loading: false, data: null, error: '' })
+  const [tick, setTick] = useState(0)
+
+  useEffect(() => {
+    if (!awb) return
+    let live = true
+    const load = () => rpc<Tracking | null>('track', { code: awb })
+      .then((data) => live && setState({ loading: false, data, error: '' }))
+      .catch(() => live && setState({ loading: false, data: null, error: 'We could not reach the server.' }))
+    setState({ loading: true, data: null, error: '' })
+    load()
+    const t = setInterval(load, 10000)
+    return () => { live = false; clearInterval(t) }
+  }, [awb, tick])
+
+  const submit = (e: FormEvent) => { e.preventDefault(); if (code.trim()) nav(`/track/${code.trim().toUpperCase()}`) }
+  const d = state.data
+  return (
+    <Page title="Track" action={<Link to="/" className="ml-auto inline-flex h-11 items-center text-body text-[var(--blue-text)]">Home</Link>}>
+      <form onSubmit={submit} className="space-y-3">
+        <TextField label="Tracking number" value={code} onChange={(e) => setCode(e.target.value)} placeholder="KP0000000000" />
+        <Button type="submit" className="w-full">Track</Button>
+      </form>
+      {state.loading && <Loading />}
+      {state.error && <Empty icon={PackageSearch} title="Something went wrong" text={state.error} action={<Button onClick={() => setTick(tick + 1)}>Try again</Button>} />}
+      {awb && !state.loading && !state.error && !d && <Empty icon={PackageSearch} title="Not found" text="Check the tracking number and try again." action={<Link to="/" className={buttonClass('secondary')}>Back home</Link>} />}
+      {d && (
+        <section className="card space-y-4 p-4" aria-live="polite">
+          <div>
+            <p className="tnum text-footnote text-label-2">{d.awb} · {SERVICES[d.service].label}</p>
+            <h2 className="text-title2">{STATUS_LABEL[d.status]}</h2>
+            <p className="text-subhead text-label-2">{d.pickup_area} → {d.drop_area}</p>
+          </div>
+          <Timeline events={d.events} status={d.status} />
+        </section>
+      )}
+    </Page>
+  )
+}

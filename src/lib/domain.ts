@@ -1,0 +1,90 @@
+// Pure rules. The database enforces the same ones; these drive the UI.
+import { BOUNDS } from './config'
+
+export type RequestStatus = 'none' | 'pending' | 'accepted' | 'declined' | 'cancelled' | 'completed'
+export type RequestAction = 'send' | 'accept' | 'decline' | 'cancel' | 'release' | 'complete'
+export type Actor = 'customer' | 'rider'
+
+const TRANSITIONS: Record<RequestStatus, Partial<Record<RequestAction, { to: RequestStatus; by: Actor[] }>>> = {
+  none: { send: { to: 'pending', by: ['customer'] } },
+  pending: { accept: { to: 'accepted', by: ['rider'] }, decline: { to: 'declined', by: ['rider'] }, cancel: { to: 'cancelled', by: ['customer'] } },
+  accepted: { release: { to: 'cancelled', by: ['customer', 'rider'] }, complete: { to: 'completed', by: ['rider'] } },
+  completed: { send: { to: 'pending', by: ['customer'] } },
+  declined: { send: { to: 'pending', by: ['customer'] } },
+  cancelled: { send: { to: 'pending', by: ['customer'] } },
+}
+export function transition(from: RequestStatus, action: RequestAction, by: Actor): RequestStatus | null {
+  const t = TRANSITIONS[from][action]
+  return t && t.by.includes(by) ? t.to : null
+}
+
+export const COOLDOWN_MS = 24 * 3600_000
+export const RATE_LIMIT = 20
+export const cooldownLeft = (declinedAt: number | null, now: number) => (declinedAt == null ? 0 : Math.max(0, declinedAt + COOLDOWN_MS - now))
+export const rateLimited = (sentAt: number[], now: number) => sentAt.filter((t) => now - t < 3600_000).length >= RATE_LIMIT
+
+export type ShipmentStatus = 'booked' | 'accepted' | 'picked_up' | 'in_transit' | 'delivered' | 'cancelled'
+export const STATUS_LABEL: Record<ShipmentStatus, string> = {
+  booked: 'Booked', accepted: 'Rider assigned', picked_up: 'Picked up', in_transit: 'On the way', delivered: 'Delivered', cancelled: 'Cancelled',
+}
+export const NEXT_STATUS: Partial<Record<ShipmentStatus, ShipmentStatus>> = { accepted: 'picked_up', picked_up: 'in_transit', in_transit: 'delivered' }
+export const FLOW: ShipmentStatus[] = ['booked', 'accepted', 'picked_up', 'in_transit', 'delivered']
+
+export const ACTIVE_MS = 3 * 60_000
+export const HEARTBEAT_MS = 30_000
+export const isActive = (heartbeat: string | number, now = Date.now()) => now - new Date(heartbeat).getTime() < ACTIVE_MS
+export const roundCoord = (n: number) => Math.round(n * 1e4) / 1e4
+export const inArea = (lat: number, lng: number, b = BOUNDS) => lat >= b.minLat && lat <= b.maxLat && lng >= b.minLng && lng <= b.maxLng
+
+export const validPhone = (s: string) => /^[6-9][0-9]{9}$/.test(s)
+export const normalizeReg = (s: string) => s.replace(/[\s-]/g, '').toUpperCase()
+export const validVehicleReg = (s: string) => /^[A-Z]{2}[0-9]{2}[A-Z]{1,3}[0-9]{4}$/.test(normalizeReg(s))
+export const validEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)
+export const validPassword = (s: string) => s.length >= 8
+
+export type Service = 'standard' | 'express' | 'same_day'
+export const SERVICES: Record<Service, { label: string; base: number; perKm: number; eta: string }> = {
+  standard: { label: 'Standard', base: 4900, perKm: 900, eta: 'Next day' },
+  express: { label: 'Express', base: 9900, perKm: 1100, eta: 'Within 6 hours' },
+  same_day: { label: 'Rush', base: 14900, perKm: 1400, eta: 'Within 2 hours' },
+}
+type Point = { lat: number; lng: number }
+export function distanceKm(a: Point, b: Point) {
+  const r = (d: number) => (d * Math.PI) / 180
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2
+  return 2 * 6371 * Math.asin(Math.sqrt(h))
+}
+export function quotePaise(from: Point, to: Point, weight: number, service: Service) {
+  const s = SERVICES[service]
+  const raw = s.base + distanceKm(from, to) * 1.3 * s.perKm + Math.max(Math.ceil(weight) - 1, 0) * 1500
+  return Math.round(raw / 100) * 100
+}
+export const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN')}`
+
+export type Rider = { id: string; full_name: string; area: string; vehicle_type: string | null; tags: string[]; bio: string; photo: string | null; lat?: number; lng?: number; heartbeat_at?: string }
+export type RiderFilter = { q?: string; vehicle?: string; area?: string; tag?: string }
+export function filterRiders<T extends Rider>(list: T[], f: RiderFilter): T[] {
+  const q = f.q?.trim().toLowerCase()
+  return list.filter((r) =>
+    (!q || [r.full_name, r.area, r.vehicle_type ?? '', ...r.tags].join(' ').toLowerCase().includes(q)) &&
+    (!f.vehicle || r.vehicle_type === f.vehicle) && (!f.area || r.area === f.area) && (!f.tag || r.tags.includes(f.tag)))
+}
+
+export type Cluster<T> = { lat: number; lng: number; items: T[] }
+export const CLUSTER_BELOW_ZOOM = 13
+export function cluster<T extends { lat: number; lng: number }>(items: T[], zoom: number): Cluster<T>[] {
+  if (zoom >= CLUSTER_BELOW_ZOOM) return items.map((i) => ({ lat: i.lat, lng: i.lng, items: [i] }))
+  const cell = 80 * (360 / (256 * 2 ** zoom)) // about 80 px
+  const map = new Map<string, T[]>()
+  for (const i of items) { const k = `${Math.floor(i.lat / cell)}:${Math.floor(i.lng / cell)}`; map.set(k, [...(map.get(k) ?? []), i]) }
+  return [...map.values()].map((g) => ({ lat: g.reduce((a, i) => a + i.lat, 0) / g.length, lng: g.reduce((a, i) => a + i.lng, 0) / g.length, items: g }))
+}
+
+export const DETENTS = [0.3, 0.6, 0.92]
+/** height and velocity are fractions of the viewport; positive velocity grows the sheet. null closes it. */
+export function snapDetent(height: number, velocity: number): number | null {
+  const projected = height + velocity * 0.2
+  if (projected < 0.2) return null
+  return DETENTS.reduce((best, d) => (Math.abs(d - projected) < Math.abs(best - projected) ? d : best))
+}
+export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')

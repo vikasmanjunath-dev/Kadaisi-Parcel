@@ -1,0 +1,72 @@
+import { useEffect, useState } from 'react'
+import { SearchX } from 'lucide-react'
+import { Avatar, Button, Chip, Empty, Item, Loading, Page, Row, Select, TextField } from '../components/ui'
+import { Sheet } from '../components/Sheet'
+import { RiderCard, ShipmentRow, riderState } from '../components/domain-ui'
+import { listRiders, type Profile } from '../lib/api'
+import { useApp } from '../lib/session'
+import { AREAS, TAGS, VEHICLES } from '../lib/config'
+import { STATUS_LABEL, filterRiders, type RiderFilter } from '../lib/domain'
+
+export default function Find() {
+  const { me } = useApp()
+  return me.role === 'customer' ? <Riders /> : <Jobs />
+}
+
+function Riders() {
+  const { data } = useApp()
+  const [riders, setRiders] = useState<Profile[] | null>(null)
+  const [error, setError] = useState('')
+  const [f, setF] = useState<RiderFilter>({})
+  const [open, setOpen] = useState<Profile | null>(null)
+  const load = () => { setError(''); listRiders().then(setRiders).catch((e) => setError(e.message)) }
+  useEffect(load, [])
+  const shown = filterRiders(riders ?? [], f)
+  const label = { none: 'Connect', pending: 'Requested', accepted: 'Connected', declined: 'Declined', cancelled: 'Connect', completed: 'Connect' }
+  return (
+    <Page title="Find riders">
+      <div className="space-y-3">
+        <TextField label="Search" type="search" placeholder="Name, area, vehicle or tag" value={f.q ?? ''} onChange={(e) => setF({ ...f, q: e.target.value })} />
+        <div className="grid grid-cols-2 gap-3">
+          <Select label="Vehicle" value={f.vehicle ?? ''} onChange={(e) => setF({ ...f, vehicle: e.target.value })}><option value="">Any</option>{VEHICLES.map((v) => <option key={v} value={v}>{v}</option>)}</Select>
+          <Select label="Area" value={f.area ?? ''} onChange={(e) => setF({ ...f, area: e.target.value })}><option value="">Any</option>{Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)}</Select>
+        </div>
+        <div className="flex gap-2 overflow-x-auto py-1" role="group" aria-label="Tags">
+          {TAGS.map((t) => <Chip key={t} selected={f.tag === t} onClick={() => setF({ ...f, tag: f.tag === t ? '' : t })}>{t}</Chip>)}
+        </div>
+      </div>
+      {error ? <Empty icon={SearchX} title="Couldn't load riders" text={error} action={<Button onClick={load}>Try again</Button>} />
+        : !riders ? <Loading rows={6} />
+        : shown.length === 0 ? <Empty icon={SearchX} title="No riders match" text="Try fewer filters." action={<Button variant="secondary" onClick={() => setF({})}>Clear filters</Button>} />
+        : (
+          <ul className="card rows overflow-hidden" aria-label="Riders">
+            {shown.map((r, i) => {
+              const s = riderState(data?.requests ?? [], r.id).status
+              return (
+                <li key={r.id}><Item i={i}>
+                  <Row leading={<Avatar name={r.full_name} src={r.photo} />} title={r.full_name} subtitle={<span className="capitalize">{r.vehicle_type} · {r.area}</span>}
+                    trailing={<Button small variant={s === 'accepted' || s === 'pending' ? 'success' : 'secondary'} onClick={() => setOpen(r)} aria-label={`${label[s]}: ${r.full_name}`}>{label[s]}</Button>} />
+                </Item></li>
+              )
+            })}
+          </ul>
+        )}
+      <Sheet open={!!open} onClose={() => setOpen(null)} label={open?.full_name ?? 'Rider'}>
+        {open && <RiderCard rider={open} onBlocked={() => { setOpen(null); load() }} />}
+      </Sheet>
+    </Page>
+  )
+}
+
+function Jobs() {
+  const { data, userId } = useApp()
+  const [q, setQ] = useState('')
+  const jobs = (data?.shipments ?? []).filter((s) => s.rider_id === userId && [s.awb, s.pickup_area, s.drop_area, STATUS_LABEL[s.status]].join(' ').toLowerCase().includes(q.toLowerCase()))
+  return (
+    <Page title="Find jobs">
+      <TextField label="Search" type="search" placeholder="Tracking number, area or status" value={q} onChange={(e) => setQ(e.target.value)} />
+      {!data ? <Loading /> : jobs.length ? <div className="card rows overflow-hidden">{jobs.map((s) => <ShipmentRow key={s.id} s={s} />)}</div>
+        : <Empty icon={SearchX} title="No jobs found" text="Jobs you accept appear here." action={<Button variant="secondary" onClick={() => setQ('')}>Clear search</Button>} />}
+    </Page>
+  )
+}

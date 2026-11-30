@@ -1,0 +1,137 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { ChevronDown } from 'lucide-react'
+import { Roll, Segmented, Select, TextField, buttonClass } from './ui'
+import type { Faq } from '../content/site'
+import { APP_NAME, AREAS } from '../lib/config'
+import { SERVICES, distanceKm, quotePaise, rupees, type Service } from '../lib/domain'
+
+export const panel = 'glass rounded-card p-5 shadow-float md:p-7'
+export const eyebrowClass = 'text-footnote font-bold uppercase tracking-widest text-[var(--orange-text)]'
+export function useTitle(title: string) { useEffect(() => { document.title = `${title} · ${APP_NAME}` }, [title]) }
+
+export function Hero({ title, lead, children }: { title: string; lead: string; children?: ReactNode }) {
+  useTitle(title)
+  return (
+    <div className="section-head mt-4 space-y-5 lg:mt-14">
+      <h1 className="text-large">{title}</h1>
+      <p className="mx-auto max-w-2xl text-body text-label-2">{lead}</p>
+      {children && <div className="flex flex-wrap justify-center gap-3">{children}</div>}
+    </div>
+  )
+}
+
+export function Block({ id, title, eyebrow, lead, children }: { id: string; title: string; eyebrow?: string; lead?: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="space-y-4 lg:space-y-10">
+      <div className="section-head space-y-3">
+        {eyebrow && <p className={eyebrowClass}>{eyebrow}</p>}
+        <h2 id={id} className="text-title2">{title}</h2>
+        {lead && <p className="mx-auto max-w-2xl text-body text-label-2">{lead}</p>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+export function Cards({ items, columns = 'md:grid-cols-2 lg:grid-cols-3' }: { items: readonly { title: string; text: string; extra?: ReactNode }[]; columns?: string }) {
+  return (
+    <ul className={`grid gap-3 ${columns}`}>
+      {items.map((i) => (
+        <li key={i.title} className={panel}>
+          <h3 className="text-headline">{i.title}</h3>
+          <p className="mt-1 text-subhead text-label-2">{i.text}</p>
+          {i.extra}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function Steps({ steps }: { steps: string[][] }) {
+  return (
+    <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {steps.map(([title, text], i) => (
+        <li key={title} className={panel}>
+          <span className="tnum text-title2 text-[var(--orange-text)]">{i + 1}</span>
+          <h3 className="text-headline">{title}</h3>
+          <p className="text-subhead text-label-2">{text}</p>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export function FaqList({ items }: { items: Faq[] }) {
+  return (
+    <div className={`${panel} narrow rows !py-0`}>
+      {items.map((f) => (
+        <details key={f.q} className="group">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-2 text-body">
+            <span className="flex-1">{f.q}</span>
+            <ChevronDown size={20} strokeWidth={1.75} className="text-label-2 group-open:rotate-180" aria-hidden />
+          </summary>
+          <p className="pb-3 text-subhead text-label-2">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  )
+}
+
+export function Quote({ compact }: { compact?: boolean } = {}) {
+  const [from, setFrom] = useState('T. Nagar')
+  const [to, setTo] = useState('Velachery')
+  const [weight, setWeight] = useState(1)
+  const [service, setService] = useState<Service>('express')
+  const areas = Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)
+  const price = quotePaise(AREAS[from], AREAS[to], weight, service) / 100
+  return (
+    <section aria-labelledby="quote" className={`${panel} grid gap-4 ${compact ? '' : 'narrow md:grid-cols-2'}`}>
+      <div className="space-y-3">
+        <h3 id="quote" className="text-title3">Instant quote</h3>
+        <div className={compact ? 'grid grid-cols-2 gap-3' : 'space-y-3'}>
+          <Select label="Pickup area" value={from} onChange={(e) => setFrom(e.target.value)}>{areas}</Select>
+          <Select label="Drop area" value={to} onChange={(e) => setTo(e.target.value)}>{areas}</Select>
+        </div>
+        <TextField label="Weight (kg, up to 30)" type="number" min={0.1} max={30} step={0.1} value={weight} onChange={(e) => setWeight(Math.min(30, Math.max(0, Number(e.target.value))))} />
+        <Segmented label="Speed" value={service} onChange={setService} options={(Object.keys(SERVICES) as Service[]).map((s) => ({ value: s, label: SERVICES[s].label }))} />
+      </div>
+      <div className={`flex items-center gap-3 text-center ${compact ? 'flex-wrap justify-between' : 'flex-col justify-center'}`} aria-live="polite">
+        <div>
+          <p className="text-subhead text-label-2">{(distanceKm(AREAS[from], AREAS[to]) * 1.3).toFixed(1)} km · {SERVICES[service].eta}</p>
+          <p className="text-title1" data-testid="quote">₹<Roll value={price} /></p>
+        </div>
+        <Link to="/signup" className={buttonClass('primary')}>Book this parcel</Link>
+      </div>
+    </section>
+  )
+}
+
+export function ServiceCards() {
+  return (
+    <Cards items={(Object.keys(SERVICES) as Service[]).map((s) => ({
+      title: SERVICES[s].label,
+      text: `Target: ${SERVICES[s].eta.toLowerCase()}. From ${rupees(SERVICES[s].base)} plus ${rupees(SERVICES[s].perKm)} per km.`,
+    }))} />
+  )
+}
+
+export function FareTable({ from }: { from: string }) {
+  const speeds = Object.keys(SERVICES) as Service[]
+  return (
+    <div className={`${panel} narrow overflow-x-auto`} tabIndex={0} role="region" aria-label={`Fares from ${from}`}>
+      <table className="tnum w-full text-subhead">
+        <thead><tr className="text-left text-label-2"><th scope="col" className="py-2">To</th><th scope="col" className="hidden sm:table-cell">km</th>{speeds.map((s) => <th scope="col" key={s}>{SERVICES[s].label}</th>)}</tr></thead>
+        <tbody>
+          {Object.keys(AREAS).filter((a) => a !== from).map((a) => (
+            <tr key={a} className="border-t-[.5px] border-separator">
+              <th scope="row" className="py-2 text-left font-normal">{a}</th>
+              <td className="hidden sm:table-cell">{(distanceKm(AREAS[from], AREAS[a]) * 1.3).toFixed(1)}</td>
+              {speeds.map((s) => <td key={s}>{rupees(quotePaise(AREAS[from], AREAS[a], 1, s))}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

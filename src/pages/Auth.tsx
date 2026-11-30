@@ -1,0 +1,102 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Button, Page, Segmented, Select, TextField } from '../components/ui'
+import { useToast } from '../components/Toast'
+import { db } from '../lib/api'
+import { useAuth } from '../lib/session'
+import { AREAS, VEHICLES } from '../lib/config'
+import { normalizeReg, validEmail, validPassword, validPhone, validVehicleReg } from '../lib/domain'
+
+export type AuthMode = 'login' | 'signup' | 'forgot' | 'reset'
+const TITLE = { login: 'Log in', signup: 'Sign up', forgot: 'Reset password', reset: 'New password' }
+
+export type SignupValues = { name: string; email: string; phone: string; password: string; role: 'customer' | 'rider'; reg: string }
+export function validate(mode: AuthMode, v: SignupValues) {
+  const e: Record<string, string> = {}
+  if (mode !== 'reset' && !validEmail(v.email)) e.email = 'Enter a valid email address.'
+  if (mode === 'login' && !v.password) e.password = 'Enter your password.'
+  if ((mode === 'signup' || mode === 'reset') && !validPassword(v.password)) e.password = 'Use at least 8 characters.'
+  if (mode === 'signup') {
+    if (v.name.trim().length < 2) e.name = 'Enter your full name.'
+    if (!validPhone(v.phone)) e.phone = 'Enter a 10-digit mobile number.'
+    if (v.role === 'rider' && !validVehicleReg(v.reg)) e.reg = 'Use the format TN07AB1234.'
+  }
+  return e
+}
+
+export default function Auth({ mode }: { mode: AuthMode }) {
+  const nav = useNavigate()
+  const toast = useToast()
+  const session = useAuth()
+  const [params] = useSearchParams()
+  const [v, setV] = useState<SignupValues>({ name: '', email: '', phone: '', password: '', role: params.get('role') === 'rider' ? 'rider' : 'customer', reg: '' })
+  const [area, setArea] = useState('Adyar')
+  const [vehicle, setVehicle] = useState<string>('bike')
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [form, setForm] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { setErrors({}); setForm('') }, [mode])
+
+  if (session && (mode === 'login' || mode === 'signup')) return <Navigate to="/app" replace />
+  const field = (k: keyof SignupValues) => ({ value: v[k], error: errors[k], onChange: (e: { target: { value: string } }) => { setV({ ...v, [k]: e.target.value }); setErrors({ ...errors, [k]: '' }) } })
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    const found = validate(mode, v)
+    setErrors(found); setForm('')
+    if (Object.keys(found).length) return
+    setBusy(true)
+    try {
+      if (mode === 'login') {
+        const { error } = await db.auth.signInWithPassword({ email: v.email, password: v.password })
+        if (error) throw error
+        nav('/app')
+      } else if (mode === 'signup') {
+        const { data, error } = await db.auth.signUp({
+          email: v.email, password: v.password,
+          options: { data: { role: v.role, full_name: v.name.trim(), phone: v.phone, area, ...(v.role === 'rider' && { vehicle_type: vehicle, vehicle_reg: normalizeReg(v.reg) }) } },
+        })
+        if (error) throw new Error(/database error/i.test(error.message) ? 'That vehicle number is already registered.' : error.message)
+        if (data.session) nav('/app'); else { toast('Check your email to confirm your account'); nav('/login') }
+      } else if (mode === 'forgot') {
+        const { error } = await db.auth.resetPasswordForEmail(v.email, { redirectTo: `${location.origin}/reset` })
+        if (error) throw error
+        toast('If that account exists, a reset link is on its way')
+      } else {
+        const { error } = await db.auth.updateUser({ password: v.password })
+        if (error) throw error
+        toast('Password updated'); nav('/app')
+      }
+    } catch (err) { setForm((err as Error).message) } finally { setBusy(false) }
+  }
+
+  const link = 'inline-flex min-h-11 items-center text-[var(--blue-text)]'
+  return (
+    <Page title={TITLE[mode]} action={<Link to="/" className={`${link} ml-auto`}>Home</Link>}>
+      <form onSubmit={submit} noValidate className="space-y-4">
+        {mode === 'signup' && (
+          <>
+            <Segmented label="Account type" value={v.role} onChange={(role) => setV({ ...v, role })} options={[{ value: 'customer', label: 'I send parcels' }, { value: 'rider', label: 'I deliver' }]} />
+            <TextField label="Full name" autoComplete="name" {...field('name')} />
+            <TextField label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" {...field('phone')} />
+            <Select label="Area" value={area} onChange={(e) => setArea(e.target.value)}>{Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)}</Select>
+            {v.role === 'rider' && (
+              <>
+                <Select label="Vehicle type" value={vehicle} onChange={(e) => setVehicle(e.target.value)}>{VEHICLES.map((x) => <option key={x} value={x}>{x}</option>)}</Select>
+                <TextField label="Vehicle registration" placeholder="TN07AB1234" autoCapitalize="characters" {...field('reg')} />
+              </>
+            )}
+          </>
+        )}
+        {mode !== 'reset' && <TextField label="Email" type="email" autoComplete="email" {...field('email')} />}
+        {mode !== 'forgot' && <TextField label={mode === 'reset' ? 'New password' : 'Password'} type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} {...field('password')} />}
+        {form && <p role="alert" className="text-footnote text-[var(--red-text)]">{form}</p>}
+        <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : mode === 'reset' ? 'Save password' : 'Log in'}</Button>
+      </form>
+      <p className="flex flex-wrap justify-center gap-4 text-subhead">
+        {mode === 'login' && <><Link className={link} to="/forgot">Forgot password?</Link><Link className={link} to="/signup">Create an account</Link></>}
+        {mode !== 'login' && <Link className={link} to="/login">Back to log in</Link>}
+      </p>
+    </Page>
+  )
+}

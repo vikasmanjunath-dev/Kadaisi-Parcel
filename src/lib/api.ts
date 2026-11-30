@@ -1,0 +1,55 @@
+import { createClient } from '@supabase/supabase-js'
+import type { Rider, RequestStatus, Service, ShipmentStatus } from './domain'
+
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+export const configured = !!(url && key)
+export const db = createClient(url || 'http://localhost:54321', key || 'missing')
+
+export type Profile = Rider & { role: 'customer' | 'rider'; consented_at: string | null }
+export type Contacts = { email: string; phone: string; vehicle_reg: string | null; share_phone: boolean; share_email: boolean }
+export type Shipment = {
+  id: string; awb: string; customer_id: string; rider_id: string | null; pickup_area: string; pickup_lat: number; pickup_lng: number
+  drop_area: string; drop_lat: number; drop_lng: number; weight_kg: number; service: Service; price_paise: number; status: ShipmentStatus; created_at: string
+}
+export type PickupRequest = { id: string; shipment_id: string; customer_id: string; rider_id: string; status: Exclude<RequestStatus, 'none'>; created_at: string; responded_at: string | null }
+export type Tracking = { awb: string; status: ShipmentStatus; pickup_area: string; drop_area: string; service: Service; events: { status: ShipmentStatus; at: string }[] }
+export type LiveRider = Rider & { lat: number; lng: number; heartbeat_at: string }
+
+const PROFILE = 'id,role,full_name,area,vehicle_type,tags,bio,photo,consented_at'
+
+function unwrap<T>({ data, error }: { data: unknown; error: { message: string } | null }): T {
+  if (error) throw new Error(error.message)
+  return data as T
+}
+export const rpc = async <T = void>(fn: string, args?: Record<string, unknown>) => unwrap<T>(await db.rpc(fn, args))
+
+export const getProfile = async (id: string) => unwrap<Profile | null>(await db.from('profiles').select(PROFILE).eq('id', id).maybeSingle())
+export const listRiders = async () => unwrap<Profile[]>(await db.from('profiles').select(PROFILE).eq('role', 'rider').order('full_name').limit(500))
+export const getProfiles = async (ids: string[]) => (ids.length ? unwrap<Profile[]>(await db.from('profiles').select(PROFILE).in('id', ids)) : [])
+export const updateProfile = async (id: string, patch: Partial<Profile>) => unwrap(await db.from('profiles').update(patch).eq('id', id))
+export const getContacts = async (id: string) => unwrap<Contacts>(await db.from('private_contacts').select('email,phone,vehicle_reg,share_phone,share_email').eq('id', id).single())
+export const updateContacts = async (id: string, patch: Partial<Contacts>) => unwrap(await db.from('private_contacts').update(patch).eq('id', id))
+export const listShipments = async () => unwrap<Shipment[]>(await db.from('shipments').select('*').order('created_at', { ascending: false }).limit(200))
+export const listRequests = async () => unwrap<PickupRequest[]>(await db.from('pickup_requests').select('*').order('created_at', { ascending: false }).limit(200))
+
+export async function shipmentExtras(id: string) {
+  const [c, s, e] = await Promise.all([
+    db.from('shipment_contacts').select('*').eq('shipment_id', id).maybeSingle(),
+    db.from('shipment_secrets').select('otp').eq('shipment_id', id).maybeSingle(),
+    db.from('shipment_events').select('status,at').eq('shipment_id', id).order('at').order('id'),
+  ])
+  return {
+    contacts: unwrap<{ pickup_address: string; drop_address: string; receiver_name: string; receiver_phone: string } | null>(c),
+    otp: unwrap<{ otp: string } | null>(s)?.otp ?? null,
+    events: unwrap<Tracking['events']>(e),
+  }
+}
+
+export async function liveRiders(): Promise<LiveRider[]> {
+  const since = new Date(Date.now() - 3 * 60_000).toISOString()
+  const rows = unwrap<{ user_id: string; lat: number; lng: number; heartbeat_at: string; ghost: boolean }[]>(
+    await db.from('presence').select('user_id,lat,lng,heartbeat_at,ghost').gt('heartbeat_at', since).eq('ghost', false).limit(500))
+  const profiles = new Map((await getProfiles(rows.map((r) => r.user_id))).map((p) => [p.id, p]))
+  return rows.flatMap((r) => { const p = profiles.get(r.user_id); return p ? [{ ...p, lat: r.lat, lng: r.lng, heartbeat_at: r.heartbeat_at }] : [] })
+}

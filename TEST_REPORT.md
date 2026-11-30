@@ -1,0 +1,64 @@
+# Test report
+
+Run on this Mac against a local Supabase database, final build.
+
+| Check | Result |
+|---|---|
+| Lint, typecheck, production build | pass |
+| Vitest: unit, security (real database), component | 152 / 152 |
+| Playwright: two-user flow (3 sizes, light and dark), accessibility, delivery and account, website links and every internal page, enquiry form, film and scroll, story scenes at three sizes, keyboard and reduced motion, offline, 60-pin smoothness, visual snapshots, 3D picture and flat fallback, 3D world, weather switch, moving text | 41 / 41 |
+
+## Lighthouse (mobile, local preview server)
+
+Performance / accessibility / best practices on 17 public pages: performance 96 to 98 (8 of them rechecked at 98 after the larger type), accessibility 100, best practices 100. The home page was rechecked after the story scenes: 98 / 100 / 100 on mobile. Real hosting will give different numbers.
+
+Initial JavaScript: about 123 KB gzipped (limit 250 KB). The map loads only when opened.
+
+## 3D film
+
+- Same 1,440 frames, 29 shots, timing and audio as the original (audio stream identical).
+- Frame time on an Apple M5, scrolling and watching: median and 95th percentile 16.7 ms, including at phone size with the processor slowed 4×. A real mid-range phone has a much weaker graphics chip and was not measured.
+- Home page Lighthouse mobile: 97 / 100 / 100 without graphics acceleration, 99 / 100 / 100 with it. Lighthouse measures page load; 3D starts at the first interaction.
+
+## 3D world, weather and moving text
+
+- Frame time on an Apple M5, scrolling and resting, website and 3D world, desktop and phone size with the processor slowed 4×: median and 95th percentile 16.7 ms. A real phone's graphics chip is much weaker and was not measured.
+- Lighthouse mobile: home 98 / 100 / 100; 3D world performance 95 to 96, accessibility 100, best practices 100.
+- Initial JavaScript about 130 KB gzipped. The 3D library (about 145 KB) loads only on the 3D world page.
+- `npm audit --omit=dev` still reports 2 moderate issues (page-routing library).
+
+## Text size and layout pass
+
+Every public and signed-in page measured at 320, 360, 768, 1024, 1280 and 1920 px: no page overflow after the fixes. Visual snapshots were re-recorded for the new sizes. Sizes were then reduced a step further at the owner's request, rechecked and re-recorded. Lighthouse was not rerun after these passes.
+
+## Found by testing or review, then fixed
+
+- Headers wrapped words onto two lines on narrow phones (website and 3D world); the delivery code panel ran off a 320 px screen.
+- Home heading broke into three lines on wide screens; rider names and list subtitles were cut off; app tab labels were 10 px.
+- The 3D world logged a graphics deprecation warning, and its text was much smaller than the website's.
+- Moving text cut phone-size scrolling to about 15 frames a second.
+- With slow graphics, weather redraws made the film lag far behind the scroll.
+- Two quick presses of “Next scene” counted as one; the world loaded slowly (score 67); phones cropped its scenes.
+
+- Landing text contrast and map pin labels failed accessibility checks.
+- A closing sheet kept trapping keyboard focus.
+- After delivery the sender stayed "connected" to the rider, with contact details visible.
+- Dark map background and the light panel on `/design` rendered with the wrong theme.
+- New website pages shifted layout on load (performance score 78).
+- On-screen captions were clipped when the 3D camera moved.
+- Setting up 3D during page load dropped the home page score to 76.
+- A throttled window was mistaken for a slow device, which lowered the picture resolution.
+- Halos and ragged edges around figures; fixed with per-subject cut-outs instead of cutting by depth.
+- A faceted depot clock, a mangled smoke puff and a stray white speck, found by comparing with the original.
+- A stronger camera first caused striped edges, broke the end-card lettering, bent captions and pushed wheels off screen.
+- Image quality of the 3D was judged by eye from rendered frames; there is no automated check for edge artefacts.
+- The film opened on a black frame, and the footer covered its end title.
+
+## Not covered
+
+- Signed-in screens were not run through Lighthouse.
+- Only Chromium was tested. No Safari, Firefox or physical phone.
+- Visual snapshots use a still poster and blank map tiles, and were re-recorded after intended design changes in this session, so they catch future changes only.
+- Scroll-driven film and pinned scenes were not tried on iPhone Safari, where video seeking and scrolling behave differently.
+- Smoothness of the scroll animation was judged from screenshots, not measured as frame rate.
+- Not tested on a hosted Supabase project or a deployed domain.

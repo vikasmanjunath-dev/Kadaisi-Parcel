@@ -1,0 +1,14 @@
+export type Theme = 'system' | 'light' | 'dark'
+const KEY = 'kp-theme'
+export function getTheme(): Theme {
+  try { const t = localStorage.getItem(KEY); return t === 'light' || t === 'dark' ? t : 'system' } catch { return 'system' }
+}
+export function applyTheme(t: Theme = getTheme()) {
+  const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#F2F2F7')
+}
+export function setTheme(t: Theme) {
+  try { localStorage.setItem(KEY, t) } catch { /* private mode */ }
+  applyTheme(t)
+}

@@ -1,0 +1,106 @@
+// The full service catalogue. `status: 'live'` means the product really does it today.
+// Everything else is shown as "Planned" with an enquiry form and no price or booking button.
+// Flip a service to 'live' only when you can actually deliver it.
+import type { Faq } from './site'
+
+export type Status = 'live' | 'planned'
+export const GROUPS = ['Parcel delivery', 'Goods transport', 'Business and supply chain', 'Add-on services'] as const
+export type Offering = {
+  slug: string; name: string; group: (typeof GROUPS)[number]; status: Status
+  summary: string; intro: string; features: string[]; goodFor: string[]; faqs: Faq[]
+}
+
+const o = (slug: string, group: Offering['group'], status: Status, name: string, summary: string, intro: string, features: string[], goodFor: string[], faqs: [string, string][] = []): Offering =>
+  ({ slug, group, status, name, summary, intro, features, goodFor, faqs: faqs.map(([q, a]) => ({ q, a })) })
+
+export const OFFERINGS: Offering[] = [
+  o('same-day', 'Parcel delivery', 'live', 'Same-day delivery', 'Express within 6 hours, Rush within 2.',
+    'Send a parcel across Chennai and have it arrive the same day. Choose Express when the afternoon will do, or Rush when it cannot wait. Times are targets that depend on traffic, weather and rider availability.',
+    ['Fixed fare shown before you confirm', 'Choose your rider from the live map', 'Status updates from booking to handover', '4-digit delivery code', 'Tracking link anyone can open'],
+    ['Forgotten keys, chargers and documents', 'Same-day shop orders', 'Cakes and sealed packaged food', 'Urgent office paperwork'],
+    [['What is the difference between Express and Rush?', 'Rush targets delivery within 2 hours and Express within 6. Rush costs more per booking and per kilometre.'], ['Can I book late at night?', 'You can book at any time. A rider has to be on duty to accept.']]),
+  o('next-day', 'Parcel delivery', 'live', 'Next-day delivery', 'The Standard option, at the lowest fare.',
+    'Standard is for parcels that can travel by the following day. It has the lowest base fare and per-kilometre rate.',
+    ['Lowest fare of the three speeds', 'Same tracking and delivery code', 'Up to 30 kg a booking', 'Cancel free until pickup'],
+    ['Online orders without a deadline', 'Returns to a local seller', 'Books, clothes and gifts'],
+    [['Is the delivery day guaranteed?', 'No. Next day is a target, not a guarantee.']]),
+  o('two-wheeler', 'Parcel delivery', 'live', 'Two-wheeler delivery', 'Quick through traffic for small parcels.',
+    'A bike rider is the usual choice for anything that fits in a carrier or backpack. Filter the map by bike and send a request.',
+    ['Filter riders by vehicle, area and speciality', 'Suited to narrow streets', 'Tags such as Documents, Food safe and Fragile care'],
+    ['Files and envelopes', 'Phone accessories and small spares', 'Lunch boxes and sweets'],
+    [['How big can a bike parcel be?', 'Keep it small enough to carry safely. A rider may decline anything that does not fit.']]),
+  o('documents', 'Parcel delivery', 'live', 'Document courier', 'Contracts, reports and forms, handed over by code.',
+    'Move paperwork between homes, offices and branches. The delivery code shows it reached someone who was expecting it.',
+    ['Pick riders tagged Documents', 'Code-verified handover', 'Contact details hidden from public tracking'],
+    ['Agreements for signature', 'Lab and audit reports', 'Tender and application papers'],
+    [['Can I send my passport?', 'No. Identity documents and irreplaceable originals are not accepted.']]),
+  o('personal-courier', 'Parcel delivery', 'live', 'Personal courier', 'Send something to family or friends in the city.',
+    'No business account needed. Book from your phone, choose a rider and share the tracking number with whoever is waiting.',
+    ['Book as an individual', 'Receiver needs no account', 'Contact revealed only after a rider accepts'],
+    ['Gifts and festival sweets', 'Things left behind after a visit', 'College books and project work'],
+    [['Do I have to pack it myself?', 'Yes. Have it sealed and ready before the rider arrives.']]),
+  o('auto', 'Goods transport', 'live', 'Auto delivery', 'More room for cartons, up to 30 kg a booking.',
+    'When a parcel is bulky or you have several cartons together, request an auto from the live map.',
+    ['Filter the map by auto', 'Same fares and tracking as other vehicles', 'See the rider’s area before asking'],
+    ['Several cartons to one address', 'Awkward shapes', 'Items that should stay upright'],
+    [['Is the weight limit higher for an auto?', 'Not yet. Every booking is limited to 30 kg.']]),
+  o('van-and-mini-truck', 'Goods transport', 'live', 'Van and mini truck delivery', 'Bulky but light consignments, up to 30 kg.',
+    'Registered van and mini truck riders can take parcels that need flat, covered space. Bookings above 30 kg are listed separately as planned.',
+    ['Filter the map by van or truck', 'Covered space for bulky items', 'Up to 30 kg a booking'],
+    ['Lampshades, frames and displays', 'Large but light cartons'],
+    [['Can I move furniture?', 'Not yet. See heavy goods and house shifting, which are planned.']]),
+  o('heavy-goods', 'Goods transport', 'planned', 'Heavy goods vehicle hire', 'Hire a three-wheeler or mini truck by load, above 30 kg.',
+    'On-demand goods vehicles priced by vehicle and distance, for loads of several hundred kilograms.',
+    ['Vehicle choice by load', 'Multiple stops', 'Helpers for loading'], ['Wholesale market runs', 'Hardware and building supplies', 'Furniture and appliances']),
+  o('house-shifting', 'Goods transport', 'planned', 'Packers and movers', 'Packing, loading and moving a home.',
+    'Help with a house or small office move within the city, from packing to placing.',
+    ['Survey and quote before the day', 'Packing materials', 'Dismantling and reassembly', 'Carpenter and electrician help', 'Appliance removal and fitting'],
+    ['Flat and house moves', 'Small office relocation', 'Moving a few large items']),
+  o('part-truckload', 'Goods transport', 'planned', 'Part truckload', 'Share a truck for bulk consignments between cities.',
+    'Pay for the space your goods take instead of a whole vehicle.',
+    ['Slab-based pricing by weight', 'Scheduled pickups', 'Appointment delivery to warehouses'], ['Distributor replenishment', 'Marketplace warehouse inbound']),
+  o('full-truckload', 'Goods transport', 'planned', 'Full truckload', 'A dedicated truck, one consignment.',
+    'Book an entire truck for high-volume movement between cities.',
+    ['Choice of truck lengths', 'Quote by route', 'Verified vehicle and driver details'], ['Factory to warehouse', 'Seasonal stock moves']),
+  o('intercity', 'Goods transport', 'planned', 'Outstation delivery', 'Chennai to nearby towns and cities.',
+    'Parcels and goods to destinations outside Chennai, on fixed routes first.',
+    ['Route-based fares', 'The same tracking number end to end'], ['Kanchipuram, Vellore and Puducherry routes', 'Suppliers in neighbouring districts']),
+  o('international', 'Goods transport', 'planned', 'International courier', 'Parcels abroad through carrier partners.',
+    'Export parcels for individuals and sellers, with a saver option and a faster one.',
+    ['Customs paperwork guidance', 'Door pickup in Chennai', 'End-to-end tracking'], ['Exporters and online sellers', 'Parcels to family overseas']),
+  o('business-parcels', 'Business and supply chain', 'live', 'Business parcels', 'One account for your shop or office orders.',
+    'Book your day’s orders from a single account. Each gets its own tracking number and delivery code. You can make up to 20 bookings an hour.',
+    ['All bookings on one dashboard', 'Share tracking numbers with buyers', 'Proof of handover on every order'],
+    ['Boutiques and tailors', 'Home bakers', 'Repair shops', 'Online sellers shipping within Chennai'],
+    [['Can my staff have their own logins?', 'Not yet. Multiple users on one account is planned.']]),
+  o('enterprise', 'Business and supply chain', 'planned', 'Enterprise delivery', 'Managed delivery for companies with daily volume.',
+    'A managed arrangement for businesses that send large numbers of parcels every day.',
+    ['Multiple users and roles', 'Consolidated billing and statements', 'Prepaid wallet', 'A named account contact', 'Trip and spend reports'],
+    ['Retail chains', 'Distributors', 'Dark stores and cloud kitchens']),
+  o('ecommerce', 'Business and supply chain', 'planned', 'E-commerce shipping', 'Order import, labels and reattempts for sellers.',
+    'Tools for online sellers on top of delivery.',
+    ['Bulk order upload', 'Printable labels', 'Store integrations', 'Failed-delivery follow-up and reattempts'], ['D2C brands', 'Social sellers', 'Marketplace sellers']),
+  o('returns', 'Business and supply chain', 'planned', 'Returns and reverse pickup', 'Collect returns from your customers.',
+    'Schedule a pickup from your buyer and bring the item back to you.',
+    ['Doorstep quality check', 'Return reason captured', 'Fewer failed deliveries through address confirmation'], ['Clothing and footwear', 'Electronics accessories']),
+  o('warehousing', 'Business and supply chain', 'planned', 'Warehousing and fulfilment', 'Store stock, pick, pack and send.',
+    'Keep inventory with us and have orders packed and dispatched.',
+    ['Storage and inventory counts', 'Pick and pack', 'Kitting and bundling', 'Returns processing'], ['Growing online brands', 'Seasonal sellers']),
+  o('api', 'Business and supply chain', 'planned', 'API integration', 'Book and track from your own software.',
+    'Create orders and receive status updates from your order system.',
+    ['Create and cancel bookings', 'Fare estimates', 'Status webhooks', 'Test environment'], ['Order management systems', 'Restaurant and retail software']),
+  o('cash-on-delivery', 'Add-on services', 'planned', 'Cash on delivery', 'Collect payment from the receiver.',
+    'Riders collect the order value at handover and it is paid on to the seller.',
+    ['Collection record per parcel', 'Scheduled settlement'], ['Online and social sellers']),
+  o('insurance', 'Add-on services', 'planned', 'Parcel protection', 'Cover against loss or damage.',
+    'Optional cover for declared value. No cover is offered today.',
+    ['Declared value at booking', 'Claim process with photos'], ['Higher-value parcels that are allowed to be sent']),
+  o('packing', 'Add-on services', 'planned', 'Packing help', 'Boxes and wrapping brought by the rider.',
+    'Have packing material supplied and the parcel packed at pickup.',
+    ['Boxes in common sizes', 'Protective wrap', 'Tamper-evident bags'], ['Gifts', 'Fragile items']),
+  o('online-payment', 'Add-on services', 'planned', 'Online payment', 'Pay by UPI or card when booking.',
+    'Today every fare is paid in person.', ['UPI and cards', 'Receipts by email'], ['Anyone who prefers not to handle cash']),
+]
+
+export const offering = (slug: string) => OFFERINGS.find((x) => x.slug === slug)
+export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')

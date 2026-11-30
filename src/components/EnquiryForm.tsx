@@ -1,0 +1,46 @@
+import { useState, type FormEvent } from 'react'
+import { Button, Select, TextField } from './ui'
+import { panel } from './site-blocks'
+import { OFFERINGS } from '../content/services'
+import { validEmail, validPhone } from '../lib/domain'
+
+export const TOPICS = ['General question', 'Business delivery', ...OFFERINGS.filter((s) => s.status === 'planned').map((s) => s.name), 'Fleet owner', 'Pickup point', 'Franchise', 'Careers']
+
+export default function EnquiryForm({ topic, title = 'Send us a message' }: { topic?: string; title?: string }) {
+  const [v, setV] = useState({ topic: topic && TOPICS.includes(topic) ? topic : TOPICS[0], name: '', phone: '', email: '', message: '' })
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [state, setState] = useState<{ busy?: boolean; sent?: boolean; error?: string }>({})
+  const field = (k: keyof typeof v) => ({ value: v[k], error: errors[k], onChange: (e: { target: { value: string } }) => { setV({ ...v, [k]: e.target.value }); setErrors({ ...errors, [k]: '' }) } })
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    const x: Record<string, string> = {}
+    if (v.name.trim().length < 2) x.name = 'Enter your name.'
+    if (!validPhone(v.phone)) x.phone = 'Enter a 10-digit mobile number.'
+    if (v.email && !validEmail(v.email)) x.email = 'Enter a valid email address, or leave it empty.'
+    setErrors(x)
+    if (Object.keys(x).length) return
+    setState({ busy: true })
+    try {
+      const { configured, rpc } = await import('../lib/api') // loaded only when someone sends
+      if (!configured) throw new Error('The server is not configured.')
+      await rpc('submit_enquiry', v)
+      setState({ sent: true })
+    } catch (err) { setState({ error: (err as Error).message }) }
+  }
+
+  if (state.sent) return <div className={`${panel} narrow`} role="status"><h2 className="text-title3">Message received</h2><p className="text-subhead text-label-2">We have saved your details under “{v.topic}”.</p></div>
+  return (
+    <form onSubmit={submit} noValidate className={`${panel} narrow space-y-3`} aria-label={title}>
+      <h2 className="text-title3">{title}</h2>
+      <Select label="Topic" {...field('topic')}>{TOPICS.map((t) => <option key={t}>{t}</option>)}</Select>
+      <TextField label="Your name" autoComplete="name" maxLength={60} {...field('name')} />
+      <TextField label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" {...field('phone')} />
+      <TextField label="Email (optional)" type="email" autoComplete="email" maxLength={120} {...field('email')} />
+      <TextField label="Message (optional)" maxLength={1000} {...field('message')} />
+      {state.error && <p role="alert" className="text-footnote text-[var(--red-text)]">{state.error}</p>}
+      <Button type="submit" className="w-full" disabled={state.busy}>{state.busy ? 'Sending…' : 'Send'}</Button>
+      <p className="text-caption text-label-2">Used only to reply to you. See Privacy.</p>
+    </form>
+  )
+}
