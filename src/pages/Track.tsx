@@ -25,7 +25,7 @@ export default function Track() {
     return () => { live = false; clearInterval(t) }
   }, [awb, tick])
 
-  const submit = (e: FormEvent) => { e.preventDefault(); if (code.trim()) nav(`/track/${code.trim().toUpperCase()}`) }
+  const submit = (e: FormEvent) => { e.preventDefault(); if (code.trim()) nav(`/track/${encodeURIComponent(code.trim().toUpperCase())}`) }
   const d = state.data
   return (
     <Page title="Track" action={<Link to="/" className="ml-auto inline-flex h-11 items-center text-body text-[var(--blue-text)]">Home</Link>}>

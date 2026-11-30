@@ -1,10 +1,11 @@
 import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
 import './index.css'
 import { applyTheme } from './lib/theme'
 import { ToastProvider } from './components/Toast'
+import ErrorBoundary from './components/ErrorBoundary'
 import SiteLayout from './components/SiteLayout'
 import Landing from './pages/Landing'
 
@@ -16,6 +17,7 @@ const SITE = Object.entries({
   cancellation: 'Cancellation', cookies: 'Cookies', standards: 'Standards',
 } as const).map(([path, name]) => [path, page(name)] as const)
 
+const NotFound = lazy(() => import('./pages/NotFound'))
 const Track = lazy(() => import('./pages/Track'))
 const Auth = lazy(() => import('./pages/Auth'))
 const AppShell = lazy(() => import('./pages/AppShell'))
@@ -30,6 +32,7 @@ createRoot(document.getElementById('root')!).render(
     <MotionConfig reducedMotion="user">
       <ToastProvider>
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <ErrorBoundary>
           <Suspense fallback={<div className="p-6" role="status">Loading…</div>}>
             <Routes>
               <Route element={<SiteLayout />}>
@@ -45,9 +48,10 @@ createRoot(document.getElementById('root')!).render(
               <Route path="/design" element={<Design />} />
               <Route path="/world" element={<World />} />
               <Route path="/app/*" element={<AppShell />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route element={<SiteLayout />}><Route path="*" element={<Suspense fallback={null}><NotFound /></Suspense>} /></Route>
             </Routes>
           </Suspense>
+          </ErrorBoundary>
         </BrowserRouter>
       </ToastProvider>
     </MotionConfig>

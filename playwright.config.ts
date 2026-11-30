@@ -17,6 +17,7 @@ export default defineConfig({
     { name: 'a11y', testMatch: 'a11y.spec.ts', use: { viewport: sizes.mobile } },
     { name: 'account', testMatch: 'account.spec.ts', use: { viewport: sizes.mobile } },
     { name: 'site', testMatch: 'site.spec.ts' },
+    { name: 'hardening', testMatch: 'hardening.spec.ts', use: { serviceWorkers: 'block' } },
     { name: 'world', testMatch: 'world.spec.ts', use: { viewport: sizes.mobile } },
     { name: 'perf', testMatch: 'perf.spec.ts' },
     { name: 'visual', testMatch: 'visual.spec.ts', use: { viewport: sizes.mobile } },

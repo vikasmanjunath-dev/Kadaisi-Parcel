@@ -2,6 +2,11 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import hosting from './vercel.json'
+
+// The preview server (used by the browser tests) sends the production headers, plus the local database address.
+const headers = Object.fromEntries(hosting.headers[0].headers.map(({ key, value }) =>
+  [key, value.replace("connect-src 'self'", "connect-src 'self' http://127.0.0.1:54321 ws://127.0.0.1:54321")]))
 
 export default defineConfig({
   plugins: [
@@ -24,5 +29,6 @@ export default defineConfig({
     }),
   ],
   server: { port: 5173, strictPort: true },
+  preview: { headers },
   test: { environment: 'node', include: ['tests/{unit,security,component}/**/*.test.{ts,tsx}'], fileParallelism: false, testTimeout: 20000 },
 })

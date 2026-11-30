@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "budget": "node scripts/budget.mjs",
     "db:start": "supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta,storage-api",
     "db:reset": "supabase db reset",
     "db:stop": "supabase stop"

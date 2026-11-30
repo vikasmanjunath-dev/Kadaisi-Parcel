@@ -12,6 +12,12 @@ export function useTitle(title: string) { useEffect(() => { document.title = `${
 
 export function Hero({ title, lead, children }: { title: string; lead: string; children?: ReactNode }) {
   useTitle(title)
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    const before = meta?.content ?? ''
+    if (meta) meta.content = lead
+    return () => { if (meta) meta.content = before }
+  }, [lead])
   return (
     <div className="section-head mt-4 space-y-5 lg:mt-14">
       <h1 className="text-large">{title}</h1>

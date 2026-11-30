@@ -33,7 +33,7 @@ export default function Landing() {
   const track = (e: FormEvent) => {
     e.preventDefault()
     if (!/^KP[0-9]{10}$/i.test(awb.trim())) return setError('A tracking number is KP followed by 10 digits.')
-    nav(`/track/${awb.trim().toUpperCase()}`)
+    nav(`/track/${encodeURIComponent(awb.trim().toUpperCase())}`)
   }
   return (
     <>
