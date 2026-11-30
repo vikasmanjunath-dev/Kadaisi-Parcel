@@ -16,3 +16,4 @@
 - tests: 153 vitest, 99 playwright (3 engines) pass; budget 134 KB; frame time and Lighthouse not re-measured
 - note: owner chose "keep my film, push deeper" over real footage
 - 2026-11-30 travel deepened 22% -> 45% per shot; 153 vitest, 99 playwright pass
+- 2026-11-30 zoom reduced to 8% per shot (owner: too much); suite pass

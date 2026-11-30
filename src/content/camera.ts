@@ -44,7 +44,7 @@ export const MOVES: [number, number, number, number][] = [
   [0.056, -0.006, 0.02, 0.14], // all together
 ]
 
-const TRAVEL = 0.45
+const TRAVEL = 0.08
 
 /** Movement at time t, in fractions of the frame. */
 export function filmCamera(t: number): Camera {

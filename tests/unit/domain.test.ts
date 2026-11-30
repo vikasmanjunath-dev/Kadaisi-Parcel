@@ -101,7 +101,7 @@ describe('film scroll mapping', () => {
       for (let t = CUTS[i]; t < Math.min(CUTS[i + 1], 56); t += 0.05) {
         const { travel = 0, still } = filmCamera(t)
         if (!still && last >= 0) expect(travel).toBeGreaterThanOrEqual(last - 1e-9)
-        expect(travel).toBeLessThanOrEqual(0.451)
+        expect(travel).toBeLessThanOrEqual(0.081)
         last = still ? -1 : travel
       }
     }
