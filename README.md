@@ -105,11 +105,18 @@ Tests create accounts ending `@example.test` and remove them afterwards. They re
 - The film view is not a 3D remodel. Nothing behind a character was ever filmed, so look closely and the filled background can be soft. Smoke is not cut out; it moves with its smoker. `src/content/camera.ts` sets the camera.
 - "Watch in 3D" (or adding `?watch` to the address) plays the whole film with the camera moves. The viewpoint follows the mouse, or phone tilt where the browser allows it.
 - 3D starts at the visitor's first scroll, touch or mouse move. Under reduced motion the camera does not move. Slow devices draw fewer pixels.
-- The 3D files are about 23 MB (wide) and 9 MB (small), downloaded once after the page loads.
+- The 3D files are about 50 MB (wide) and 9 MB (small), downloaded once after the page loads.
 - The film fills the screen edge to edge, so the sides are cropped on screens narrower than the picture, heavily on phones. The end title is fitted on tall screens.
 - The film's black bars were removed in the web copies. Its subtitles sat in those bars, so the site draws them as text.
 - The home page tells one delivery in five scenes that stay put while the film and camera move, then pass by. A scene that cannot fit a very short screen, and every scene under reduced motion, is shown as ordinary content.
 - Scrolling moves the film; it does not autoplay. "Watch the film" plays it whole with sound. With reduced motion or data saver, only the poster shows until then.
+
+## Look
+
+- One accent, the film's lamp gold, for actions, links and focus (`--blue*` tokens in `src/index.css`). Green, red and orange stay for status.
+- The home page has Track and Check price in one box.
+- The website film is 1920x804, the source's full picture size (about 50 MB). Rendering stops at 1920 pixels wide. Where the browser reports a connection under 8 Mbps, the 9 MB version is sent.
+- [FILM_PRODUCTION_BRIEF.md](FILM_PRODUCTION_BRIEF.md): shot list for a live-action or 3D remake.
 
 ## Not built
 

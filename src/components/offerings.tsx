@@ -10,7 +10,7 @@ export function Badge({ status }: { status: Status }) {
 
 export function OfferingGrid({ items }: { items: Offering[] }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="cards cards-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((s) => (
         <li key={s.slug}>
           <Link to={`/services/${s.slug}`} className={`${panel} press lift block h-full`}>

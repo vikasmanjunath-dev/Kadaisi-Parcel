@@ -34,7 +34,7 @@ export default function SiteLayout() {
       <div className={`transition-opacity duration-300 ${watching ? 'invisible opacity-0' : 'opacity-100'}`}>
         <header className="glass sticky top-0 z-30 border-b-[.5px] border-separator pt-[env(safe-area-inset-top)]">
           <div className="gutter mx-auto flex h-[60px] max-w-[1040px] items-center gap-2">
-            <Link to="/" className="mr-auto inline-flex min-h-11 items-center whitespace-nowrap text-headline text-white">{APP_NAME}</Link>
+            <Link to="/" className="mr-auto inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-headline text-white"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg ring-1 ring-white/15" />{APP_NAME}</Link>
             <nav aria-label="Site" className="hidden lg:flex">{NAV.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}</nav>
             <Link to="/login" className="press inline-flex h-11 items-center whitespace-nowrap px-3 text-subhead font-semibold text-white">Log in</Link>
             <Link to="/signup" className={`${buttonClass('primary', true)} !h-11 whitespace-nowrap max-[379px]:!hidden`}>Sign up</Link>

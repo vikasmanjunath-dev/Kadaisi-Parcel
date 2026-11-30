@@ -17,3 +17,8 @@
 - note: owner chose "keep my film, push deeper" over real footage
 - 2026-11-30 travel deepened 22% -> 45% per shot; 153 vitest, 99 playwright pass
 - 2026-11-30 zoom reduced to 8% per shot (owner: too much); suite pass
+## 2026-12-01 cycle 4
+- done: 1920x804 film rebuild; original audio; captions held on screen; smoke cut-out fix; gold accent; Track/Check price box; message box; header logo; slow-link film; remake brief; audit-brief.md
+- tests: 153 vitest, 108 playwright pass; Lighthouse 100s; 8.3 ms median frame
+- blocked: T-013; real Safari and devices; legal review
+- next: owner review

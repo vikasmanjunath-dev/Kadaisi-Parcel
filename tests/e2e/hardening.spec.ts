@@ -40,3 +40,23 @@ test('each page describes itself', async ({ page }) => {
   await page.goto('/pricing')
   await expect.poll(description).not.toBe(home)
 })
+
+test('home quick tools: switch from tracking to a price and back', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByLabel('Tracking number')).toBeVisible()
+  await page.getByRole('radio', { name: 'Check price' }).click()
+  const hero = page.getByRole('region', { name: 'Instant quote' }).first()
+  await expect(hero.getByTestId('quote')).toContainText('₹')
+  await page.getByRole('radio', { name: 'Track', exact: true }).click()
+  await page.getByRole('button', { name: 'Track', exact: true }).click()
+  await expect(page.getByText('A tracking number is KP followed by 10 digits.')).toBeVisible()
+})
+
+for (const [name, downlink, size] of [['slow', 3, 'small'], ['fast', 10, 'wide']] as const) {
+  test(`a ${name} connection gets the ${size} film`, async ({ page }) => {
+    await page.addInitScript((d) => Object.defineProperty(navigator, 'connection', { configurable: true, value: { downlink: d } }), downlink)
+    const asked = page.waitForRequest((r) => r.url().endsWith('.mp4'))
+    await page.goto('/')
+    expect((await asked).url()).toContain(`-${size}.mp4`)
+  })
+}

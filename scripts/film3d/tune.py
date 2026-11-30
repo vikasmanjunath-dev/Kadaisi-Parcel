@@ -38,8 +38,9 @@ SHOTS = {
     17.5: dict(bg=('flat', 0.16, 0.24), layers=[put(box(0.04, 0, 0.46, 1), 0.42), put(box(0.55, 0.2, 1, 1), 0.72)]),
     # line of men: the outer two were missed
     18.75: dict(bg=('keep', 0.34), layers=[carry(box(0.31, 0.08, 0.545, 0.62)), add(box(0, 0.4, 0.115, 1), ('dark',), 0.46), add(box(0.885, 0.4, 1, 1), ('dark',), 0.46)]),
-    21.25: dict(bg=('keep', 0.3), layers=[]),
-    23.125: dict(bg=('keep', 0.34), layers=[]),
+    # close face: smoke over the mouth and beside the ear left dark holes in the cut-out
+    21.25: dict(bg=('keep', 0.3), layers=[carry(box(0.08, 0.34, 0.68, 1))]),
+    23.125: dict(bg=('keep', 0.34), layers=[carry(box(0.25, 0.4, 0.37, 0.65))]),
     # road with the glasses held up to it
     25: dict(bg=('keep', 0.62), layers=[add(box(0.48, 0.5, 1, 1), ('near', 0.55), 0.82)]),
     # glasses close up: frame and hand in front, the road in the lens far behind

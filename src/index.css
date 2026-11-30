@@ -2,13 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
-/* AA text colours: label-2 and the *-text accents are darker/lighter than the raw system hues. */
+/* The accent is the film's lamp gold; its tokens keep the name "blue". AA text colours: label-2 and the *-text accents are darker/lighter than the raw system hues. */
 :root, .force-light {
   color-scheme: light;
   --bg: #F2F2F7; --surface: #FFFFFF; --surface-2: #F9F9FB; --fill: rgba(118,118,128,.12);
   --label: #000000; --label-2: rgba(60,60,67,.82); --label-3: rgba(60,60,67,.30); --separator: rgba(60,60,67,.18);
-  --blue: #007AFF; --green: #34C759; --red: #FF3B30; --orange: #FF9500; --purple: #AF52DE; --pink: #FF2D55;
-  --blue-solid: #0066D6; --blue-text: #0058B8; --green-text: #146C2C; --red-text: #C11B12; --orange-text: #8A4B00; --red-solid: #D70015;
+  --blue: #B26B00; --green: #34C759; --red: #FF3B30; --orange: #FF9500; --purple: #AF52DE; --pink: #FF2D55;
+  --blue-solid: #F2AE3D; --blue-text: #7F4700; --on-accent: #1B1204; --green-text: #146C2C; --red-text: #C11B12; --orange-text: #8A4B00; --red-solid: #D70015;
   --glass: rgba(255,255,255,.72);
   --shadow-card: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
   --shadow-float: 0 12px 32px rgba(0,0,0,.14);
@@ -19,8 +19,8 @@
   color-scheme: dark;
   --bg: #000000; --surface: #1C1C1E; --surface-2: #2C2C2E; --fill: rgba(118,118,128,.24);
   --label: #FFFFFF; --label-2: rgba(235,235,245,.68); --label-3: rgba(235,235,245,.30); --separator: rgba(84,84,88,.55);
-  --blue: #0A84FF; --green: #30D158; --red: #FF453A; --orange: #FF9F0A; --purple: #BF5AF2; --pink: #FF375F;
-  --blue-solid: #0A6CD6; --blue-text: #6CB6FF; --green-text: #4CE073; --red-text: #FF8A82; --orange-text: #FFB84D; --red-solid: #C9251C;
+  --blue: #F5B544; --green: #30D158; --red: #FF453A; --orange: #FF9F0A; --purple: #BF5AF2; --pink: #FF375F;
+  --blue-solid: #F5B544; --blue-text: #FFCB70; --on-accent: #1B1204; --green-text: #4CE073; --red-text: #FF8A82; --orange-text: #FFB84D; --red-solid: #C9251C;
   --glass: rgba(28,28,30,.72);
   --shadow-card: 0 1px 2px rgba(0,0,0,.02), 0 8px 24px rgba(0,0,0,.025);
   --shadow-float: 0 12px 32px rgba(0,0,0,.06);
@@ -50,6 +50,11 @@
   .site .hug, .site .narrow { margin-inline: auto; }
   .site .narrow { max-width: 44rem; }
   .site .hug [role='radio'] { min-width: 9rem; }
+  /* a short last row of cards sits centred */
+  .site main ul.cards { display: flex; flex-wrap: wrap; justify-content: center; }
+  .site main ul.cards > li { width: calc((100% - 1.5rem) / 2); }
+  .site main ul.cards-3 > li { width: calc((100% - 3rem) / 3); }
+  .site main ul.cards-4 > li { width: calc((100% - 4.5rem) / 4); }
   /* even rhythm between cards */
   .site :is(main, aside) :is(ul, ol, dl).grid { gap: 1.5rem; }
 }
@@ -69,7 +74,7 @@
 .site .section-head { text-align: center; margin-inline: auto; max-width: 52rem; padding: 1rem 2rem; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 2px 8px rgba(0,0,0,.6); }
 .site .section-head.hero-open { text-align: left; margin: 0; max-width: none; padding-left: 0; }
 .site .section-head .rounded-btn { text-shadow: none; }
-.site .section-head .rounded-btn:not(.text-white) { background-color: #15233a; }
+.site .section-head .rounded-btn:not([data-primary]):not([class*="on-accent"]) { background-color: #2a2113; }
 .site .section-head .uppercase { color: #FFD08A; font-weight: 800; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 4px #000, 0 1px 2px #000; }
 /* anything reached by keyboard is shown, whatever the scroll position */
 .site .walk:focus-within { opacity: 1 !important; }
@@ -99,7 +104,7 @@ p, li, dd { text-wrap: pretty; }
 .press:active:not(:disabled) { transform: scale(.97); opacity: .85; }
 @media (hover: hover) { .lift { transition: transform .2s, box-shadow .2s; } .lift:hover { transform: translateY(-1px); box-shadow: var(--shadow-float); } }
 .field { height: 48px; width: 100%; border: 0; border-radius: 12px; background: var(--fill); color: var(--label); padding: 0 16px; font: inherit; }
-.field:focus { outline: none; box-shadow: 0 0 0 4px rgba(0,122,255,.35); }
+.field:focus { outline: none; box-shadow: 0 0 0 3px var(--blue); }
 .field::placeholder { color: var(--label-2); }
 select.field option { background: var(--surface); color: var(--label); }
 .shake { animation: shake .24s var(--ease-standard); }
@@ -120,7 +125,7 @@ select.field option { background: var(--surface); color: var(--label); }
 .pin::after { content: attr(data-initials); }
 .pin.selected { transform: scale(1.25) translateY(-4px); } .pin.dimmed { opacity: .7; }
 .pin .dot { position: absolute; right: -3px; bottom: -3px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; }
-.pin .dot.me { background: var(--blue); } .pin .dot.connected { background: var(--green); } .pin .dot.requested { background: var(--orange); }
+.pin .dot.me { background: #0A84FF; } .pin .dot.connected { background: var(--green); } .pin .dot.requested { background: var(--orange); }
 .pin-cluster { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--label); box-shadow: var(--shadow-float); }
 @keyframes drop { 0% { opacity: 0; scale: .3; } 60% { opacity: 1; scale: 1.12; } 100% { scale: 1; } }
 @keyframes pulse { from { transform: scale(.85); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }

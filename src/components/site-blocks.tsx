@@ -42,7 +42,7 @@ export function Block({ id, title, eyebrow, lead, children }: { id: string; titl
 
 export function Cards({ items, columns = 'md:grid-cols-2 lg:grid-cols-3' }: { items: readonly { title: string; text: string; extra?: ReactNode }[]; columns?: string }) {
   return (
-    <ul className={`grid gap-3 ${columns}`}>
+    <ul className={`cards ${/lg:grid-cols-4/.test(columns) ? 'cards-4' : /lg:grid-cols-3/.test(columns) ? 'cards-3' : 'cards-2'} grid gap-3 ${columns}`}>
       {items.map((i) => (
         <li key={i.title} className={panel}>
           <h3 className="text-headline">{i.title}</h3>
@@ -84,7 +84,7 @@ export function FaqList({ items }: { items: Faq[] }) {
   )
 }
 
-export function Quote({ compact }: { compact?: boolean } = {}) {
+export function Quote({ compact, bare, id = 'quote' }: { compact?: boolean; bare?: boolean; id?: string } = {}) {
   const [from, setFrom] = useState('T. Nagar')
   const [to, setTo] = useState('Velachery')
   const [weight, setWeight] = useState(1)
@@ -93,9 +93,9 @@ export function Quote({ compact }: { compact?: boolean } = {}) {
   const areas = Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)
   const price = quotePaise(AREAS[from], AREAS[to], weight, service) / 100
   return (
-    <section aria-labelledby="quote" className={`${panel} grid gap-4 ${compact ? '' : 'narrow md:grid-cols-2'}`}>
+    <section aria-labelledby={id} className={`${bare ? '' : panel} grid gap-4 ${compact ? '' : 'narrow md:grid-cols-2'}`}>
       <div className="space-y-3">
-        <Heading id="quote" className="text-title3">Instant quote</Heading>
+        <Heading id={id} className={bare ? 'sr-only' : 'text-title3'}>Instant quote</Heading>
         <div className={compact ? 'grid grid-cols-2 gap-3' : 'space-y-3'}>
           <Select label="Pickup area" value={from} onChange={(e) => setFrom(e.target.value)}>{areas}</Select>
           <Select label="Drop area" value={to} onChange={(e) => setTo(e.target.value)}>{areas}</Select>

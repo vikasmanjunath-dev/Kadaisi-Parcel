@@ -28,6 +28,9 @@
 | R-007 | closed: react-router 7, `npm audit --omit=dev` 0 | - |
 | R-008 | public OSM tile server is for light use only | paid/own tiles before launch |
 
+| R-009 | wide film is about 50 MB; slow links outside Chromium still get it | host on a CDN with range requests; consider streaming |
+| R-010 | film files add about 100 MB per rebuild to git history | keep media out of git or use LFS before a remote |
+
 ## Assumptions (defaults used; change any)
 - A-001 desktop website. A-002 hosting Vercel + Supabase. A-003 no domain yet, so no sitemap/canonical.
 - A-004 no spend, no deployment without the owner. A-005 English UI with film's Tamil lines.

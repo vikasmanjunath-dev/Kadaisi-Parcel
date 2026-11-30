@@ -65,6 +65,10 @@ React Router upgraded to 7.18.7; `npm audit --omit=dev` reports 0 vulnerabilitie
 
 153 Vitest and 99 Playwright tests pass in Chromium, Firefox and WebKit. Frame time and Lighthouse were not re-measured after this change.
 
+## Full-resolution film and audit (2026-11-30 to 12-01)
+
+153 Vitest tests and 108 Playwright tests (Chromium, Firefox, WebKit) pass. Initial JavaScript 134 KB gzipped; `npm audit --omit=dev` 0. Desktop Lighthouse: home, services, pricing, 3D world and login 100 in all four categories. Scrolling at 1440x810 (2x) and 1920x1080 on this Mac: 8.3 ms median frame, 10 ms 95th percentile, none over 34 ms. Fixed: film captions cut off on 16:9 screens; dark holes in the cut-out of the smoking close-up; film tests that failed while the rebuild was loading the machine.
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.

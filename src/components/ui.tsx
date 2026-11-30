@@ -10,7 +10,7 @@ const drawCheck = { initial: { pathLength: 0 }, animate: { pathLength: 1 } } as 
 
 type Variant = 'primary' | 'secondary' | 'destructive' | 'success'
 const VARIANT: Record<Variant, string> = {
-  primary: 'bg-[var(--blue-solid)] text-white',
+  primary: 'bg-[var(--blue-solid)] text-[var(--on-accent)]',
   secondary: 'bg-[color-mix(in_srgb,var(--blue)_15%,transparent)] text-[var(--blue-text)]',
   destructive: 'bg-[color-mix(in_srgb,var(--red)_12%,transparent)] text-[var(--red-text)]',
   success: 'bg-[color-mix(in_srgb,var(--green)_18%,transparent)] text-[var(--green-text)]',
@@ -85,7 +85,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
 export function Chip({ selected, children, onClick }: { selected?: boolean; children: ReactNode; onClick?: () => void }) {
   return (
     <button type="button" aria-pressed={!!selected} onClick={onClick}
-      className={`press relative h-8 shrink-0 whitespace-nowrap rounded-full px-3 text-subhead capitalize after:absolute after:-inset-y-1.5 after:inset-x-0 ${selected ? 'bg-[var(--blue-solid)] text-white' : 'bg-fill text-label'}`}>
+      className={`press relative h-8 shrink-0 whitespace-nowrap rounded-full px-3 text-subhead capitalize after:absolute after:-inset-y-1.5 after:inset-x-0 ${selected ? 'bg-[var(--blue-solid)] text-[var(--on-accent)]' : 'bg-fill text-label'}`}>
       {children}
     </button>
   )

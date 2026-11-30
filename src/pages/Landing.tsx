@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Button, TextField, buttonClass } from '../components/ui'
+import { Button, Segmented, TextField, buttonClass } from '../components/ui'
 import { Block, Cards, FaqList, FareTable, Quote, Steps, eyebrowClass, panel, useTitle } from '../components/site-blocks'
 import { Badge, OfferingGrid } from '../components/offerings'
 import EnquiryForm from '../components/EnquiryForm'
@@ -29,6 +29,7 @@ export default function Landing() {
   const nav = useNavigate()
   const [awb, setAwb] = useState('')
   const [error, setError] = useState('')
+  const [tool, setTool] = useState<'track' | 'price'>('track')
   useTitle('Same-day delivery in Chennai')
   const track = (e: FormEvent) => {
     e.preventDefault()
@@ -50,12 +51,18 @@ export default function Landing() {
               <Link to="/world" className={buttonClass('secondary')}>Explore in 3D</Link>
             </div>
           </div>
-          <form onSubmit={track} noValidate className={`${panel} flex flex-col justify-center gap-4`} aria-label="Track a parcel">
-            <h2 className="text-title3">Track a parcel</h2>
-            <TextField label="Tracking number" placeholder="KP0000000000" value={awb} error={error} autoCapitalize="characters" onChange={(e) => { setAwb(e.target.value); setError('') }} />
-            <Button type="submit" className="w-full">Track</Button>
-            <p className="text-subhead text-label-2">No account needed. The number is KP followed by 10 digits.</p>
-          </form>
+          {/* the two things people come for, one click apart, as courier sites do it */}
+          <div className={`${panel} flex flex-col justify-center gap-4`}>
+            <Segmented label="Quick tools" value={tool} onChange={setTool} options={[{ value: 'track', label: 'Track' }, { value: 'price', label: 'Check price' }]} />
+            {tool === 'track' ? (
+              <form onSubmit={track} noValidate className="flex flex-col gap-4" aria-label="Track a parcel">
+                <h2 className="text-title3">Track a parcel</h2>
+                <TextField label="Tracking number" placeholder="KP0000000000" value={awb} error={error} autoCapitalize="characters" onChange={(e) => { setAwb(e.target.value); setError('') }} />
+                <Button type="submit" className="w-full">Track</Button>
+                <p className="text-subhead text-label-2">No account needed. The number is KP followed by 10 digits.</p>
+              </form>
+            ) : <Quote compact bare id="hero-quote" />}
+          </div>
         </div>
         <ul className="grid gap-4 sm:grid-cols-3" aria-label="Delivery speeds">
           {(Object.keys(SERVICES) as Service[]).map((s) => (

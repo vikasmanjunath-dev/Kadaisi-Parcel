@@ -28,7 +28,7 @@ export default function Track() {
   const submit = (e: FormEvent) => { e.preventDefault(); if (code.trim()) nav(`/track/${encodeURIComponent(code.trim().toUpperCase())}`) }
   const d = state.data
   return (
-    <Page title="Track" action={<Link to="/" className="ml-auto inline-flex h-11 items-center text-body text-[var(--blue-text)]">Home</Link>}>
+    <Page title="Track" action={<Link to="/" className="order-first mr-auto inline-flex h-11 items-center text-headline">Kadaisi Parcel</Link>}>
       <form onSubmit={submit} className="space-y-3">
         <TextField label="Tracking number" value={code} onChange={(e) => setCode(e.target.value)} placeholder="KP0000000000" />
         <Button type="submit" className="w-full">Track</Button>

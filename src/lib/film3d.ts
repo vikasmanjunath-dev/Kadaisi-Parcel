@@ -11,7 +11,7 @@ export const PIVOT = 0.2
 const PICTURE = 6 / 11
 const MATTE_ROW = 3 / 11
 const DEPTH_ROW = 2 / 11
-const CORNER = 112 / 1232
+const CORNER = 1 / 11
 
 const SHARED = `
 precision highp float;
@@ -43,10 +43,15 @@ varying float level;
 void main() {
   at = s;
   if (layer > 1.5) {
-    // the caption corner (left 40%, bottom sixth) stays exactly where the film put it
+    // the caption corner (left 40%, bottom sixth) sits where the film put it, or, when the sides of
+    // the frame are cropped, is held at the screen's own corner so no lettering is lost
     at = vec2(s.x * 0.4, 5.0 / 6.0 + s.y / 6.0);
     level = 1.0;
     vec2 q = (at - 0.5) / scale;
+    if (scale.x < 1.0 || scale.y < 1.0) {
+      float k = min(1.0, scale.x / 0.6); // narrow screens also shrink it
+      q = vec2(-0.5 + at.x * k / scale.x, 0.5 - (1.0 - at.y) * k / scale.y);
+    }
     gl_Position = vec4(q.x * 2.0, -q.y * 2.0, -0.95, 1.0);
     return;
   }
@@ -89,7 +94,7 @@ void main() {
     cover = max(cover, matte(at + vec2(cos(turn) * 0.0058, sin(turn) * 0.0139)));
   }
   vec3 colour = picture(at);
-  float soft = dof * max(0.0, 0.34 - level) * 0.007;
+  float soft = dof * max(0.0, 0.34 - level) * 0.0025;
   if (soft > 0.0002) {
     vec2 a = vec2(soft, soft * 2.39), b = vec2(soft, -soft * 2.39);
     colour = (colour * 2.0 + picture(at + a) + picture(at - a) + picture(at + b) + picture(at - b)) / 6.0;
@@ -115,7 +120,7 @@ export function supports3D() {
   try { return !!document.createElement('canvas').getContext('webgl')?.getExtension('OES_element_index_uint') } catch { return false }
 }
 
-export function createFilm3D(canvas: HTMLCanvasElement, video: HTMLVideoElement, { columns = 536, maxWidth = 1600, particles = {} as { rain?: number; dust?: number } } = {}): Film3D | null {
+export function createFilm3D(canvas: HTMLCanvasElement, video: HTMLVideoElement, { columns = 720, maxWidth = 1920, particles = {} as { rain?: number; dust?: number } } = {}): Film3D | null {
   const gl = canvas.getContext('webgl', { antialias: true, premultipliedAlpha: false, powerPreference: 'high-performance' })
   if (!gl || !gl.getExtension('OES_element_index_uint')) return null
   const program = gl.createProgram()!
@@ -169,7 +174,7 @@ export function createFilm3D(canvas: HTMLCanvasElement, video: HTMLVideoElement,
     },
     draw(view) {
       if (!ready) return
-      const ratio = Math.min(devicePixelRatio || 1, 1.5)
+      const ratio = Math.min(devicePixelRatio || 1, 2)
       const width = Math.min(cap, Math.round(canvas.clientWidth * ratio) || canvas.width)
       const height = Math.round(width * (canvas.clientHeight / canvas.clientWidth)) || canvas.height
       if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }

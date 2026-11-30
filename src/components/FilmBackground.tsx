@@ -8,7 +8,9 @@ import { createFilm3D, supports3D, type View } from '../lib/film3d'
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
 const small = () => matchMedia('(max-width: 900px)').matches
 // the 3D files carry depth and a background layer under the picture; the plain ones are for browsers without WebGL
-const file = (threeD: boolean) => `/media/${threeD ? 'film3d-layers' : 'film'}-${small() ? 'small' : 'wide'}.mp4`
+// the full picture is about 50 MB: on a slow connection (where the browser says) send the 9 MB one
+const slowLink = () => ((navigator as { connection?: { downlink?: number } }).connection?.downlink ?? 10) < 8
+const file = (threeD: boolean) => `/media/${threeD ? 'film3d-layers' : 'film'}-${small() || slowLink() ? 'small' : 'wide'}.mp4`
 
 /**
  * The film, in 3D, fills the screen edge to edge and scrolling moves through it, scene by scene.
@@ -120,8 +122,8 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
     const v = video.current, c = canvas.current
     if (!threeD || !src || !v || !c || !(awake || watching)) return
     const phone = small()
-    let limit = phone ? 1100 : 1600
-    const film = createFilm3D(c, v, { columns: phone ? 320 : 536, maxWidth: limit, particles: phone ? { rain: 300, dust: 130 } : {} })
+    let limit = phone ? 1100 : 1920 // the film is 1920 wide: more pixels add no detail
+    const film = createFilm3D(c, v, { columns: phone ? 320 : 720, maxWidth: limit, particles: phone ? { rain: 300, dust: 130 } : {} })
     if (!film) return
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const touch = matchMedia('(pointer: coarse)').matches
@@ -239,8 +241,8 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
           className={`absolute inset-0 h-full w-full ${threeD ? 'opacity-0' : watching ? 'object-contain' : 'object-cover'} ${!threeD && time >= TITLE_FROM ? '[@media(max-aspect-ratio:3/2)]:object-contain' : ''}`} />
         {threeD && !drawn && <img src="/media/poster.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
         {threeD && <canvas ref={canvas} data-testid="film-3d" className={`absolute inset-0 h-full w-full ${drawn ? '' : 'opacity-0'}`} />}
-        <div className={`absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,0,.4))] ${watching ? 'opacity-40' : ''}`} />
-        <div className={`absolute inset-0 bg-gradient-to-b from-black/50 via-black/35 to-black/65 transition-opacity duration-300 ${watching ? 'opacity-0' : 'opacity-100'}`} />
+        <div className={`absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_60%,rgba(0,0,0,.3))] ${watching ? 'opacity-40' : ''}`} />
+        <div className={`absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/60 transition-opacity duration-300 ${watching ? 'opacity-0' : 'opacity-100'}`} />
       </div>
       {cue && (
         <p data-testid="subtitle" lang="ta-Latn"
