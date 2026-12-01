@@ -77,16 +77,20 @@
 .site .section-head .rounded-btn:not([data-primary]):not([class*="on-accent"]) { background-color: #2a2113; }
 .site .section-head .uppercase { color: #FFD08A; font-weight: 800; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 4px #000, 0 1px 2px #000; }
 /* light theme: the film is relit in the renderer (see film3d.ts) and shown clear, with no white wash.
-   Everything with words therefore sits on its own white card. */
-.force-light.site { --glass: rgba(255,255,255,.975); --label-2: rgba(28,28,34,.86); --fill: rgba(118,118,128,.14); }
+   Words sit on frosted "paper": warm off-white rather than pure white, letting a little of the scene's
+   light through, with a soft edge and a wide, faint shadow. */
+.force-light.site { --glass: rgba(244,239,231,.84); --surface: #F8F5EF; --label: #17130D; --label-2: rgba(38,32,22,.86); --fill: rgba(92,70,36,.09); --separator: rgba(60,45,20,.14); --blue-text: #5E3300; --orange-text: #6E3900; --green-text: #0E4F1F; --red-text: #9A110A; }
 .force-light.site :is(.film-veil, .film-vignette) { display: none; }
 .force-light.site video[data-testid="film"] { filter: brightness(1.25) saturate(1.15); } /* browsers without WebGL */
-.force-light.site :is(main, aside) .glass:not(button):not(.rounded-btn) { border-color: rgba(20,14,4,.08); box-shadow: 0 10px 34px rgba(30,20,4,.2); }
-.force-light.site .section-head { width: fit-content; padding: 1.5rem 2.25rem; border-radius: 18px; text-shadow: none;
-  background: rgba(255,255,255,.975); box-shadow: 0 10px 34px rgba(30,20,4,.2); }
-.force-light.site .section-head.hero-open { margin: 0; padding: 2rem; background: rgba(255,255,255,.975); }
-.force-light.site .section-head .uppercase { color: #7F4700; text-shadow: none; }
-.force-light.site .section-head .rounded-btn:not([data-primary]):not([class*="on-accent"]) { background-color: #FFF0D2; }
+.force-light.site :is(main, aside) .glass:not(button):not(.rounded-btn), .force-light.site .section-head {
+  border: 1px solid rgba(255,255,255,.5); box-shadow: 0 1px 2px rgba(30,20,4,.06), 0 18px 48px rgba(30,20,4,.16);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25); }
+.force-light.site .section-head, .force-light.site .section-head.hero-open { background: var(--glass); }
+.force-light.site .section-head { width: fit-content; padding: 1.5rem 2.25rem; border-radius: 20px; text-shadow: none; }
+.force-light.site .section-head.hero-open { margin: 0; padding: 2rem; }
+.force-light.site :is(main, aside) .rounded-card { border-radius: 18px; }
+.force-light.site .section-head .uppercase { color: #5E3300; text-shadow: none; }
+.force-light.site .section-head .rounded-btn:not([data-primary]):not([class*="on-accent"]) { background-color: rgba(226,152,30,.18); }
 /* anything reached by keyboard is shown, whatever the scroll position */
 .site .walk:focus-within { opacity: 1 !important; }
 /* near-opaque panels need no blur, and scrolling stays smooth */
