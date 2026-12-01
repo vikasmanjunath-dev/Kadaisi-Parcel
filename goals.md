@@ -1,5 +1,5 @@
 # Goals
-**Vision:** same-day Chennai parcel delivery, told through the owner's film. Desktop website (A-001).
+**Vision:** same-day Chennai parcel delivery, told through the owner's film. Responsive: desktop first, usable on phones (A-001).
 **North Star:** delivered parcels closed with the receiver's code.
 
 | ID | Objective / key result (target) | Now |

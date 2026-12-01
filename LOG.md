@@ -26,3 +26,8 @@
 - 2026-12-01 light theme: veil removed, film relit in shader, headings on white cards; 111 playwright pass
 - 2026-12-01 light cards softened to frosted warm paper; worst-case text contrast 5.2:1 or better (computed); 111 playwright pass; 8.3 ms median
 - 2026-12-01 light cards softer still; worst-case contrast 4.5:1 or better (computed)
+## 2026-12-01 cycle 5 (v0.2 prompt)
+- done: film 22 MB; six-scene home; portrait uncropped; System/Light/Dark; Apple scale; weak-graphics mode; coming soon; B-004 test; MARKET.md
+- tests: 153 vitest, 117 playwright pass; Lighthouse desktop 100, mobile perf 94-98
+- open: R-011 legal; R-012 panel overlap; phone floating buttons can overlap content while scrolling
+- next: owner decisions

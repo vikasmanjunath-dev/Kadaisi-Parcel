@@ -20,7 +20,7 @@
 2. T-013 support phone and email? (leave unset until you have them)
 
 ## Next 5
-answers to the questions above, check on real Safari, T-009, B-004 test, support-contact UI once values exist.
+legal answers (R-001, R-011), domain and hosting, real Safari and iPhone, T-009, support contacts.
 
 ## Changelog
 - 2026-11-30 git started (main = baseline); branch work/hardening: T-001..T-006.

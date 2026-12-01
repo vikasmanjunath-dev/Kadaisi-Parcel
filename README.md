@@ -60,7 +60,7 @@ Open http://localhost:5173.
 | Shot-by-shot 3D corrections | `scripts/film3d/tune.py` (what to cut out and how near it sits), then run `make.sh` |
 | Camera moves | `src/content/camera.ts`, one per shot |
 | Flat fallback | `public/media/film-wide.mp4`, `film-small.mp4` (browsers without WebGL), `poster.webp`; subtitles in `src/content/film.ts` |
-| Story scenes | `src/pages/Landing.tsx`: each `film={…}` is the second of the film that scene shows; panels in `src/components/scene-panels.tsx` |
+| Home scenes | `src/pages/Landing.tsx`: each `film={…}` is the second of the film where that scene starts; `src/components/scene-panels.tsx` |
 
 ## End card
 
@@ -100,22 +100,24 @@ Tests create accounts ending `@example.test` and remove them afterwards. They re
 - Accent text colours and secondary label opacity are adjusted from the brief to meet AA contrast.
 - The film is made 3D from two surfaces per frame: subjects cut out by macOS's built-in subject detection, plus hand corrections, over a background filled in where they hide it. Each of the 29 shots has its own camera move. Captions are laid back flat and the end card tilts as one plate.
 - As you scroll, each shot moves forward continuously and starts again at the cut. Rain, dust and glow are additions, off until the visitor turns them on.
-- Text and panels stay still; only the film moves.
 - The 3D world is a separate rebuild in simple shapes (three.js). It imitates the film; it is not the film. The hero has the film's cigar; set `SHOW_CIGAR` in `src/world/models.ts` to `false` to remove it. Tobacco imagery in commercial promotion is restricted in India, so get advice before publishing.
 - The film view is not a 3D remodel. Nothing behind a character was ever filmed, so look closely and the filled background can be soft. Smoke is not cut out; it moves with its smoker. `src/content/camera.ts` sets the camera.
-- "Watch in 3D" (or adding `?watch` to the address) plays the whole film with the camera moves. The viewpoint follows the mouse, or phone tilt where the browser allows it.
+- "Watch the film" (or adding `?watch` to the address) plays the whole film with the camera moves. The viewpoint follows the mouse, or phone tilt where the browser allows it.
 - 3D starts at the visitor's first scroll, touch or mouse move. Under reduced motion the camera does not move. Slow devices draw fewer pixels.
 - The 3D files are about 22 MB (wide) and 9 MB (small), downloaded once after the page loads.
 - The film fills the screen edge to edge, so the sides are cropped on screens narrower than the picture, heavily on phones. The end title is fitted on tall screens.
 - The film's black bars were removed in the web copies. Its subtitles sat in those bars, so the site draws them as text.
-- The home page tells one delivery in five scenes that stay put while the film and camera move, then pass by. A scene that cannot fit a very short screen, and every scene under reduced motion, is shown as ordinary content.
+- The home page is six scenes, one idea and one main button each, then the end card with nothing over it. Panels never animate; only the film moves.
 - Scrolling moves the film; it does not autoplay. "Watch the film" plays it whole with sound. With reduced motion or data saver, only the poster shows until then.
 
 ## Look
 
 - One accent, the film's lamp gold, for actions, links and focus (`--blue*` tokens in `src/index.css`). Green, red and orange stay for status.
-- The website opens dark. The sun/moon button in the header switches to light; the choice is remembered and shared with the app. Light shows the film relit for daylight (a grade in `src/lib/film3d.ts`), with text on white cards. The 3D world stays dark because it is a night scene.
-- The home page has Track and Check price in one box.
+- Theme button: System, Light or Dark, shared with the app; System follows the device. Light shows the film relit for daylight (`src/lib/film3d.ts`). The 3D world stays dark.
+- Portrait screens pin the whole, uncropped frame under the header; content passes beneath it.
+- Without a graphics chip the film uses a coarse mesh and panels lose their blur.
+- Type, radius and control sizes follow the Apple scale in `tailwind.config.js`.
+- [MARKET.md](MARKET.md): competitor patterns and the Tamil Nadu goods-carriage question.
 - The website film is 1920x804, the source's full picture size (about 22 MB). Rendering stops at 1920 pixels wide. Where the browser reports a connection under 8 Mbps, the 9 MB version is sent.
 - [FILM_PRODUCTION_BRIEF.md](FILM_PRODUCTION_BRIEF.md): shot list for a live-action or 3D remake.
 
