@@ -38,3 +38,4 @@
 - blocked: T-009, T-013, T-015, T-016, T-021 (questions in tracker.md)
 - bugs open: B-009 (flaky tests)
 - next: owner answers; 156 vitest / 138 playwright pass
+- 2026-12-01 B-010 desktop home fix (T-023); 157 vitest, 141 playwright pass before a one-attribute change, then site+hardening+a11y rerun

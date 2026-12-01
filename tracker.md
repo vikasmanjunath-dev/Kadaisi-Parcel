@@ -17,6 +17,8 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-013 | M4 | legal, domain, hosting, support contacts | P0 | - | 🟥 | owner | values provided | KR1.1-1.3 |
 | T-021 | M4 | update dev-only dependencies | P3 | 2 | 🟥 | download approval | `npm audit` 0 | R-013 |
 
+| T-023 | M2 | desktop home: full-page capture intact, no empty scroll, header aligned, controls clear of panels | P1 | 3 | ✅ | | e2e desktop home | KR2.1 |
+
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
 2. Hosting? (Vercel + Supabase after a pricing check; you create accounts)

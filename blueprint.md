@@ -120,7 +120,7 @@ Close call: verify current pricing, commercial-use terms and bandwidth for a 22 
 | R-018 | no error or uptime monitoring | 4x3 | choose service at deploy |
 
 ## Assumptions (how to falsify)
-- A-001 responsive, desktop first (owner). A-002 hosting as D-006 (owner). A-003 no domain: no sitemap/canonical.
+- A-001 desktop is the working target (owner, 2026-12-01: "strictly work on the website desktop version"); phone layouts kept as they are. A-002 hosting as D-006 (owner). A-003 no domain: no sitemap/canonical.
 - A-004 nothing spent or deployed without the owner. A-005 English UI with the film's Tamil lines (user test).
 - A-006 senders value fixed price and private numbers (5 sender interviews before launch).
 - A-007 riders can legally carry goods (R-011). A-008 riders will keep a web app open for location (trial with 3 riders).

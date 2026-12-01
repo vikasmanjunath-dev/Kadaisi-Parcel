@@ -8,6 +8,10 @@ import { slugify } from '../content/services'
 import { AREAS } from '../lib/config'
 import { SERVICES, rupees, type Service } from '../lib/domain'
 
+/** The scene's own frame, lying behind the film. It shows only where the film layer is not: in full-page
+ * captures, printouts, and before the film has arrived. */
+const Still = ({ name }: { name: string }) => <img className="still" src={`/media/stills/${name}.webp`} alt="" loading={name === 'home' ? 'eager' : 'lazy'} decoding="async" width={1600} height={670} />
+
 const link = 'inline-flex min-h-11 items-center font-semibold text-[var(--blue-text)]'
 
 /**
@@ -21,6 +25,7 @@ function Scene({ id, film, pan, framed, eyebrow, title, text, action, top, child
   return (
     <section id={id} data-film={film} data-pan={pan} data-frame={framed ? 1 : undefined} aria-labelledby={`${id}-h`} className="scene scroll-mt-16">
       <div className="scene-column">
+        <Still name={id} />
         <div className={`${panel} space-y-3`}>
           <p className={eyebrowClass}>{eyebrow}</p>
           <Title id={`${id}-h`} className={top ? 'text-large' : 'text-title1'}>{title}</Title>
@@ -90,7 +95,7 @@ export default function Landing() {
       </Scene>
 
       {/* the end card: nothing over the title */}
-      <div data-film={56.25} className="end-card" aria-hidden />
+      <div data-film={56.25} className="end-card" aria-hidden><Still name="end" /></div>
     </div>
   )
 }

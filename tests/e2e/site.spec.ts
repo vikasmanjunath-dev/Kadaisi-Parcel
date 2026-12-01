@@ -202,8 +202,8 @@ test.describe('installable offline shell', () => {
   })
 })
 
-test('film buttons do not sit on a home panel on a short screen', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 720 })
+test('film buttons never sit on the panel column on a desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1512, height: 857 })
   await page.goto('/')
   for (const id of ['price', 'questions']) {
     await page.evaluate((i) => window.scrollTo({ top: document.getElementById(i)!.getBoundingClientRect().top + scrollY - 60, behavior: 'instant' }), id)
@@ -211,4 +211,25 @@ test('film buttons do not sit on a home panel on a short screen', async ({ page 
     const controls = (await page.getByTestId('film-controls').boundingBox())!
     expect(controls.x + controls.width, id).toBeLessThanOrEqual(panel.x)
   }
+})
+
+test('desktop home: no empty stretches, header lines up with the panels, and a full-page capture stays intact', async ({ page }) => {
+  await page.setViewportSize({ width: 1512, height: 860 })
+  await page.goto('/')
+  await expect(page.locator('main section.scene')).toHaveCount(6)
+  // at every scroll position down to the end card, some panel is in view
+  const bare = await page.evaluate(() => {
+    const end = document.querySelector('.end-card')!.getBoundingClientRect().top + scrollY
+    const panels = [...document.querySelectorAll('main section.scene .glass')].map((e) => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY] })
+    const gaps: number[] = []
+    for (let y = 0; y < end - innerHeight; y += 100) if (!panels.some(([t, b]) => b > y + 60 && t < y + innerHeight)) gaps.push(y)
+    return gaps
+  })
+  expect(bare).toEqual([])
+  const right = (s: string) => page.locator(s).first().evaluate((e) => e.getBoundingClientRect().right)
+  expect(Math.abs((await right('header > div > a[href="/signup"]')) - (await right('#home .glass')))).toBeLessThan(24)
+  // the film layer never grows past one screen, even unpinned as capture tools do
+  const unpinned = await page.getByTestId('film-stage').evaluate((e) => { (e as HTMLElement).style.position = 'absolute'; return e.getBoundingClientRect().height })
+  expect(unpinned).toBeLessThanOrEqual(860)
+  await expect(page.locator('.still')).toHaveCount(7)
 })

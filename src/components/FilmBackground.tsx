@@ -181,7 +181,8 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
         tilt: ending && !still ? [(shot.tilt?.[0] ?? 0) + eye.x * 0.14, (shot.tilt?.[1] ?? 0) + eye.y * 0.08] : undefined,
         fit: watchingRef.current || (ending && tall) ? 'contain' : 'cover',
       }
-      const framed = pinRef.current && !watchingRef.current && !upright() ? framing.current : 0
+      // all or nothing, like a cut: a half-shrunk picture showed a hard edge beside it
+      const framed = pinRef.current && !watchingRef.current && !upright() && framing.current > 0.55 ? 1 : 0
       if (framed > 0) {
         const still_ = 1 - framed // the framed picture rests: no sway or travel, so nothing is cut
         Object.assign(view, { x: view.x * still_, y: view.y * still_, dolly: view.dolly * still_, travel: (view.travel ?? 0) * still_, frame: { amount: framed, share: Math.max(0.45, 1 - 440 / innerWidth) } })

@@ -11,3 +11,4 @@ Earlier fixed bugs: TEST_REPORT.md.
 | B-007 | phone: Tab to an area link, it sits under the pinned film | no scroll padding for the fixed frame | scroll-padding in portrait home | e2e B-007 |
 | B-008 | phone: film buttons cover panels and content | free-floating buttons | solid bar upright; top corner on its side | e2e B-008 |
 | B-009 | full suite: Firefox focus test or WebKit parallax test fails once | timing under load [A] | longer settle time for focus; parallax unchanged | open: watch |
+| B-010 | full-page capture of home: giant blurry bands, long empty stretches | capture tool unpins the fixed film, which grew to page height; 180-screen-percent scenes | film layer one screen tall; scene stills behind; one screen per scene | e2e desktop home |

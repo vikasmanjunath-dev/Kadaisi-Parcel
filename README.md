@@ -114,6 +114,7 @@ Tests create accounts ending `@example.test` and remove them afterwards. They re
 
 - One accent, the film's lamp gold, for actions, links and focus (`--blue*` tokens in `src/index.css`). Green, red and orange stay for status.
 - Theme button: System, Light or Dark, shared with the app; System follows the device. Light shows the film relit for daylight (`src/lib/film3d.ts`). The 3D world stays dark.
+- Desktop home is one screen per scene. Each scene has a still (`public/media/stills/`) behind the film, so full-page captures and printouts show it.
 - Portrait screens pin the whole, uncropped frame under the header; content passes beneath it.
 - So panels do not sit on faces: the price scene shows a slightly different slice of the wide frame (`pan`), and the questions scene eases the whole picture into the space beside the panel (`framed`), both in `src/pages/Landing.tsx`.
 - Without a graphics chip the film uses a coarse mesh and panels lose their blur.
