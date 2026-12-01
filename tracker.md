@@ -1,26 +1,31 @@
 # Tracker
-| ID | M | Task | Pri | Est | Status | Deps | Acceptance | Trace |
-|---|---|---|---|---|---|---|---|---|
-| T-001 | M1 | error boundary | P1 | 1 | done | | failed chunk shows alert (e2e) | KR1.1 |
-| T-002 | M1 | not-found page | P2 | 1 | done | | unknown URL keeps path, noindex | KR1.1 |
-| T-003 | M1 | security headers + CSP | P1 | 2 | done | | e2e: no CSP violations | N5 |
-| T-004 | M1 | per-page description, robots.txt | P3 | 1 | done | | e2e description changes | KR2.1 |
-| T-005 | M1 | load budget + CI file | P2 | 1 | done | | `npm run budget` passes | N1 |
-| T-006 | M1 | pricing heading order | P2 | 0.5 | done | | Lighthouse a11y 100 | N3 |
-| T-007 | M2 | /world performance 89 -> >=95 desktop | P3 | 4 | done (rerun scored 100; 89 was run-to-run variation) | | Lighthouse | KR2.1 |
-| T-008 | M2 | cryptographic delivery code | P2 | 1 | done (applied locally only) | | migration + test | R-004 |
-| T-009 | M2 | enquiry abuse limit per source | P2 | 3 | todo | hosting | test | R-003 |
-| T-010 | M2 | poster as WebP | P3 | 0.5 | done (32 -> 22 KB) | | smaller file, same look | KR2.1 |
-| T-011 | M2 | react-router 7 | P2 | 3 | done (7.18.7) | owner approved | audit 0, suite green | R-007 |
-| T-012 | M3 | Safari + Firefox runs | P1 | 4 | done (Playwright WebKit + Firefox) | owner approved | e2e green | KR2.4 |
-| T-013 | M3 | domain, hosting, support contacts, legal review | P0 | - | blocked | owner | values provided | KR1.1, KR1.2 |
+Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress: M0-M2 100%; M3 2 of 5 done, rest blocked; M4 0%.
 
-## Blocked: question (recommended default)
-1. T-013 which domain and hosting? (Vercel + Supabase free tiers; you create the accounts)
-2. T-013 support phone and email? (leave unset until you have them)
+| ID | M | Task | Pri | Est h | Status | Deps | Acceptance | Trace |
+|---|---|---|---|---|---|---|---|---|
+| T-001..T-008 | M1 | hardening, secure code | P1 | - | ✅ | | LOG.md | N1 N5 |
+| T-010..T-012 | M1 | WebP, router 7, engines | P2 | - | ✅ | | LOG.md | KR2.1 KR2.4 |
+| T-017 | M2 | B-007 focus under pinned film | P1 | 1 | ✅ | | e2e B-007 | N6 |
+| T-018 | M2 | B-008, phone button overlap | P2 | 1 | ✅ | | e2e B-008 | KR2.1 |
+| T-019 | M2 | B-006 header regression test | P3 | 0.5 | ✅ | | e2e B-006 | N6 |
+| T-014 | M3 | operator runbook: unlock code, reassign, read reports and enquiries | P0 | 4 | ✅ | | RUNBOOK.md steps run on local data | R-016 R-005 |
+| T-015 | M3 | error and uptime monitoring | P1 | 6 | 🟥 | service choice | test error visible | R-018 |
+| T-016 | M3 | enquiry retention period | P2 | 2 | 🟥 | period from owner | migration + test | R-014 |
+| T-009 | M3 | per-source enquiry limit | P2 | 3 | 🟥 | hosting | test | R-003 |
+| T-020 | M3 | double submit books once | P2 | 1 | ✅ | | e2e R-015 (button locks while booking) | R-015 |
+| T-022 | M3 | server-side retry key for bookings | P3 | 3 | ⏸ | trial evidence | repeated request books once | R-015 |
+| T-013 | M4 | legal, domain, hosting, support contacts | P0 | - | 🟥 | owner | values provided | KR1.1-1.3 |
+| T-021 | M4 | update dev-only dependencies | P3 | 2 | 🟥 | download approval | `npm audit` 0 | R-013 |
+
+## Questions for the owner (default)
+1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
+2. Hosting? (Vercel + Supabase after a pricing check; you create accounts)
+3. Support phone and email? (stay hidden)
+4. How long to keep enquiries? (90 days)
+5. Monitoring service? (pick with hosting)
 
 ## Next 5
-legal answers (R-001, R-011), domain and hosting, real Safari and iPhone, T-009, support contacts.
+owner answers 1-5; then T-016, T-015, T-009, T-021, T-013.
 
 ## Changelog
-- 2026-11-30 git started (main = baseline); branch work/hardening: T-001..T-006.
+- 2026-11-30 git started; hardening. 2026-12-01 v0.2.0; planning files restructured.

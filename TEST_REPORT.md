@@ -89,6 +89,12 @@ React Router upgraded to 7.18.7; `npm audit --omit=dev` reports 0 vulnerabilitie
 
 One visual snapshot failed once after being recorded and passed after re-recording; cause not established. A Firefox tab crashed in a long theme test (not reproduced alone); the device-follow check is now a separate test.
 
+## Operable and phone fixes (2026-12-01)
+
+156 Vitest tests (including the operator scripts against the local database) and 138 Playwright tests in three engines pass. Lighthouse local: desktop 100 on six pages; mobile performance 94 to 98. CI's lint/type/unit/component steps pass locally without a database (123 tests); CI has never run remotely. `npm audit --omit=dev` 0; development tools carry moderate advisories (R-013). In the Safari engine, Tab skips links and buttons by default, so the focus check covers fewer controls there.
+
+Two timing-sensitive tests each failed once in a full run (keyboard focus in Firefox; pointer-parallax picture in WebKit), passed 4 of 4 repeated alone, and the following full run passed. The focus test now allows 8 s for scrolling; its pass condition is unchanged.
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.

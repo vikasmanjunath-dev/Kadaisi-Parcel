@@ -1,39 +1,132 @@
 # Blueprint
-**Architecture:** React 18 + Vite + TS + Tailwind SPA (PWA) -> Supabase (Postgres RLS, SECURITY DEFINER RPCs, Auth, Realtime). Film: layered video + WebGL. `/world`: three.js, lazy. Details: README.md.
-**Data/API:** `supabase/migrations/`. Clients read tables under RLS and write through RPCs. Anonymous may run only quote_paise, track, submit_enquiry.
+Scope: public site, customer and rider web app (PWA), film background, 3D world. No admin screen, payments or native apps.
+
+## Architecture
+```mermaid
+flowchart LR
+  U[Visitor, customer, rider] -->|HTTPS| S[Static host: React SPA, service worker, film files]
+  U -->|REST, RPC, Realtime| DB[(Supabase: Auth, Postgres RLS)]
+  U -->|map tiles| T[OpenStreetMap]
+  subgraph SPA
+    Site[site pages] --- Film[FilmBackground + film3d WebGL]
+    App[/app/] --- API[lib/api.ts]
+    World[/world: three.js, lazy/]
+  end
+```
+Trust boundary: the browser is untrusted. Postgres enforces every rule; clients read under RLS and write only through RPCs (and their own profile).
+
+| Choice | Why | Rejected |
+|---|---|---|
+| React, Vite, TS SPA | static hosting, small bundle | server rendering: no server needed yet |
+| Supabase Postgres + RLS | auth, realtime, rules in one place | custom API server: more to run |
+| Layered video + WebGL | keeps the owner's film | 3D remake as background: not the film |
+| Leaflet + OSM | no key | paid maps: spend, owner call |
+
+## Data
+```mermaid
+erDiagram
+  profiles ||--|| private_contacts : has
+  profiles ||--o| presence : "rider position"
+  profiles ||--o{ shipments : "books or carries"
+  shipments ||--|| shipment_contacts : has
+  shipments ||--|| shipment_secrets : code
+  shipments ||--o{ shipment_events : log
+  shipments ||--o{ pickup_requests : receives
+  profiles ||--o{ blocks : makes
+  profiles ||--o{ reports : files
+```
+Also `app_config` (service area), `enquiries`. Migrations: `supabase/migrations/`, append-only. Retention: latest position only; account deletion removes the user's rows; enquiries have **no expiry** (R-014).
+
+## Interfaces
+- Anonymous RPCs: quote_paise, track, submit_enquiry. Signed-in: create/cancel_shipment, request_pickup, respond/cancel_request, advance_shipment, set_presence, go_off_duty, give_consent, get_contact, block/unblock/my_blocks, report_user, delete_account.
+- Errors: RPCs raise readable messages; `advance_shipment` returns `ok|wrong_code|locked`. Realtime: presence, shipments, pickup_requests.
+- Idempotency: duplicate requests refused in the database; the booking button locks while sending (tested); a retried network request could still book twice (R-015).
+
+## Key flows
+```mermaid
+sequenceDiagram
+  Customer->>DB: create_shipment
+  Customer->>DB: request_pickup
+  DB-->>Rider: realtime
+  Rider->>DB: respond_request(accept)
+  Rider->>DB: advance_shipment(picked_up ...)
+  Rider->>DB: advance_shipment(delivered, code)
+  DB-->>Customer: status
+```
+Failure A: wrong code 5 times -> locked; parcel stays undelivered; fix with RUNBOOK.md (R-016).
+Failure B: rider goes silent -> position expires after 3 min; customer can release until pickup; after pickup the operator cancels with RUNBOOK.md.
 
 ## NFRs
-| ID | Requirement | Check |
+| ID | Requirement | Check | Now |
+|---|---|---|---|
+| N1 | initial JS <=250 KB gzip | budget | 126 KB [F] |
+| N2 | median frame <=16.7 ms on dev Mac | e2e perf, manual | 8.3 ms [F] |
+| N3 | 0 serious/critical axe | e2e | met [F] |
+| N4 | RLS on every table; anonymous runs only 3 RPCs | tests, query | met [F] |
+| N5 | CSP and security headers | e2e | met locally [F] |
+| N6 | keyboard focus never obscured | e2e B-007 | met [F] |
+| N7 | availability 99.5% monthly; RPO 24 h, RTO 4 h | hosting plan | **unverified** [A] |
+| N8 | API p95 <800 ms from Chennai | after deploy | **unmeasured** |
+| N9 | hosting cost <= owner's monthly ceiling | owner sets | open |
+
+## Security and privacy (STRIDE)
+| Threat | Control | Gap |
 |---|---|---|
-| N1 | initial JS <=250 KB gzip | `npm run budget` |
-| N2 | frame time <=16.7 ms median on the dev Mac | e2e perf |
-| N3 | 0 serious/critical axe violations | e2e a11y |
-| N4 | RLS on every public table; definer functions pin search_path | tests/security; checked 2026-11-30 |
-| N5 | CSP and security headers on every response | e2e hardening |
+| Spoofing | Supabase Auth; email confirm at deploy | no phone verification of riders (R-017) |
+| Tampering | writes via definer RPCs with pinned search_path | - |
+| Repudiation | shipment_events | no admin audit trail |
+| Information disclosure | RLS; contacts only after acceptance | tracking shows areas and status to anyone with the number |
+| Denial of service | per-user booking and request limits | enquiry global cap (R-003) |
+| Elevation | no service key in client; checked 2026-12-01 | - |
+Secrets: `.env.local` only (ignored). PII: name, phone, email, vehicle number, addresses, rider position.
+
+## Delivery, observability, tests
+- Environments: local only. CI file runs lint, types, unit, component, build, budget; **never run remotely**.
+- Rollout: static redeploy; database forward-only migrations; rollback = previous build [A].
+- Observability: none (R-018). Tests: unit, RLS on a real database, component, e2e in 3 engines, axe, visual, perf.
+- Layout: `src/` app, `supabase/`, `scripts/film3d/`, `tests/`.
 
 ## Decisions
-- D-001 headers live in `vercel.json` and `public/_headers`; preview reads vercel.json so tests run under them. Keep both in step.
-- D-002 CSP allows `*.supabase.co`; a custom database domain must be added to connect-src.
-- D-003 product decisions: README "Decisions made".
+- D-001 headers in `vercel.json` and `public/_headers`; preview reads vercel.json.
+- D-002 CSP allows `*.supabase.co`; a custom database domain must be added.
+- D-003 product decisions: README. D-004 wide film 22 MB. D-005 weak-graphics mode.
+- D-006 (proposed) hosting. Scores 1-5 are judgement [A]; weights: reuses config .3, cost .3, latency to India .2, effort .2.
 
-## Risks
-| ID | Risk | Mitigation |
-|---|---|---|
-| R-001 | tobacco imagery in commercial promotion (India) | owner's call; legal advice; SHOW_CIGAR flag |
-| R-002 | AI-content labelling rules; end-card disclosure removed on request | check rules before publishing |
-| R-003 | 200 enquiries/hour global cap lets one abuser block the form | per-IP limit or CAPTCHA at the edge |
-| R-004 | closed: code now from gen_random_bytes (migration 20261130000000) | run `supabase db push` at deploy |
-| R-005 | enquiries have no alert; may go unread | email/webhook |
-| R-006 | engines pass in Playwright; real Safari and iPhone not tried | manual check before launch |
-| R-007 | closed: react-router 7, `npm audit --omit=dev` 0 | - |
-| R-008 | public OSM tile server is for light use only | paid/own tiles before launch |
+| Option | Config | Cost | Latency | Effort | Total |
+|---|---|---|---|---|---|
+| Vercel + Supabase (Mumbai region) | 5 | 3 | 4 | 5 | **4.2** |
+| Cloudflare Pages + Supabase | 4 | 5 | 4 | 3 | 4.1 |
+| Netlify + Supabase | 4 | 3 | 3 | 4 | 3.5 |
+Close call: verify current pricing, commercial-use terms and bandwidth for a 22 MB film before choosing. Reversible: static files move easily.
 
-| R-009 | wide film 22 MB; slow links outside Chromium still get it | CDN with range requests |
-| R-010 | film files add about 100 MB per rebuild to git history | keep media out of git or use LFS before a remote |
+## Risks (P x I, 1-5; owner = project owner unless noted)
+| ID | Risk | PxI | Mitigation / trigger |
+|---|---|---|---|
+| R-001 | tobacco imagery in commercial promotion | 3x5 | legal advice before launch |
+| R-002 | AI-content labelling rules | 3x3 | check before publishing |
+| R-003 | one abuser fills 200/h enquiry cap | 3x2 | edge limit at deploy |
+| R-005 | enquiries unread, no alert | 4x3 | email/webhook |
+| R-006 | real Safari/iPhone untested | 3x4 | KR2.4 |
+| R-008 | public OSM tiles are for light use | 3x3 | paid tiles at launch |
+| R-009 | 22 MB film on slow links | 3x2 | CDN, ranges |
+| R-010 | media bloats git history | 4x2 | LFS before a remote |
+| R-011 | Tamil Nadu goods-carriage order (MARKET.md), status unknown | 4x5 | lawyer; gate on KR1.1 |
+| R-013 | dev-only dependency advisories (moderate; Lighthouse tooling) | 2x1 | update with approval; app deps 0 |
+| R-014 | enquiries kept forever | 4x3 | set retention period |
+| R-015 | double submit can book twice | 2x3 | idempotency key |
+| R-016 | no admin screen; operator scripts only | 3x3 | RUNBOOK.md; screen if the trial needs it |
+| R-017 | rider identity and permits unchecked | 4x5 | onboarding checks |
+| R-018 | no error or uptime monitoring | 4x3 | choose service at deploy |
 
-| R-011 | Tamil Nadu told apps (Feb 2026) not to carry goods on two-wheelers and passenger autos; status unknown | legal confirmation before launch; MARKET.md |
-| R-012 | closed: price scene reframed; questions scene framed beside its panel | - |
+## Assumptions (how to falsify)
+- A-001 responsive, desktop first (owner). A-002 hosting as D-006 (owner). A-003 no domain: no sitemap/canonical.
+- A-004 nothing spent or deployed without the owner. A-005 English UI with the film's Tamil lines (user test).
+- A-006 senders value fixed price and private numbers (5 sender interviews before launch).
+- A-007 riders can legally carry goods (R-011). A-008 riders will keep a web app open for location (trial with 3 riders).
 
-## Assumptions (defaults used; change any)
-- A-001 responsive, desktop first (owner, 2026-12-01). 100-200 users. A-002 hosting Vercel + Supabase. A-003 no domain yet, so no sitemap/canonical.
-- A-004 no spend, no deployment without the owner. A-005 English UI with film's Tamil lines.
+## Pre-mortem: dead in 6 months because
+no lawful riders (R-011, R-017); riders drop off when the browser sleeps (A-008); a stuck parcel with nobody able to act (R-016).
+**Cheapest test of the riskiest assumption:** legal answer, then a one-week trial: 3 permitted riders, 10 real parcels.
+
+## Glossary
+AWB tracking number (KP + 10 digits). RLS row-level security. RPC database function. Code: 4-digit delivery code.

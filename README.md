@@ -125,7 +125,7 @@ Tests create accounts ending `@example.test` and remove them afterwards. They re
 ## Not built
 
 - Everything marked Planned in the service catalogue, including heavy goods, house shifting, freight, warehousing, API, cash on delivery, insurance and online payment.
-- Admin or dispatch screen. Reports are stored in the `reports` table and read from the database.
+- Admin or dispatch screen. Stuck parcels, reports and enquiries are handled with [RUNBOOK.md](RUNBOOK.md).
 - Push or SMS notifications. In-app updates appear while the app is open.
 - Address search. Distance, price and map pickup point use the selected area's centre, not the street address.
 - Location sharing while the app is closed or in the background.

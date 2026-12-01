@@ -95,3 +95,45 @@ test('theme System follows the device as it changes', async ({ page }) => {
   await expect(page.locator('.site')).toHaveClass(/force-light/)
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#F2F2F7')
 })
+
+test('B-007: keyboard focus is never hidden under the pinned film on a phone', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.getByRole('heading', { level: 1 }).waitFor()
+  let checked = 0
+  for (let i = 0; i < 45; i++) {
+    await page.keyboard.press(i < 30 ? 'Tab' : 'Shift+Tab')
+    // how far the focused control is from the nearest cover; engines scroll a moment after focusing
+    const measure = () => page.evaluate(() => {
+      const e = document.activeElement
+      if (!e?.closest('main')) return null
+      const r = e.getBoundingClientRect()
+      const film = document.querySelector('[data-testid=film-stage]')!.getBoundingClientRect()
+      const bar = document.querySelector('[data-testid=film-controls]')!.getBoundingClientRect()
+      return Math.min(r.top - film.bottom, bar.top - r.bottom)
+    })
+    if (await measure() === null) continue
+    checked++
+    await expect.poll(measure, { message: `step ${i}`, timeout: 8000 }).toBeGreaterThanOrEqual(-1)
+  }
+  expect(checked).toBeGreaterThan(browserName === 'webkit' ? 10 : 20)
+})
+
+test('B-008: film buttons stay off the home panel on a phone on its side', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.goto('/')
+  const panel = (await page.locator('#home .glass').first().boundingBox())!
+  const bar = (await page.getByTestId('film-controls').boundingBox())!
+  expect(bar.x + bar.width).toBeLessThanOrEqual(panel.x)
+})
+
+for (const width of [360, 390, 430]) {
+  test(`B-006: header items do not collide at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/')
+    await page.getByRole('heading', { level: 1 }).waitFor()
+    const boxes = await page.locator('header > div > *:visible').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => [r.left, r.right]))
+    for (let i = 1; i < boxes.length; i++) expect(boxes[i][0]).toBeGreaterThanOrEqual(boxes[i - 1][1] - 1)
+    expect(boxes.at(-1)![1]).toBeLessThanOrEqual(width)
+  })
+}

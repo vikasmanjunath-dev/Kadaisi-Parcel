@@ -32,3 +32,9 @@
 - open: R-011 legal; R-012 panel overlap; phone floating buttons can overlap content while scrolling
 - next: owner decisions
 - 2026-12-01 R-012 fixed: price scene reframed, questions scene framed beside panel; film buttons clear of panels on short screens; suite pass
+## 2026-12-01 cycle 6 status
+- done: B-007, B-008, B-006 test, R-015 test, RUNBOOK.md + scripts + tests, planning files restructured
+- doing: nothing
+- blocked: T-009, T-013, T-015, T-016, T-021 (questions in tracker.md)
+- bugs open: B-009 (flaky tests)
+- next: owner answers; 156 vitest / 138 playwright pass

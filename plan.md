@@ -1,10 +1,19 @@
 # Plan
-| M | Scope | Exit criteria | Est P50/P90 | State |
+| M | Scope | Exit criteria (testable) | P50/P90 h | State |
 |---|---|---|---|---|
-| M0 | site + app + film | suite green | - | done |
-| M1 | hardening | headers, error/404 pages, budget, CI, scores recorded | 4h/8h | done (CI not yet run remotely) |
-| M2 | quality gaps | KR2.1, R-003, R-004 closed | 8h/16h | R-004 closed; R-003 needs hosting |
-| M3 | launch | KR1.1, KR1.2, KR2.4; needs owner inputs | 16h/40h | blocked |
-
-Critical path: owner inputs (T-013) -> deploy -> real-device/browser check -> launch.
-Next approach (T-009): rate limit at the hosting edge once hosting is chosen.
+| M0 | site, app, film | suite green | - | done |
+| M1 | hardening | headers, error pages, budget, scores | - | done |
+| M2 | v0.2 design and phone | six-scene home, portrait film, B-005..B-008 | - | done |
+| M3 | operable | T-014 admin/runbook, T-015 monitoring, T-016 retention, T-009 limit | 16/28 | next |
+| M4 | lawful and deployable | KR1.2, KR1.3, T-013, CI green remotely | owner + 8/16 | blocked on owner |
+| M5 | trial then launch | KR2.4, 10-parcel trial with 3 riders | 24/48 | - |
+| M6 | after launch | KR3.1, KR3.2 | - | - |
+```mermaid
+flowchart LR
+  Legal[T-013 legal answer] --> Host[hosting, domain] --> Dev[real devices] --> Trial[rider trial] --> Launch
+  Ops[M3 operable] --> Trial
+```
+Critical path: legal -> hosting -> devices -> trial. Parallel: M3. Buffer: 20% on P90.
+Release: tag per version; rollback to previous tag. Ready: acceptance written. Done: tests pass and seen working. Re-plan if a milestone slips >20%.
+Budget: spend nothing until the owner sets N9. Comms: owner only.
+Current approach (T-014): start with a written runbook (SQL for unlock, reassign, view reports); a screen only if the trial needs it.
