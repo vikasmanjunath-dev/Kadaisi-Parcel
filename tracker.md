@@ -10,7 +10,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-019 | M2 | B-006 header regression test | P3 | 0.5 | ✅ | | e2e B-006 | N6 |
 | T-014 | M3 | operator runbook: unlock code, reassign, read reports and enquiries | P0 | 4 | ✅ | | RUNBOOK.md steps run on local data | R-016 R-005 |
 | T-015 | M3 | error and uptime monitoring | P1 | 6 | 🟥 | service choice | test error visible | R-018 |
-| T-016 | M3 | enquiry retention period | P2 | 2 | 🟥 | period from owner | migration + test | R-014 |
+| T-016 | M3 | enquiry retention period | P2 | - | ⏸ | owner 2026-12-01: keep enquiries | no automatic deletion | R-014 |
 | T-009 | M3 | per-source enquiry limit | P2 | 3 | 🟥 | hosting | test | R-003 |
 | T-020 | M3 | double submit books once | P2 | 1 | ✅ | | e2e R-015 (button locks while booking) | R-015 |
 | T-022 | M3 | server-side retry key for bookings | P3 | 3 | ⏸ | trial evidence | repeated request books once | R-015 |
@@ -21,11 +21,10 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
 2. Hosting? (Vercel + Supabase after a pricing check; you create accounts)
 3. Support phone and email? (stay hidden)
-4. How long to keep enquiries? (90 days)
-5. Monitoring service? (pick with hosting)
+4. Monitoring service? (pick with hosting)
 
 ## Next 5
-owner answers 1-5; then T-016, T-015, T-009, T-021, T-013.
+owner answers 1-4; then T-015, T-009, T-021, T-013.
 
 ## Changelog
 - 2026-11-30 git started; hardening. 2026-12-01 v0.2.0; planning files restructured.

@@ -35,7 +35,7 @@ erDiagram
   profiles ||--o{ blocks : makes
   profiles ||--o{ reports : files
 ```
-Also `app_config` (service area), `enquiries`. Migrations: `supabase/migrations/`, append-only. Retention: latest position only; account deletion removes the user's rows; enquiries have **no expiry** (R-014).
+Also `app_config` (service area), `enquiries`. Migrations: `supabase/migrations/`, append-only. Retention: latest position only; account deletion removes the user's rows; enquiries are kept (D-007).
 
 ## Interfaces
 - Anonymous RPCs: quote_paise, track, submit_enquiry. Signed-in: create/cancel_shipment, request_pickup, respond/cancel_request, advance_shipment, set_presence, go_off_duty, give_consent, get_contact, block/unblock/my_blocks, report_user, delete_account.
@@ -90,6 +90,7 @@ Secrets: `.env.local` only (ignored). PII: name, phone, email, vehicle number, a
 - D-001 headers in `vercel.json` and `public/_headers`; preview reads vercel.json.
 - D-002 CSP allows `*.supabase.co`; a custom database domain must be added.
 - D-003 product decisions: README. D-004 wide film 22 MB. D-005 weak-graphics mode.
+- D-007 enquiries are not deleted automatically (owner, 2026-12-01). Revisit at the legal review.
 - D-006 (proposed) hosting. Scores 1-5 are judgement [A]; weights: reuses config .3, cost .3, latency to India .2, effort .2.
 
 | Option | Config | Cost | Latency | Effort | Total |
@@ -112,7 +113,7 @@ Close call: verify current pricing, commercial-use terms and bandwidth for a 22 
 | R-010 | media bloats git history | 4x2 | LFS before a remote |
 | R-011 | Tamil Nadu goods-carriage order (MARKET.md), status unknown | 4x5 | lawyer; gate on KR1.1 |
 | R-013 | dev-only dependency advisories (moderate; Lighthouse tooling) | 2x1 | update with approval; app deps 0 |
-| R-014 | enquiries kept forever | 4x3 | set retention period |
+| R-014 | enquiries kept with no expiry; privacy policy and law may require a limit | 4x3 | accepted by owner (D-007); confirm in the legal review |
 | R-015 | double submit can book twice | 2x3 | idempotency key |
 | R-016 | no admin screen; operator scripts only | 3x3 | RUNBOOK.md; screen if the trial needs it |
 | R-017 | rider identity and permits unchecked | 4x5 | onboarding checks |
