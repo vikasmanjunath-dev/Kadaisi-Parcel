@@ -32,7 +32,7 @@
 | R-010 | film files add about 100 MB per rebuild to git history | keep media out of git or use LFS before a remote |
 
 | R-011 | Tamil Nadu told apps (Feb 2026) not to carry goods on two-wheelers and passenger autos; status unknown | legal confirmation before launch; MARKET.md |
-| R-012 | home panels cover part of a figure in the price and questions scenes | move film framing or panel, owner choice |
+| R-012 | closed: price scene reframed; questions scene framed beside its panel | - |
 
 ## Assumptions (defaults used; change any)
 - A-001 responsive, desktop first (owner, 2026-12-01). 100-200 users. A-002 hosting Vercel + Supabase. A-003 no domain yet, so no sitemap/canonical.

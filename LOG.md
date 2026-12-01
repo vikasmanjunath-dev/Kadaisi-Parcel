@@ -31,3 +31,4 @@
 - tests: 153 vitest, 117 playwright pass; Lighthouse desktop 100, mobile perf 94-98
 - open: R-011 legal; R-012 panel overlap; phone floating buttons can overlap content while scrolling
 - next: owner decisions
+- 2026-12-01 R-012 fixed: price scene reframed, questions scene framed beside panel; film buttons clear of panels on short screens; suite pass

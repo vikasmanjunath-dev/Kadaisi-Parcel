@@ -59,6 +59,9 @@
   .scene-column { min-height: calc(100svh - 60px - 100vw * 804 / 1920); align-items: flex-start; justify-content: center; }
 }
 
+/* short wide screens: the home panel reaches the bottom, so the film buttons stand beside it */
+@media (orientation: landscape) and (max-height: 820px) and (min-width: 900px) { .site .film-controls.pinned { right: 440px; } }
+
 /* no graphics chip: solid panels, no blur */
 .site[data-plain] .glass, .site[data-plain] .section-head { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .force-dark.site[data-plain] { --glass: rgba(14,12,10,.92); }

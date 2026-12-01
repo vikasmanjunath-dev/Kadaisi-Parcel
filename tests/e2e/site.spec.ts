@@ -201,3 +201,14 @@ test.describe('installable offline shell', () => {
     expect(manifest).toBeTruthy()
   })
 })
+
+test('film buttons do not sit on a home panel on a short screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  for (const id of ['price', 'questions']) {
+    await page.evaluate((i) => window.scrollTo({ top: document.getElementById(i)!.getBoundingClientRect().top + scrollY - 60, behavior: 'instant' }), id)
+    const panel = (await page.locator(`#${id} .glass`).first().boundingBox())!
+    const controls = (await page.getByTestId('film-controls').boundingBox())!
+    expect(controls.x + controls.width, id).toBeLessThanOrEqual(panel.x)
+  }
+})

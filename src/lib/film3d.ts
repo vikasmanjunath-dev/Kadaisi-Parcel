@@ -35,6 +35,7 @@ uniform vec2 scale;     // screen to frame
 uniform vec2 cam;       // sideways viewpoint
 uniform float dolly;    // forward movement
 uniform float zoom;     // just enough overscan to hide the frame edges
+uniform float pan;      // which part of a side-cropped frame is shown, so a panel does not sit on a figure
 uniform vec2 tilt;      // turns the whole frame in space (the flat end card)
 ${SHARED}
 varying vec2 at;
@@ -52,12 +53,13 @@ void main() {
       float k = min(1.0, scale.x / 0.6); // narrow screens also shrink it
       q = vec2(-0.5 + at.x * k / scale.x, 0.5 - (1.0 - at.y) * k / scale.y);
     }
-    gl_Position = vec4(q.x * 2.0, -q.y * 2.0, -0.95, 1.0);
+    gl_Position = vec4((q.x - pan / scale.x) * 2.0, -q.y * 2.0, -0.95, 1.0);
     return;
   }
   level = depthOf(layer, s);
   float h = level - ${PIVOT};
   vec2 p = (s - 0.5 + cam * h) * (zoom + dolly * h);
+  p.x -= pan;
   float w = 1.0 + dot(p, tilt);
   gl_Position = vec4(p.x / scale.x * 2.0, -p.y / scale.y * 2.0, (0.5 - level * 0.9 + layer * 0.05) * w, w);
 }
@@ -115,7 +117,7 @@ void main() {
 `
 
 export const FRAME_ASPECT = 1920 / 804
-export type View = { x: number; y: number; dolly: number; still: boolean; dof: number; travel?: number; tilt?: [number, number]; grade?: boolean; air?: Air & { time: number }; fit: 'cover' | 'contain' }
+export type View = { x: number; y: number; dolly: number; still: boolean; dof: number; pan?: number; frame?: { amount: number; share: number }; travel?: number; tilt?: [number, number]; grade?: boolean; air?: Air & { time: number }; fit: 'cover' | 'contain' }
 export type Film3D = { upload: () => boolean; draw: (view: View) => void; cost: () => number; limit: (maxWidth: number) => void; dispose: () => void }
 
 /** The least magnification that keeps the frame edges off screen for this viewpoint. */
@@ -178,7 +180,7 @@ export function createFilm3D(canvas: HTMLCanvasElement, video: HTMLVideoElement,
     gl.texParameteri(gl.TEXTURE_2D, key, value)
   }
   const at = (name: string) => gl.getUniformLocation(program, name)
-  const u = { layer: at('layer'), scale: at('scale'), cam: at('cam'), dolly: at('dolly'), zoom: at('zoom'), still: at('still'), grade: at('grade'), dof: at('dof'), tilt: at('tilt') }
+  const u = { layer: at('layer'), scale: at('scale'), cam: at('cam'), dolly: at('dolly'), zoom: at('zoom'), pan: at('pan'), still: at('still'), grade: at('grade'), dof: at('dof'), tilt: at('tilt') }
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE) // the canvas itself stays opaque
   gl.enable(gl.DEPTH_TEST)
   gl.clearColor(0, 0, 0, 1)
@@ -201,12 +203,23 @@ export function createFilm3D(canvas: HTMLCanvasElement, video: HTMLVideoElement,
       gl.viewport(0, 0, width, height)
       const a = width / height / FRAME_ASPECT
       const pick = view.fit === 'cover' ? Math.min : Math.max
-      const sx = pick(1, a), sy = pick(1, 1 / a)
+      let sx = pick(1, a), sy = pick(1, 1 / a)
+      // framed: the whole picture sits in the left `share` of the screen, eased in by `amount`
+      const framed = view.frame?.amount ?? 0
+      let aside = 0
+      if (framed > 0) {
+        const share = view.frame!.share
+        const wide = 1 / share, tall = wide / a
+        sx += (wide - sx) * framed
+        sy += (tall - sy) * framed
+        aside = ((1 - share) / (2 * share)) * framed
+      }
       gl.disable(gl.SCISSOR_TEST)
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
       // nothing may spill outside the film frame when the whole frame is shown
       gl.enable(gl.SCISSOR_TEST)
       const w = Math.min(width, Math.round(width / sx)), h = Math.min(height, Math.round(height / sy))
+      if (framed > 0) gl.disable(gl.SCISSOR_TEST)
       gl.scissor(Math.round((width - w) / 2), Math.round((height - h) / 2), w, h)
       const zoom = overscan(view) * (1 + (view.travel ?? 0))
       gl.useProgram(program)
@@ -214,6 +227,9 @@ export function createFilm3D(canvas: HTMLCanvasElement, video: HTMLVideoElement,
       gl.uniform2f(u.cam, view.x, view.y)
       gl.uniform1f(u.dolly, view.dolly)
       gl.uniform1f(u.zoom, zoom)
+      // never so far that the edge of the picture shows
+      const room = Math.max(0, (zoom - sx) / 2 - Math.abs(view.x) - 0.004)
+      gl.uniform1f(u.pan, framed > 0 ? aside + (view.pan ?? 0) * (1 - framed) : Math.max(-room, Math.min(room, view.pan ?? 0)))
       gl.uniform1f(u.still, view.still ? 1 : 0)
       gl.uniform1f(u.dof, view.dof)
       gl.uniform1f(u.grade, view.grade ? 1 : 0)

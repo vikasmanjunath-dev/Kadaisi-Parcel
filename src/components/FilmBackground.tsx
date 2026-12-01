@@ -44,6 +44,8 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
   const pinRef = useRef(pin)
   pinRef.current = pin
   const stage = useRef<HTMLDivElement>(null)
+  const pan = useRef(0) // framing for the scene in view (see data-pan and data-frame on the home page)
+  const framing = useRef(0)
   watchingRef.current = watching
   const started = useRef(false)
 
@@ -84,7 +86,7 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
       const below = pinRef.current && upright() && stage.current ? stage.current.getBoundingClientRect().bottom : 60
       const end = { at: scrubLength(footer ? footer.getBoundingClientRect().top + scrollY : page, page, innerHeight), time: SCRUB_END }
       const marks = [...document.querySelectorAll<HTMLElement>('[data-film]')]
-        .map((m) => ({ at: Math.max(0, m.getBoundingClientRect().top + scrollY - below), time: Number(m.dataset.film) }))
+        .map((m) => ({ at: Math.max(0, m.getBoundingClientRect().top + scrollY - below), time: Number(m.dataset.film), pan: Number(m.dataset.pan ?? 0), frame: Number(m.dataset.frame ?? 0) }))
       return marks.length ? [...marks, end] : [{ at: 0, time: SCRUB_START }, end]
     }
     let before = 0
@@ -95,6 +97,9 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
       const follow = 1 - Math.exp(-passed / 75)
       const marks = anchors()
       const goal = timeAt(scrollY, marks)
+      const along = (key: 'pan' | 'frame') => timeAt(scrollY, marks.map((m) => ({ at: m.at, time: key in m ? Number((m as unknown as Record<string, number>)[key]) : 0 })))
+      pan.current = along('pan')
+      framing.current = along('frame')
       shown += (goal - shown) * follow
       if (Math.abs(goal - shown) < 0.02) shown = goal
       if (!threeD) v.style.transform = pinRef.current && upright() ? '' : `scale(${1 + (filmCamera(v.currentTime).travel ?? 0)})`
@@ -168,6 +173,7 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
         dolly: shot.dolly * 0.6 + (shot.travel ?? 0) * 0.3 * weight,
         travel: (shot.travel ?? 0) * weight * (watchingRef.current ? 0.5 : 1),
         still: shot.still,
+        pan: watchingRef.current ? 0 : pan.current,
         // the light theme relights the picture; "Watch in 3D" always shows the film as made
         grade: !watchingRef.current && !!c.closest('.force-light'),
         dof: shot.dof,
@@ -175,13 +181,18 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
         tilt: ending && !still ? [(shot.tilt?.[0] ?? 0) + eye.x * 0.14, (shot.tilt?.[1] ?? 0) + eye.y * 0.08] : undefined,
         fit: watchingRef.current || (ending && tall) ? 'contain' : 'cover',
       }
-      if (pinRef.current && !watchingRef.current && upright()) Object.assign(view, { x: 0, y: 0, dolly: 0, travel: 0, tilt: undefined, fit: 'contain' })
+      const framed = pinRef.current && !watchingRef.current && !upright() ? framing.current : 0
+      if (framed > 0) {
+        const still_ = 1 - framed // the framed picture rests: no sway or travel, so nothing is cut
+        Object.assign(view, { x: view.x * still_, y: view.y * still_, dolly: view.dolly * still_, travel: (view.travel ?? 0) * still_, frame: { amount: framed, share: Math.max(0.45, 1 - 440 / innerWidth) } })
+      }
+      if (pinRef.current && !watchingRef.current && upright()) Object.assign(view, { x: 0, y: 0, dolly: 0, travel: 0, pan: 0, tilt: undefined, fit: 'contain' })
       if (airRef.current && !still) {
         const air = atmosphereAt(v.currentTime)
         if (air.rain || air.dust || air.glows.length) view.air = { ...air, time: now / 1000 }
       }
       // nothing new to show: leave the last picture up and spare the battery
-      const key = `${view.still} ${view.x.toFixed(5)} ${view.y.toFixed(5)} ${view.dolly.toFixed(5)} ${view.travel?.toFixed(5)} ${view.tilt?.map((n) => n.toFixed(5))} ${view.fit} ${view.grade} ${!!view.air} ${c.clientWidth}x${c.clientHeight}`
+      const key = `${view.still} ${view.x.toFixed(5)} ${view.y.toFixed(5)} ${view.dolly.toFixed(5)} ${view.travel?.toFixed(5)} ${view.tilt?.map((n) => n.toFixed(5))} ${view.fit} ${view.pan?.toFixed(4)} ${view.frame?.amount.toFixed(4)} ${view.grade} ${!!view.air} ${c.clientWidth}x${c.clientHeight}`
       if (!newPicture && key === drawnView && !(view.air && now - drawnAt > 30)) return // weather alone: 30 a second
       drawnView = key
       drawnAt = now
@@ -264,7 +275,7 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
           <span lang="en" className="block text-body italic text-white">{cue.en}</span>
         </p>
       )}
-      <div className="fixed bottom-[calc(16px+env(safe-area-inset-bottom))] right-4 z-40 flex items-center gap-2">
+      <div data-testid="film-controls" className={`film-controls ${pin && !watching ? 'pinned' : ''} fixed bottom-[calc(16px+env(safe-area-inset-bottom))] right-4 z-40 flex items-center gap-2`}>
         {far && !watching && (
           <button type="button" className={`${btn} ${pin ? 'portrait:hidden' : ''}`} aria-label="Back to top" onClick={() => scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' })}>
             <ArrowUp size={20} strokeWidth={1.75} aria-hidden />

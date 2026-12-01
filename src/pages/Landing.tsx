@@ -14,12 +14,12 @@ const link = 'inline-flex min-h-11 items-center font-semibold text-[var(--blue-t
  * One moment of the film, one idea, one main button. The panel keeps to one side so the picture stays
  * in view, and nothing on it moves by itself: only the film does.
  */
-function Scene({ id, film, eyebrow, title, text, action, top, children }: {
-  id: string; film: number; eyebrow: string; title: string; text: string; action: [string, string]; top?: boolean; children?: ReactNode
+function Scene({ id, film, pan, framed, eyebrow, title, text, action, top, children }: {
+  id: string; film: number; pan?: number; framed?: boolean; eyebrow: string; title: string; text: string; action: [string, string]; top?: boolean; children?: ReactNode
 }) {
   const Title = top ? 'h1' : 'h2'
   return (
-    <section id={id} data-film={film} aria-labelledby={`${id}-h`} className="scene scroll-mt-16">
+    <section id={id} data-film={film} data-pan={pan} data-frame={framed ? 1 : undefined} aria-labelledby={`${id}-h`} className="scene scroll-mt-16">
       <div className="scene-column">
         <div className={`${panel} space-y-3`}>
           <p className={eyebrowClass}>{eyebrow}</p>
@@ -53,7 +53,7 @@ export default function Landing() {
         </form>
       </Scene>
 
-      <Scene id="price" film={4} eyebrow="Price" title="Tell us where it is going." text="The fare is fixed before you confirm." action={['/pricing', 'Get price']}>
+      <Scene id="price" film={4} pan={0.1} eyebrow="Price" title="Tell us where it is going." text="The fare is fixed before you confirm." action={['/pricing', 'Get price']}>
         <ul className="grid grid-cols-3 gap-2" aria-label="Delivery speeds">
           {(Object.keys(SERVICES) as Service[]).map((s) => (
             <li key={s} className="rounded-control bg-fill p-2 text-center">
@@ -81,7 +81,7 @@ export default function Landing() {
         <CodePanel bare />
       </Scene>
 
-      <Scene id="questions" film={49} eyebrow="Questions" title="Right on time, every last parcel." text="The five things people ask first." action={['/contact', 'Contact us']}>
+      <Scene id="questions" film={49} framed eyebrow="Questions" title="Right on time, every last parcel." text="The five things people ask first." action={['/contact', 'Contact us']}>
         <FaqList bare items={FAQ_SEND.slice(0, 5)} />
         <p className="flex flex-wrap gap-x-5">
           <Link to="/riders" className={link}>Ride with us →</Link>
