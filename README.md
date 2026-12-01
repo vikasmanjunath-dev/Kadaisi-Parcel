@@ -104,23 +104,25 @@ Tests create accounts ending `@example.test` and remove them afterwards. They re
 - The film view is not a 3D remodel. Nothing behind a character was ever filmed, so look closely and the filled background can be soft. Smoke is not cut out; it moves with its smoker. `src/content/camera.ts` sets the camera.
 - "Watch the film" (or adding `?watch` to the address) plays the whole film with the camera moves. The viewpoint follows the mouse, or phone tilt where the browser allows it.
 - 3D starts at the visitor's first scroll, touch or mouse move. Under reduced motion the camera does not move. Slow devices draw fewer pixels.
-- The 3D files are about 22 MB (wide) and 9 MB (small), downloaded once after the page loads.
-- The film fills the screen edge to edge, so the sides are cropped on screens narrower than the picture, heavily on phones. The end title is fitted on tall screens.
+- The 3D files are about 21 MB (wide) and 7 MB (small), downloaded once after the page loads.
+- The home page shows the whole film frame. Other pages use it as a full-screen backdrop, so its sides are cropped there.
 - The film's black bars were removed in the web copies. Its subtitles sat in those bars, so the site draws them as text.
+- The film's lettering and subtitles appear only on the home page and in "Watch the film", never behind other pages' content. Scrolling home stops at 59.4 s, with the whole ending on screen.
 - The home page is six scenes, one idea and one main button each, then the end card with nothing over it. Panels never animate; only the film moves.
 - Scrolling moves the film; it does not autoplay. "Watch the film" plays it whole with sound. With reduced motion or data saver, only the poster shows until then.
 
 ## Look
 
 - One accent, the film's lamp gold, for actions, links and focus (`--blue*` tokens in `src/index.css`). Green, red and orange stay for status.
-- Theme button: System, Light or Dark, shared with the app; System follows the device. Light shows the film relit for daylight (`src/lib/film3d.ts`). The 3D world stays dark.
+- Theme button: System, Light or Dark, shared with the app; System follows the device. The theme changes the site around the film; the film is always shown as made. The 3D world stays dark.
 - Desktop home is one screen per scene. Each scene has a still (`public/media/stills/`) behind the film, so full-page captures and printouts show it.
 - Portrait screens pin the whole, uncropped frame under the header; content passes beneath it.
-- So panels do not sit on faces: the price scene shows a slightly different slice of the wide frame (`pan`), and the questions scene eases the whole picture into the space beside the panel (`framed`), both in `src/pages/Landing.tsx`.
+- Desktop home: the whole frame sits under the header with the film buttons in a bar below it, and the camera barely moves so nothing at the edges is lost. Each scene's card is centred over the picture (600 px wide), and the header sits in the same centred column. On the price card the three speed cards are the speed choice. Phones held sideways keep the card at the side.
+- Desktop app screens have a top bar; phones keep the bottom tabs. Log in, sign up and tracking use the brand bar and one centred card.
 - Without a graphics chip the film uses a coarse mesh and panels lose their blur.
 - Type, radius and control sizes follow the Apple scale in `tailwind.config.js`.
 - [MARKET.md](MARKET.md): competitor patterns and the Tamil Nadu goods-carriage question.
-- The website film is 1920x804, the source's full picture size (about 22 MB). Rendering stops at 1920 pixels wide. Where the browser reports a connection under 8 Mbps, the 9 MB version is sent.
+- The website film is 1920x804, the source's full picture size (about 21 MB). Rendering stops at 1920 pixels wide. Where the browser reports a connection under 8 Mbps, the 7 MB version is sent.
 - [FILM_PRODUCTION_BRIEF.md](FILM_PRODUCTION_BRIEF.md): shot list for a live-action or 3D remake.
 
 ## Not built

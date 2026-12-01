@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { LayoutDashboard, Map as MapIcon, Search, User, WifiOff } from 'lucide-react'
 import { AppProvider, useApp, useAuth } from '../lib/session'
@@ -19,23 +19,25 @@ const TABS = [
   { to: '/app/profile', label: 'Profile', icon: User },
 ]
 
+/** A bar along the bottom on a phone; a top bar with the brand on a desktop. */
 function TabBar() {
   const { data, userId } = useApp()
   const pending = data?.requests.filter((r) => r.status === 'pending' && r.rider_id === userId).length ?? 0
   const path = useLocation().pathname.replace(/\/$/, '')
   return (
-    <nav aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-[900] border-t-[.5px] border-separator pb-[env(safe-area-inset-bottom)]">
-      <ul className="mx-auto flex h-[49px] max-w-[680px]">
+    <nav aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-[900] border-t-[.5px] border-separator pb-[env(safe-area-inset-bottom)] lg:bottom-auto lg:top-0 lg:flex lg:items-center lg:border-b-[.5px] lg:border-t-0 lg:px-5 lg:pb-0">
+      <Link to="/" className="mr-auto hidden min-h-11 items-center gap-2 text-headline lg:inline-flex"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg" />Kadaisi Parcel</Link>
+      <ul className="mx-auto flex h-[49px] max-w-[680px] lg:mx-0 lg:h-[60px] lg:gap-2">
         {TABS.map(({ to, label, icon: Icon }) => {
           const active = path === to
           return (
-            <li key={to} className="flex-1">
-              <NavLink to={to} end className={`press relative flex h-[49px] flex-col items-center justify-center gap-0.5 text-tab font-medium ${active ? 'text-[var(--blue-text)]' : 'text-label-2'}`}>
-                {active && <motion.span layoutId="tab" transition={springSnappy} className="absolute top-0 h-0.5 w-8 rounded-full bg-blue" />}
-                <Icon size={24} strokeWidth={1.75} fill={active ? 'currentColor' : 'none'} fillOpacity={0.25} aria-hidden />
+            <li key={to} className="flex-1 lg:flex-none">
+              <NavLink to={to} end className={`press relative flex h-[49px] flex-col items-center justify-center gap-0.5 text-tab font-medium lg:h-[60px] lg:flex-row lg:gap-2 lg:px-4 lg:text-subhead ${active ? 'text-[var(--blue-text)]' : 'text-label-2'}`}>
+                {active && <motion.span layoutId="tab" transition={springSnappy} className="absolute top-0 h-0.5 w-8 rounded-full bg-blue lg:bottom-0 lg:top-auto" />}
+                <Icon className="lg:h-[18px] lg:w-[18px]" size={24} strokeWidth={1.75} fill={active ? 'currentColor' : 'none'} fillOpacity={0.25} aria-hidden />
                 {label}
                 {to === '/app' && pending > 0 && (
-                  <span data-testid="badge" className="absolute left-1/2 top-0.5 ml-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--red-solid)] px-1 text-[11px] font-semibold text-white">
+                  <span data-testid="badge" className="absolute left-1/2 top-0.5 ml-2 grid lg:static lg:ml-0 h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--red-solid)] px-1 text-[11px] font-semibold text-white">
                     <Roll value={pending} /><span className="sr-only"> pending requests</span>
                   </span>
                 )}
@@ -54,7 +56,7 @@ function Screens() {
   const tab = TABS.some((t) => t.to === location.pathname.replace(/\/$/, ''))
   return (
     <>
-      <motion.div key={location.pathname} initial={{ opacity: 0, x: tab ? 0 : type === 'POP' ? -24 : 24 }} animate={{ opacity: 1, x: 0 }}
+      <motion.div key={location.pathname} className="lg:pt-[60px]" initial={{ opacity: 0, x: tab ? 0 : type === 'POP' ? -24 : 24 }} animate={{ opacity: 1, x: 0 }}
         transition={tab ? { duration: 0.18 } : { duration: 0.32, ease: [0.32, 0.72, 0, 1] }}>
         <Suspense fallback={<div className="p-5"><Loading /></div>}>
           <Routes location={location}>

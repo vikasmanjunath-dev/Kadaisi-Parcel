@@ -10,12 +10,13 @@ const small = () => matchMedia('(max-width: 900px)').matches
 // the 3D files carry depth and a background layer under the picture; the plain ones are for browsers without WebGL
 // the full picture is about 22 MB: on a slow connection (where the browser says) send the 9 MB one
 const slowLink = () => ((navigator as { connection?: { downlink?: number } }).connection?.downlink ?? 10) < 8
-// in portrait the home page pins the whole frame at the top, so nothing may crop it
+// in portrait the home page pins the whole frame at the top, still
 const upright = () => matchMedia('(orientation: portrait)').matches
 const file = (threeD: boolean) => `/media/${threeD ? 'film3d-layers' : 'film'}-${small() || slowLink() ? 'small' : 'wide'}.mp4`
 
 /**
- * The film, in 3D, fills the screen edge to edge and scrolling moves through it, scene by scene.
+ * The film, in 3D, lies behind the site and scrolling moves through it, scene by scene. The home page
+ * shows the whole frame under the header; other pages fill the screen with it.
  * "Watch the film" plays it normally with sound. Under reduced motion or data saver
  * only the poster shows until the visitor asks to watch.
  */
@@ -44,8 +45,6 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
   const pinRef = useRef(pin)
   pinRef.current = pin
   const stage = useRef<HTMLDivElement>(null)
-  const pan = useRef(0) // framing for the scene in view (see data-pan and data-frame on the home page)
-  const framing = useRef(0)
   watchingRef.current = watching
   const started = useRef(false)
 
@@ -82,11 +81,11 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
     const anchors = (): Anchor[] => {
       const page = document.documentElement.scrollHeight
       const footer = document.querySelector('footer')
-      // where the content starts: under the header, or under the pinned frame
+      // where the content starts: under the header, or under the frame pinned at the top of a tall screen
       const below = pinRef.current && upright() && stage.current ? stage.current.getBoundingClientRect().bottom : 60
       const end = { at: scrubLength(footer ? footer.getBoundingClientRect().top + scrollY : page, page, innerHeight), time: SCRUB_END }
       const marks = [...document.querySelectorAll<HTMLElement>('[data-film]')]
-        .map((m) => ({ at: Math.max(0, m.getBoundingClientRect().top + scrollY - below), time: Number(m.dataset.film), pan: Number(m.dataset.pan ?? 0), frame: Number(m.dataset.frame ?? 0) }))
+        .map((m) => ({ at: Math.max(0, m.getBoundingClientRect().top + scrollY - below), time: Number(m.dataset.film) }))
       return marks.length ? [...marks, end] : [{ at: 0, time: SCRUB_START }, end]
     }
     let before = 0
@@ -97,12 +96,9 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
       const follow = 1 - Math.exp(-passed / 75)
       const marks = anchors()
       const goal = timeAt(scrollY, marks)
-      const along = (key: 'pan' | 'frame') => timeAt(scrollY, marks.map((m) => ({ at: m.at, time: key in m ? Number((m as unknown as Record<string, number>)[key]) : 0 })))
-      pan.current = along('pan')
-      framing.current = along('frame')
       shown += (goal - shown) * follow
       if (Math.abs(goal - shown) < 0.02) shown = goal
-      if (!threeD) v.style.transform = pinRef.current && upright() ? '' : `scale(${1 + (filmCamera(v.currentTime).travel ?? 0)})`
+      if (!threeD) v.style.transform = pinRef.current ? '' : `scale(${1 + (filmCamera(v.currentTime).travel ?? 0)})`
       if (!v.seeking && Math.abs(v.currentTime - shown) > 0.02) v.currentTime = shown
       frame = shown === goal && !v.seeking && Math.abs(v.currentTime - goal) <= 0.02 ? 0 : requestAnimationFrame(step)
       if (!frame) before = 0
@@ -173,27 +169,25 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
         dolly: shot.dolly * 0.6 + (shot.travel ?? 0) * 0.3 * weight,
         travel: (shot.travel ?? 0) * weight * (watchingRef.current ? 0.5 : 1),
         still: shot.still,
-        pan: watchingRef.current ? 0 : pan.current,
-        // the light theme relights the picture; "Watch in 3D" always shows the film as made
-        grade: !watchingRef.current && !!c.closest('.force-light'),
         dof: shot.dof,
         // the end card answers the pointer by turning
         tilt: ending && !still ? [(shot.tilt?.[0] ?? 0) + eye.x * 0.14, (shot.tilt?.[1] ?? 0) + eye.y * 0.08] : undefined,
         fit: watchingRef.current || (ending && tall) ? 'contain' : 'cover',
+        // behind other pages the film is only a backdrop: no lettering running through their content
+        captions: !!pinRef.current || watchingRef.current,
       }
-      // all or nothing, like a cut: a half-shrunk picture showed a hard edge beside it
-      const framed = pinRef.current && !watchingRef.current && !upright() && framing.current > 0.55 ? 1 : 0
-      if (framed > 0) {
-        const still_ = 1 - framed // the framed picture rests: no sway or travel, so nothing is cut
-        Object.assign(view, { x: view.x * still_, y: view.y * still_, dolly: view.dolly * still_, travel: (view.travel ?? 0) * still_, frame: { amount: framed, share: Math.max(0.45, 1 - 440 / innerWidth) } })
+      // The home page shows the whole frame: the camera barely moves, so nothing at the edges is lost.
+      // On a tall screen the frame is small and rests completely.
+      if (pinRef.current && !watchingRef.current) {
+        const move = upright() ? 0 : 1
+        Object.assign(view, { x: view.x * 0.2 * move, y: view.y * 0.2 * move, dolly: view.dolly * 0.2 * move, travel: (view.travel ?? 0) * 0.4 * move, tilt: undefined, fit: 'contain' })
       }
-      if (pinRef.current && !watchingRef.current && upright()) Object.assign(view, { x: 0, y: 0, dolly: 0, travel: 0, pan: 0, tilt: undefined, fit: 'contain' })
       if (airRef.current && !still) {
         const air = atmosphereAt(v.currentTime)
         if (air.rain || air.dust || air.glows.length) view.air = { ...air, time: now / 1000 }
       }
       // nothing new to show: leave the last picture up and spare the battery
-      const key = `${view.still} ${view.x.toFixed(5)} ${view.y.toFixed(5)} ${view.dolly.toFixed(5)} ${view.travel?.toFixed(5)} ${view.tilt?.map((n) => n.toFixed(5))} ${view.fit} ${view.pan?.toFixed(4)} ${view.frame?.amount.toFixed(4)} ${view.grade} ${!!view.air} ${c.clientWidth}x${c.clientHeight}`
+      const key = `${view.still} ${view.x.toFixed(5)} ${view.y.toFixed(5)} ${view.dolly.toFixed(5)} ${view.travel?.toFixed(5)} ${view.tilt?.map((n) => n.toFixed(5))} ${view.fit} ${view.captions} ${!!view.air} ${c.clientWidth}x${c.clientHeight}`
       if (!newPicture && key === drawnView && !(view.air && now - drawnAt > 30)) return // weather alone: 30 a second
       drawnView = key
       drawnAt = now
@@ -269,7 +263,7 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
         <div className={`film-vignette absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_60%,rgba(0,0,0,.3))] ${watching ? 'opacity-40' : ''}`} />
         <div className={`film-veil absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/60 transition-opacity duration-300 ${watching ? 'opacity-0' : 'opacity-100'}`} />
       </div>
-      {cue && (
+      {cue && (pin || watching) && (
         <p data-testid="subtitle" lang="ta-Latn"
           className={`film-cue ${pin && !watching ? 'pinned' : ''} pointer-events-none fixed left-1/2 z-40 w-max max-w-[92vw] -translate-x-1/2 rounded-card bg-black/90 px-5 py-2 text-center ${watching ? 'bottom-24' : 'top-[calc(76px+env(safe-area-inset-top))]'}`}>
           <span className="block text-title2 text-[#FFD46B]">{cue.ta}</span>

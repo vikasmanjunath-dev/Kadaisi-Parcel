@@ -18,6 +18,8 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-021 | M4 | update dev-only dependencies | P3 | 2 | 🟥 | download approval | `npm audit` 0 | R-013 |
 
 | T-023 | M2 | desktop home: full-page capture intact, no empty scroll, header aligned, controls clear of panels | P1 | 3 | ✅ | | e2e desktop home | KR2.1 |
+| T-024 | M2 | desktop: whole film on home, branded sign-in and tracking, top bar in the app | P1 | 8 | ✅ | | e2e whole frame; screenshots at 6 sizes | KR2.1 |
+| T-025 | M2 | home: content centred as a SaaS layout; header centred | P1 | 5 | ✅ | | e2e desktop home; screenshots light and dark | KR2.1 |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)

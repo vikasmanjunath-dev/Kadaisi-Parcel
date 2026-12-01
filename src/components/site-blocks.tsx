@@ -84,7 +84,7 @@ export function FaqList({ items, bare }: { items: Faq[]; bare?: boolean }) {
   )
 }
 
-export function Quote({ compact, bare, id = 'quote', action = true }: { compact?: boolean; bare?: boolean; id?: string; action?: boolean } = {}) {
+export function Quote({ compact, id = 'quote' }: { compact?: boolean; id?: string } = {}) {
   const [from, setFrom] = useState('T. Nagar')
   const [to, setTo] = useState('Velachery')
   const [weight, setWeight] = useState(1)
@@ -92,23 +92,47 @@ export function Quote({ compact, bare, id = 'quote', action = true }: { compact?
   const Heading = compact ? 'h3' : 'h2' // directly under the page title on the pricing page
   const areas = Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)
   const price = quotePaise(AREAS[from], AREAS[to], weight, service) / 100
+  const distance = `${(distanceKm(AREAS[from], AREAS[to]) * 1.3).toFixed(1)} km · ${SERVICES[service].eta}`
+  const weightField = <TextField label="Weight (kg, up to 30)" type="number" min={0.1} max={30} step={0.1} value={weight} onChange={(e) => setWeight(Math.min(30, Math.max(0, Number(e.target.value))))} />
+  const fromField = <Select label="Pickup area" value={from} onChange={(e) => setFrom(e.target.value)}>{areas}</Select>
+  const toField = <Select label="Drop area" value={to} onChange={(e) => setTo(e.target.value)}>{areas}</Select>
+  // the home page card: pick a speed card, then where and how heavy, and read the price
+  if (compact) return (
+    <section aria-labelledby={id} className="space-y-3">
+      <Heading id={id} className="sr-only">Instant quote</Heading>
+      <div role="radiogroup" aria-label="Delivery speeds" className="grid grid-cols-3 gap-2">
+        {(Object.keys(SERVICES) as Service[]).map((s) => (
+          <button key={s} type="button" role="radio" aria-checked={s === service} onClick={() => setService(s)}
+            className={`press rounded-control border-2 p-2 ${s === service ? 'border-[var(--blue)] bg-surface' : 'border-transparent bg-fill'}`}>
+            <span className="block text-footnote">{SERVICES[s].label}</span>
+            <span className="tnum block text-headline text-[var(--orange-text)]">{rupees(SERVICES[s].base)}+</span>
+          </button>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-3 text-left sm:grid-cols-3">
+        {fromField}{toField}
+        <div className="col-span-2 sm:col-span-1">{weightField}</div>
+      </div>
+      <p className="flex flex-wrap items-baseline justify-center gap-x-3" aria-live="polite">
+        <span className="text-title1" data-testid="quote">₹<Roll value={price} /></span>
+        <span className="text-subhead text-label-2">{distance}</span>
+      </p>
+    </section>
+  )
   return (
-    <section aria-labelledby={id} className={`${bare ? '' : panel} grid gap-4 ${compact ? '' : 'narrow md:grid-cols-2'}`}>
+    <section aria-labelledby={id} className={`${panel} narrow grid gap-4 md:grid-cols-2`}>
       <div className="space-y-3">
-        <Heading id={id} className={bare ? 'sr-only' : 'text-title3'}>Instant quote</Heading>
-        <div className={compact ? 'grid grid-cols-2 gap-3' : 'space-y-3'}>
-          <Select label="Pickup area" value={from} onChange={(e) => setFrom(e.target.value)}>{areas}</Select>
-          <Select label="Drop area" value={to} onChange={(e) => setTo(e.target.value)}>{areas}</Select>
-        </div>
-        <TextField label="Weight (kg, up to 30)" type="number" min={0.1} max={30} step={0.1} value={weight} onChange={(e) => setWeight(Math.min(30, Math.max(0, Number(e.target.value))))} />
+        <Heading id={id} className="text-title3">Instant quote</Heading>
+        <div className="space-y-3">{fromField}{toField}</div>
+        {weightField}
         <Segmented label="Speed" value={service} onChange={setService} options={(Object.keys(SERVICES) as Service[]).map((s) => ({ value: s, label: SERVICES[s].label }))} />
       </div>
-      <div className={`flex items-center gap-3 text-center ${compact ? 'flex-wrap justify-between' : 'flex-col justify-center'}`} aria-live="polite">
+      <div className="flex flex-col items-center justify-center gap-3 text-center" aria-live="polite">
         <div>
-          <p className="text-subhead text-label-2">{(distanceKm(AREAS[from], AREAS[to]) * 1.3).toFixed(1)} km · {SERVICES[service].eta}</p>
+          <p className="text-subhead text-label-2">{distance}</p>
           <p className="text-title1" data-testid="quote">₹<Roll value={price} /></p>
         </div>
-        {action && <Link to="/signup" className={buttonClass('primary')}>Book this parcel</Link>}
+        <Link to="/signup" className={buttonClass('primary')}>Book this parcel</Link>
       </div>
     </section>
   )

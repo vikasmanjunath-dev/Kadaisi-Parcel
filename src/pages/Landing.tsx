@@ -6,7 +6,6 @@ import { CodePanel, TrackingPanel, VehiclePanel } from '../components/scene-pane
 import { FAQ_SEND } from '../content/site'
 import { slugify } from '../content/services'
 import { AREAS } from '../lib/config'
-import { SERVICES, rupees, type Service } from '../lib/domain'
 
 /** The scene's own frame, lying behind the film. It shows only where the film layer is not: in full-page
  * captures, printouts, and before the film has arrived. */
@@ -15,23 +14,23 @@ const Still = ({ name }: { name: string }) => <img className="still" src={`/medi
 const link = 'inline-flex min-h-11 items-center font-semibold text-[var(--blue-text)]'
 
 /**
- * One moment of the film, one idea, one main button. The panel keeps to one side so the picture stays
- * in view, and nothing on it moves by itself: only the film does.
+ * One moment of the film, one idea, one main button, centred over the picture. Nothing on the card
+ * moves by itself: only the film does.
  */
-function Scene({ id, film, pan, framed, eyebrow, title, text, action, top, children }: {
-  id: string; film: number; pan?: number; framed?: boolean; eyebrow: string; title: string; text: string; action: [string, string]; top?: boolean; children?: ReactNode
+function Scene({ id, film, eyebrow, title, text, action, top, children }: {
+  id: string; film: number; eyebrow: string; title: string; text: string; action: [string, string]; top?: boolean; children?: ReactNode
 }) {
   const Title = top ? 'h1' : 'h2'
   return (
-    <section id={id} data-film={film} data-pan={pan} data-frame={framed ? 1 : undefined} aria-labelledby={`${id}-h`} className="scene scroll-mt-16">
+    <section id={id} data-film={film} aria-labelledby={`${id}-h`} className="scene scroll-mt-16">
       <div className="scene-column">
         <Still name={id} />
-        <div className={`${panel} space-y-3`}>
-          <p className={eyebrowClass}>{eyebrow}</p>
-          <Title id={`${id}-h`} className={top ? 'text-large' : 'text-title1'}>{title}</Title>
-          <p className="text-body text-label-2">{text}</p>
+        <div className={`${panel} space-y-4 text-center`}>
+          <p><span className={`${eyebrowClass} inline-block rounded-full bg-fill px-3 py-1`}>{eyebrow}</span></p>
+          <Title id={`${id}-h`} className={`text-balance ${top ? 'text-large' : 'text-title1'}`}>{title}</Title>
+          <p className="mx-auto max-w-[46ch] text-balance text-body text-label-2">{text}</p>
           {children}
-          <Link to={action[0]} className={`${buttonClass('primary')} w-full`}>{action[1]}</Link>
+          <p className="flex justify-center"><Link to={action[0]} className={`${buttonClass('primary')} w-full sm:w-auto sm:min-w-[240px]`}>{action[1]}</Link></p>
         </div>
       </div>
     </section>
@@ -52,43 +51,35 @@ export default function Landing() {
     <div className="home">
       <Scene id="home" film={0.75} top eyebrow="Chennai · Parcel delivery" title="Every parcel arrives. Even the last one."
         text="Same-day delivery with a fixed price, a 4-digit code at the door and private phone numbers." action={['/signup', 'Send a parcel']}>
-        <form onSubmit={track} noValidate aria-label="Track a parcel" className="space-y-2">
-          <TextField label="Tracking number" placeholder="KP0000000000" value={awb} error={error} autoCapitalize="characters" onChange={(e) => { setAwb(e.target.value); setError('') }} />
-          <Button type="submit" variant="secondary" className="w-full">Track parcel</Button>
+        <form onSubmit={track} noValidate aria-label="Track a parcel" className="mx-auto flex max-w-[440px] items-start gap-2 text-left">
+          <div className="min-w-0 flex-1"><TextField label="Tracking number" placeholder="KP0000000000" value={awb} error={error} autoCapitalize="characters" onChange={(e) => { setAwb(e.target.value); setError('') }} /></div>
+          <Button type="submit" variant="secondary" className="mt-[21px] shrink-0">Track parcel</Button>
         </form>
       </Scene>
 
-      <Scene id="price" film={4} pan={0.1} eyebrow="Price" title="Tell us where it is going." text="The fare is fixed before you confirm." action={['/pricing', 'Get price']}>
-        <ul className="grid grid-cols-3 gap-2" aria-label="Delivery speeds">
-          {(Object.keys(SERVICES) as Service[]).map((s) => (
-            <li key={s} className="rounded-control bg-fill p-2 text-center">
-              <p className="text-footnote">{SERVICES[s].label}</p>
-              <p className="tnum text-headline text-[var(--orange-text)]">{rupees(SERVICES[s].base)}+</p>
-            </li>
-          ))}
-        </ul>
-        <Quote compact bare action={false} />
+      <Scene id="price" film={4} eyebrow="Price" title="Tell us where it is going." text="The fare is fixed before you confirm." action={['/pricing', 'Get price']}>
+        <Quote compact />
       </Scene>
 
       <Scene id="rider" film={10} eyebrow="Choose a rider" title="Pick who carries it." text="Riders on duty appear on a live map." action={['/signup', 'Choose rider']}>
-        <VehiclePanel bare />
+        <VehiclePanel />
       </Scene>
 
       <Scene id="areas" film={20} eyebrow="Areas and tracking" title="Follow every turn of the night." text="Anyone with the tracking number can follow along. Names, phones and addresses stay hidden." action={['/track', 'Track']}>
-        <TrackingPanel bare />
-        <ul className="flex flex-wrap gap-2" aria-label="Areas we serve">
+        <TrackingPanel />
+        <ul className="flex flex-wrap justify-center gap-2" aria-label="Areas we serve">
           {Object.keys(AREAS).map((a) => <li key={a}><Link to={`/areas/${slugify(a)}`} className="inline-flex min-h-11 items-center rounded-full bg-fill px-3 text-footnote">{a}</Link></li>)}
         </ul>
       </Scene>
 
       <Scene id="handover" film={43.4} eyebrow="Hand over and privacy" title="Four digits close the delivery."
         text="Your number is shared only after a rider accepts, and only if you allow it. It is hidden again after delivery." action={['/safety', 'How it works']}>
-        <CodePanel bare />
+        <CodePanel />
       </Scene>
 
-      <Scene id="questions" film={49} framed eyebrow="Questions" title="Right on time, every last parcel." text="The five things people ask first." action={['/contact', 'Contact us']}>
-        <FaqList bare items={FAQ_SEND.slice(0, 5)} />
-        <p className="flex flex-wrap gap-x-5">
+      <Scene id="questions" film={49} eyebrow="Questions" title="Right on time, every last parcel." text="The five things people ask first." action={['/contact', 'Contact us']}>
+        <div className="text-left"><FaqList bare items={FAQ_SEND.slice(0, 5)} /></div>
+        <p className="flex flex-wrap justify-center gap-x-6">
           <Link to="/riders" className={link}>Ride with us →</Link>
           <Link to="/business" className={link}>For business →</Link>
         </p>

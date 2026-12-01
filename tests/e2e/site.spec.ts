@@ -86,11 +86,11 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 
     await expect(stage).toBeVisible()
     const portrait = viewport.height > viewport.width
     const box = (await stage.boundingBox())!
-    if (portrait) { // the whole frame, uncropped, under the header
-      expect(box.y).toBeCloseTo(60, 0)
-      expect(box.width / box.height).toBeCloseTo(1920 / 804, 1)
-      expect(box.width).toBe(viewport.width)
-    } else expect(box).toMatchObject({ x: 0, y: 0, width: viewport.width, height: viewport.height })
+    // the whole frame, uncropped, under the header: at the top of a tall screen, centred below it on a wide one
+    expect(box.width / box.height).toBeCloseTo(1920 / 804, 1)
+    expect(box.width).toBe(viewport.width)
+    if (portrait) expect(box.y).toBeCloseTo(60, 0)
+    else { expect(box.y).toBeGreaterThanOrEqual(60); expect(box.y + box.height).toBeLessThanOrEqual(viewport.height) }
     const time = () => film.evaluate((v: HTMLVideoElement) => v.currentTime)
     const below = portrait ? box.y + box.height : 60
     const marks = await page.locator('[data-film]').evaluateAll((els, under) => els.map((e) => ({ at: Math.max(0, e.getBoundingClientRect().top + scrollY - under), time: Number(e.getAttribute('data-film')) })), below)
@@ -184,7 +184,9 @@ test('without WebGL the plain film is used', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByTestId('film')).toHaveAttribute('src', /^blob:/)
   await expect(page.getByTestId('film-3d')).toHaveCount(0)
-  await expect(page.getByTestId('film')).toHaveCSS('object-fit', 'cover')
+  await expect(page.getByTestId('film')).toHaveCSS('object-fit', 'contain') // home shows the whole frame
+  await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Services' }).click()
+  await expect(page.getByTestId('film')).toHaveCSS('object-fit', 'cover') // elsewhere it is a backdrop
   expect(asked).toEqual(['film-wide.mp4'])
 })
 
@@ -202,7 +204,7 @@ test.describe('installable offline shell', () => {
   })
 })
 
-test('film buttons never sit on the panel column on a desktop', async ({ page }) => {
+test('film buttons never sit on a home card on a desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1512, height: 857 })
   await page.goto('/')
   for (const id of ['price', 'questions']) {
@@ -213,7 +215,7 @@ test('film buttons never sit on the panel column on a desktop', async ({ page })
   }
 })
 
-test('desktop home: no empty stretches, header lines up with the panels, and a full-page capture stays intact', async ({ page }) => {
+test('desktop home: cards and header centred, no empty stretches, and a full-page capture stays intact', async ({ page }) => {
   await page.setViewportSize({ width: 1512, height: 860 })
   await page.goto('/')
   await expect(page.locator('main section.scene')).toHaveCount(6)
@@ -226,10 +228,23 @@ test('desktop home: no empty stretches, header lines up with the panels, and a f
     return gaps
   })
   expect(bare).toEqual([])
-  const right = (s: string) => page.locator(s).first().evaluate((e) => e.getBoundingClientRect().right)
-  expect(Math.abs((await right('header > div > a[href="/signup"]')) - (await right('#home .glass')))).toBeLessThan(24)
+  // the header's content and every card sit in the middle of the page
+  const off = await page.locator('header > div, main section.scene .glass').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - document.documentElement.clientWidth / 2) }))
+  expect(off).toHaveLength(7)
+  expect(Math.max(...off)).toBeLessThan(2)
   // the film layer never grows past one screen, even unpinned as capture tools do
   const unpinned = await page.getByTestId('film-stage').evaluate((e) => { (e as HTMLElement).style.position = 'absolute'; return e.getBoundingClientRect().height })
   expect(unpinned).toBeLessThanOrEqual(860)
   await expect(page.locator('.still')).toHaveCount(7)
+})
+
+test('desktop home shows the whole film frame under the header, with the buttons below it', async ({ page }) => {
+  await page.setViewportSize({ width: 1512, height: 860 })
+  await page.goto('/')
+  const video = page.getByTestId('film')
+  const box = (await video.boundingBox())!
+  expect(box.width / box.height).toBeCloseTo(1920 / 804, 1)
+  expect(box.y).toBeGreaterThanOrEqual(60)
+  const controls = (await page.getByTestId('film-controls').boundingBox())!
+  expect(controls.y).toBeGreaterThanOrEqual(box.y + box.height - 1)
 })

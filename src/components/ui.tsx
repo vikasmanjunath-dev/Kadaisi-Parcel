@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ChevronRight, type LucideIcon } from 'lucide-react'
@@ -165,8 +166,9 @@ export function Roll({ value }: { value: number }) {
   )
 }
 
-/** Large title that collapses into a 44px glass bar. */
-export function Page({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+/** Large title that collapses into a 44px glass bar. With `gate` (log in, sign up, tracking): the
+ * site's own brand bar and the form on one centred card. */
+export function Page({ title, action, gate, children }: { title: string; action?: ReactNode; gate?: boolean; children: ReactNode }) {
   const [small, setSmall] = useState(false)
   useEffect(() => {
     const on = () => setSmall(window.scrollY > 12)
@@ -175,9 +177,24 @@ export function Page({ title, action, children }: { title: string; action?: Reac
     return () => removeEventListener('scroll', on)
   }, [])
   useEffect(() => { document.title = `${title} · Kadaisi Parcel` }, [title])
+  if (gate) return (
+    <div className="min-h-screen pb-8">
+      <header className="border-b-[.5px] border-separator bg-surface pt-[env(safe-area-inset-top)]">
+        <div className="gutter flex h-[60px] items-center">
+          <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-headline"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg" />Kadaisi Parcel</Link>
+        </div>
+      </header>
+      <main className="gutter mx-auto max-w-[440px] pt-8 lg:pt-16">
+        <div className="card space-y-6 p-6">
+          <h1 className="text-title1">{title}</h1>
+          {children}
+        </div>
+      </main>
+    </div>
+  )
   return (
     <div className="pb-[calc(81px+env(safe-area-inset-bottom))]">
-      <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)]">
+      <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] lg:top-[60px]">
         <div className={`glass absolute inset-0 border-b-[.5px] border-separator transition-opacity duration-200 ${small ? 'opacity-100' : 'opacity-0'}`} />
         <div className="gutter relative mx-auto flex h-11 max-w-[680px] items-center justify-between">
           <span aria-hidden className={`text-headline transition-opacity duration-200 ${small ? 'opacity-100' : 'opacity-0'}`}>{title}</span>

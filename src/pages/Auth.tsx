@@ -72,7 +72,7 @@ export default function Auth({ mode }: { mode: AuthMode }) {
 
   const link = 'inline-flex min-h-11 items-center text-[var(--blue-text)]'
   return (
-    <Page title={TITLE[mode]} action={<Link to="/" className="order-first mr-auto inline-flex h-11 items-center text-headline">Kadaisi Parcel</Link>}>
+    <Page title={TITLE[mode]} gate>
       <form onSubmit={submit} noValidate className="space-y-4">
         {mode === 'signup' && (
           <>

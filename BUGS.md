@@ -12,3 +12,7 @@ Earlier fixed bugs: TEST_REPORT.md.
 | B-008 | phone: film buttons cover panels and content | free-floating buttons | solid bar upright; top corner on its side | e2e B-008 |
 | B-009 | full suite: Firefox focus test or WebKit parallax test fails once | timing under load [A] | longer settle time for focus; parallax unchanged | open: watch |
 | B-010 | full-page capture of home: giant blurry bands, long empty stretches | capture tool unpins the fixed film, which grew to page height; 180-screen-percent scenes | film layer one screen tall; scene stills behind; one screen per scene | e2e desktop home |
+| B-011 | desktop home: clock, lamps and porters cut off; light theme looked washed out; film buttons over the picture | cover fit plus camera zoom, header over the film, daylight grade | whole frame under the header, shown as made, buttons in a bar below | e2e whole frame |
+| B-012 | orange stripe by the first caption; blocks on a porter's arm and under the lorry | caption removal took any pale thin detail for lettering, and reached past the text | mask only very pale strokes that stay put, within each caption's width; films rebuilt | frames compared by eye |
+| B-013 | end of home: a lone coin under the title | scroll stopped at 58.5 s, after the coin lands and before its line appears | stop at 59.4 s, before the final fade | frame at the end checked by eye |
+| B-014 | other pages: film lettering and subtitle box over their content | caption layer and subtitles drawn on every page | home and "Watch the film" only | screenshots of /about and an area page |

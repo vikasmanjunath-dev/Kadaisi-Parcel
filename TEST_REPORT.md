@@ -95,6 +95,21 @@ One visual snapshot failed once after being recorded and passed after re-recordi
 
 Two timing-sensitive tests each failed once in a full run (keyboard focus in Firefox; pointer-parallax picture in WebKit), passed 4 of 4 repeated alone, and the following full run passed. The focus test now allows 8 s for scrolling; its pass condition is unchanged.
 
+## Desktop layout (2026-12-01)
+
+| Check | Result |
+|---|---|
+| lint, typecheck, build; Vitest | pass; 157 of 157 (after the last code change) |
+| Playwright full run (before the last two small changes) | 135 of 144. 6 failures expected the old edge-to-edge picture; 3 were screenshot baselines |
+| After updating those | 12 of 12 layout tests and 3 of 3 screenshot runs pass; all 15 re-recorded screens compared by eye with the old ones |
+| Playwright full run after the last two changes (end-of-film stop; no lettering behind other pages) | **not valid, rerun owed**: the lid was closed at 17:11, the Mac slept for 3.6 h; 119 passed, 25 failed or timed out |
+| Lighthouse desktop (/, /services, /pricing, /track, /login, /world) | 100 in all four categories; initial JS 126.1 KB |
+| 25 addresses at 1024, 1280, 1920 | no console errors, no sideways scroll (before the last two changes) |
+| Scroll, headless with graphics, 60 Hz | 16.7 ms median and 95th percentile; 8 slow frames once, 0 on repeat |
+| Film quality | rebuilt video SSIM 0.9784 against the source, old 0.9778; 20.5 MB, old 23.1 MB |
+
+Not tried: real Safari, real devices, your capture tool.
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.

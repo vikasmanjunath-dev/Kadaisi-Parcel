@@ -1,7 +1,7 @@
 // Timings measured from the film. The re-encodes crop off the black bars that held the
 // burned-in subtitles, so the site draws them as text (never cut off on narrow screens).
 export const SCRUB_START = 0.75 // the film fades in from black before this
-export const SCRUB_END = 58.5 // seconds; after this the film fades to black
+export const SCRUB_END = 59.4 // seconds: the whole ending, with its last line; the film fades just after
 export const TITLE_FROM = 56.25
 export const CUES = [
   { from: 5.29, to: 6.25, ta: 'Oru sottu kooda sindhala.', en: 'Didn’t spill a single drop.' },

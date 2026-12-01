@@ -33,7 +33,6 @@
 /* light: the film is relit in the renderer (film3d.ts); words sit on warm frosted "paper" */
 .force-light.site { --glass: rgba(238,232,222,.8); --surface: #F1ECE2; --label: #17130D; --label-2: rgba(38,32,22,.86); --fill: rgba(92,70,36,.09); --separator: rgba(60,45,20,.14); --blue-text: #5E3300; --orange-text: #5F3100; --green-text: #0C461B; --red-text: #850D07; }
 .force-light.site :is(.film-veil, .film-vignette) { display: none; }
-.force-light.site video[data-testid="film"] { filter: brightness(1.25) saturate(1.15); } /* browsers without WebGL */
 .site :is(main, aside) { overflow-x: clip; line-height: 1.375rem; }
 .site :is(main, aside) .glass:not(button):not(.rounded-btn), .site .section-head {
   background: var(--glass); border: .5px solid var(--separator); box-shadow: 0 12px 40px rgba(0,0,0,.14); }
@@ -43,10 +42,13 @@
 .site main [role='radio'] { height: auto; min-height: 44px; flex: 1 1 auto; white-space: nowrap; }
 .site footer h2 { font-size: .8125rem; text-transform: uppercase; letter-spacing: .08em; }
 
-/* home: one film moment per scene, its panel kept to one side of the full-bleed picture */
+/* a solid site header: nothing behind it shows through or smudges it */
+.site header.glass { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* home: one film moment per scene, its card centred over the picture */
 .scene { min-height: 180svh; }
-.scene-column { min-height: calc(100svh - 60px); display: flex; align-items: center; justify-content: flex-end; padding-block: 16px; }
-.scene-column > * { width: min(100%, 400px); }
+.scene-column { min-height: calc(100svh - 60px); display: flex; align-items: center; justify-content: center; padding-block: 16px; }
+.scene-column > div { width: min(100%, 600px); }
 .end-card { height: 200svh; }
 .still { display: none; }
 /* desktop home: one screen per scene, so a panel is always in view and the scroll has no empty stretches */
@@ -57,9 +59,16 @@
   .home { margin-inline: -20px; padding-inline: 20px; }
   /* the film layer is one screen tall even if a capture tool unpins it, so it is never stretched over the page */
   .site .film-stage { bottom: auto; height: 100vh; }
-  .still { display: block; position: absolute; z-index: -20; top: 0; left: -20px; width: calc(100% + 40px); max-width: none; height: 100%; object-fit: cover; filter: brightness(.6); }
+  .still { display: block; position: absolute; z-index: -20; top: 0; left: -20px; width: calc(100% + 40px); max-width: none; height: 100%; object-fit: contain; background: #03060f; }
   .end-card .still { left: 0; width: 100%; height: 100%; object-fit: contain; background: #03060f; }
-  .force-light.site .still { filter: brightness(1.25) saturate(1.15); }
+}
+/* wide screens, home: the film as made, whole, under the header. No crop, dimming or relighting. */
+@media (orientation: landscape) {
+  .site .film-stage.pinned { top: 60px; bottom: auto; height: calc(100vh - 60px); background: #03060f; }
+  .site .film-stage.pinned :is(video, canvas, img) { height: auto; margin-block: auto; max-height: 100%; aspect-ratio: 1920 / 804; object-fit: contain; }
+  .site .film-stage.pinned :is(.film-veil, .film-vignette) { display: none; }
+  .site .film-cue.pinned { top: auto; bottom: 12px; } /* subtitles below the picture, not across it */
+  .site .film-controls.pinned button { border: 1px solid rgba(160,150,135,.42); } /* readable on the dark bar */
 }
 /* portrait: the whole, uncropped frame stays at the top and the content passes underneath */
 @media (orientation: portrait) {
@@ -72,8 +81,9 @@
   .scene-column { min-height: calc(100svh - 60px - 100vw * 804 / 1920); align-items: flex-start; justify-content: center; }
 }
 
-/* wide screens: panels scroll up the right side, so the film buttons stand beside that column */
-@media (orientation: landscape) and (min-width: 900px) { .site .film-controls.pinned { right: 440px; } } /* never on the panel column */
+/* wide screens keep a bar below the picture for the film buttons, so they never sit on it */
+@media (orientation: landscape) and (min-width: 900px) { .site .film-controls.pinned { left: 20px; right: auto; bottom: 4px; } }
+@media (orientation: landscape) and (min-height: 600px) { .site .film-stage.pinned :is(video, canvas, img) { max-height: calc(100% - 112px); } }
 
 /* B-007: what the keyboard reaches must never land under the pinned frame or the bar below */
 @media (orientation: portrait) {
@@ -83,7 +93,11 @@
     background: var(--bg); border-top: .5px solid var(--separator); }
 }
 /* B-008: a phone on its side has no room beside the panel: the buttons go to the picture's top corner */
-@media (orientation: landscape) and (max-height: 500px) { .site .film-controls.pinned { left: 12px; right: auto; bottom: auto; top: calc(68px + env(safe-area-inset-top)); } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .site .film-controls.pinned { left: 12px; right: auto; bottom: auto; top: calc(68px + env(safe-area-inset-top)); }
+  .scene-column { justify-content: flex-end; }
+  .scene-column > div { width: min(100%, 400px); }
+}
 
 /* no graphics chip: solid panels, no blur */
 .site[data-plain] .glass, .site[data-plain] .section-head { -webkit-backdrop-filter: none; backdrop-filter: none; }

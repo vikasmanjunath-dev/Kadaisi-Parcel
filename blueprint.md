@@ -89,7 +89,9 @@ Secrets: `.env.local` only (ignored). PII: name, phone, email, vehicle number, a
 ## Decisions
 - D-001 headers in `vercel.json` and `public/_headers`; preview reads vercel.json.
 - D-002 CSP allows `*.supabase.co`; a custom database domain must be added.
-- D-003 product decisions: README. D-004 wide film 22 MB. D-005 weak-graphics mode.
+- D-003 product decisions: README. D-004 wide film about 21 MB. D-005 weak-graphics mode.
+- D-008 (2026-12-01, from the owner's screenshot; reversible) home shows the film whole, uncropped and not relit; the light theme styles the site only.
+- D-009 (owner, 2026-12-01) home content is centred, not at the side; the cards therefore cover the middle of the picture.
 - D-007 enquiries are not deleted automatically (owner, 2026-12-01). Revisit at the legal review.
 - D-006 (proposed) hosting. Scores 1-5 are judgement [A]; weights: reuses config .3, cost .3, latency to India .2, effort .2.
 

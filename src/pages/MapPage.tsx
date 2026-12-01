@@ -101,7 +101,7 @@ export default function MapPage() {
   const select = (r: LiveRider) => { setPanel('none'); setSelected(r) }
 
   return (
-    <div className="fixed inset-0">
+    <div className="fixed inset-0 lg:top-[60px]">
       <h1 className="sr-only">Live map</h1>
       <MapContainer center={[area.lat, area.lng]} zoom={13} minZoom={11} maxZoom={18} zoomControl={false} className="h-full w-full"
         maxBounds={[[BOUNDS.minLat, BOUNDS.minLng], [BOUNDS.maxLat, BOUNDS.maxLng]]} maxBoundsViscosity={0.8}>

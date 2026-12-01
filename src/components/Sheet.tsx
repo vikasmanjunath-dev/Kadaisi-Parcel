@@ -53,7 +53,7 @@ function Panel({ onClose, label, children, initial }: { onClose: () => void; lab
         initial={{ opacity: 0 }} animate={{ opacity: !desktop && detent >= 0.6 ? 1 : 0 }} exit={{ opacity: 0 }} onClick={onClose} />
       <motion.div ref={ref} role="dialog" aria-label={label} tabIndex={-1} data-detent={detent}
         className={desktop
-          ? 'card fixed bottom-24 left-5 top-5 z-[1001] flex w-[380px] flex-col overflow-hidden shadow-float outline-none'
+          ? 'card fixed bottom-24 left-5 top-5 lg:bottom-5 lg:top-20 z-[1001] flex w-[380px] flex-col overflow-hidden shadow-float outline-none'
           : 'fixed inset-x-0 bottom-0 z-[1001] flex h-[92vh] flex-col rounded-t-sheet bg-surface shadow-sheet outline-none'}
         initial={hidden} animate={desktop ? { opacity: 1, y: 0 } : { opacity: 1, y }} exit={hidden} transition={reduce ? { duration: 0.15 } : spring}
         drag={desktop || reduce ? false : 'y'} dragControls={drag} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0.1, bottom: 0.9 }}
