@@ -2,7 +2,7 @@
 // that library's motion capture; vehicles are built here.
 import {
   AnimationClip, AnimationMixer, BoxGeometry, CanvasTexture, CircleGeometry, NormalBlending, RepeatWrapping, SRGBColorSpace, CylinderGeometry, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D,
-  PointLight, SphereGeometry, SpotLight, TorusGeometry, ConeGeometry, MeshBasicMaterial, AdditiveBlending, DoubleSide, Vector3, type KeyframeTrack, type SkinnedMesh,
+  PointLight, SphereGeometry, SpotLight, TorusGeometry, ConeGeometry, MeshBasicMaterial, CapsuleGeometry, AdditiveBlending, DoubleSide, Vector3, type KeyframeTrack, type SkinnedMesh,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
@@ -74,7 +74,7 @@ export async function person(who: Who, motion: Motion, { arms, offset = 0, speed
 /** The film's boss: gold-framed dark glasses, teal scarf, cigar. */
 const SHOW_CIGAR = true // tobacco imagery in promotion is restricted in India: set false to remove it
 /** The film's gold-framed dark glasses (real size). `reflect` puts three lit headlights in the lenses. */
-export function glassesProp(reflect = false) {
+export function glassesProp(reflect = false, held = false) {
   const gold = new MeshStandardMaterial({ color: '#e3b04b', metalness: 1, roughness: 0.18 })
   const lens = new MeshPhysicalMaterial({ color: '#050608', roughness: 0.05, metalness: 0.3, clearcoat: 1, transparent: true, opacity: 0.88 })
   const g = new Group()
@@ -88,6 +88,16 @@ export function glassesProp(reflect = false) {
     }
   }
   const bridge = new Mesh(new TorusGeometry(0.0085, 0.0015, 8, 24, Math.PI), gold); bridge.position.y = 0.006; g.add(bridge)
+  if (held) { // pinched between finger and thumb, the hand coming up from below
+    const skin = new MeshStandardMaterial({ color: '#8c5a3a', roughness: 0.62 })
+    const part = (r: number, len: number, x: number, y: number, z: number, rx: number, rz: number) => {
+      const m = new Mesh(new CapsuleGeometry(r, len, 6, 14), skin); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); g.add(m)
+    }
+    part(0.0042, 0.034, 0.0045, -0.003, -0.006, 0.2, -0.22)      // thumb, in front
+    part(0.0046, 0.046, -0.0045, -0.006, -0.012, -0.15, 0.2)     // forefinger, behind
+    part(0.0105, 0.07, -0.002, -0.056, -0.012, 0.05, 0.05)       // the hand below
+    part(0.0044, 0.03, 0.008, -0.026, -0.012, 0.1, -0.3)         // second finger
+  }
   const brow = new Mesh(new BoxGeometry(0.1, 0.0022, 0.002), gold); brow.position.y = 0.0215; g.add(brow)
   return g
 }

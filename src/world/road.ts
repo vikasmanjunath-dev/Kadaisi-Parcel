@@ -275,14 +275,19 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       cast('builder', 'm_idle_neutral_01', -3.1, -1.5, 0.3); cast('porter', 'm_idle_neutral_03', 3.1, -1.6, -0.3)
       vehicle(car('#0b0d12', true), -3.6, -7, 0.1, true, CAR); vehicle(car('#15171d', true), 0.4, -9, 0, true, CAR); vehicle(car('#0b0d12', true), 4.2, -7.4, -0.1, true, CAR)
     } else if (name === 'eyes') {
-      cast('boss', 'm_idle_touch_face_01', 0, 0, 0, { reflect: true })
+      cast('boss', 'm_idle_neutral_01', 0, 0, 0, { reflect: true, speed: 0.6, offset: 0 })
       // the three cars behind the camera whose lights are in his glasses
-      for (const x of [-2.4, 0, 2.4]) { vehicle(car('#0c0e13', true), x, 9, Math.PI, true, CAR); spot('#ffe8c0', 22, x * 0.6, 1.1, 6, [0, 1.65, 0], 0.22) }
+      for (const x of [-2.4, 0, 2.4]) { vehicle(car('#0c0e13', true), x, 9, Math.PI, true, CAR); spot('#ffe8c0', 11, x * 0.6, 1.1, 6, [0, 1.65, 0], 0.22) }
+    } else if (name === 'touch') {
+      // a side arc: he adjusts his glasses; a lorry waits behind him in the rain
+      cast('boss', 'm_idle_touch_face_01', 0, 0, 0, { speed: 0.7, offset: 0 })
+      vehicle(lorry({ beam: false }), 0.6, -9, 0.08); vehicle(car('#0c0e13', true), -3.4, -7, 0.2, true, CAR)
+      spot('#ffe8c0', 20, -2.5, 1.7, 3.2, [0, 1.65, 0], 0.3); spot('#ff9a4a', 14, 3, 2.2, -1.5, [0, 1.65, 0], 0.4)
     } else if (name === 'lens') {
       jobs.push(person('boss', 'm_idle_neutral_01', { bare: true }).then((p) => { if (!alive) return; p.root.position.set(-2.4, 0, -1); p.root.rotation.y = 0.5; group.add(p.root); people.push(p) }))
       claim('boss', -2.4, -1, 0.8, 0.8)
       // the glasses, held up in front of the camera
-      const held = glassesProp(); held.position.set(0, 1.62, 0.95); held.scale.setScalar(4.2); group.add(held)
+      const held = glassesProp(false, true); held.position.set(0, 1.62, 0.95); held.scale.setScalar(4.2); group.add(held)
       const lane = [[-2.6, -9], [2.5, -17], [0, -27]].map(([x, z], k) => vehicle(lorry(), x, z, 0, k === 2, [2.6, 7]))
       updates.push((t, dt) => { for (const k of [0, 1]) { lane[k].root.position.z = [-9, -17][k] + ((t * (3 + k)) % 9); for (const w of lane[k].wheels) w.rotation.x += dt * 5 } })
     } else if (name === 'coin') {
@@ -449,7 +454,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       let aperture = 0, focus = 5
       if (f.travel < 0.1) {
         if (shot === 'boss' && f.move > 0.35) { focus = where(0.02, 1.7, 0.1); aperture = 0.006 * (f.move - 0.35) }
-        else if (shot === 'eyes') { focus = where(0, 1.7, 0); aperture = 0.008 }
+        else if (shot === 'eyes' || shot === 'touch') { focus = where(0, 1.7, 0); aperture = shot === 'eyes' ? 0.008 : 0.007 }
         else if (shot === 'lens') { const r = Math.min(1, Math.max(0, (f.move - 0.3) / 0.5)); focus = 1.2 + 11.8 * r * r * (3 - 2 * r); aperture = 0.012 }
         else if (shot === 'sunset' && f.move > 0.3) { focus = where(0, 1.7, 0.1); aperture = 0.004 * (f.move - 0.3) }
       }

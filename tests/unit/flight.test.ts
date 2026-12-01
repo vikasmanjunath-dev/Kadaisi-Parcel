@@ -33,7 +33,7 @@ describe('the camera on the home page', () => {
     for (const [i, shots] of SECTIONS.entries()) for (const shot of shots) expect(sectionOf(shot)).toBe(i)
     expect(shotPosition(0)).toBe(0)
     expect(Math.floor(shotPosition(2.5))).toBe(SECTIONS[2][0] + 1)
-    expect(SHOTS.map((s) => s.name)).toEqual(['depot', 'boss', 'lorry', 'tea', 'mirror', 'men', 'eyes', 'lens', 'coin', 'sunset', 'sunrise', 'handover', 'end'])
+    expect(SHOTS.map((s) => s.name)).toEqual(['depot', 'boss', 'lorry', 'tea', 'mirror', 'men', 'eyes', 'touch', 'lens', 'coin', 'sunset', 'sunrise', 'handover', 'end'])
   })
 
   it('reads progress from where the sections are', () => {

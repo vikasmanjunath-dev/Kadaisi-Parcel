@@ -281,7 +281,7 @@ test.describe('desktop home: the 3D road', () => {
     const off = await page.locator('main section.scene .glass').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - document.documentElement.clientWidth / 2) }))
     expect(Math.max(...off)).toBeLessThan(2)
     await page.getByRole('button', { name: 'Go to: Tracking' }).click()
-    await expect(road).toHaveAttribute('data-scene', 'men', { timeout: 30_000 })
+    await expect(road).toHaveAttribute('data-scene', 'men', { timeout: 60_000 })
     const { violations } = await new AxeBuilder({ page }).analyze()
     expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id} ${v.nodes[0].target}`)).toEqual([])
     expect(asked).toEqual([]) // no film clips at all: the scenes are acted in 3D

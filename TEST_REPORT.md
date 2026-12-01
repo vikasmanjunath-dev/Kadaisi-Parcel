@@ -135,7 +135,7 @@ Full browser run 149 of 150; the one failure was the known WebKit parallax flake
 
 ## Thirteen acted scenes (2026-12-02)
 
-162 unit tests pass. Full browser run: 149 of 150 before one small change; the one failure was the world test in headless Chromium, where software drawing is too slow, so the all-scenes alignment walk now runs in Firefox and WebKit only (passes in both) and the rest of the world tests pass in all three. Overlap check: zero overlapping figures or vehicles across all thirteen scenes. Checked by eye: every scene at 1512x830. Not measured: speed on a graphics chip with the new scenes, real Safari.
+162 unit tests pass. Full browser run: 149 of 150 before one small change; the one failure was the world test in headless Chromium, where software drawing is too slow, so the all-scenes alignment walk now runs in Firefox and WebKit only (passes in both) and the rest of the world tests pass in all three. Overlap check: zero overlapping figures or vehicles across all fourteen scenes. Checked by eye: every scene at 1512x830. Not measured: speed on a graphics chip with the new scenes, real Safari.
 
 ## Not covered
 

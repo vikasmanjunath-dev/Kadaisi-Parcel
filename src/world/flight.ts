@@ -16,7 +16,8 @@ export const SHOTS: Shot[] = [
   { name: 'tea', day: 0.05, rain: true, from: pose([-1.5, 1.7, 9], [3.6, 1.2, -1], 38), to: pose([1.1, 1.2, 6], [3.8, 1.35, -0.8], 34) },
   { name: 'mirror', day: 0.08, rain: true, from: pose([0, 1.5, 7], [0, 1.1, -12], 40), to: pose([0, 1.4, 4.5], [0, 1.0, -14], 34) },
   { name: 'men', day: 0.08, rain: true, from: pose([-6.5, 1.5, 10], [0, 1.4, -0.5], 36), to: pose([0.3, 0.8, 6.4], [0, 1.45, -0.5], 33) },
-  { name: 'eyes', day: 0, rain: true, from: pose([0.5, 1.72, 2.2], [0, 1.7, 0], 24), to: pose([0.15, 1.7, 1.0], [0, 1.7, 0], 20) },
+  { name: 'eyes', day: 0, rain: true, from: pose([0.35, 1.72, 2.4], [0, 1.7, 0], 24), to: pose([0.02, 1.69, 1.05], [0, 1.69, 0], 19) },
+  { name: 'touch', day: 0, rain: true, from: pose([-1.7, 1.55, 3.3], [0, 1.62, 0], 28), to: pose([-0.95, 1.62, 2], [0.04, 1.64, 0], 24) },
   { name: 'lens', day: 0, rain: true, from: pose([0.05, 1.6, 2.1], [0, 1.62, -6], 30), to: pose([0, 1.6, 1.55], [0, 1.62, -8], 34) },
   { name: 'coin', day: 0, rain: false, from: pose([0, 0.5, 6], [0, 1.8, 0], 40), to: pose([0.2, 1.4, 4.2], [0, 2.2, 0], 36) },
   { name: 'sunset', day: 0.6, rain: false, from: pose([-3, 1.5, 9], [0, 1.6, 0], 36), to: pose([0.6, 1.55, 3.6], [0, 1.68, 0], 28) },
@@ -26,7 +27,7 @@ export const SHOTS: Shot[] = [
 ]
 
 /** The home page's sections, each flying through these shots in turn. */
-export const SECTIONS: number[][] = [[0], [1, 2], [3, 4], [5, 6, 7], [8, 9, 10], [11], [12]]
+export const SECTIONS: number[][] = [[0], [1, 2], [3, 4], [5, 6, 7, 8], [9, 10, 11], [12], [13]]
 const FIRST = SECTIONS.map((_, i) => SECTIONS.slice(0, i).reduce((n, s) => n + s.length, 0))
 /** Page progress (section number and fraction) as a position along the shot list. */
 export const shotPosition = (progress: number) => {
