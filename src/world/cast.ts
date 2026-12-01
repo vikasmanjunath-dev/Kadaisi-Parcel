@@ -2,7 +2,7 @@
 // that library's motion capture; vehicles are built here.
 import {
   AnimationClip, AnimationMixer, BoxGeometry, CanvasTexture, CircleGeometry, NormalBlending, RepeatWrapping, SRGBColorSpace, CylinderGeometry, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D,
-  PointLight, SphereGeometry, SpotLight, TorusGeometry, ConeGeometry, MeshBasicMaterial, CapsuleGeometry, AdditiveBlending, DoubleSide, Vector3, type KeyframeTrack, type SkinnedMesh,
+  PointLight, SphereGeometry, SpotLight, TorusGeometry, ExtrudeGeometry, ShapeGeometry, Shape, Path, MeshBasicMaterial, CapsuleGeometry, Vector3, type KeyframeTrack, type SkinnedMesh,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
@@ -45,7 +45,7 @@ function pick(clips: AnimationClip[], name: Motion, part: 'all' | 'arms' | 'body
   return new AnimationClip(`${name}:${part}`, -1, tracks)
 }
 
-export type Person = { root: Group; mixer: AnimationMixer; head: Object3D | undefined; tick?: (t: number) => void }
+export type Person = { root: Group; mixer: AnimationMixer; head: Object3D | undefined; hand: Object3D | undefined; glasses?: Group; tick?: (t: number) => void }
 
 /** One person doing one motion; `arms` plays a second motion on the arms alone (walking while holding). */
 export async function person(who: Who, motion: Motion, { arms, offset = 0, speed = 1, bare = false, reflect = false }: { arms?: Motion; offset?: number; speed?: number; bare?: boolean; reflect?: boolean } = {}): Promise<Person> {
@@ -60,7 +60,7 @@ export async function person(who: Who, motion: Motion, { arms, offset = 0, speed
   const root = new Group()
   root.add(model)
   const head = model.getObjectByName('Bip01_Head')
-  const tick = who === 'boss' && head ? dress(root, head, model.getObjectByName('Bip01_Neck'), bare, reflect) : undefined
+  const dressed = who === 'boss' && head ? dress(root, head, model.getObjectByName('Bip01_Neck'), bare, reflect) : undefined
   const mixer = new AnimationMixer(model)
   const main = mixer.clipAction(pick(motions.animations, motion, arms ? 'body' : 'all'))
   main.play()
@@ -68,41 +68,52 @@ export async function person(who: Who, motion: Motion, { arms, offset = 0, speed
   if (arms) { const a = mixer.clipAction(pick(motions.animations, arms, 'arms')); a.play() }
   mixer.timeScale = speed
   mixer.update(0)
-  return { root, mixer, head, tick }
+  return { root, mixer, head, hand: model.getObjectByName('Bip01_R_Hand'), glasses: dressed?.glasses, tick: dressed?.tick }
 }
 
 /** The film's boss: gold-framed dark glasses, teal scarf, cigar. */
 const SHOW_CIGAR = true // tobacco imagery in promotion is restricted in India: set false to remove it
-/** The film's gold-framed dark glasses (real size). `reflect` puts three lit headlights in the lenses. */
-export function glassesProp(reflect = false, held = false) {
-  const gold = new MeshStandardMaterial({ color: '#e3b04b', metalness: 1, roughness: 0.18 })
-  const lens = new MeshPhysicalMaterial({ color: '#050608', roughness: 0.05, metalness: 0.3, clearcoat: 1, transparent: true, opacity: 0.88 })
+const rounded = (w: number, h: number, r: number) => {
+  const s = new Shape(), x = w / 2, y = h / 2
+  s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y)
+  s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y)
+  return s
+}
+/** Thick black acetate frames with rounded-square lenses and a gold hinge pin (real size).
+ * `reflect`: three lit headlights in the lenses; `held`: pinched by a hand; `clear`: untinted lenses. */
+export function glassesProp(reflect = false, held = false, clear = false) {
+  const frame = new MeshPhysicalMaterial({ color: '#07080a', roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.3 })
+  const gold = new MeshStandardMaterial({ color: '#e3b04b', metalness: 1, roughness: 0.2 })
+  const lens = new MeshPhysicalMaterial({ color: clear ? '#cfe0ea' : '#040507', roughness: 0.04, metalness: clear ? 0 : 0.3, clearcoat: 1, transparent: true, opacity: clear ? 0.12 : 0.9 })
   const g = new Group()
+  const outer = rounded(0.058, 0.044, 0.011)
+  outer.holes.push(new Path(rounded(0.049, 0.035, 0.008).getPoints(12)))
+  const ring = new ExtrudeGeometry(outer, { depth: 0.0045, bevelEnabled: true, bevelSize: 0.0006, bevelThickness: 0.0006, bevelSegments: 2, curveSegments: 10 })
+  ring.translate(0, 0, -0.00225)
+  const pane = new ShapeGeometry(rounded(0.0495, 0.0355, 0.008), 10)
   for (const side of [-1, 1]) {
-    // wide, slightly squared lenses in a gold rim, as in the film
-    const rim = new Mesh(new TorusGeometry(0.0235, 0.0019, 12, 48), gold); rim.scale.set(1.25, 0.95, 1); rim.position.x = side * 0.0335; g.add(rim)
-    const glass = new Mesh(new CircleGeometry(0.0232, 48), lens); glass.scale.set(1.25, 0.95, 1); glass.position.x = side * 0.0335; g.add(glass)
-    const temple = new Mesh(new BoxGeometry(0.0022, 0.003, 0.1), gold); temple.position.set(side * 0.0655, 0.006, -0.05); temple.rotation.y = side * 0.1; g.add(temple)
+    const r = new Mesh(ring, frame); r.position.x = side * 0.0335; g.add(r)
+    const l = new Mesh(pane, lens); l.position.set(side * 0.0335, 0, 0.0004); g.add(l)
+    const temple = new Mesh(new BoxGeometry(0.0046, 0.0056, 0.108), frame); temple.position.set(side * 0.0635, 0.009, -0.054); temple.rotation.y = side * 0.07; g.add(temple)
+    const pin = new Mesh(new CylinderGeometry(0.0016, 0.0016, 0.0058, 12), gold); pin.position.set(side * 0.0618, 0.009, -0.0035); g.add(pin)
     if (reflect) for (const [dx, dy] of [[-0.011, -0.004], [0.001, 0.007], [0.012, -0.003]]) { // three pairs of headlights, mirrored
-      const light = new Mesh(new CircleGeometry(0.0034, 16), new MeshBasicMaterial({ color: '#fff1cf' })); light.position.set(side * 0.0335 + dx, dy, 0.0006); g.add(light)
+      const light = new Mesh(new CircleGeometry(0.0034, 16), new MeshBasicMaterial({ color: '#fff1cf' })); light.position.set(side * 0.0335 + dx, dy, 0.0013); g.add(light)
     }
   }
-  const bridge = new Mesh(new TorusGeometry(0.0085, 0.0015, 8, 24, Math.PI), gold); bridge.position.y = 0.006; g.add(bridge)
-  if (held) { // pinched between finger and thumb, the hand coming up from below
-    const skin = new MeshStandardMaterial({ color: '#8c5a3a', roughness: 0.62 })
+  const bridge = new Mesh(new BoxGeometry(0.0125, 0.0058, 0.0046), frame); bridge.position.y = 0.0105; g.add(bridge)
+  if (held) { // pinched by the temple, the hand coming in from the side
+    const skin = new MeshStandardMaterial({ color: '#6f4630', roughness: 0.7 })
     const part = (r: number, len: number, x: number, y: number, z: number, rx: number, rz: number) => {
       const m = new Mesh(new CapsuleGeometry(r, len, 6, 14), skin); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); g.add(m)
     }
-    part(0.0042, 0.034, 0.0045, -0.003, -0.006, 0.2, -0.22)      // thumb, in front
-    part(0.0046, 0.046, -0.0045, -0.006, -0.012, -0.15, 0.2)     // forefinger, behind
-    part(0.0105, 0.07, -0.002, -0.056, -0.012, 0.05, 0.05)       // the hand below
-    part(0.0044, 0.03, 0.008, -0.026, -0.012, 0.1, -0.3)         // second finger
+    part(0.0046, 0.034, -0.0665, 0.0035, -0.04, 1.2, 0.5)       // thumb on the outside
+    part(0.0048, 0.044, -0.0605, 0.0115, -0.046, 1.35, -0.4)    // forefinger on the inside
+    part(0.0105, 0.07, -0.082, -0.002, -0.07, 1.3, 1.0)         // the hand, from the side
   }
-  const brow = new Mesh(new BoxGeometry(0.1, 0.0022, 0.002), gold); brow.position.y = 0.0215; g.add(brow)
   return g
 }
 
-function dress(root: Group, head: Object3D, neck: Object3D | undefined, bare: boolean, reflect: boolean) {
+function dress(root: Group, head: Object3D, neck: Object3D | undefined, bare: boolean, reflect: boolean): { glasses: Group; tick?: (t: number) => void } {
   root.updateMatrixWorld(true)
   const where = (bone: string, or: [number, number, number]) => {
     const b = head.getObjectByName(bone)
@@ -124,22 +135,26 @@ function dress(root: Group, head: Object3D, neck: Object3D | undefined, bare: bo
     tail.position.set(n.x + 0.05, n.y - 0.17, n.z + 0.125); tail.rotation.set(-0.12, 0, 0.1)
     root.add(loop, tail); neck.attach(loop); neck.attach(tail)
   }
-  if (!SHOW_CIGAR) return undefined
+  if (!SHOW_CIGAR) return { glasses: g }
+  // a thick tan cigar clamped in the teeth at the corner of the mouth, tilted up, a band, grey ash, glowing ember
   const cigar = new Group()
-  const roll = new Mesh(new CylinderGeometry(0.0082, 0.0095, 0.1, 20), new MeshStandardMaterial({ color: '#5d3018', roughness: 0.75 }))
-  roll.rotation.x = Math.PI / 2; cigar.add(roll)
-  const band = new Mesh(new CylinderGeometry(0.0098, 0.0098, 0.012, 20), gold); band.rotation.x = Math.PI / 2; band.position.z = -0.018; cigar.add(band)
-  const ember = new Mesh(new SphereGeometry(0.0088, 14, 10), new MeshStandardMaterial({ color: '#ff6a1a', emissive: '#ff4a08', emissiveIntensity: 3 }))
-  ember.scale.z = 0.5; ember.position.z = 0.05; cigar.add(ember)
-  cigar.position.set(lips.x + 0.024, lips.y + 0.002, lips.z + 0.05); cigar.rotation.set(0.12, 0.55, 0)
+  const wrapper = new MeshStandardMaterial({ color: '#9b6a37', roughness: 0.85 })
+  const roll = new Mesh(new CylinderGeometry(0.0105, 0.0112, 0.13, 24), wrapper)
+  roll.rotation.x = Math.PI / 2; roll.position.z = 0.02; cigar.add(roll)
+  const band = new Mesh(new CylinderGeometry(0.0117, 0.0117, 0.013, 24), new MeshStandardMaterial({ color: '#b3202a', roughness: 0.5, metalness: 0.2 })); band.rotation.x = Math.PI / 2; band.position.z = 0.0; cigar.add(band)
+  const bandGold = new Mesh(new CylinderGeometry(0.0119, 0.0119, 0.003, 24), gold); bandGold.rotation.x = Math.PI / 2; bandGold.position.z = 0.0; cigar.add(bandGold)
+  const ash = new Mesh(new CylinderGeometry(0.0112, 0.0108, 0.016, 24), new MeshStandardMaterial({ color: '#b9b4ac', roughness: 1 })); ash.rotation.x = Math.PI / 2; ash.position.z = 0.092; cigar.add(ash)
+  const ember = new Mesh(new SphereGeometry(0.0098, 14, 10), new MeshStandardMaterial({ color: '#ff6a1a', emissive: '#ff4a08', emissiveIntensity: 3 }))
+  ember.scale.z = 0.35; ember.position.z = 0.1; cigar.add(ember)
+  cigar.position.set(lips.x + 0.016, lips.y + 0.003, lips.z + 0.035); cigar.rotation.set(0.2, 0.42, 0)
   root.add(cigar); head.attach(cigar)
   const emberLight = new PointLight('#ff7a2a', 0.1, 1.2, 2) // the ember lights his face
-  emberLight.position.set(0, 0, 0.05); cigar.add(emberLight)
+  emberLight.position.set(0, 0, 0.1); cigar.add(emberLight)
   // smoke curling up from the tip
   const wisps = Array.from({ length: 14 }, () => glow('#c9ccd4', 0.05, [0, 0, 0], root, 0.1))
   for (const w of wisps) w.material.blending = NormalBlending
   const tip = new Vector3()
-  return (t: number) => {
+  const tick = (t: number) => {
     ember.getWorldPosition(tip); root.worldToLocal(tip)
     wisps.forEach((w, k) => {
       const u = (t * 0.22 + k / wisps.length) % 1
@@ -148,8 +163,9 @@ function dress(root: Group, head: Object3D, neck: Object3D | undefined, bare: bo
       w.material.opacity = 0.17 * (1 - u) * Math.min(1, u * 8)
     })
     emberLight.intensity = 0.1 + Math.sin(t * 2.3) * 0.03 + Math.sin(t * 7.1) * 0.015
-    ember.scale.z = 0.5 + Math.sin(t * 2.3) * 0.08
+    ember.scale.z = 0.35 + Math.sin(t * 2.3) * 0.06
   }
+  return { glasses: g, tick }
 }
 
 /** The scarf's teal check. */
@@ -191,9 +207,6 @@ function wheel(parent: Object3D, r: number, width: number, x: number, z: number)
 function headlight(parent: Object3D, x: number, y: number, z: number, beam: boolean) {
   const lamp = new Mesh(new SphereGeometry(0.11, 14, 10), lit('#fff1cf', 5)); lamp.scale.z = 0.4; lamp.position.set(x, y, z); parent.add(lamp)
   glow('#ffe3a8', 0.9, [x, y, z + 0.12], parent, 0.55)
-  // a cone of lit haze in front of every headlight, so lamps that are on look on
-  const cone = new Mesh(new ConeGeometry(1.1, 7, 40, 1, true), new MeshBasicMaterial({ color: '#ffe6b8', transparent: true, opacity: 0.022, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }))
-  cone.rotation.x = -Math.PI / 2; cone.position.set(x, y - 0.12, z + 4); parent.add(cone)
   if (beam) {
     const s = new SpotLight('#ffe8bc', 14, 22, 0.5, 0.7, 1.4)
     s.position.set(x, y, z); s.target.position.set(x, 0, z + 9); parent.add(s, s.target)

@@ -23,7 +23,7 @@ describe('the camera on the home page', () => {
 
   it('keeps the camera above the ground and in front of every shot', () => {
     for (const s of SHOTS) for (const pose of [s.from, s.to]) {
-      expect(pose.eye[1]).toBeGreaterThanOrEqual(0.5) // the lowest is the coin's hero angle
+      expect(pose.eye[1]).toBeGreaterThanOrEqual(0.2) // the lowest is the flick's hero angle, still above the road
       expect(pose.eye[2]).toBeGreaterThan(pose.look[2])
     }
   })
@@ -33,7 +33,7 @@ describe('the camera on the home page', () => {
     for (const [i, shots] of SECTIONS.entries()) for (const shot of shots) expect(sectionOf(shot)).toBe(i)
     expect(shotPosition(0)).toBe(0)
     expect(Math.floor(shotPosition(2.5))).toBe(SECTIONS[2][0] + 1)
-    expect(SHOTS.map((s) => s.name)).toEqual(['depot', 'boss', 'lorry', 'tea', 'mirror', 'men', 'eyes', 'touch', 'lens', 'coin', 'sunset', 'sunrise', 'handover', 'end'])
+    expect(SHOTS.map((s) => s.name)).toEqual(['depot', 'boss', 'lorry', 'tea', 'mirror', 'men', 'flip', 'eyes', 'touch', 'lens', 'coin', 'sunset', 'sunrise', 'handover', 'end'])
   })
 
   it('reads progress from where the sections are', () => {

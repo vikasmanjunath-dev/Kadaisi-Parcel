@@ -47,3 +47,4 @@
 - 2026-12-02 boss: shaved head, full beard with strands, glasses, scarf, smoke, close-up with soft focus; all characters 2048 px; 3D home always dark
 - 2026-12-02 thirteen acted scenes with meaning (PLAN-3D.md, T-028): lit cars and cigar, sunglasses and lens shots, coin, tea stall, mirror, sunset; overlap check
 - 2026-12-02 sunglasses sequence: reflections push-in, side-arc touch, hand-held glasses with rack focus (fourteen scenes)
+- 2026-12-02 owner references: black acetate glasses, thick tan cigar, glasses flick hero shot (15 scenes), haze cones removed, dawn darker
