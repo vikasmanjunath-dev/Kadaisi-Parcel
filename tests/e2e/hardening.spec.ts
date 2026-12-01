@@ -42,15 +42,13 @@ test('each page describes itself', async ({ page }) => {
   await expect.poll(description).not.toBe(home)
 })
 
-test('home quick tools: switch from tracking to a price and back', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.getByLabel('Tracking number')).toBeVisible()
-  await page.getByRole('radio', { name: 'Check price' }).click()
-  const hero = page.getByRole('region', { name: 'Instant quote' }).first()
-  await expect(hero.getByTestId('quote')).toContainText('₹')
-  await page.getByRole('radio', { name: 'Track', exact: true }).click()
-  await page.getByRole('button', { name: 'Track', exact: true }).click()
-  await expect(page.getByText('A tracking number is KP followed by 10 digits.')).toBeVisible()
+test('B-004: unusual tracking input stays inside the tracking address', async ({ page }) => {
+  await page.goto('/track')
+  await page.getByLabel('Tracking number').fill('ab?c#d')
+  await page.getByRole('button', { name: 'Track' }).click()
+  await expect(page.getByText('Not found')).toBeVisible()
+  const url = new URL(page.url())
+  expect([url.pathname, url.search, url.hash]).toEqual(['/track/AB%3FC%23D', '', ''])
 })
 
 for (const [name, downlink, size] of [['slow', 3, 'small'], ['fast', 10, 'wide']] as const) {
@@ -62,18 +60,20 @@ for (const [name, downlink, size] of [['slow', 3, 'small'], ['fast', 10, 'wide']
   })
 }
 
-test('light theme: chosen in the header, remembered, and accessible', async ({ page }) => {
+test('theme switch: system, light, dark; remembered; light pages accessible', async ({ page }) => {
   await stubExternal(page)
-  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' })
   await page.goto('/')
   const site = page.locator('.site')
-  const toggle = page.getByRole('button', { name: 'Light theme' })
+  const toggle = page.getByRole('button', { name: /^Theme:/ })
+  await expect(toggle).toHaveAccessibleName('Theme: System')
   await expect(site).toHaveClass(/force-dark/)
   await toggle.click()
   await expect(site).toHaveClass(/force-light/)
   await page.reload()
   await expect(site).toHaveClass(/force-light/)
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(toggle).toHaveAccessibleName('Theme: Light')
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#F2F2F7')
   for (const path of ['/', '/services', '/pricing', '/support', '/contact', '/about', '/areas/adyar', '/services/house-shifting', '/no-such-page']) {
     await page.goto(path)
     await page.getByRole('heading', { level: 1 }).waitFor()
@@ -83,4 +83,15 @@ test('light theme: chosen in the header, remembered, and accessible', async ({ p
   }
   await toggle.click()
   await expect(site).toHaveClass(/force-dark/)
+  await toggle.click() // back to following the device
+  await expect(toggle).toHaveAccessibleName('Theme: System')
+})
+
+test('theme System follows the device as it changes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' })
+  await page.goto('/')
+  await expect(page.locator('.site')).toHaveClass(/force-dark/)
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(page.locator('.site')).toHaveClass(/force-light/)
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#F2F2F7')
 })

@@ -15,7 +15,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 
     for (const href of new Set(links)) {
       await page.goto(href)
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
-      expect(new URL(page.url()).pathname, href).toBe(href.split('?')[0])
+      expect(new URL(page.url()).pathname, href).toBe(href.split(/[?#]/)[0])
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${href} overflows`).toBeLessThanOrEqual(0)
     }
     expect(errors).toEqual([])
@@ -75,76 +75,76 @@ test('menu, quote and film persist across pages', async ({ page }) => {
   await expect(film).toHaveAttribute('data-same', '1') // not remounted
 })
 
-for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
-  test(`film fills the screen and each section shows its own moment at ${viewport.width}px`, async ({ page }) => {
+// the film reaches every scene from first to last, then finishes as the footer arrives
+for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
+  test(`film reaches its first and last scenes at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport)
     await page.goto('/')
     const film = page.getByTestId('film')
     await expect(film).toHaveAttribute('src', /^blob:/)
     const stage = page.getByTestId('film-3d')
     await expect(stage).toBeVisible()
-    expect(await stage.boundingBox()).toMatchObject({ x: 0, y: 0, height: viewport.height }) // edge to edge
-    await expect(film).toHaveAttribute('class', /opacity-0/) // only the 3D picture is on screen
+    const portrait = viewport.height > viewport.width
+    const box = (await stage.boundingBox())!
+    if (portrait) { // the whole frame, uncropped, under the header
+      expect(box.y).toBeCloseTo(60, 0)
+      expect(box.width / box.height).toBeCloseTo(1920 / 804, 1)
+      expect(box.width).toBe(viewport.width)
+    } else expect(box).toMatchObject({ x: 0, y: 0, width: viewport.width, height: viewport.height })
     const time = () => film.evaluate((v: HTMLVideoElement) => v.currentTime)
-    const marks = await page.locator('[data-film]').evaluateAll((els) => els.map((e) => ({ at: Math.max(0, e.getBoundingClientRect().top + scrollY - 60), time: Number(e.getAttribute('data-film')) })))
-    expect(marks.map((m) => m.time)).toEqual([0.75, 4, 10, 20, 43.4, 49, 56])
+    const below = portrait ? box.y + box.height : 60
+    const marks = await page.locator('[data-film]').evaluateAll((els, under) => els.map((e) => ({ at: Math.max(0, e.getBoundingClientRect().top + scrollY - under), time: Number(e.getAttribute('data-film')) })), below)
+    expect(marks.map((m) => m.time)).toEqual([0.75, 4, 10, 20, 43.4, 49, 56.25])
     const to = (y: number) => page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y)
-    for (const m of [...marks, marks[2]]) {
+    for (const m of [...marks, marks[0]]) {
       await to(m.at + 1)
-      await expect.poll(async () => Math.abs((await time()) - m.time), { message: `section at ${m.time}s` }).toBeLessThan(0.5)
+      await expect.poll(async () => Math.abs((await time()) - m.time), { message: `scene at ${m.time}s` }).toBeLessThan(0.5)
     }
     await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true) // moved by scrolling, not playing
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }))
+    await expect.poll(time, { message: 'last scene' }).toBeGreaterThan(58)
     await to(marks[2].at + ((16.6 - 10) / 10) * (marks[3].at - marks[2].at))
     await expect(page.getByTestId('subtitle')).toContainText('Three cars behind us.')
-    await to(marks[1].at + (marks[2].at - marks[1].at) * 0.5)
 
-    await page.getByRole('button', { name: 'Watch in 3D' }).click()
+    await page.getByRole('button', { name: 'Watch the film' }).click()
     await expect.poll(() => film.evaluate((v: HTMLVideoElement) => !v.paused && !v.muted && v.currentTime < 5)).toBe(true)
     await page.keyboard.press('Escape')
     await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.paused && v.muted)).toBe(true)
   })
-}
 
-const SCENES = ['book', 'rider', 'road', 'handover', 'delivered']
-for (const viewport of [{ width: 390, height: 844 }, { width: 800, height: 948 }, { width: 1440, height: 900 }]) {
-  test(`story scenes walk in, fit the screen and reverse at ${viewport.width}px`, async ({ page }) => {
+  test(`six scenes, one main button each, nothing over the end card at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport)
     await page.goto('/')
-    await expect(page.locator('[data-pinned]')).toHaveCount(5)
-    const at = (id: string, share: number) => page.evaluate(([i, k]) => {
-      const el = document.getElementById(i as string)!
-      window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + (k as number) * (el.offsetHeight - innerHeight), behavior: 'instant' })
-    }, [id, share])
-    const cards = (id: string) => page.evaluate((i) => [...document.querySelectorAll(`#${i} > div > div:nth-child(2) > .walk`)].map((c) => {
-      const r = c.getBoundingClientRect()
-      return { opacity: Number(getComputedStyle(c).opacity), inside: r.top >= 60 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth + 1 }
-    }), id)
-    const wide = viewport.width >= 1024
-    for (const id of SCENES) {
-      await at(id, 0.3)
-      await expect.poll(async () => (await cards(id))[0], { message: `${id} story` }).toEqual({ opacity: 1, inside: true })
-      await at(id, 0.75)
-      await expect.poll(async () => (await cards(id))[1], { message: `${id} panel` }).toEqual({ opacity: 1, inside: true })
-      if (!wide) expect((await cards(id))[0].opacity, `${id} story has left`).toBe(0)
-    }
-    await at('book', 0.3)
-    await expect.poll(async () => (await cards('book'))[1].opacity).toBe(wide ? 1 : 0)
+    await expect(page.locator('main section.scene')).toHaveCount(6)
+    const buttons = await page.locator('main section.scene').evaluateAll((els) => els.map((e) => [...e.querySelectorAll('[class*="on-accent"]:is(a, button):not([role="radio"])')].map((b) => b.textContent)))
+    expect(buttons).toEqual([['Send a parcel'], ['Get price'], ['Choose rider'], ['Track'], ['How it works'], ['Contact us']])
+    expect(await page.locator('.end-card').textContent()).toBe('')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   })
 }
 
-test('a hidden scene panel is shown when reached by keyboard', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
+test('panels stay still while the film moves', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
-  const field = page.getByLabel('Weight (kg, up to 30)')
-  await field.focus()
-  await expect(page.locator('#book .walk').nth(1)).toHaveCSS('opacity', '1')
+  const panel = page.locator('#price .glass').first()
+  const left = () => panel.evaluate((e) => [e.getBoundingClientRect().left, e.getBoundingClientRect().width, getComputedStyle(e).transform, getComputedStyle(e).opacity])
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }))
+  const first = await left()
+  await page.evaluate(() => window.scrollTo({ top: 1300, behavior: 'instant' }))
+  expect(await left()).toEqual(first)
+  expect(first[2]).toBe('none')
 })
 
-test('with reduced motion nothing is pinned or hidden', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
+test('planned services are not in the footer; they sit together as coming soon with no price', async ({ page }) => {
+  await page.goto('/services')
+  await expect(page.locator('footer a[href="/services/house-shifting"]')).toHaveCount(0)
+  await expect(page.locator('footer a[href="/services#coming-soon"]')).toHaveCount(1)
+  const soon = page.getByRole('region', { name: 'Coming soon' })
+  await expect(soon.locator('a[href="/services/house-shifting"]')).toBeVisible()
+  await expect(soon).not.toContainText('₹')
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Tell us where it is going.' })).toBeAttached()
-  await expect(page.locator('[data-pinned], .walk')).toHaveCount(0)
+  await page.locator('footer a[href="/services#coming-soon"]').click()
+  await expect(page.getByRole('heading', { name: 'Coming soon' })).toBeInViewport()
 })
 
 test('the 3D picture is real: moving the pointer shifts near and far differently', async ({ page }) => {

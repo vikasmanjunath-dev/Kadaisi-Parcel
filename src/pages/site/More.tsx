@@ -1,10 +1,9 @@
-import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
-import { Segmented, buttonClass } from '../../components/ui'
+import { buttonClass } from '../../components/ui'
 import { Block, Cards, FaqList, FareTable, Hero, Steps, panel } from '../../components/site-blocks'
 import { Badge, OfferingGrid } from '../../components/offerings'
 import EnquiryForm from '../../components/EnquiryForm'
-import { GROUPS, OFFERINGS, offering, slugify, type Status } from '../../content/services'
+import { GROUPS, OFFERINGS, offering, slugify } from '../../content/services'
 import { GUIDES, INDUSTRIES, PARTNERS } from '../../content/library'
 import { SEND_STEPS, SOLUTIONS } from '../../content/site'
 import { AREAS, SUPPORT } from '../../lib/config'
@@ -15,17 +14,15 @@ const secondary = (to: string, label: string) => <Link to={to} className={button
 const more = (to: string, label: string) => <Link to={to} className="inline-flex min-h-11 items-center text-subhead font-semibold text-[var(--blue-text)]">{label} →</Link>
 
 export function Services() {
-  const [show, setShow] = useState<'all' | Status>('all')
+  const soon = OFFERINGS.filter((s) => s.status === 'planned')
   return (
     <>
-      <Hero title="Services" lead="Everything we do today, and what we plan to add. Anything marked Planned cannot be booked yet.">{primary('/signup', 'Send a parcel')}{secondary('/pricing', 'See pricing')}</Hero>
-      <div className={`${panel} hug !p-2`}>
-        <Segmented label="Show" value={show} onChange={setShow} options={[{ value: 'all', label: 'All' }, { value: 'live', label: 'Available now' }, { value: 'planned', label: 'Planned' }]} />
-      </div>
+      <Hero title="Services" lead="What you can book today. What we plan to add is listed under Coming soon and cannot be booked yet.">{primary('/signup', 'Send a parcel')}{secondary('/pricing', 'See pricing')}</Hero>
       {GROUPS.map((g) => {
-        const items = OFFERINGS.filter((s) => s.group === g && (show === 'all' || s.status === show))
+        const items = OFFERINGS.filter((s) => s.group === g && s.status === 'live')
         return items.length > 0 && <Block key={g} id={slugify(g)} title={g}><OfferingGrid items={items} /></Block>
       })}
+      <Block id="coming-soon" title="Coming soon" lead="Not available to book. No prices yet."><OfferingGrid items={soon} /></Block>
     </>
   )
 }

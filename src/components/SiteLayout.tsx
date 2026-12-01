@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Menu, Moon, ShieldAlert, Sun, X } from 'lucide-react'
+import { Menu, Monitor, Moon, ShieldAlert, Sun, X } from 'lucide-react'
 import FilmBackground from './FilmBackground'
 import { buttonClass } from './ui'
 import { Block, Cards } from './site-blocks'
 import { ALERT, FOOTER, NAV } from '../content/site'
 import { APP_NAME } from '../lib/config'
-import { getTheme, setTheme } from '../lib/theme'
+import { applyTheme, getTheme, setTheme, type Theme } from '../lib/theme'
 
 const EXPLORE = [
   ['/services', 'Services', 'Everything available now and what is planned.'],
@@ -20,11 +20,34 @@ const EXPLORE = [
 export default function SiteLayout() {
   const [watching, setWatching] = useState(() => new URLSearchParams(window.location.search).has('watch'))
   const [menu, setMenu] = useState(false)
-  // the website is dark unless the visitor chooses light; the choice is shared with the app
-  const [light, setLight] = useState(() => getTheme() === 'light')
-  const switchTheme = () => { setTheme(light ? 'dark' : 'light'); setLight(!light) }
-  const { pathname } = useLocation()
-  useEffect(() => { setMenu(false); window.scrollTo(0, 0) }, [pathname])
+  // System, Light or Dark; the choice is shared with the app
+  const [theme, choose] = useState<Theme>(getTheme)
+  const [systemDark, setSystemDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
+  useEffect(() => {
+    const query = matchMedia('(prefers-color-scheme: dark)')
+    const changed = () => { setSystemDark(query.matches); applyTheme() }
+    query.addEventListener('change', changed)
+    return () => query.removeEventListener('change', changed)
+  }, [])
+  const light = theme === 'light' || (theme === 'system' && !systemDark)
+  const NEXT: Record<Theme, Theme> = { system: 'light', light: 'dark', dark: 'system' }
+  const NAMES: Record<Theme, string> = { system: 'System', light: 'Light', dark: 'Dark' }
+  const ThemeIcon = { system: Monitor, light: Sun, dark: Moon }[theme]
+  const switchTheme = () => { setTheme(NEXT[theme]); choose(NEXT[theme]) }
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    setMenu(false)
+    window.scrollTo(0, 0)
+    if (!hash) return
+    // the section may arrive a moment later, with its lazily loaded page
+    let tries = 0
+    const find = setInterval(() => {
+      const target = document.getElementById(hash.slice(1))
+      if (target) target.closest('section')?.scrollIntoView()
+      if (target || ++tries > 40) clearInterval(find)
+    }, 50)
+    return () => clearInterval(find)
+  }, [pathname, hash])
   useEffect(() => {
     document.body.style.background = light ? '#F2F2F7' : '#000'
     return () => { document.body.style.background = '' }
@@ -34,17 +57,17 @@ export default function SiteLayout() {
   return (
     <div className={`${light ? 'force-light' : 'force-dark'} site min-h-screen`}>
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-btn focus:bg-surface focus:p-3">Skip to content</a>
-      <FilmBackground watching={watching} setWatching={setWatching} />
+      <FilmBackground watching={watching} setWatching={setWatching} pin={pathname === '/'} />
       <div className={`transition-opacity duration-300 ${watching ? 'invisible opacity-0' : 'opacity-100'}`}>
         <header className="glass sticky top-0 z-30 border-b-[.5px] border-separator pt-[env(safe-area-inset-top)]">
           <div className="gutter mx-auto flex h-[60px] max-w-[1040px] items-center gap-2">
             <Link to="/" className="mr-auto inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-headline text-label"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg ring-1 ring-white/15" />{APP_NAME}</Link>
             <nav aria-label="Site" className="hidden lg:flex">{NAV.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}</nav>
-            <button type="button" className="press grid h-11 w-11 place-items-center rounded-full text-label hover:bg-fill" onClick={switchTheme} aria-pressed={light} aria-label="Light theme" title={light ? 'Switch to dark' : 'Switch to light'}>
-              {light ? <Moon size={20} strokeWidth={1.75} aria-hidden /> : <Sun size={20} strokeWidth={1.75} aria-hidden />}
+            <button type="button" className="press grid h-11 w-11 place-items-center rounded-full text-label hover:bg-fill" onClick={switchTheme} aria-label={`Theme: ${NAMES[theme]}`} title={`Theme: ${NAMES[theme]}. Change to ${NAMES[NEXT[theme]]}`}>
+              <ThemeIcon size={20} strokeWidth={1.75} aria-hidden />
             </button>
             <Link to="/login" className="press inline-flex h-11 items-center whitespace-nowrap px-3 text-subhead font-semibold text-label">Log in</Link>
-            <Link to="/signup" className={`${buttonClass('primary', true)} !h-11 whitespace-nowrap max-[379px]:!hidden`}>Sign up</Link>
+            <Link to="/signup" className={`${buttonClass('primary', true)} !h-11 whitespace-nowrap max-[439px]:!hidden`}>Sign up</Link>
             <button type="button" className="grid h-11 w-11 place-items-center text-label lg:hidden" aria-expanded={menu} aria-controls="menu" aria-label="Menu" onClick={() => setMenu(!menu)}>
               {menu ? <X strokeWidth={1.75} /> : <Menu strokeWidth={1.75} />}
             </button>
@@ -52,12 +75,12 @@ export default function SiteLayout() {
           {menu && (
             <nav id="menu" aria-label="Site menu" className="gutter flex flex-col bg-surface pb-3 lg:hidden">
               {NAV.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}
-              <NavLink to="/signup" className={(s) => `${link(s)} min-[380px]:hidden`}>Sign up</NavLink>
+              <NavLink to="/signup" className={(s) => `${link(s)} min-[440px]:hidden`}>Sign up</NavLink>
             </nav>
           )}
         </header>
 
-        <main id="content" className="gutter mx-auto min-h-screen max-w-[1040px] space-y-8 pb-8 lg:space-y-20 lg:pb-20">
+        <main id="content" className={`gutter mx-auto min-h-screen ${pathname === '/' ? '' : 'max-w-[1040px] space-y-8 pb-8 lg:space-y-16 lg:pb-16'}`}>
           <Outlet />
         </main>
 

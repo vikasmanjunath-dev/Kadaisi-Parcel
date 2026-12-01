@@ -1,3 +1,4 @@
+import { OFFERINGS } from './services'
 // All public-website copy. Every claim here describes something the product really does;
 // add statistics, testimonials or new services only once they are true.
 export const NAV = [
@@ -5,7 +6,7 @@ export const NAV = [
   { to: '/partners', label: 'Partners' }, { to: '/support', label: 'Support' }, { to: '/contact', label: 'Contact' },
 ]
 
-export const FOOTER = [
+const ALL_FOOTER = [
   { title: 'Parcel delivery', links: [['/services/same-day', 'Same-day'], ['/services/next-day', 'Next-day'], ['/services/two-wheeler', 'Two-wheeler'], ['/services/documents', 'Documents'], ['/services/personal-courier', 'Personal courier']] },
   { title: 'Goods transport', links: [['/services/auto', 'Auto'], ['/services/van-and-mini-truck', 'Van and mini truck'], ['/services/heavy-goods', 'Heavy goods'], ['/services/house-shifting', 'Packers and movers'], ['/services/part-truckload', 'Part truckload'], ['/services/full-truckload', 'Full truckload']] },
   { title: 'Business', links: [['/business', 'For business'], ['/services/enterprise', 'Enterprise'], ['/services/ecommerce', 'E-commerce'], ['/services/warehousing', 'Warehousing'], ['/services/api', 'API'], ['/solutions', 'Industries']] },
@@ -32,6 +33,10 @@ export const FEATURES = [
   { title: 'Numbers stay private', text: 'Contact details appear only after a rider accepts, and disappear once the parcel is delivered.' },
   { title: 'Block and report', text: 'Available on every rider and every job.' },
 ]
+// only services that can be booked are linked by name; the rest sit together under "Coming soon"
+const planned = new Set(OFFERINGS.filter((o) => o.status === 'planned').map((o) => `/services/${o.slug}`))
+export const FOOTER = ALL_FOOTER.map((c) => ({ ...c, links: c.links.filter(([to]) => !planned.has(to)) })).filter((c) => c.links.length > 0)
+  .map((c) => (c.title === 'Tools' ? { ...c, links: [...c.links, ['/services#coming-soon', 'Coming soon']] } : c))
 
 export const VEHICLE_GUIDE = [
   { type: 'bike', title: 'Two-wheeler', text: 'Documents, food boxes and small parcels that fit in a carrier.' },

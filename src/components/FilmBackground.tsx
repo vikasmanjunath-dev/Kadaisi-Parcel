@@ -3,13 +3,15 @@ import { ArrowUp, CloudRain, Film, Volume2, VolumeX, X } from 'lucide-react'
 import { SCRUB_END, SCRUB_START, TITLE_FROM, cueAt, scrubLength, timeAt, type Anchor } from '../content/film'
 import { filmCamera } from '../content/camera'
 import { atmosphereAt } from '../content/atmosphere'
-import { createFilm3D, supports3D, type View } from '../lib/film3d'
+import { createFilm3D, supports3D, type View, softwareGraphics } from '../lib/film3d'
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
 const small = () => matchMedia('(max-width: 900px)').matches
 // the 3D files carry depth and a background layer under the picture; the plain ones are for browsers without WebGL
 // the full picture is about 22 MB: on a slow connection (where the browser says) send the 9 MB one
 const slowLink = () => ((navigator as { connection?: { downlink?: number } }).connection?.downlink ?? 10) < 8
+// in portrait the home page pins the whole frame at the top, so nothing may crop it
+const upright = () => matchMedia('(orientation: portrait)').matches
 const file = (threeD: boolean) => `/media/${threeD ? 'film3d-layers' : 'film'}-${small() || slowLink() ? 'small' : 'wide'}.mp4`
 
 /**
@@ -17,7 +19,7 @@ const file = (threeD: boolean) => `/media/${threeD ? 'film3d-layers' : 'film'}-$
  * "Watch the film" plays it normally with sound. Under reduced motion or data saver
  * only the poster shows until the visitor asks to watch.
  */
-export default function FilmBackground({ watching, setWatching }: { watching: boolean; setWatching: (v: boolean) => void }) {
+export default function FilmBackground({ watching, setWatching, pin }: { watching: boolean; setWatching: (v: boolean) => void ; pin?: boolean }) {
   const video = useRef<HTMLVideoElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [threeD] = useState(supports3D)
@@ -39,6 +41,9 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
     return () => removeEventListener('scroll', on)
   }, [])
   const watchingRef = useRef(watching)
+  const pinRef = useRef(pin)
+  pinRef.current = pin
+  const stage = useRef<HTMLDivElement>(null)
   watchingRef.current = watching
   const started = useRef(false)
 
@@ -75,9 +80,11 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
     const anchors = (): Anchor[] => {
       const page = document.documentElement.scrollHeight
       const footer = document.querySelector('footer')
+      // where the content starts: under the header, or under the pinned frame
+      const below = pinRef.current && upright() && stage.current ? stage.current.getBoundingClientRect().bottom : 60
       const end = { at: scrubLength(footer ? footer.getBoundingClientRect().top + scrollY : page, page, innerHeight), time: SCRUB_END }
       const marks = [...document.querySelectorAll<HTMLElement>('[data-film]')]
-        .map((m) => ({ at: Math.max(0, m.getBoundingClientRect().top + scrollY - 60), time: Number(m.dataset.film) }))
+        .map((m) => ({ at: Math.max(0, m.getBoundingClientRect().top + scrollY - below), time: Number(m.dataset.film) }))
       return marks.length ? [...marks, end] : [{ at: 0, time: SCRUB_START }, end]
     }
     let before = 0
@@ -90,7 +97,7 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
       const goal = timeAt(scrollY, marks)
       shown += (goal - shown) * follow
       if (Math.abs(goal - shown) < 0.02) shown = goal
-      if (!threeD) v.style.transform = `scale(${1 + (filmCamera(v.currentTime).travel ?? 0)})`
+      if (!threeD) v.style.transform = pinRef.current && upright() ? '' : `scale(${1 + (filmCamera(v.currentTime).travel ?? 0)})`
       if (!v.seeking && Math.abs(v.currentTime - shown) > 0.02) v.currentTime = shown
       frame = shown === goal && !v.seeking && Math.abs(v.currentTime - goal) <= 0.02 ? 0 : requestAnimationFrame(step)
       if (!frame) before = 0
@@ -122,8 +129,11 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
     const v = video.current, c = canvas.current
     if (!threeD || !src || !v || !c || !(awake || watching)) return
     const phone = small()
-    let limit = phone ? 1100 : 1920 // the film is 1920 wide: more pixels add no detail
-    const film = createFilm3D(c, v, { columns: phone ? 320 : 720, maxWidth: limit, particles: phone ? { rain: 300, dust: 130 } : {} })
+    const weak = softwareGraphics()
+    // without a graphics chip: a coarse mesh, fewer pixels and solid panels instead of blurred glass
+    if (weak) c.closest('.site')?.setAttribute('data-plain', '')
+    let limit = weak ? 720 : phone ? 1100 : 1920 // the film is 1920 wide: more pixels add no detail
+    const film = createFilm3D(c, v, { columns: weak ? 160 : phone ? 320 : 720, maxWidth: limit, particles: phone ? { rain: 300, dust: 130 } : {} })
     if (!film) return
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const touch = matchMedia('(pointer: coarse)').matches
@@ -165,6 +175,7 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
         tilt: ending && !still ? [(shot.tilt?.[0] ?? 0) + eye.x * 0.14, (shot.tilt?.[1] ?? 0) + eye.y * 0.08] : undefined,
         fit: watchingRef.current || (ending && tall) ? 'contain' : 'cover',
       }
+      if (pinRef.current && !watchingRef.current && upright()) Object.assign(view, { x: 0, y: 0, dolly: 0, travel: 0, tilt: undefined, fit: 'contain' })
       if (airRef.current && !still) {
         const air = atmosphereAt(v.currentTime)
         if (air.rain || air.dust || air.glows.length) view.air = { ...air, time: now / 1000 }
@@ -235,7 +246,7 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
   const btn = 'press glass flex h-12 min-w-12 items-center justify-center gap-2 rounded-full px-3 text-subhead font-semibold text-label shadow-float'
   return (
     <>
-      <div className="fixed inset-0 -z-10 overflow-hidden bg-black" aria-hidden>
+      <div ref={stage} data-testid="film-stage" className={`film-stage fixed inset-0 -z-10 overflow-hidden bg-black ${pin && !watching ? 'pinned' : ''}`} aria-hidden>
         {/* with 3D the video only feeds the canvas, so it is invisible */}
         <video ref={video} src={src} poster={threeD ? undefined : '/media/poster.webp'} muted playsInline preload="auto" data-testid="film"
           onLoadedData={prime} onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} onSeeked={(e) => setTime(e.currentTarget.currentTime)}
@@ -248,14 +259,14 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
       </div>
       {cue && (
         <p data-testid="subtitle" lang="ta-Latn"
-          className={`pointer-events-none fixed left-1/2 z-40 w-max max-w-[92vw] -translate-x-1/2 rounded-card bg-black/90 px-5 py-2 text-center ${watching ? 'bottom-24' : 'top-[calc(76px+env(safe-area-inset-top))]'}`}>
+          className={`film-cue ${pin && !watching ? 'pinned' : ''} pointer-events-none fixed left-1/2 z-40 w-max max-w-[92vw] -translate-x-1/2 rounded-card bg-black/90 px-5 py-2 text-center ${watching ? 'bottom-24' : 'top-[calc(76px+env(safe-area-inset-top))]'}`}>
           <span className="block text-title2 text-[#FFD46B]">{cue.ta}</span>
           <span lang="en" className="block text-body italic text-white">{cue.en}</span>
         </p>
       )}
       <div className="fixed bottom-[calc(16px+env(safe-area-inset-bottom))] right-4 z-40 flex items-center gap-2">
         {far && !watching && (
-          <button type="button" className={btn} aria-label="Back to top" onClick={() => scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' })}>
+          <button type="button" className={`${btn} ${pin ? 'portrait:hidden' : ''}`} aria-label="Back to top" onClick={() => scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' })}>
             <ArrowUp size={20} strokeWidth={1.75} aria-hidden />
           </button>
         )}
@@ -266,8 +277,8 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
           </button>
         )}
         {watching && <button type="button" className={btn} onClick={toggleSound} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>{muted ? <VolumeX size={20} strokeWidth={1.75} /> : <Volume2 size={20} strokeWidth={1.75} />}</button>}
-        <button type="button" className={btn} onClick={() => watch(!watching)} aria-label={watching ? 'Back to site' : 'Watch in 3D'}>
-          {watching ? <X size={20} strokeWidth={1.75} /> : <><Film size={20} strokeWidth={1.75} aria-hidden /><span className="sm:hidden">3D</span><span className="hidden sm:inline">Watch in 3D</span></>}
+        <button type="button" className={btn} onClick={() => watch(!watching)} aria-label={watching ? 'Back to site' : 'Watch the film'}>
+          {watching ? <X size={20} strokeWidth={1.75} /> : <><Film size={20} strokeWidth={1.75} aria-hidden /><span className="sm:hidden">Film</span><span className="hidden sm:inline">Watch the film</span></>}
         </button>
       </div>
     </>

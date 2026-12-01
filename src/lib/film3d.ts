@@ -131,6 +131,15 @@ export function supports3D() {
   try { return !!document.createElement('canvas').getContext('webgl')?.getExtension('OES_element_index_uint') } catch { return false }
 }
 
+/** True when there is no graphics chip doing the drawing (virtual machines, very old or blocked drivers). */
+export function softwareGraphics() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl')
+    const info = gl?.getExtension('WEBGL_debug_renderer_info')
+    return !!gl && /swiftshader|llvmpipe|software/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))
+  } catch { return false }
+}
+
 export function createFilm3D(canvas: HTMLCanvasElement, video: HTMLVideoElement, { columns = 720, maxWidth = 1920, particles = {} as { rain?: number; dust?: number } } = {}): Film3D | null {
   const gl = canvas.getContext('webgl', { antialias: true, premultipliedAlpha: false, powerPreference: 'high-performance' })
   if (!gl || !gl.getExtension('OES_element_index_uint')) return null

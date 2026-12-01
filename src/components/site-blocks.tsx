@@ -68,9 +68,9 @@ export function Steps({ steps }: { steps: string[][] }) {
   )
 }
 
-export function FaqList({ items }: { items: Faq[] }) {
+export function FaqList({ items, bare }: { items: Faq[]; bare?: boolean }) {
   return (
-    <div className={`${panel} narrow rows !py-0`}>
+    <div className={`${bare ? '' : `${panel} narrow !py-0`} rows`}>
       {items.map((f) => (
         <details key={f.q} className="group">
           <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-2 text-body">
@@ -84,7 +84,7 @@ export function FaqList({ items }: { items: Faq[] }) {
   )
 }
 
-export function Quote({ compact, bare, id = 'quote' }: { compact?: boolean; bare?: boolean; id?: string } = {}) {
+export function Quote({ compact, bare, id = 'quote', action = true }: { compact?: boolean; bare?: boolean; id?: string; action?: boolean } = {}) {
   const [from, setFrom] = useState('T. Nagar')
   const [to, setTo] = useState('Velachery')
   const [weight, setWeight] = useState(1)
@@ -108,7 +108,7 @@ export function Quote({ compact, bare, id = 'quote' }: { compact?: boolean; bare
           <p className="text-subhead text-label-2">{(distanceKm(AREAS[from], AREAS[to]) * 1.3).toFixed(1)} km · {SERVICES[service].eta}</p>
           <p className="text-title1" data-testid="quote">₹<Roll value={price} /></p>
         </div>
-        <Link to="/signup" className={buttonClass('primary')}>Book this parcel</Link>
+        {action && <Link to="/signup" className={buttonClass('primary')}>Book this parcel</Link>}
       </div>
     </section>
   )

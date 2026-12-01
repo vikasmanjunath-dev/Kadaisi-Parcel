@@ -27,24 +27,44 @@
   --shadow-sheet: 0 -8px 40px rgba(0,0,0,.07);
 }
 .force-dark, .force-light { color: var(--label); }
-/* public website: large, heavy type on dark panels over the film */
-.force-dark.site { --glass: rgba(8,8,11,.84); --label-2: rgba(245,245,250,.92); --fill: rgba(140,140,150,.28); }
-.site :is(main, aside, footer) { font-size: clamp(1.0625rem, 1rem + .25vw, 1.1875rem); line-height: 1.55; font-weight: 400; }
-.site :is(main, aside) .text-large { font-size: clamp(2.375rem, 1.6rem + 3.2vw, 4rem); line-height: 1.1; font-weight: 700; letter-spacing: -.025em; }
-.site main .hero-title.text-large { font-size: clamp(2.125rem, .8rem + 3.6vw, 3.5rem); }
-.site :is(main, aside) .text-title1 { font-size: clamp(2rem, 1.6rem + 1.5vw, 2.875rem); line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
-.site :is(main, aside) .text-title2 { font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem); line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
-.site :is(main, aside) .text-title3 { font-size: clamp(1.375rem, 1.2rem + .7vw, 1.75rem); line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
-.site :is(main, aside, footer) .text-headline { font-size: clamp(1.1875rem, 1.1rem + .35vw, 1.375rem); line-height: 1.3; font-weight: 700; letter-spacing: -.01em; }
-.site :is(main, aside) .text-body { font-size: clamp(1.125rem, 1.05rem + .3vw, 1.3125rem); line-height: 1.55; }
-.site :is(main, aside, footer) .text-subhead { font-size: clamp(1rem, .96rem + .2vw, 1.125rem); line-height: 1.5; }
-.site :is(main, aside, footer) .text-footnote { font-size: .9375rem; line-height: 1.45; }
-.site :is(main, aside) .text-caption { font-size: .8125rem; line-height: 1.4; }
-.site :is(main, aside) .field { height: 3.25rem; font-size: 1.0625rem; }
-.site :is(main, aside) .rounded-btn { height: auto; min-height: 3.25rem; padding: .625rem 1.5rem; font-weight: 600; }
-.site main [role='radio'] { height: auto; min-height: 2.75rem; flex: 1 1 auto; white-space: nowrap; }
-@media (max-width: 639px) { .site main [role='radio'] { padding-inline: .5rem; font-size: .9375rem; } }
-/* desktop: boxes are only as wide as what they hold, leaving the film in view */
+/* Public website. Type, radius and control sizes come from the shared tokens (Apple scale); only the
+   surfaces differ between themes, so both have the same layout. */
+.force-dark.site { --glass: rgba(14,12,10,.72); --label-2: rgba(245,245,250,.84); --fill: rgba(140,140,150,.26); }
+/* light: the film is relit in the renderer (film3d.ts); words sit on warm frosted "paper" */
+.force-light.site { --glass: rgba(238,232,222,.8); --surface: #F1ECE2; --label: #17130D; --label-2: rgba(38,32,22,.86); --fill: rgba(92,70,36,.09); --separator: rgba(60,45,20,.14); --blue-text: #5E3300; --orange-text: #5F3100; --green-text: #0C461B; --red-text: #850D07; }
+.force-light.site :is(.film-veil, .film-vignette) { display: none; }
+.force-light.site video[data-testid="film"] { filter: brightness(1.25) saturate(1.15); } /* browsers without WebGL */
+.site :is(main, aside) { overflow-x: clip; line-height: 1.375rem; }
+.site :is(main, aside) .glass:not(button):not(.rounded-btn), .site .section-head {
+  background: var(--glass); border: .5px solid var(--separator); box-shadow: 0 12px 40px rgba(0,0,0,.14); }
+.site .section-head { width: fit-content; max-width: 44rem; margin-inline: auto; padding: 20px 24px; border-radius: 20px; text-align: center;
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site .section-head { background: var(--surface); } }
+.site main [role='radio'] { height: auto; min-height: 44px; flex: 1 1 auto; white-space: nowrap; }
+.site footer h2 { font-size: .8125rem; text-transform: uppercase; letter-spacing: .08em; }
+
+/* home: one film moment per scene, its panel kept to one side of the full-bleed picture */
+.scene { min-height: 180svh; }
+.scene-column { min-height: calc(100svh - 60px); display: flex; align-items: center; justify-content: flex-end; padding-block: 16px; }
+.scene-column > * { width: min(100%, 400px); }
+.end-card { height: 200svh; }
+/* portrait: the whole, uncropped frame stays at the top and the content passes underneath */
+@media (orientation: portrait) {
+  .site .film-stage.pinned { top: calc(60px + env(safe-area-inset-top)); bottom: auto; height: calc(100vw * 804 / 1920); z-index: 20; }
+  .site .film-stage.pinned :is(.film-veil, .film-vignette) { display: none; }
+  .site .film-cue.pinned { top: calc(68px + env(safe-area-inset-top) + 100vw * 804 / 1920); }
+  .home { padding-top: calc(100vw * 804 / 1920); }
+  .scene { min-height: 120svh; }
+  .scene-column { padding-bottom: 80px; }
+  .scene-column { min-height: calc(100svh - 60px - 100vw * 804 / 1920); align-items: flex-start; justify-content: center; }
+}
+
+/* no graphics chip: solid panels, no blur */
+.site[data-plain] .glass, .site[data-plain] .section-head { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.force-dark.site[data-plain] { --glass: rgba(14,12,10,.92); }
+.force-light.site[data-plain] { --glass: rgba(238,232,222,.95); }
+
+/* other pages */
 @media (min-width: 1024px) {
   .site .hug { width: fit-content; max-width: 44rem; }
   .site .hug, .site .narrow { margin-inline: auto; }
@@ -52,49 +72,11 @@
   .site .hug [role='radio'] { min-width: 9rem; }
   /* a short last row of cards sits centred */
   .site main ul.cards { display: flex; flex-wrap: wrap; justify-content: center; }
-  .site main ul.cards > li { width: calc((100% - 1.5rem) / 2); }
-  .site main ul.cards-3 > li { width: calc((100% - 3rem) / 3); }
-  .site main ul.cards-4 > li { width: calc((100% - 4.5rem) / 4); }
-  /* even rhythm between cards */
-  .site :is(main, aside) :is(ul, ol, dl).grid { gap: 1.5rem; }
+  .site main ul.cards > li { width: calc((100% - 2rem) / 2); }
+  .site main ul.cards-3 > li { width: calc((100% - 4rem) / 3); }
+  .site main ul.cards-4 > li { width: calc((100% - 6rem) / 4); }
+  .site main ul.cards { gap: 1rem; }
 }
-@media (min-width: 640px) {
-  .site header .text-subhead { font-size: 1rem; }
-  .site header .text-headline { font-size: 1.25rem; }
-}
-@media (max-width: 639px) { .site main table { font-size: 1rem; } }
-/* professional finish: crisp edges, tighter corners, quiet footer headings */
-.site :is(main, aside) .glass:not(button):not(.rounded-btn) { border: 1px solid rgba(255,255,255,.1); }
-.site :is(main, aside) .rounded-card { border-radius: 14px; }
-.site :is(main, aside) :is(.rounded-btn, .field) { border-radius: 10px; }
-.site footer h2.text-headline { font-size: .875rem; text-transform: uppercase; letter-spacing: .08em; }
-.site footer a.text-subhead { font-size: .9375rem; }
-@media (min-width: 1024px) { .site footer li a { min-height: 2rem; } }
-/* section headings sit directly on the film; a tight text shadow keeps them readable */
-.site .section-head { text-align: center; margin-inline: auto; max-width: 52rem; padding: 1rem 2rem; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 2px 8px rgba(0,0,0,.6); }
-.site .section-head.hero-open { text-align: left; margin: 0; max-width: none; padding-left: 0; }
-.site .section-head .rounded-btn { text-shadow: none; }
-.site .section-head .rounded-btn:not([data-primary]):not([class*="on-accent"]) { background-color: #2a2113; }
-.site .section-head .uppercase { color: #FFD08A; font-weight: 800; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 4px #000, 0 1px 2px #000; }
-/* light theme: the film is relit in the renderer (see film3d.ts) and shown clear, with no white wash.
-   Words sit on frosted "paper": warm off-white rather than pure white, letting a little of the scene's
-   light through, with a soft edge and a wide, faint shadow. */
-.force-light.site { --glass: rgba(236,229,217,.78); --surface: #F1ECE2; --label: #17130D; --label-2: rgba(38,32,22,.86); --fill: rgba(92,70,36,.09); --separator: rgba(60,45,20,.14); --blue-text: #5E3300; --orange-text: #5F3100; --green-text: #0C461B; --red-text: #850D07; }
-.force-light.site :is(.film-veil, .film-vignette) { display: none; }
-.force-light.site video[data-testid="film"] { filter: brightness(1.25) saturate(1.15); } /* browsers without WebGL */
-.force-light.site :is(main, aside) .glass:not(button):not(.rounded-btn), .force-light.site .section-head {
-  border: 1px solid rgba(255,255,255,.28); box-shadow: 0 14px 44px rgba(30,20,4,.1);
-  -webkit-backdrop-filter: blur(30px) saturate(1.2); backdrop-filter: blur(30px) saturate(1.2); }
-.force-light.site .section-head, .force-light.site .section-head.hero-open { background: var(--glass); }
-.force-light.site .section-head { width: fit-content; padding: 1.5rem 2.25rem; border-radius: 20px; text-shadow: none; }
-.force-light.site .section-head.hero-open { margin: 0; padding: 2rem; }
-.force-light.site :is(main, aside) .rounded-card { border-radius: 18px; }
-.force-light.site .section-head .uppercase { color: #5E3300; text-shadow: none; }
-.force-light.site .section-head .rounded-btn:not([data-primary]):not([class*="on-accent"]) { background-color: rgba(226,152,30,.18); }
-/* anything reached by keyboard is shown, whatever the scroll position */
-.site .walk:focus-within { opacity: 1 !important; }
-/* near-opaque panels need no blur, and scrolling stays smooth */
-.site :is(main, aside) .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 html { -webkit-text-size-adjust: 100%; }
 body {
