@@ -8,7 +8,7 @@ import { createFilm3D, supports3D, type View } from '../lib/film3d'
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
 const small = () => matchMedia('(max-width: 900px)').matches
 // the 3D files carry depth and a background layer under the picture; the plain ones are for browsers without WebGL
-// the full picture is about 50 MB: on a slow connection (where the browser says) send the 9 MB one
+// the full picture is about 22 MB: on a slow connection (where the browser says) send the 9 MB one
 const slowLink = () => ((navigator as { connection?: { downlink?: number } }).connection?.downlink ?? 10) < 8
 const file = (threeD: boolean) => `/media/${threeD ? 'film3d-layers' : 'film'}-${small() || slowLink() ? 'small' : 'wide'}.mp4`
 
