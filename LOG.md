@@ -41,3 +41,4 @@
 - 2026-12-01 B-010 desktop home fix (T-023); 157 vitest, 141 playwright pass before a one-attribute change, then site+hardening+a11y rerun
 - 2026-12-01 desktop: whole film on home, centred cards, branded sign-in and tracking, app top bar, caption repair (B-011, B-012; T-024, T-025)
 - 2026-12-01 ending shows whole (B-013), no film lettering behind other pages (B-014); Lighthouse 100; final full browser run broken by Mac sleep, rerun owed
+- 2026-12-01 23:03 full browser rerun 143/144 (B-009 flake, 4/4 alone). Owner chose a 3D road with film screens (D-010)

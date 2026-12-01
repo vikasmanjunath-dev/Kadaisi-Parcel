@@ -102,7 +102,7 @@ Two timing-sensitive tests each failed once in a full run (keyboard focus in Fir
 | lint, typecheck, build; Vitest | pass; 157 of 157 (after the last code change) |
 | Playwright full run (before the last two small changes) | 135 of 144. 6 failures expected the old edge-to-edge picture; 3 were screenshot baselines |
 | After updating those | 12 of 12 layout tests and 3 of 3 screenshot runs pass; all 15 re-recorded screens compared by eye with the old ones |
-| Playwright full run after the last two changes (end-of-film stop; no lettering behind other pages) | **not valid, rerun owed**: the lid was closed at 17:11, the Mac slept for 3.6 h; 119 passed, 25 failed or timed out |
+| Playwright full run after the last two changes (end-of-film stop; no lettering behind other pages) | first attempt broken by the Mac sleeping (3.6 h, discarded); rerun 23:03: 143 of 144. The one failure is the B-009 Firefox focus test, which then passed 4 of 4 alone |
 | Lighthouse desktop (/, /services, /pricing, /track, /login, /world) | 100 in all four categories; initial JS 126.1 KB |
 | 25 addresses at 1024, 1280, 1920 | no console errors, no sideways scroll (before the last two changes) |
 | Scroll, headless with graphics, 60 Hz | 16.7 ms median and 95th percentile; 8 slow frames once, 0 on repeat |
