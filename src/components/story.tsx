@@ -30,7 +30,7 @@ export function useSceneStep(steps: number, from = 0.15, to = 0.8) {
 
 type ChapterProps = { n: number; total: number; id: string; film: number; label: string; title: string; text: string; actions?: ReactNode; children: ReactNode }
 
-const chip = (p: ChapterProps) => <p className={`${eyebrowClass} w-fit rounded-full bg-black/85 px-4 py-2`}>Scene {p.n} of {p.total} · {p.label}</p>
+const chip = (p: ChapterProps) => <p className={`${eyebrowClass} glass w-fit rounded-full px-4 py-2`}>Scene {p.n} of {p.total} · {p.label}</p>
 
 export function Chapter(props: ChapterProps) {
   const reduce = useReducedMotion()
@@ -153,11 +153,11 @@ export function SceneDots({ scenes }: { scenes: { id: string; label: string }[] 
     return () => removeEventListener('scroll', on)
   }, [scenes])
   return (
-    <nav aria-label="Story scenes" className="fixed right-1 top-1/2 z-30 hidden -translate-y-1/2 flex-col rounded-full bg-black/70 xl:flex">
+    <nav aria-label="Story scenes" className="fixed right-1 top-1/2 z-30 hidden -translate-y-1/2 glass flex-col rounded-full xl:flex">
       {scenes.map((s, i) => (
         <button key={s.id} type="button" aria-label={`Scene ${i + 1}: ${s.label}`} aria-current={active === s.id ? 'step' : undefined}
           onClick={() => document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth' })} className="grid h-11 w-8 place-items-center">
-          <span className={`block rounded-full transition-all ${active === s.id ? 'h-6 w-2.5 bg-blue' : 'h-2.5 w-2.5 bg-white/60'}`} />
+          <span className={`block rounded-full transition-all ${active === s.id ? 'h-6 w-2.5 bg-blue' : 'h-2.5 w-2.5 bg-[var(--label-2)]'}`} />
         </button>
       ))}
     </nav>

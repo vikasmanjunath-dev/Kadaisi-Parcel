@@ -157,7 +157,8 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
         y: within(shot.y + eye.y * 0.055 * weight, 0.055),
         dolly: shot.dolly * 0.6 + (shot.travel ?? 0) * 0.3 * weight,
         travel: (shot.travel ?? 0) * weight * (watchingRef.current ? 0.5 : 1),
-        still: shot.still,
+        // the film's own captions are white: under the light theme's pale veil they would only smudge
+        still: shot.still && (watchingRef.current || !c.closest('.force-light')),
         dof: shot.dof,
         // the end card answers the pointer by turning
         tilt: ending && !still ? [(shot.tilt?.[0] ?? 0) + eye.x * 0.14, (shot.tilt?.[1] ?? 0) + eye.y * 0.08] : undefined,
@@ -241,8 +242,8 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
           className={`absolute inset-0 h-full w-full ${threeD ? 'opacity-0' : watching ? 'object-contain' : 'object-cover'} ${!threeD && time >= TITLE_FROM ? '[@media(max-aspect-ratio:3/2)]:object-contain' : ''}`} />
         {threeD && !drawn && <img src="/media/poster.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
         {threeD && <canvas ref={canvas} data-testid="film-3d" className={`absolute inset-0 h-full w-full ${drawn ? '' : 'opacity-0'}`} />}
-        <div className={`absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_60%,rgba(0,0,0,.3))] ${watching ? 'opacity-40' : ''}`} />
-        <div className={`absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/60 transition-opacity duration-300 ${watching ? 'opacity-0' : 'opacity-100'}`} />
+        <div className={`film-vignette absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_60%,rgba(0,0,0,.3))] ${watching ? 'opacity-40' : ''}`} />
+        <div className={`film-veil absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/60 transition-opacity duration-300 ${watching ? 'opacity-0' : 'opacity-100'}`} />
       </div>
       {cue && (
         <p data-testid="subtitle" lang="ta-Latn"

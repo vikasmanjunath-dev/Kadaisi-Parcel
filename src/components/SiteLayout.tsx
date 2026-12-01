@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Menu, ShieldAlert, X } from 'lucide-react'
+import { Menu, Moon, ShieldAlert, Sun, X } from 'lucide-react'
 import FilmBackground from './FilmBackground'
 import { buttonClass } from './ui'
 import { Block, Cards } from './site-blocks'
 import { ALERT, FOOTER, NAV } from '../content/site'
 import { APP_NAME } from '../lib/config'
+import { getTheme, setTheme } from '../lib/theme'
 
 const EXPLORE = [
   ['/services', 'Services', 'Everything available now and what is planned.'],
@@ -19,26 +20,32 @@ const EXPLORE = [
 export default function SiteLayout() {
   const [watching, setWatching] = useState(() => new URLSearchParams(window.location.search).has('watch'))
   const [menu, setMenu] = useState(false)
+  // the website is dark unless the visitor chooses light; the choice is shared with the app
+  const [light, setLight] = useState(() => getTheme() === 'light')
+  const switchTheme = () => { setTheme(light ? 'dark' : 'light'); setLight(!light) }
   const { pathname } = useLocation()
   useEffect(() => { setMenu(false); window.scrollTo(0, 0) }, [pathname])
   useEffect(() => {
-    document.body.style.background = '#000' // the public site is always dark behind the film
+    document.body.style.background = light ? '#F2F2F7' : '#000'
     return () => { document.body.style.background = '' }
-  }, [])
-  const link = ({ isActive }: { isActive: boolean }) => `inline-flex min-h-11 items-center px-3 text-subhead ${isActive ? 'font-semibold text-white underline underline-offset-8' : 'text-white/90'}`
+  }, [light])
+  const link = ({ isActive }: { isActive: boolean }) => `inline-flex min-h-11 items-center px-3 text-subhead ${isActive ? 'font-semibold text-label underline underline-offset-8' : 'text-label-2'}`
 
   return (
-    <div className="force-dark site min-h-screen">
+    <div className={`${light ? 'force-light' : 'force-dark'} site min-h-screen`}>
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-btn focus:bg-surface focus:p-3">Skip to content</a>
       <FilmBackground watching={watching} setWatching={setWatching} />
       <div className={`transition-opacity duration-300 ${watching ? 'invisible opacity-0' : 'opacity-100'}`}>
         <header className="glass sticky top-0 z-30 border-b-[.5px] border-separator pt-[env(safe-area-inset-top)]">
           <div className="gutter mx-auto flex h-[60px] max-w-[1040px] items-center gap-2">
-            <Link to="/" className="mr-auto inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-headline text-white"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg ring-1 ring-white/15" />{APP_NAME}</Link>
+            <Link to="/" className="mr-auto inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-headline text-label"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg ring-1 ring-white/15" />{APP_NAME}</Link>
             <nav aria-label="Site" className="hidden lg:flex">{NAV.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}</nav>
-            <Link to="/login" className="press inline-flex h-11 items-center whitespace-nowrap px-3 text-subhead font-semibold text-white">Log in</Link>
+            <button type="button" className="press grid h-11 w-11 place-items-center rounded-full text-label hover:bg-fill" onClick={switchTheme} aria-pressed={light} aria-label="Light theme" title={light ? 'Switch to dark' : 'Switch to light'}>
+              {light ? <Moon size={20} strokeWidth={1.75} aria-hidden /> : <Sun size={20} strokeWidth={1.75} aria-hidden />}
+            </button>
+            <Link to="/login" className="press inline-flex h-11 items-center whitespace-nowrap px-3 text-subhead font-semibold text-label">Log in</Link>
             <Link to="/signup" className={`${buttonClass('primary', true)} !h-11 whitespace-nowrap max-[379px]:!hidden`}>Sign up</Link>
-            <button type="button" className="grid h-11 w-11 place-items-center text-white lg:hidden" aria-expanded={menu} aria-controls="menu" aria-label="Menu" onClick={() => setMenu(!menu)}>
+            <button type="button" className="grid h-11 w-11 place-items-center text-label lg:hidden" aria-expanded={menu} aria-controls="menu" aria-label="Menu" onClick={() => setMenu(!menu)}>
               {menu ? <X strokeWidth={1.75} /> : <Menu strokeWidth={1.75} />}
             </button>
           </div>

@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { stubExternal } from './util'
 
@@ -60,3 +61,26 @@ for (const [name, downlink, size] of [['slow', 3, 'small'], ['fast', 10, 'wide']
     expect((await asked).url()).toContain(`-${size}.mp4`)
   })
 }
+
+test('light theme: chosen in the header, remembered, and accessible', async ({ page }) => {
+  await stubExternal(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const site = page.locator('.site')
+  const toggle = page.getByRole('button', { name: 'Light theme' })
+  await expect(site).toHaveClass(/force-dark/)
+  await toggle.click()
+  await expect(site).toHaveClass(/force-light/)
+  await page.reload()
+  await expect(site).toHaveClass(/force-light/)
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  for (const path of ['/', '/services', '/pricing', '/support', '/contact', '/about', '/areas/adyar', '/services/house-shifting', '/no-such-page']) {
+    await page.goto(path)
+    await page.getByRole('heading', { level: 1 }).waitFor()
+    await page.waitForTimeout(400)
+    const { violations } = await new AxeBuilder({ page }).analyze()
+    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${path} ${v.id} ${v.nodes[0].target}`)).toEqual([])
+  }
+  await toggle.click()
+  await expect(site).toHaveClass(/force-dark/)
+})

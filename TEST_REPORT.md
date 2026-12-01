@@ -69,6 +69,10 @@ React Router upgraded to 7.18.7; `npm audit --omit=dev` reports 0 vulnerabilitie
 
 153 Vitest tests and 108 Playwright tests (Chromium, Firefox, WebKit) pass. Initial JavaScript 134 KB gzipped; `npm audit --omit=dev` 0. Desktop Lighthouse: home, services, pricing, 3D world and login 100 in all four categories. Scrolling at 1440x810 (2x) and 1920x1080 on this Mac: 8.3 ms median frame, 10 ms 95th percentile, none over 34 ms. Fixed: film captions cut off on 16:9 screens; dark holes in the cut-out of the smoking close-up; film tests that failed while the rebuild was loading the machine.
 
+## Light theme (2026-12-01)
+
+153 Vitest and 111 Playwright tests pass, including an axe check of nine public pages in the light theme in Chromium, Firefox and WebKit. Light-theme scrolling on this Mac: 8.3 ms median frame. Contrast of headings drawn directly over the film was judged by eye; automated checks cannot measure it.
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.

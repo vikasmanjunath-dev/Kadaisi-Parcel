@@ -22,3 +22,4 @@
 - tests: 153 vitest, 108 playwright pass; Lighthouse 100s; 8.3 ms median frame
 - blocked: T-013; real Safari and devices; legal review
 - next: owner review
+- 2026-12-01 light theme with header toggle; 153 vitest, 111 playwright pass; light scroll 8.3 ms median
