@@ -10,6 +10,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
+import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -203,7 +204,10 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       })
       clock.position.set(0, 4.4, -5); group.add(clock); glow('#ffe2a0', 3, [0, 4.4, -5.1], group, 0.35)
     } else if (name === 'boss') {
-      cast('boss', 'm_drink_drinking', 0, 0, 0.18, { speed: 0.75 })
+      cast('boss', 'm_idle_neutral_01', 0, 0, 0.1, { speed: 0.8, offset: 0 })
+      // his own lights: warm key, teal edge from behind, a small catch light for the glasses
+      const own = (colour: string, power: number, x: number, y: number, z: number) => { const l = new PointLight(colour, power, 7, 1.8); l.position.set(x, y, z); group.add(l) }
+      own('#ffd2a6', 1.1, 1.1, 2.1, 1.1); own('#3fd2dc', 5, -1.2, 2.2, -1.1); own('#ff8a30', 5, 1.3, 1.5, -1); own('#cfe2ff', 0.8, -0.7, 1.6, 1.5)
       vehicle(car('#0d0f14', true), -2.7, -6.5, 0.12); vehicle(car('#101218'), 2.9, -7.5, -0.15)
       pace('porter', [-5.5, -3.4], [5.5, -3.4], 3); jobs.push(put(group, 'Barrel_01', -2.2, 0, -1.2), put(group, 'wooden_crate_01', 2.1, 0, -1.4, 0.5))
     } else if (name === 'road') {
@@ -251,7 +255,10 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       })
       words.position.set(0, 3.35, -1.8); group.add(words)
     }
-    updates.push((_t, dt) => { for (const p of people) p.mixer.update(dt) })
+    // every scene is lit like a set: a warm key on the faces, a teal edge from behind, a soft catch light
+    const lamp = (colour: string, power: number, x: number, y: number, z: number) => { const l = new PointLight(colour, power, 9, 1.8); l.position.set(x, y, z); group.add(l) }
+    if (name !== 'boss') { lamp('#ffc896', 3, 2.2, 2.6, 2.6); lamp('#46cfda', 7, -3, 2.8, -2.4); lamp('#cfe0ff', 1.2, -2, 1.8, 3) }
+    updates.push((t, dt) => { for (const p of people) { p.mixer.update(dt); p.tick?.(t) } })
     scene.add(group)
     return { group, ready: Promise.all(jobs), animate: (t, dt, move) => { for (const u of updates) u(t, dt, move) } }
   }
@@ -276,12 +283,16 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }) // smooth edges
   const composer = new EffectComposer(renderer, target)
   composer.addPass(new RenderPass(scene, camera))
+  const lensBlur = new BokehPass(scene, camera, { focus: 2, aperture: 0.004, maxblur: 0.009 }) // soft background for the close-up
+  lensBlur.enabled = false
+  composer.addPass(lensBlur)
   const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.28, 0.45, 0.96)
   composer.addPass(bloom)
   composer.addPass(new OutputPass())
   const grade = new ShaderPass(GRADE)
   composer.addPass(grade)
 
+  const face = new Vector3()
   const eye = new Vector3(), colour = new Color(), other = new Color()
   let last = 0
   return {
@@ -294,7 +305,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       camera.aspect = width / height
       camera.updateProjectionMatrix()
     },
-    render({ progress, time, light, rain: asked, aim }) {
+    render({ progress, time, rain: asked, aim }) {
       const dt = Math.min(0.06, last ? time - last : 0.016)
       last = time
       const f = flightAt(progress)
@@ -316,15 +327,15 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
 
       const n = Math.min(SHOTS.length - 1, Math.floor(progress))
       const here = SHOTS[n], next = SHOTS[Math.min(SHOTS.length - 1, n + 1)]
-      const day = Math.max(light ? 0.55 : 0, here.day + (next.day - here.day) * f.travel)
+      const day = here.day + (next.day - here.day) * f.travel // always a night film: dawn stays low and golden
       colour.set('#070b18').lerp(other.set('#e9a678'), day)
       scene.fog!.color.copy(colour)
-      const dawn = day > 0.5 ? skies.dawn : undefined
+      const dawn = day > 0.25 ? skies.dawn : undefined
       scene.environment = (dawn ?? skies.night) ?? null
       scene.background = dawn ?? colour
-      scene.environmentIntensity = dawn ? 0.5 + day * 0.3 : 0.45
-      scene.backgroundIntensity = dawn ? 0.55 : 1
-      renderer.toneMappingExposure = 0.9 - day * 0.4
+      scene.environmentIntensity = dawn ? 0.18 + day * 0.35 : 0.4
+      scene.backgroundIntensity = dawn ? 0.12 + day * 0.25 : 1
+      renderer.toneMappingExposure = 0.9 - day * 0.18
       wet.color.copy(nightRoad).lerp(dawnRoad, day)
       sky.intensity = 0.45 + day * 0.3
       sky.color.set('#6f86c9').lerp(other.set('#ffd9b5'), day)
@@ -348,6 +359,14 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         rainGeometry.attributes.position.needsUpdate = true
       }
       bloom.strength = 0.28 - day * 0.14
+      // the lens opens only for the boss's close-up
+      const closeUp = SHOTS[i].name === 'boss' && f.travel < 0.1 && f.move > 0.35
+      lensBlur.enabled = closeUp
+      if (closeUp) {
+        const uniforms = lensBlur.uniforms as Record<string, { value: number }>
+        uniforms.focus.value = camera.position.distanceTo(face.set(0.02, 1.7, gateZ(i) + 0.1))
+        uniforms.aperture.value = 0.006 * (f.move - 0.35)
+      }
       grade.uniforms.time.value = time
       grade.uniforms.day.value = day
       composer.render(dt)

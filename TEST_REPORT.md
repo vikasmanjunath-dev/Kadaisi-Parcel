@@ -129,6 +129,10 @@ Not measured: Lighthouse with the road (headless Chromium draws without a graphi
 
 lint, typecheck; unit camera tests 4 of 4; full browser run 150 of 150 (Chromium, Firefox, WebKit). Headless Chromium with graphics, 1440x810 at 2x: 16.7 ms median, 2 frames over 34 ms in about 500. Not tested: real Safari, older graphics chips, battery drain, slow connections (about 40 MB of 3D assets).
 
+## Boss close-up and dark home (2026-12-02)
+
+Full browser run 149 of 150; the one failure was the known WebKit parallax flake (B-009), 3 of 3 alone. 161 unit tests pass. The build now takes about 4 minutes here because iCloud Drive syncs the Desktop folder, so the test web server may wait 10 minutes. The 3D home is always dark whatever theme is chosen.
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.

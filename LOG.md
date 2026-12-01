@@ -44,3 +44,4 @@
 - 2026-12-01 23:03 full browser rerun 143/144 (B-009 flake, 4/4 alone). Owner chose a 3D road with film screens (D-010)
 - 2026-12-01 desktop home 3D road with film screens (D-010, T-026); B-009 focus fixed; 149/150 before that fix, 162 vitest
 - 2026-12-02 acted 3D world replaces film screens (D-011, T-027); 150/150 browser
+- 2026-12-02 boss: shaved head, full beard with strands, glasses, scarf, smoke, close-up with soft focus; all characters 2048 px; 3D home always dark

@@ -1,7 +1,7 @@
 // The people and vehicles of the home page's world. People are Microsoft Rocketbox avatars (MIT) moved by
 // that library's motion capture; vehicles are built here.
 import {
-  AnimationClip, AnimationMixer, BoxGeometry, CylinderGeometry, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D,
+  AnimationClip, AnimationMixer, BoxGeometry, CanvasTexture, CircleGeometry, NormalBlending, RepeatWrapping, SRGBColorSpace, CylinderGeometry, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D,
   SphereGeometry, SpotLight, TorusGeometry, Vector3, type KeyframeTrack, type SkinnedMesh,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -45,7 +45,7 @@ function pick(clips: AnimationClip[], name: Motion, part: 'all' | 'arms' | 'body
   return new AnimationClip(`${name}:${part}`, -1, tracks)
 }
 
-export type Person = { root: Group; mixer: AnimationMixer; head: Object3D | undefined }
+export type Person = { root: Group; mixer: AnimationMixer; head: Object3D | undefined; tick?: (t: number) => void }
 
 /** One person doing one motion; `arms` plays a second motion on the arms alone (walking while holding). */
 export async function person(who: Who, motion: Motion, { arms, offset = 0, speed = 1 }: { arms?: Motion; offset?: number; speed?: number } = {}): Promise<Person> {
@@ -60,7 +60,7 @@ export async function person(who: Who, motion: Motion, { arms, offset = 0, speed
   const root = new Group()
   root.add(model)
   const head = model.getObjectByName('Bip01_Head')
-  if (who === 'boss' && head) dress(root, head, model.getObjectByName('Bip01_Neck'))
+  const tick = who === 'boss' && head ? dress(root, head, model.getObjectByName('Bip01_Neck')) : undefined
   const mixer = new AnimationMixer(model)
   const main = mixer.clipAction(pick(motions.animations, motion, arms ? 'body' : 'all'))
   main.play()
@@ -68,7 +68,7 @@ export async function person(who: Who, motion: Motion, { arms, offset = 0, speed
   if (arms) { const a = mixer.clipAction(pick(motions.animations, arms, 'arms')); a.play() }
   mixer.timeScale = speed
   mixer.update(0)
-  return { root, mixer, head }
+  return { root, mixer, head, tick }
 }
 
 /** The film's boss: gold-framed dark glasses, teal scarf, cigar. */
@@ -82,32 +82,61 @@ function dress(root: Group, head: Object3D, neck: Object3D | undefined) {
   // placed from the face's own bones, so they sit on the eyes and lips
   const eyes = where('Bip01_LEye', [0.03, 0.07, 0.07]).add(where('Bip01_REye', [-0.03, 0.07, 0.07])).multiplyScalar(0.5)
   const lips = where('Bip01_MBottomLip', [0, 0.01, 0.1])
-  const gold = new MeshStandardMaterial({ color: '#d9a441', metalness: 1, roughness: 0.25 })
-  const lens = new MeshPhysicalMaterial({ color: '#020305', roughness: 0.12, metalness: 0, clearcoat: 0.6 })
+  const gold = new MeshStandardMaterial({ color: '#e3b04b', metalness: 1, roughness: 0.18 })
+  const lens = new MeshPhysicalMaterial({ color: '#050608', roughness: 0.06, metalness: 0.2, clearcoat: 1, transparent: true, opacity: 0.88 })
   const g = new Group()
   for (const side of [-1, 1]) {
-    const rim = new Mesh(new TorusGeometry(0.022, 0.0016, 8, 28), gold); rim.position.x = side * 0.031; g.add(rim)
-    const glass = new Mesh(new CylinderGeometry(0.021, 0.021, 0.002, 28), lens); glass.rotation.x = Math.PI / 2; glass.position.x = side * 0.031; g.add(glass)
-    const temple = new Mesh(new BoxGeometry(0.003, 0.004, 0.11), gold); temple.position.set(side * 0.062, 0.004, -0.055); g.add(temple)
+    // wide, slightly squared lenses in a gold rim, as in the film
+    const rim = new Mesh(new TorusGeometry(0.0235, 0.0019, 12, 48), gold); rim.scale.set(1.25, 0.95, 1); rim.position.x = side * 0.0335; g.add(rim)
+    const glass = new Mesh(new CircleGeometry(0.0232, 48), lens); glass.scale.set(1.25, 0.95, 1); glass.position.x = side * 0.0335; g.add(glass)
+    const temple = new Mesh(new BoxGeometry(0.0022, 0.003, 0.1), gold); temple.position.set(side * 0.0655, 0.006, -0.05); temple.rotation.y = side * 0.1; g.add(temple)
   }
-  g.add(new Mesh(new BoxGeometry(0.016, 0.003, 0.003), gold))
-  g.position.set(eyes.x, eyes.y, eyes.z + 0.028)
+  const bridge = new Mesh(new TorusGeometry(0.0085, 0.0015, 8, 24, Math.PI), gold); bridge.position.y = 0.006; g.add(bridge)
+  const brow = new Mesh(new BoxGeometry(0.1, 0.0022, 0.002), gold); brow.position.y = 0.0215; g.add(brow)
+  g.position.set(eyes.x, eyes.y - 0.003, eyes.z + 0.03)
   root.add(g); head.attach(g)
   if (neck) {
     const n = neck.getWorldPosition(new Vector3())
-    const scarf = new Mesh(new TorusGeometry(0.068, 0.013, 10, 40), new MeshStandardMaterial({ color: '#167a74', roughness: 0.9 }))
-    scarf.position.set(n.x, n.y - 0.01, n.z + 0.01); scarf.rotation.x = Math.PI / 2 - 0.25; scarf.scale.z = 1.5
-    root.add(scarf); neck.attach(scarf)
+    const cloth = new MeshStandardMaterial({ map: checks(), roughness: 0.95 })
+    const loop = new Mesh(new TorusGeometry(0.068, 0.009, 14, 48), cloth)
+    loop.position.set(n.x, n.y - 0.015, n.z + 0.012); loop.rotation.x = Math.PI / 2 - 0.3; loop.scale.z = 2.4
+    const tail = new Mesh(new BoxGeometry(0.05, 0.27, 0.01), cloth)
+    tail.position.set(n.x + 0.05, n.y - 0.17, n.z + 0.125); tail.rotation.set(-0.12, 0, 0.1)
+    root.add(loop, tail); neck.attach(loop); neck.attach(tail)
   }
-  if (SHOW_CIGAR) {
-    const cigar = new Group()
-    const roll = new Mesh(new CylinderGeometry(0.007, 0.008, 0.09, 12), new MeshStandardMaterial({ color: '#6b3a1c', roughness: 0.8 }))
-    roll.rotation.x = Math.PI / 2; cigar.add(roll)
-    const ember = new Mesh(new SphereGeometry(0.0072, 10, 8), new MeshStandardMaterial({ color: '#ff6a1a', emissive: '#ff5a10', emissiveIntensity: 4 }))
-    ember.position.z = 0.047; cigar.add(ember)
-    cigar.position.set(lips.x + 0.02, lips.y + 0.004, lips.z + 0.055); cigar.rotation.y = 0.45
-    root.add(cigar); head.attach(cigar)
+  if (!SHOW_CIGAR) return undefined
+  const cigar = new Group()
+  const roll = new Mesh(new CylinderGeometry(0.0082, 0.0095, 0.1, 20), new MeshStandardMaterial({ color: '#5d3018', roughness: 0.75 }))
+  roll.rotation.x = Math.PI / 2; cigar.add(roll)
+  const band = new Mesh(new CylinderGeometry(0.0098, 0.0098, 0.012, 20), gold); band.rotation.x = Math.PI / 2; band.position.z = -0.018; cigar.add(band)
+  const ember = new Mesh(new SphereGeometry(0.0088, 14, 10), new MeshStandardMaterial({ color: '#ff6a1a', emissive: '#ff4a08', emissiveIntensity: 3 }))
+  ember.scale.z = 0.5; ember.position.z = 0.05; cigar.add(ember)
+  cigar.position.set(lips.x + 0.024, lips.y + 0.002, lips.z + 0.05); cigar.rotation.set(0.12, 0.55, 0)
+  root.add(cigar); head.attach(cigar)
+  // smoke curling up from the tip
+  const wisps = Array.from({ length: 14 }, () => glow('#c9ccd4', 0.05, [0, 0, 0], root, 0.1))
+  for (const w of wisps) w.material.blending = NormalBlending
+  const tip = new Vector3()
+  return (t: number) => {
+    ember.getWorldPosition(tip); root.worldToLocal(tip)
+    wisps.forEach((w, k) => {
+      const u = (t * 0.22 + k / wisps.length) % 1
+      w.position.set(tip.x + Math.sin(u * 7 + t) * 0.03 * u, tip.y + u * 0.34, tip.z + Math.cos(u * 5 + t * 0.7) * 0.02 * u)
+      w.scale.setScalar(0.018 + u * 0.09)
+      w.material.opacity = 0.17 * (1 - u) * Math.min(1, u * 8)
+    })
   }
+}
+
+/** The scarf's teal check. */
+function checks() {
+  const c = document.createElement('canvas'); c.width = c.height = 128
+  const x = c.getContext('2d')!
+  x.fillStyle = '#0f5f5c'; x.fillRect(0, 0, 128, 128)
+  x.fillStyle = 'rgba(210,240,230,.35)'
+  for (let i = 0; i < 128; i += 32) { x.fillRect(i, 0, 5, 128); x.fillRect(0, i, 128, 5) }
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(4, 2)
+  return t
 }
 
 const paint = (color: string) => new MeshPhysicalMaterial({ color, metalness: 0.35, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.18 })

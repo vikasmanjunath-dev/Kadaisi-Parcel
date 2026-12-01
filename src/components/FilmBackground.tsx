@@ -36,13 +36,14 @@ const file = (threeD: boolean) => `/media/${threeD ? 'film3d-layers' : 'film'}-$
  * "Watch the film" plays it normally with sound. Under reduced motion or data saver
  * only the poster shows until the visitor asks to watch.
  */
-export default function FilmBackground({ watching, setWatching, pin, light }: { watching: boolean; setWatching: (v: boolean) => void ; pin?: boolean; light?: boolean }) {
+export default function FilmBackground({ watching, setWatching, pin, light, onRoad }: { watching: boolean; setWatching: (v: boolean) => void ; pin?: boolean; light?: boolean; onRoad?: (on: boolean) => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [threeD] = useState(supports3D)
   const [roadOK, setRoadOK] = useState(roadAllowed)
   const road = !!pin && !watching && roadOK
   const [roadDrawn, setRoadDrawn] = useState(false)
+  useEffect(() => { onRoad?.(road) }, [road, onRoad])
   const [part, setPart] = useState(0)
   const [drawn, setDrawn] = useState(false)
   const [awake, setAwake] = useState(false)

@@ -29,7 +29,8 @@ export default function SiteLayout() {
     query.addEventListener('change', changed)
     return () => query.removeEventListener('change', changed)
   }, [])
-  const light = theme === 'light' || (theme === 'system' && !systemDark)
+  const [road, setRoad] = useState(false) // the 3D home is a night film: dark whatever the theme
+  const light = !road && (theme === 'light' || (theme === 'system' && !systemDark))
   const NEXT: Record<Theme, Theme> = { system: 'light', light: 'dark', dark: 'system' }
   const NAMES: Record<Theme, string> = { system: 'System', light: 'Light', dark: 'Dark' }
   const ThemeIcon = { system: Monitor, light: Sun, dark: Moon }[theme]
@@ -57,7 +58,7 @@ export default function SiteLayout() {
   return (
     <div className={`${light ? 'force-light' : 'force-dark'} site min-h-screen`}>
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-btn focus:bg-surface focus:p-3">Skip to content</a>
-      <FilmBackground watching={watching} setWatching={setWatching} pin={pathname === '/'} light={light} />
+      <FilmBackground watching={watching} setWatching={setWatching} pin={pathname === '/'} light={light} onRoad={setRoad} />
       <div className={`transition-opacity duration-300 ${watching ? 'invisible opacity-0' : 'opacity-100'}`}>
         <header className="glass sticky top-0 z-30 border-b-[.5px] border-separator pt-[env(safe-area-inset-top)]">
           <div className="gutter mx-auto flex h-[60px] max-w-[1040px] items-center gap-2">

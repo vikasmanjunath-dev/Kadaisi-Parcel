@@ -9,7 +9,7 @@ export default defineConfig({
   expect: { timeout: 12_000, toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
   reporter: 'list',
   use: { baseURL: 'http://localhost:4173', serviceWorkers: 'block' },
-  webServer: { command: 'npm run build && npm run preview', url: 'http://localhost:4173', reuseExistingServer: false, timeout: 120_000 },
+  webServer: { command: 'npm run build && npm run preview', url: 'http://localhost:4173', reuseExistingServer: false, timeout: 600_000 },
   projects: [
     ...Object.entries(sizes).flatMap(([name, viewport]) => (['light', 'dark'] as const).map((colorScheme) => ({
       name: `flow-${name}-${colorScheme}`, testMatch: 'flow.spec.ts', use: { viewport, colorScheme },
