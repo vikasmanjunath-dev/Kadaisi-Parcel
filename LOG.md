@@ -25,3 +25,4 @@
 - 2026-12-01 light theme with header toggle; 153 vitest, 111 playwright pass; light scroll 8.3 ms median
 - 2026-12-01 light theme: veil removed, film relit in shader, headings on white cards; 111 playwright pass
 - 2026-12-01 light cards softened to frosted warm paper; worst-case text contrast 5.2:1 or better (computed); 111 playwright pass; 8.3 ms median
+- 2026-12-01 light cards softer still; worst-case contrast 4.5:1 or better (computed)

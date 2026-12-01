@@ -79,12 +79,12 @@
 /* light theme: the film is relit in the renderer (see film3d.ts) and shown clear, with no white wash.
    Words sit on frosted "paper": warm off-white rather than pure white, letting a little of the scene's
    light through, with a soft edge and a wide, faint shadow. */
-.force-light.site { --glass: rgba(244,239,231,.84); --surface: #F8F5EF; --label: #17130D; --label-2: rgba(38,32,22,.86); --fill: rgba(92,70,36,.09); --separator: rgba(60,45,20,.14); --blue-text: #5E3300; --orange-text: #6E3900; --green-text: #0E4F1F; --red-text: #9A110A; }
+.force-light.site { --glass: rgba(236,229,217,.78); --surface: #F1ECE2; --label: #17130D; --label-2: rgba(38,32,22,.86); --fill: rgba(92,70,36,.09); --separator: rgba(60,45,20,.14); --blue-text: #5E3300; --orange-text: #5F3100; --green-text: #0C461B; --red-text: #850D07; }
 .force-light.site :is(.film-veil, .film-vignette) { display: none; }
 .force-light.site video[data-testid="film"] { filter: brightness(1.25) saturate(1.15); } /* browsers without WebGL */
 .force-light.site :is(main, aside) .glass:not(button):not(.rounded-btn), .force-light.site .section-head {
-  border: 1px solid rgba(255,255,255,.5); box-shadow: 0 1px 2px rgba(30,20,4,.06), 0 18px 48px rgba(30,20,4,.16);
-  -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25); }
+  border: 1px solid rgba(255,255,255,.28); box-shadow: 0 14px 44px rgba(30,20,4,.1);
+  -webkit-backdrop-filter: blur(30px) saturate(1.2); backdrop-filter: blur(30px) saturate(1.2); }
 .force-light.site .section-head, .force-light.site .section-head.hero-open { background: var(--glass); }
 .force-light.site .section-head { width: fit-content; padding: 1.5rem 2.25rem; border-radius: 20px; text-shadow: none; }
 .force-light.site .section-head.hero-open { margin: 0; padding: 2rem; }
