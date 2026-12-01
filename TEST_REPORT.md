@@ -125,6 +125,10 @@ Not tried: real Safari, real devices, your capture tool.
 
 Not measured: Lighthouse with the road (headless Chromium draws without a graphics chip, so it gets the film backdrop); real Safari; battery use; older graphics chips.
 
+## Acted 3D world (2026-12-02)
+
+lint, typecheck; unit camera tests 4 of 4; full browser run 150 of 150 (Chromium, Firefox, WebKit). Headless Chromium with graphics, 1440x810 at 2x: 16.7 ms median, 2 frames over 34 ms in about 500. Not tested: real Safari, older graphics chips, battery drain, slow connections (about 40 MB of 3D assets).
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.

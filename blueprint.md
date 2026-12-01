@@ -93,6 +93,7 @@ Secrets: `.env.local` only (ignored). PII: name, phone, email, vehicle number, a
 - D-008 (2026-12-01, from the owner's screenshot; reversible) home shows the film whole, uncropped and not relit; the light theme styles the site only.
 - D-009 (owner, 2026-12-01) home content is centred, not at the side; the cards therefore cover the middle of the picture.
 - D-010 (owner, 2026-12-01, after their demo video) home background becomes a 3D night road that the camera flies down, with a screen at each gate playing the film; replaces the pinned whole-frame film on desktop home.
+- D-011 (owner, 2026-12-01) no film clips in the 3D world: the story is acted by realistic 3D people. Free assets downloaded with the owner's approval; look is game-quality, not live action.
 - D-007 enquiries are not deleted automatically (owner, 2026-12-01). Revisit at the legal review.
 - D-006 (proposed) hosting. Scores 1-5 are judgement [A]; weights: reuses config .3, cost .3, latency to India .2, effort .2.
 

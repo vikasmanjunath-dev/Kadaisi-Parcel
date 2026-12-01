@@ -44,7 +44,6 @@ export default function FilmBackground({ watching, setWatching, pin, light }: { 
   const road = !!pin && !watching && roadOK
   const [roadDrawn, setRoadDrawn] = useState(false)
   const [part, setPart] = useState(0)
-  const [close, setClose] = useState(false) // the road's screen fills the window
   const [drawn, setDrawn] = useState(false)
   const [awake, setAwake] = useState(false)
   const [calmPage] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -309,8 +308,7 @@ export default function FilmBackground({ watching, setWatching, pin, light }: { 
         {threeD && <canvas ref={canvas} data-testid="film-3d" className={`absolute inset-0 h-full w-full ${drawn && !road ? '' : 'opacity-0'}`} />}
         {road && awake && (
           <Suspense fallback={null}>
-            <HomeRoad light={!!light} rain={airOn} film={`/media/film-${slowLink() ? 'small' : 'wide'}.mp4`}
-              onTime={setTime} onGate={setPart} onClose={setClose} onDrawn={() => setRoadDrawn(true)} onFail={() => setRoadOK(false)} />
+            <HomeRoad light={!!light} rain={airOn} onGate={setPart} onDrawn={() => setRoadDrawn(true)} onFail={() => setRoadOK(false)} />
           </Suspense>
         )}
         <div className={`film-vignette absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_60%,rgba(0,0,0,.3))] ${watching ? 'opacity-40' : ''}`} />
@@ -326,7 +324,7 @@ export default function FilmBackground({ watching, setWatching, pin, light }: { 
           ))}
         </nav>
       )}
-      {cue && (pin || watching) && (!road || close) && (
+      {cue && (pin || watching) && !road && (
         <p data-testid="subtitle" lang="ta-Latn"
           className={`film-cue ${pin && !watching ? 'pinned' : ''} pointer-events-none fixed left-1/2 z-40 w-max max-w-[92vw] -translate-x-1/2 rounded-card bg-black/90 px-5 py-2 text-center ${watching ? 'bottom-24' : 'top-[calc(76px+env(safe-area-inset-top))]'}`}>
           <span className="block text-title2 text-[#FFD46B]">{cue.ta}</span>

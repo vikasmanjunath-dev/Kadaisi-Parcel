@@ -1,308 +1,366 @@
-// The home page's road, drawn with three.js: a night street the camera flies down, a gate for each part
-// of the story with a screen playing the film, the story's own scenery beside it and floating lights.
+// The home page's world: a night road in 3D with the film's story acted along it by people moved by motion
+// capture. Real skies light it, the road is wet asphalt, and the picture is graded like a night film.
 import {
-  ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, DirectionalLight, Fog,
-  HemisphereLight, LinearFilter, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry,
-  PointLight, Points, PointsMaterial, Scene, SphereGeometry, SRGBColorSpace, TextureLoader, Vector3, VideoTexture, WebGLRenderer, type Texture,
+  ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, EquirectangularReflectionMapping,
+  Fog, Group, HalfFloatType, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap,
+  PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, RepeatWrapping, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3,
+  WebGLRenderer, WebGLRenderTarget, type Texture,
 } from 'three'
-import { FOV, GAP, GATES, SCREEN, flightAt, gateZ, screenOpacity } from './flight'
-import { STATIONS } from './path'
-import { build } from './scene'
-import { box, canvasPlane, glow, mesh, paint } from './models'
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { GAP, SHOTS, flightAt, gateZ } from './flight'
+import { auto, car, lorry, person, type Motion, type Person, type Vehicle, type Who } from './cast'
+import { canvasPlane, glow } from './models'
 
 export type RoadView = { progress: number; time: number; light: boolean; rain: boolean; aim: { x: number; y: number } }
 export type Road = {
   render: (view: RoadView) => void
-  /** Show this video on one gate's screen (once it has a picture); the others show their still. */
-  play: (gate: number, video: HTMLVideoElement | null) => void
+  /** Resolves when the first scene's people and sky have arrived. */
+  ready: Promise<void>
   resize: (width: number, height: number, ratio: number) => void
   dispose: () => void
 }
 
 let seed = 5
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-const SIDE = 11 // how far the story scenery stands from the middle of the road
+
+/** Teal shadows, warm highlights, vignette and fine grain. */
+const GRADE = {
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, day: { value: 0 } },
+  vertexShader: 'varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float time; uniform float day; varying vec2 v;
+    void main() {
+      vec2 d = v - 0.5;
+      vec3 c = texture2D(tDiffuse, v).rgb;
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      c += mix(vec3(-0.012, 0.006, 0.022), vec3(0.0), smoothstep(0.0, 0.35, l)) * (1.0 - day);
+      c *= mix(vec3(1.0), vec3(1.07, 1.0, 0.9), smoothstep(0.25, 1.0, l));
+      c = mix(vec3(l), c, 1.1);
+      c = (c - 0.5) * 1.07 + 0.5;
+      c *= 1.0 - 0.42 * smoothstep(0.25, 0.85, dot(d, d) * 2.0);
+      float n = fract(sin(dot(v * 1000.0 + fract(time), vec2(12.9898, 78.233))) * 43758.5453);
+      c += (n - 0.5) * 0.028;
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+}
+
+type Stage = { group: Group; ready: Promise<unknown>; animate: (t: number, dt: number, move: number) => void }
 
 export function createRoad(canvas: HTMLCanvasElement): Road {
   seed = 5
-  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+  let alive = true
+  const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.15
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = PCFShadowMap
 
   const scene = new Scene()
-  scene.background = new Color(STATIONS[0].sky)
-  scene.fog = new Fog(STATIONS[0].sky, 34, 150)
-  const camera = new PerspectiveCamera(FOV, 1, 0.1, 320)
-  const sky = new HemisphereLight('#8093d0', '#2a1c14', 1.1)
-  const sun = new DirectionalLight('#a9bcff', 0.9)
-  sun.position.set(6, 14, 8)
-  scene.add(sky, sun)
-  const lamps = [0, 1, 2].map(() => { const l = new PointLight('#ffb060', 0, 30, 1.7); scene.add(l); return l })
+  const night = new Color('#070b18')
+  scene.background = night.clone()
+  scene.fog = new Fog(night, 22, 105)
+  const camera = new PerspectiveCamera(36, 1, 0.1, 300)
 
-  const end = gateZ(GATES.length - 1) - 40
-  const length = 60 - end
-  const middle = (60 + end) / 2
-  const flat = (w: number, d: number, material: MeshStandardMaterial, x: number, y: number) => {
-    const m = new Mesh(new PlaneGeometry(w, d), material)
-    m.rotation.x = -Math.PI / 2
-    m.position.set(x, y, middle)
+  const textures = new TextureLoader()
+  const surface = (name: string, rx: number, ry: number) => {
+    const map = (kind: string, colour = false) => {
+      const t = textures.load(`/real/tex/${name}_${kind}.jpg`)
+      t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = renderer.capabilities.getMaxAnisotropy()
+      if (colour) t.colorSpace = SRGBColorSpace
+      return t
+    }
+    return { map: map('diff', true), normalMap: map('nor'), roughnessMap: map('rough') }
+  }
+
+  const sky = new HemisphereLight('#6f86c9', '#241912', 0.5)
+  const key = new DirectionalLight('#ffd9ae', 1.6)
+  key.castShadow = true
+  key.shadow.mapSize.set(2048, 2048)
+  Object.assign(key.shadow.camera, { left: -11, right: 11, top: 9, bottom: -5, near: 1, far: 50 })
+  key.shadow.bias = -0.0004
+  key.shadow.normalBias = 0.02
+  const rim = new DirectionalLight('#4fc7d6', 1.5) // backlight that separates people from the night
+  scene.add(sky, key, key.target, rim, rim.target)
+  const fill = [0, 1, 2].map(() => { const l = new PointLight('#ff9d4a', 0, 24, 1.6); scene.add(l); return l })
+
+  // skies: they light every surface and reflect in paint and wet road
+  const hdr = new HDRLoader()
+  const skies: { night?: Texture; dawn?: Texture } = {}
+  const skyReady = hdr.loadAsync('/real/sky/satara_night.hdr').then((t) => { t.mapping = EquirectangularReflectionMapping; skies.night = t })
+  hdr.loadAsync('/real/sky/qwantani_sunrise_puresky.hdr').then((t) => { t.mapping = EquirectangularReflectionMapping; skies.dawn = t }).catch(() => {})
+
+  const length = GAP * SHOTS.length + 80, middle = -length / 2 + 40
+  const wet = new MeshPhysicalMaterial({ ...surface('asphalt_02', 3, length / 5), color: '#5d626c', roughness: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.2 })
+  const flat = (w: number, material: MeshStandardMaterial, x: number, y: number) => {
+    const m = new Mesh(new PlaneGeometry(w, length), material)
+    m.rotation.x = -Math.PI / 2; m.position.set(x, y, middle); m.receiveShadow = true
     scene.add(m)
+  }
+  flat(15, wet, 0, 0)
+  const dawnRoad = new Color('#3c3d42'), nightRoad = new Color('#5d626c')
+  const pavement = new MeshStandardMaterial({ ...surface('asphalt_02', 6, length / 4), color: '#4a4440' })
+  flat(40, pavement, -27.5, -0.01); flat(40, pavement, 27.5, -0.01)
+  const line = new MeshStandardMaterial({ color: '#c9a45a', roughness: 0.4 })
+  for (const x of [-7, 7]) { const m = new Mesh(new BoxGeometry(0.14, 0.03, length), line); m.position.set(x, 0.01, middle); scene.add(m) }
+
+  // the street: brick buildings with shutters and lit windows
+  const brick = new MeshStandardMaterial({ ...surface('brick_wall_09', 3, 3), color: '#8d8178' })
+  const shutter = new MeshStandardMaterial({ ...surface('corrugated_iron_02', 2, 1), metalness: 0.65, color: '#8b9096' })
+  const unit = new BoxGeometry(1, 1, 1)
+  const panes = Array.from({ length: 5 }, () => {
+    const m = canvasPlane(1, 1, [256, 256], (c) => {
+      for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) {
+        const x = 14 + col * 48, y = 16 + row * 60, on = random() < 0.38
+        c.fillStyle = '#120f10'; c.fillRect(x - 3, y - 3, 36, 44)
+        c.fillStyle = on ? ['#ffb85a', '#ffd9a0', '#7fd7d0'][Math.floor(random() * 3)] : '#1a2130'; c.fillRect(x, y, 30, 38)
+        c.fillStyle = '#120f10'; c.fillRect(x + 14, y, 2, 38)
+      }
+    }).material
+    m.fog = true
     return m
+  })
+  const front = new PlaneGeometry(1, 1)
+  for (let z = 30; z > middle - length / 2; z -= 8.4) for (const side of [-1, 1]) {
+    const h = 5 + random() * 6, w = 7.6, x = side * (15.5 + random() * 2.5)
+    const body = new Mesh(unit, brick); body.scale.set(4, h, w); body.position.set(x, h / 2, z); body.receiveShadow = true
+    const door = new Mesh(unit, shutter); door.scale.set(0.1, 2.5, w * 0.55); door.position.set(x - side * 2.02, 1.25, z)
+    const windows = new Mesh(front, panes[Math.floor(random() * panes.length)])
+    windows.scale.set(w * 0.9, h - 3.2, 1); windows.position.set(x - side * 2.03, 3 + (h - 3.2) / 2, z); windows.rotation.y = -side * Math.PI / 2
+    scene.add(body, door, windows)
   }
-  // materials of the street itself are its own, so the light theme can change them
-  const earth = new MeshStandardMaterial({ color: '#10131f', roughness: 0.95 })
-  const asphalt = new MeshStandardMaterial({ color: '#1b1e2b', roughness: 0.7 })
-  const walls = new MeshStandardMaterial({ color: '#0e1534', roughness: 0.9 })
-  flat(120, length, earth, 0, -0.02)
-  flat(9, length, asphalt, 0, 0)
-  const dash = new BoxGeometry(0.16, 0.02, 1.5)
-  for (let z = 58; z > end; z -= 3.4) mesh(dash, paint('#d9c9a0', 0.35), [0, 0.02, z], scene, false)
-  for (const x of [-4.6, 4.6]) mesh(new BoxGeometry(0.14, 0.1, length), paint('#f3a427', 0.7), [x, 0.05, middle], scene, false)
 
-  // street lamps, alternating sides
-  const pole = new BoxGeometry(0.12, 5.6, 0.12), arm = new BoxGeometry(1, 0.1, 0.1), bulb = new SphereGeometry(0.17, 12, 10)
-  for (let z = 40, n = 0; z > end; z -= 11.5, n++) {
+  const gltf = new GLTFLoader()
+  const props = new Map<string, Promise<Group>>()
+  const put = (parent: Object3D, name: string, x: number, y: number, z: number, turn = 0, size = 1) => {
+    let hit = props.get(name)
+    if (!hit) props.set(name, hit = gltf.loadAsync(`/real/props/${name}/${name}.gltf`).then((g) => {
+      g.scene.traverse((o) => { if ((o as Mesh).isMesh) o.castShadow = o.receiveShadow = true })
+      return g.scene
+    }))
+    return hit.then((source) => {
+      if (!alive) return
+      const o = source.clone(true)
+      o.position.set(x, y, z); o.rotation.y = turn; o.scale.setScalar(size); parent.add(o)
+    })
+  }
+  for (let z = 20, n = 0; z > middle - length / 2; z -= 15, n++) {
     const side = n % 2 ? 1 : -1
-    if (Math.abs((z % GAP + GAP) % GAP) < 2) continue // never in front of a screen
-    mesh(pole, paint('#07090f'), [side * 5.8, 2.8, z], scene, false)
-    mesh(arm, paint('#07090f'), [side * 5.35, 5.6, z], scene, false)
-    mesh(bulb, paint('#ffc873', 2), [side * 4.9, 5.48, z], scene, false)
-    glow('#ffab4a', 2.8, [side * 4.9, 5.48, z], scene)
+    put(scene, 'street_lamp_01', side * 8.2, 0, z, -side * Math.PI / 2, 1.5)
+    glow('#ffab4a', 2.4, [side * 7.8, 4.6, z], scene, 0.75)
   }
 
-  // buildings share a few lit-window pictures
-  const windows = Array.from({ length: 6 }, () => canvasPlane(1, 1, [128, 256], (c) => {
-    const colours = ['#ffb23e', '#ffd27a', '#34d6cf', '#ff5f9a']
-    for (let row = 0; row < 11; row++) for (let col = 0; col < 5; col++) {
-      if (random() > 0.34) continue
-      c.fillStyle = colours[random() > 0.82 ? 2 + Math.floor(random() * 2) : Math.floor(random() * 2)]
-      c.fillRect(8 + col * 24, 8 + row * 22, 13, 11)
+  // ───────── the scenes ─────────
+  function stage(i: number): Stage {
+    const group = new Group()
+    group.position.z = gateZ(i)
+    const jobs: Promise<unknown>[] = []
+    const people: Person[] = []
+    const updates: ((t: number, dt: number, move: number) => void)[] = []
+    const vehicle = (v: Vehicle, x: number, z: number, turn = 0) => { v.root.position.set(x, 0, z); v.root.rotation.y = turn; group.add(v.root); return v }
+    const cast = (who: Who, motion: Motion, x: number, z: number, turn = 0, opts: Parameters<typeof person>[2] = {}, then?: (p: Person) => void) =>
+      jobs.push(person(who, motion, { offset: random() * 3, ...opts }).then((p) => {
+        if (!alive) return
+        p.root.position.set(x, 0, z); p.root.rotation.y = turn
+        group.add(p.root); people.push(p); then?.(p)
+      }))
+    const carry = (p: Person, count: number) => {
+      for (let n = 0; n < count; n++) jobs.push(put(p.root, 'cardboard_box_01', 0, 0.98 + n * 0.27, 0.34, n * 0.12, 0.95))
     }
-  }).material)
-  const block = new BoxGeometry(1, 1, 1), face = new PlaneGeometry(0.9, 0.92)
-  for (let z = 50; z > end; z -= 6.5) for (const side of [-1, 1]) {
-    const w = 3.5 + random() * 3, h = 3.5 + random() * 9, x = side * (23 + random() * 9)
-    const body = mesh(block, walls, [x, h / 2, z - random() * 2], scene, false)
-    body.scale.set(2, h, w)
-    const lit = new Mesh(face, windows[Math.floor(random() * windows.length)])
-    lit.position.set(x - side * 1.02, h / 2, body.position.z)
-    lit.rotation.y = -side * Math.PI / 2
-    lit.scale.set(w, h, 1)
-    scene.add(lit)
+    /** Walks to and fro between two points, turning at each end. */
+    const pace = (who: Who, a: [number, number], b: [number, number], boxes: number, delay = 0) =>
+      cast(who, 'm_walk_neutral_01', a[0], a[1], 0, boxes ? { arms: 'm_hold_bag_idle' } : {}, (p) => {
+        if (boxes) carry(p, boxes)
+        const far = Math.hypot(b[0] - a[0], b[1] - a[1])
+        updates.push((t) => {
+          const along = ((t + delay) * 1.15) % (far * 2)
+          const back = along > far
+          const u = (back ? far * 2 - along : along) / far
+          p.root.position.set(a[0] + (b[0] - a[0]) * u, 0, a[1] + (b[1] - a[1]) * u)
+          p.root.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]) + (back ? Math.PI : 0)
+        })
+      })
+    const stack = (x: number, z: number) => {
+      for (const [dx, dy] of [[0, 0], [0.5, 0], [1, 0], [0.25, 0.27], [0.75, 0.27], [0.5, 0.54]]) jobs.push(put(group, 'cardboard_box_01', x + dx, dy, z, dx * 0.2, 1))
+    }
+    const name = SHOTS[i].name
+
+    if (name === 'depot') {
+      vehicle(lorry({ open: true, beam: false }), -4.9, -4.2, Math.PI - 0.55)
+      stack(2.4, -1.4); jobs.push(put(group, 'wooden_crate_01', 4.2, 0, -0.4, 0.4), put(group, 'plastic_crate_01', -1.9, 0, -3.4), put(group, 'Barrel_01', 4.6, 0, -2.4))
+      pace('porter', [-2.6, 0.2], [2.4, 0.2], 2); pace('builder', [3.2, -2.8], [-2.2, -2.4], 1, 2.2)
+      cast('manA', 'm_idle_neutral_03', 3.4, 0.9, -0.9)
+      const clock = canvasPlane(1.5, 1.5, [512, 512], (c) => {
+        c.fillStyle = '#f3e6bd'; c.beginPath(); c.arc(256, 256, 250, 0, 7); c.fill()
+        c.strokeStyle = '#2a1d10'; c.lineWidth = 12
+        for (let h = 0; h < 12; h++) { const a = h * Math.PI / 6; c.beginPath(); c.moveTo(256 + 200 * Math.sin(a), 256 - 200 * Math.cos(a)); c.lineTo(256 + 232 * Math.sin(a), 256 - 232 * Math.cos(a)); c.stroke() }
+        const hand = (turn: number, len: number, width: number) => { c.lineWidth = width; c.beginPath(); c.moveTo(256, 256); c.lineTo(256 + len * Math.sin(turn), 256 - len * Math.cos(turn)); c.stroke() }
+        hand((11 + 57 / 60) * Math.PI / 6, 130, 18); hand(57 * Math.PI / 30, 190, 10) // three minutes to midnight
+      })
+      clock.position.set(0, 4.4, -5); group.add(clock); glow('#ffe2a0', 3, [0, 4.4, -5.1], group, 0.35)
+    } else if (name === 'boss') {
+      cast('boss', 'm_drink_drinking', 0, 0, 0.18, { speed: 0.75 })
+      vehicle(car('#0d0f14', true), -2.7, -6.5, 0.12); vehicle(car('#101218'), 2.9, -7.5, -0.15)
+      pace('porter', [-5.5, -3.4], [5.5, -3.4], 3); jobs.push(put(group, 'Barrel_01', -2.2, 0, -1.2), put(group, 'wooden_crate_01', 2.1, 0, -1.4, 0.5))
+    } else if (name === 'road') {
+      const truck = vehicle(lorry(), -3.2, -20), rick = vehicle(auto(), -9, -9, Math.PI / 2)
+      updates.push((t, dt) => {
+        truck.root.position.z = -30 + ((t * 6.5) % 34)
+        rick.root.position.x = -8 + ((t * 3.2) % 17)
+        for (const w of truck.wheels) w.rotation.x += dt * 12
+        for (const w of rick.wheels) w.rotation.x += dt * 11
+      })
+      // tea stall
+      jobs.push(put(group, 'CoffeeCart_01', 4.6, 0, -0.8, -Math.PI / 2 - 0.2), put(group, 'brass_pot_01', 4.2, 1.02, -0.5, 0, 0.8), put(group, 'chinese_stool', 2.6, 0, 0.7), put(group, 'chinese_stool', 3.3, 0, 1.6))
+      cast('manA', 'm_gestic_talk_relaxed_01', 5.5, -0.8, -Math.PI / 2)
+      cast('manB', 'm_drink_drinking', 3.1, -0.2, Math.PI / 2 - 0.3)
+      cast('builder', 'm_gestic_talk_cool', 3.3, 0.9, 2.4)
+    } else if (name === 'men') {
+      cast('boss', 'm_idle_neutral_01', 0, 0.8, 0)
+      cast('manA', 'm_idle_neutral_03', -1.5, -0.3, 0.2); cast('manB', 'm_gestic_talk_cool', 1.5, -0.4, -0.35)
+      cast('builder', 'm_idle_neutral_01', -2.8, -1.4, 0.3); cast('porter', 'm_idle_neutral_03', 2.8, -1.5, -0.3)
+      vehicle(car('#0b0d12'), -3.4, -6.5, 0.1); vehicle(car('#15171d'), 0.4, -8.5); vehicle(car('#0b0d12'), 4, -6.7, -0.1)
+    } else if (name === 'sunrise') {
+      const hall = new Mesh(unit, brick); hall.scale.set(15, 5.4, 0.6); hall.position.set(0, 2.7, -7.2)
+      const door = new Mesh(unit, shutter); door.scale.set(5.4, 3.8, 0.12); door.position.set(1.6, 1.9, -6.85)
+      group.add(hall, door); glow('#ffd27a', 14, [-3, 5.5, -9], group, 0.7)
+      const truck = vehicle(lorry({ beam: false }), 11, -3.8, -Math.PI / 2)
+      updates.push((_t, _dt, move) => {
+        const x = 11 - 14 * move // the lorry arrives as the camera comes down
+        for (const w of truck.wheels) w.rotation.x += (truck.root.position.x - x) / 0.52
+        truck.root.position.x = x
+      })
+      stack(-3.2, -1.6); pace('porter', [-4, 0.6], [1.5, 0.2], 2); pace('builder', [3.5, 1], [-1, -1.2], 1, 1.7); cast('manA', 'm_wave_01', 3, -1.2, -0.6)
+    } else if (name === 'handover') {
+      cast('boss', 'm_idle_neutral_01', 0, 0.1, 0.1, { arms: 'm_hold_bag_idle' }, (p) => carry(p, 1))
+      cast('elder', 'm_claphands_01', -1.15, -0.25, 0.4); cast('mother', 'f_claphands_01', 1.1, -0.3, -0.42)
+      cast('porter', 'm_cheer_01', -2.7, -1.7, 0.3); cast('builder', 'm_gestic_laugh_loud', 2.7, -1.8, -0.35)
+      const truck = vehicle(lorry({ beam: false }), 0.5, -7.5, Math.PI / 2); truck.root.scale.setScalar(0.95)
+      stack(3.2, -3); glow('#ffc27a', 9, [-2, 3.6, -10], group, 0.45)
+    } else {
+      const row: [Who, Motion][] = [['manA', 'm_wave_01'], ['elder', 'm_claphands_01'], ['porter', 'm_wave_01'], ['boss', 'm_idle_neutral_01'], ['builder', 'm_cheer_01'], ['mother', 'f_claphands_01'], ['manB', 'm_wave_01']]
+      row.forEach(([who, motion], k) => cast(who, motion, (k - 3) * 1.15, -Math.abs(k - 3) * 0.35, -(k - 3) * 0.08))
+      const words = canvasPlane(10, 2.6, [2000, 520], (c) => {
+        c.textAlign = 'center'; c.textBaseline = 'middle'
+        c.fillStyle = '#ffce55'; c.font = '800 250px "Arial Narrow", "Helvetica Neue", sans-serif'; c.fillText('KADAISI PARCEL', 1000, 190, 1920)
+        c.fillStyle = '#fff3dc'; c.font = '700 74px "Helvetica Neue", sans-serif'; c.fillText('T H E   L A S T   P A R C E L', 1000, 420, 1700)
+      })
+      words.position.set(0, 3.35, -1.8); group.add(words)
+    }
+    updates.push((_t, dt) => { for (const p of people) p.mixer.update(dt) })
+    scene.add(group)
+    return { group, ready: Promise.all(jobs), animate: (t, dt, move) => { for (const u of updates) u(t, dt, move) } }
   }
-  const cone = new ConeGeometry(1.1, 2.2, 9)
-  const leaves = new MeshStandardMaterial({ color: '#123a33', roughness: 1, flatShading: true })
-  for (let z = 36; z > end; z -= 7.7) {
-    const side = random() > 0.5 ? 1 : -1, x = side * (7 + random() * 1.6)
-    for (let tier = 0; tier < 3; tier++) {
-      const t = mesh(cone, leaves, [x, 1.4 + tier * 0.95, z], scene, false)
-      t.scale.setScalar(1 - tier * 0.22)
-    }
-    mesh(new BoxGeometry(0.22, 0.7, 0.22), paint('#2a1a12'), [x, 0.35, z], scene, false)
-  }
 
-  // a gate and its screen for each part of the story
-  const loader = new TextureLoader()
-  const sharpen = <T extends Texture>(t: T) => { t.colorSpace = SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t }
-  const screenGeometry = new PlaneGeometry(SCREEN.w, SCREEN.h)
-  const screens = GATES.map((g, i) => {
-    const z = gateZ(i)
-    const still = sharpen(loader.load(`/media/stills/${g.still}.webp`))
-    const material = new MeshBasicMaterial({ map: still, toneMapped: false, fog: false, transparent: true })
-    const screen = new Mesh(screenGeometry, material)
-    screen.position.set(0, SCREEN.y, z)
-    scene.add(screen)
-    const frame = paint('#7d1f26', 0.12), trim = paint('#f3a427', 1.1)
-    const top = SCREEN.y + SCREEN.h / 2, bottom = SCREEN.y - SCREEN.h / 2, wide = SCREEN.w / 2
-    for (const side of [-1, 1]) {
-      box(0.55, top + 0.9, 0.55, frame, [side * (wide + 0.42), (top + 0.9) / 2, z - 0.1], scene)
-      box(0.09, SCREEN.h + 0.18, 0.09, trim, [side * (wide + 0.07), SCREEN.y, z + 0.02], scene)
-      glow('#ffb454', 3.4, [side * (wide + 0.45), top + 1.1, z], scene, 0.7)
-    }
-    box(SCREEN.w + 1.4, 0.55, 0.55, frame, [0, top + 0.6, z - 0.1], scene)
-    box(SCREEN.w + 0.18, 0.09, 0.09, trim, [0, top + 0.07, z + 0.02], scene)
-    box(SCREEN.w + 0.18, 0.09, 0.09, trim, [0, bottom - 0.07, z + 0.02], scene)
-    return { screen, material, still }
-  })
+  const stages: (Stage | undefined)[] = []
+  const open = (i: number) => stages[i] ??= stage(i)
+  const ready = Promise.all([skyReady, open(0).ready]).then(() => { if (alive) open(1) })
 
-  // floating lights that stream past as the camera moves
-  const dot = document.createElement('canvas'); dot.width = dot.height = 64
-  const pen = dot.getContext('2d')!
-  const soft = pen.createRadialGradient(32, 32, 2, 32, 32, 31)
-  soft.addColorStop(0, 'rgba(255,255,255,1)'); soft.addColorStop(0.35, 'rgba(255,255,255,.65)'); soft.addColorStop(1, 'rgba(255,255,255,0)')
-  pen.fillStyle = soft; pen.fillRect(0, 0, 64, 64)
-  const sprite = new CanvasTexture(dot)
-  const COUNT = 340, DEEP = 70
-  const seeds = Float32Array.from({ length: COUNT * 3 }, random)
-  const lightsAt = new Float32Array(COUNT * 3)
-  const tint = new Float32Array(COUNT * 3)
-  for (let i = 0; i < COUNT; i++) new Color(i % 5 === 0 ? '#59e0d2' : i % 3 === 0 ? '#ff8f5a' : '#ffd27a').toArray(tint, i * 3)
-  const lightGeometry = new BufferGeometry()
-  lightGeometry.setAttribute('position', new BufferAttribute(lightsAt, 3))
-  lightGeometry.setAttribute('color', new BufferAttribute(tint, 3))
-  const lightMaterial = new PointsMaterial({ map: sprite, size: 0.32, vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending })
-  const floating = new Points(lightGeometry, lightMaterial)
-  floating.frustumCulled = false
-  scene.add(floating)
-
-  const stars = new BufferGeometry()
-  stars.setAttribute('position', new BufferAttribute(Float32Array.from({ length: 700 * 3 }, (_, i) => (i % 3 === 0 ? random() * 240 - 120 : i % 3 === 1 ? 14 + random() * 60 : -random() * 40)), 3))
-  const starMaterial = new PointsMaterial({ color: '#cfe0ff', size: 0.28, transparent: true, fog: false })
-  const starField = new Points(stars, starMaterial)
-  scene.add(starField)
-
-  const DROPS = 700
-  const rainSeeds = Float32Array.from({ length: DROPS * 3 }, random)
-  const rainAt = new Float32Array(DROPS * 6)
+  // dust in the lamp light, and rain
+  const motes = new BufferGeometry()
+  motes.setAttribute('position', new BufferAttribute(Float32Array.from({ length: 240 * 3 }, (_, k) => (k % 3 === 0 ? random() * 18 - 9 : k % 3 === 1 ? random() * 6 : random() * -40 + 8)), 3))
+  const dust = new Points(motes, new PointsMaterial({ color: '#ffd9a0', size: 0.03, transparent: true, opacity: 0.55, depthWrite: false, blending: AdditiveBlending }))
+  dust.frustumCulled = false; scene.add(dust)
+  const DROPS = 900
+  const seeds = Float32Array.from({ length: DROPS * 3 }, random)
+  const drops = new Float32Array(DROPS * 6)
   const rainGeometry = new BufferGeometry()
-  rainGeometry.setAttribute('position', new BufferAttribute(rainAt, 3))
-  const rain = new LineSegments(rainGeometry, new LineBasicMaterial({ color: '#a9c4ee', transparent: true, opacity: 0.32, blending: AdditiveBlending, depthWrite: false }))
-  rain.frustumCulled = false
-  scene.add(rain)
+  rainGeometry.setAttribute('position', new BufferAttribute(drops, 3))
+  const rain = new LineSegments(rainGeometry, new LineBasicMaterial({ color: '#b8d0f5', transparent: true, opacity: 0.14, blending: AdditiveBlending, depthWrite: false }))
+  rain.frustumCulled = false; scene.add(rain)
 
-  // the story's scenery is built when the camera first comes near, so the road opens quickly
-  const scenery = new Map<string, ReturnType<typeof build>>()
-  const sceneryFor = (i: number) => ([['left', -1], ['right', 1]] as const).flatMap(([key, side]) => {
-    const station = GATES[i]?.[key]
-    if (station === undefined) return []
-    let built = scenery.get(`${i}${key}`)
-    if (!built) {
-      built = build(station)
-      built.group.position.set(side * SIDE, 0, gateZ(i) + 15)
-      built.group.rotation.y = -side * Math.PI / 2 // facing the road
-      built.group.updateMatrixWorld(true)
-      scenery.set(`${i}${key}`, built)
-      scene.add(built.group)
-    }
-    return [{ ...built, station }]
-  })
+  const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }) // smooth edges
+  const composer = new EffectComposer(renderer, target)
+  composer.addPass(new RenderPass(scene, camera))
+  const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.28, 0.45, 0.96)
+  composer.addPass(bloom)
+  composer.addPass(new OutputPass())
+  const grade = new ShaderPass(GRADE)
+  composer.addPass(grade)
 
-  let video: { gate: number; element: HTMLVideoElement; texture: VideoTexture } | null = null
-  // video and still pictures need different shaders (video is decoded in the shader): swapping one for
-  // the other without rebuilding it would brighten the film twice
-  const show = (material: MeshBasicMaterial, map: Texture) => {
-    if (material.map === map) return
-    material.map = map
-    material.needsUpdate = true
-  }
-  const dropVideo = () => {
-    if (!video) return
-    const s = screens[video.gate]
-    show(s.material, s.still)
-    video.texture.dispose()
-    video = null
-  }
-  const colour = new Color(), other = new Color(), spot = new Vector3()
-
+  const eye = new Vector3(), colour = new Color(), other = new Color()
+  let last = 0
   return {
+    ready,
     resize(width, height, ratio) {
       renderer.setPixelRatio(ratio)
       renderer.setSize(width, height, false)
+      composer.setPixelRatio(ratio)
+      composer.setSize(width, height)
       camera.aspect = width / height
       camera.updateProjectionMatrix()
     },
-    play(gate, element) {
-      if (video?.gate === gate && video.element === element) return
-      dropVideo()
-      if (!element) return
-      const texture = sharpen(new VideoTexture(element))
-      texture.minFilter = texture.magFilter = LinearFilter
-      texture.generateMipmaps = false
-      video = { gate, element, texture }
-    },
-    render({ progress, time, light, rain: raining, aim }) {
-      const at = flightAt(progress, camera.aspect)
-      const loose = 1 - at.into // the camera settles dead centre as the screen fills the window
-      camera.position.set((Math.sin(time * 0.37) * 0.18 + aim.x * 1.1) * loose, at.y + (Math.sin(time * 0.53) * 0.08 - aim.y * 0.6) * loose, at.z)
-      camera.lookAt(camera.position.x * (1 - at.into) * 0.4, at.y + (SCREEN.y - at.y) * 0.6, at.z - 20)
-      if (at.into >= 1) camera.lookAt(0, SCREEN.y, at.z - 20)
+    render({ progress, time, light, rain: asked, aim }) {
+      const dt = Math.min(0.06, last ? time - last : 0.016)
+      last = time
+      const f = flightAt(progress)
+      eye.set(...f.eye)
+      // a hand-held breath, and the mouse leans the camera a little
+      camera.position.set(eye.x + Math.sin(time * 0.53) * 0.04 + aim.x * 0.6, eye.y + Math.sin(time * 0.71) * 0.025 - aim.y * 0.3, eye.z)
+      // narrower windows stand wider so the staging still fits
+      const fov = camera.aspect < 1.7 ? f.fov * (1.7 / camera.aspect) ** 0.6 : f.fov
+      if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix() }
+      camera.lookAt(...f.look)
 
-      // the still stays up until the video has a picture of its own, so a screen never turns black
-      if (video && video.element.readyState >= 2 && !video.element.seeking) show(screens[video.gate].material, video.texture)
-      screens.forEach((s, i) => {
-        s.material.opacity = screenOpacity(at.z, i)
-        s.screen.visible = s.material.opacity > 0
+      const i = f.gate
+      for (const k of [i - 1, i, i + 1]) if (k >= 0 && k < SHOTS.length) open(k)
+      stages.forEach((s, k) => {
+        if (!s) return
+        s.group.visible = Math.abs(k - i) <= 1
+        if (s.group.visible) s.animate(time, dt, k === i ? f.move : k < i ? 1 : 0)
       })
 
-      // night into dawn at the handover, night again for the end card
-      const i = Math.min(GATES.length - 1, Math.floor(progress)), u = Math.min(1, Math.max(0, progress - i))
-      const skyOf = (k: number) => STATIONS[GATES[k]?.left ?? GATES[k]?.right ?? STATIONS.length - 1]
-      const a = skyOf(i), b = skyOf(Math.min(GATES.length - 1, i + 1))
-      // each gate keeps its own sky; it changes on the way to the next one
-      const k = Math.min(1, Math.max(0, (u - 0.62) / 0.38))
-      const turn = k * k * (3 - 2 * k)
-      const day = a.day + (b.day - a.day) * turn
-      colour.set(a.sky).lerp(other.set(b.sky), turn)
-      if (light) colour.set('#9dbbe8').lerp(other.set('#f6c79c'), 0.25 + day * 0.75)
-      ;(scene.background as Color).copy(colour)
+      const n = Math.min(SHOTS.length - 1, Math.floor(progress))
+      const here = SHOTS[n], next = SHOTS[Math.min(SHOTS.length - 1, n + 1)]
+      const day = Math.max(light ? 0.55 : 0, here.day + (next.day - here.day) * f.travel)
+      colour.set('#070b18').lerp(other.set('#e9a678'), day)
       scene.fog!.color.copy(colour)
-      sky.color.set(light ? '#eaf1ff' : '#8093d0').lerp(other.set('#ffd9b0'), day)
-      sky.intensity = (light ? 2.1 : 1.05) + day * 0.8
-      sun.color.set(light ? '#fff2da' : '#a9bcff').lerp(other.set('#ffb36b'), day)
-      sun.intensity = (light ? 2.2 : 0.85) + day
-      earth.color.set(light ? '#8c8f86' : '#10131f')
-      asphalt.color.set(light ? '#5d6270' : '#1b1e2b')
-      walls.color.set(light ? '#8a93b8' : '#0e1534')
-      leaves.color.set(light ? '#2f7a55' : '#123a33')
-      starMaterial.opacity = light ? 0 : Math.max(0, 1 - day * 1.4)
-      starField.position.z = at.z - 120
-      lightMaterial.opacity = light ? 0.55 : 0.95
+      const dawn = day > 0.5 ? skies.dawn : undefined
+      scene.environment = (dawn ?? skies.night) ?? null
+      scene.background = dawn ?? colour
+      scene.environmentIntensity = dawn ? 0.5 + day * 0.3 : 0.45
+      scene.backgroundIntensity = dawn ? 0.55 : 1
+      renderer.toneMappingExposure = 0.9 - day * 0.4
+      wet.color.copy(nightRoad).lerp(dawnRoad, day)
+      sky.intensity = 0.45 + day * 0.3
+      sky.color.set('#6f86c9').lerp(other.set('#ffd9b5'), day)
 
-      const near = new Set<ReturnType<typeof build>['group']>()
-      const lit: { x: number; y: number; z: number; colour: string; strength: number }[] = []
-      for (const k of [i - 1, i, i + 1, i + 2]) {
-        for (const s of sceneryFor(k)) {
-          near.add(s.group)
-          s.animate(time)
-          if (k === i || k === i + 1) {
-            const [x, y, z, hue, strength] = STATIONS[s.station].lamps[0]
-            s.group.localToWorld(spot.set(x, y, z))
-            lit.push({ x: spot.x, y: spot.y, z: spot.z, colour: hue, strength })
-          }
-        }
-      }
-      scenery.forEach((s) => { s.group.visible = near.has(s.group) })
-      lamps.forEach((l, k) => {
-        const from = lit[k]
-        l.intensity = from ? from.strength * (light ? 0.3 : 0.9) : 0
-        if (from) { l.position.set(from.x, from.y, from.z); l.color.set(from.colour) }
-      })
+      const z = gateZ(i)
+      key.position.set(-5 - day * 3, 8, z + 7); key.target.position.set(0, 1, z - 1)
+      key.color.set('#ffd9ae').lerp(other.set('#ffb069'), day); key.intensity = 1.1 + day * 0.7
+      rim.position.set(5, 5, z - 9); rim.target.position.set(0, 1, z)
+      rim.color.set('#4fc7d6').lerp(other.set('#ff9a55'), day)
+      const warm: [number, number, number, number][] = [[-3.6, 3.4, 1.5, 9], [3.8, 2.8, -0.5, 7], [0, 3.8, -4.5, 12]]
+      fill.forEach((l, k) => { const [x, y, dz, power] = warm[k]; l.position.set(x, y, z + dz); l.intensity = power * (1 - day * 0.6) })
 
-      for (let k = 0; k < COUNT; k++) {
-        const base = at.z + 6
-        const z = base - ((((base - seeds[k * 3 + 2] * DEEP) % DEEP) + DEEP) % DEEP)
-        lightsAt[k * 3] = (seeds[k * 3] - 0.5) * 22 + Math.sin(time * 0.4 + k) * 0.3
-        lightsAt[k * 3 + 1] = 0.4 + seeds[k * 3 + 1] * 9 + Math.sin(time * 0.6 + k * 1.7) * 0.25
-        lightsAt[k * 3 + 2] = z
-        // keep them off the screen while the film fills the window
-        if (at.into > 0.6 && Math.abs(lightsAt[k * 3]) < SCREEN.w / 2 && z < gateZ(i) + 8 && z > gateZ(i)) lightsAt[k * 3 + 1] = -5
-      }
-      lightGeometry.attributes.position.needsUpdate = true
-
-      rain.visible = raining
-      if (raining) {
+      dust.position.z = z
+      rain.visible = asked || here.rain
+      if (rain.visible) {
         for (let k = 0; k < DROPS; k++) {
-          const x = (rainSeeds[k * 3] - 0.5) * 26, z = at.z - rainSeeds[k * 3 + 2] * 34 + 2
-          const y = ((((rainSeeds[k * 3 + 1] * 12 - time * 11) % 12) + 12) % 12)
-          rainAt.set([x, y, z, x - 0.04, y - 0.5, z], k * 6)
+          const x = (seeds[k * 3] - 0.5) * 22 + camera.position.x, dz = camera.position.z - seeds[k * 3 + 2] * 26 + 1
+          const y = (((seeds[k * 3 + 1] * 9 - time * 10) % 9) + 9) % 9
+          drops.set([x, y, dz, x - 0.02, y - 0.26, dz], k * 6)
         }
         rainGeometry.attributes.position.needsUpdate = true
       }
-      renderer.render(scene, camera)
+      bloom.strength = 0.28 - day * 0.14
+      grade.uniforms.time.value = time
+      grade.uniforms.day.value = day
+      composer.render(dt)
     },
     dispose() {
-      dropVideo()
-      screens.forEach((s) => { s.still.dispose(); s.material.dispose() })
-      sprite.dispose()
+      alive = false
       scene.traverse((o) => {
         const m = o as Mesh
         m.geometry?.dispose()
-        for (const material of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) {
-          (material as MeshBasicMaterial).map?.dispose()
-          material.dispose()
-        }
+        for (const material of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) material.dispose()
       })
+      skies.night?.dispose(); skies.dawn?.dispose()
+      composer.dispose(); target.dispose()
       renderer.dispose()
       // visitors come and go from home: release the graphics context, but only once the canvas is gone
       // (in development React sets everything up twice on the same canvas)

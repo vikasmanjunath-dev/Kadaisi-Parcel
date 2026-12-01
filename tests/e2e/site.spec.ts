@@ -256,7 +256,8 @@ test.describe('desktop home: the 3D road', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
   test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('kp-road', 'on')))
 
-  test('fills the window, and the screen ahead plays its part of the film', async ({ page }) => {
+  test.slow()
+  test('fills the window, and scrolling moves from one scene of the story to the next', async ({ page }) => {
     await stubExternal(page)
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
@@ -270,15 +271,12 @@ test.describe('desktop home: the 3D road', () => {
     await page.goto('/')
     let nudge = 0
     const ready = () => page.evaluate(() => document.querySelector('[data-testid=home-road]')?.getAttribute('data-ready') ?? null)
-    await expect.poll(async () => { await page.mouse.move(200 + (nudge++ % 20), 200); return ready() }, { timeout: 40_000 }).toBe('1')
+    await expect.poll(async () => { await page.mouse.move(200 + (nudge++ % 20), 200); return ready() }, { timeout: 60_000 }).toBe('1')
     const road = page.getByTestId('home-road')
     expect(await road.boundingBox()).toMatchObject({ x: 0, y: 0, width: 1440, height: 900 })
-    const film = page.getByTestId('road-film')
-    const playingWithin = (from: number, to: number) => expect.poll(() => film.evaluate((v: HTMLVideoElement, [a, b]) => !v.paused && v.muted && v.currentTime >= a && v.currentTime < b, [from, to]), { timeout: 20_000 }).toBe(true)
-    await playingWithin(0, 3.8)
+    await expect(road).toHaveAttribute('data-gate', '0')
     await page.evaluate(() => window.scrollTo({ top: document.getElementById('price')!.getBoundingClientRect().top + scrollY - 60, behavior: 'instant' }))
-    await expect(road).toHaveAttribute('data-gate', '1', { timeout: 20_000 })
-    await playingWithin(3.7, 6.3)
+    await expect(road).toHaveAttribute('data-gate', '1', { timeout: 30_000 })
     // every card stays centred over the road
     const off = await page.locator('main section.scene .glass').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - document.documentElement.clientWidth / 2) }))
     expect(Math.max(...off)).toBeLessThan(2)
@@ -286,14 +284,14 @@ test.describe('desktop home: the 3D road', () => {
     await expect(road).toHaveAttribute('data-gate', '3', { timeout: 20_000 })
     const { violations } = await new AxeBuilder({ page }).analyze()
     expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id} ${v.nodes[0].target}`)).toEqual([])
-    expect(asked.filter((u) => u.includes('layers'))).toEqual([]) // the backdrop film is not fetched for the road
+    expect(asked).toEqual([]) // no film clips at all: the scenes are acted in 3D
     expect(await page.evaluate(() => (window as unknown as { blocked: string[] }).blocked)).toEqual([]) // content policy
     // leaving home takes the road away and brings the film backdrop; coming back restores it
     await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Services' }).click()
     await expect(road).toHaveCount(0)
     await expect(page.getByTestId('film')).toHaveAttribute('src', /^blob:/, { timeout: 20_000 })
     await page.getByRole('link', { name: 'Kadaisi Parcel' }).first().click()
-    await expect(page.getByTestId('home-road')).toHaveAttribute('data-ready', '1', { timeout: 40_000 })
+    await expect(page.getByTestId('home-road')).toHaveAttribute('data-ready', '1', { timeout: 60_000 })
     expect(errors).toEqual([])
   })
 

@@ -21,7 +21,7 @@ function Scene({ id, film, eyebrow, title, text, action, top, children }: {
   id: string; film: number; eyebrow: string; title: string; text: string; action: [string, string]; top?: boolean; children?: ReactNode
 }) {
   // shown only with the 3D road (see index.css)
-  const hint = top && <p className="road-hint justify-center text-footnote text-label-2">Scroll to fly into the film ↓</p>
+  const hint = top && <p className="road-hint justify-center text-footnote text-label-2">Scroll to step into the night ↓</p>
   const Title = top ? 'h1' : 'h2'
   return (
     <section id={id} data-film={film} aria-labelledby={`${id}-h`} className="scene scroll-mt-16">

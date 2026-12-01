@@ -70,11 +70,11 @@
   .site .film-cue.pinned { top: auto; bottom: 12px; } /* subtitles below the picture, not across it */
   .site .film-controls.pinned button { border: 1px solid rgba(160,150,135,.42); } /* readable on the dark bar */
 }
-/* home with the 3D road: it fills the window, and each part of the page has a card, then a stretch of
-   road to fly into the film on the screen ahead */
+/* home with the 3D world: it fills the window, and each part of the page has a card, then a stretch of
+   scroll where the camera moves through that scene of the story */
 .site .film-stage.pinned.road { top: 0; height: 100vh; }
 .site .film-stage.pinned.road :is(canvas, img) { height: 100%; max-height: none; margin: 0; aspect-ratio: auto; object-fit: cover; }
-.site .film-stage.pinned.road video { width: 1px; height: 1px; margin: 0; max-height: none; aspect-ratio: auto; }
+.site .film-stage.pinned.road video { opacity: 0; }
 .site[data-road] .scene { min-height: 250svh; }
 .site[data-road] .end-card { height: 220svh; }
 .site[data-road] .still { height: calc(100svh - 60px); }
