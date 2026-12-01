@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SHOTS, flightAt, gateZ, progressAt } from '../../src/world/flight'
+import { SECTIONS, SHOTS, flightAt, gateZ, progressAt, sectionOf, shotPosition } from '../../src/world/flight'
 
 describe('the camera on the home page', () => {
   it('moves without jumps through every shot and journey', () => {
@@ -23,9 +23,17 @@ describe('the camera on the home page', () => {
 
   it('keeps the camera above the ground and in front of every shot', () => {
     for (const s of SHOTS) for (const pose of [s.from, s.to]) {
-      expect(pose.eye[1]).toBeGreaterThan(0.5)
+      expect(pose.eye[1]).toBeGreaterThanOrEqual(0.5) // the lowest is the coin's hero angle
       expect(pose.eye[2]).toBeGreaterThan(pose.look[2])
     }
+  })
+
+  it('gives every shot of the film to exactly one section, in order', () => {
+    expect(SECTIONS.flat()).toEqual(SHOTS.map((_, i) => i))
+    for (const [i, shots] of SECTIONS.entries()) for (const shot of shots) expect(sectionOf(shot)).toBe(i)
+    expect(shotPosition(0)).toBe(0)
+    expect(Math.floor(shotPosition(2.5))).toBe(SECTIONS[2][0] + 1)
+    expect(SHOTS.map((s) => s.name)).toEqual(['depot', 'boss', 'lorry', 'tea', 'mirror', 'men', 'eyes', 'lens', 'coin', 'sunset', 'sunrise', 'handover', 'end'])
   })
 
   it('reads progress from where the sections are', () => {

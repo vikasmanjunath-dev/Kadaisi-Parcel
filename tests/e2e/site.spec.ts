@@ -274,14 +274,14 @@ test.describe('desktop home: the 3D road', () => {
     await expect.poll(async () => { await page.mouse.move(200 + (nudge++ % 20), 200); return ready() }, { timeout: 60_000 }).toBe('1')
     const road = page.getByTestId('home-road')
     expect(await road.boundingBox()).toMatchObject({ x: 0, y: 0, width: 1440, height: 900 })
-    await expect(road).toHaveAttribute('data-gate', '0')
+    await expect(road).toHaveAttribute('data-scene', 'depot')
     await page.evaluate(() => window.scrollTo({ top: document.getElementById('price')!.getBoundingClientRect().top + scrollY - 60, behavior: 'instant' }))
-    await expect(road).toHaveAttribute('data-gate', '1', { timeout: 30_000 })
+    await expect(road).toHaveAttribute('data-scene', 'boss', { timeout: 30_000 })
     // every card stays centred over the road
     const off = await page.locator('main section.scene .glass').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - document.documentElement.clientWidth / 2) }))
     expect(Math.max(...off)).toBeLessThan(2)
     await page.getByRole('button', { name: 'Go to: Tracking' }).click()
-    await expect(road).toHaveAttribute('data-gate', '3', { timeout: 20_000 })
+    await expect(road).toHaveAttribute('data-scene', 'men', { timeout: 30_000 })
     const { violations } = await new AxeBuilder({ page }).analyze()
     expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id} ${v.nodes[0].target}`)).toEqual([])
     expect(asked).toEqual([]) // no film clips at all: the scenes are acted in 3D
@@ -293,6 +293,27 @@ test.describe('desktop home: the 3D road', () => {
     await page.getByRole('link', { name: 'Kadaisi Parcel' }).first().click()
     await expect(page.getByTestId('home-road')).toHaveAttribute('data-ready', '1', { timeout: 60_000 })
     expect(errors).toEqual([])
+  })
+
+  test('every scene is aligned: no two people or vehicles overlap', async ({ page, browserName }) => {
+    test.skip(browserName === 'chromium', 'headless Chromium draws in software here, too slowly to walk through all thirteen scenes')
+    test.slow()
+    await stubExternal(page)
+    await page.goto('/')
+    let nudge = 0
+    const ready = () => page.evaluate(() => document.querySelector('[data-testid=home-road]')?.getAttribute('data-ready') ?? null)
+    await expect.poll(async () => { await page.mouse.move(200 + (nudge++ % 20), 200); return ready() }, { timeout: 60_000 }).toBe('1')
+    const scenes = new Set<string>()
+    for (const id of ['home', 'price', 'rider', 'areas', 'handover', 'questions']) for (const plus of [0, 400, 900, 1500]) {
+      await page.evaluate(([i, extra]) => window.scrollTo({ top: document.getElementById(i as string)!.getBoundingClientRect().top + scrollY - 60 + (extra as number), behavior: 'instant' }), [id, plus])
+      await page.waitForTimeout(900)
+      scenes.add((await page.getByTestId('home-road').getAttribute('data-scene')) ?? '')
+    }
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight - innerHeight - 300, behavior: 'instant' }))
+    await page.waitForTimeout(1500)
+    scenes.add((await page.getByTestId('home-road').getAttribute('data-scene')) ?? '')
+    expect(scenes.size).toBeGreaterThanOrEqual(10) // the walk really passed through the story
+    await expect.poll(() => page.evaluate(() => document.querySelector('[data-testid=home-road]')?.getAttribute('data-overlaps')), { timeout: 20_000 }).toBe('0')
   })
 
   test('stays away when the visitor asks for less motion', async ({ page }) => {

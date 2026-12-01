@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { flightAt, progressAt } from '../world/flight'
+import { SHOTS, flightAt, progressAt, sectionOf, shotPosition } from '../world/flight'
 import { createRoad, type Road } from '../world/road'
 
 type Props = { light: boolean; rain: boolean; onGate: (g: number) => void; onDrawn: () => void; onFail: () => void }
@@ -15,7 +15,7 @@ export default function HomeRoad(props: Props) {
     let road: Road
     const fail = (error: unknown) => { console.warn('3D road unavailable', error); latest.current.onFail() }
     try { road = createRoad(c) } catch (error) { fail(error); return }
-    let frame = 0, shown = -1, gate = -1, drawn = false, loaded = false, gone = false, last = performance.now()
+    let frame = 0, shown = -1, gate = -1, drawn = false, loaded = false, checked = 0, gone = false, last = performance.now()
     road.ready.then(() => { loaded = true }).catch((error) => { if (!gone) fail(error) })
     const aim = { x: 0, y: 0 }, eye = { x: 0, y: 0 }
     const move = (e: PointerEvent) => { aim.x = e.clientX / innerWidth - 0.5; aim.y = e.clientY / innerHeight - 0.5 }
@@ -28,7 +28,7 @@ export default function HomeRoad(props: Props) {
 
     const step = (now: number) => {
       frame = requestAnimationFrame(step)
-      const passed = Math.min(100, now - last)
+      const passed = Math.min(600, now - last) // by real time, so a slow computer arrives just as soon, in fewer steps
       last = now
       const tops = [...document.querySelectorAll<HTMLElement>('main [data-film]')].map((e) => Math.max(0, e.getBoundingClientRect().top + scrollY - 60))
       const goal = progressAt(scrollY, tops, document.documentElement.scrollHeight - innerHeight)
@@ -37,8 +37,9 @@ export default function HomeRoad(props: Props) {
       const follow = 1 - Math.exp(-passed / 350)
       eye.x += (aim.x - eye.x) * follow
       eye.y += (aim.y - eye.y) * follow
-      const { gate: g } = flightAt(shown)
-      if (g !== gate) { gate = g; c.dataset.gate = String(g); latest.current.onGate(g) }
+      const { gate: g } = flightAt(shotPosition(shown))
+      if (g !== gate) { gate = g; c.dataset.gate = String(g); c.dataset.scene = SHOTS[g].name; latest.current.onGate(sectionOf(g)) }
+      if (now - checked > 1500) { checked = now; const bad = road.problems(); c.dataset.overlaps = String(bad.length); c.dataset.overlapList = bad.join('; ') }
       road.render({ progress: shown, time: now / 1000, light: latest.current.light, rain: latest.current.rain, aim: eye })
       if (!loaded) return
       if (!drawn) { drawn = true; c.dataset.ready = '1'; latest.current.onDrawn() }

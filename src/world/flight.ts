@@ -10,21 +10,31 @@ export type Shot = { name: string; from: Pose; to: Pose; day: number; rain: bool
 const pose = (eye: Point, look: Point, fov: number): Pose => ({ eye, look, fov })
 
 export const SHOTS: Shot[] = [
-  // symmetrical wide of the depot, sinking to a low push
-  { name: 'depot', day: 0, rain: false, from: pose([0, 2.7, 14], [0, 1.7, 0], 40), to: pose([-1.1, 0.95, 6.4], [0.2, 1.45, -0.5], 36) },
-  // the boss: a slow push from full figure to a low close-up of the face
+  { name: 'depot', day: 0, rain: false, from: pose([0, 2.7, 14], [0, 1.9, -1], 40), to: pose([-0.6, 1.1, 7.4], [0, 1.6, -1.2], 44) },
   { name: 'boss', day: 0, rain: false, from: pose([2.4, 1.7, 8], [0, 1.45, 0], 34), to: pose([0.36, 1.58, 1.45], [-0.01, 1.66, 0], 26) },
-  // the lorry coming at a camera almost on the wet road
-  { name: 'road', day: 0.05, rain: true, from: pose([3.6, 2.4, 13], [-0.6, 1.4, -3], 42), to: pose([0.9, 0.65, 7.5], [-1.2, 1.7, -4], 40) },
-  // arc across the boss and his men against headlights
-  { name: 'men', day: 0.08, rain: true, from: pose([-6, 1.7, 9.5], [0, 1.3, -0.5], 36), to: pose([0.4, 0.9, 6.2], [0, 1.4, -0.5], 34) },
-  // crane down on the warehouse at sunrise
+  { name: 'lorry', day: 0.05, rain: true, from: pose([3.4, 2.2, 14], [-0.8, 1.5, -4], 42), to: pose([1.2, 0.6, 8.5], [-1.4, 1.7, -5], 38) },
+  { name: 'tea', day: 0.05, rain: true, from: pose([-1.5, 1.7, 9], [3.6, 1.2, -1], 38), to: pose([1.1, 1.2, 6], [3.8, 1.35, -0.8], 34) },
+  { name: 'mirror', day: 0.08, rain: true, from: pose([0, 1.5, 7], [0, 1.1, -12], 40), to: pose([0, 1.4, 4.5], [0, 1.0, -14], 34) },
+  { name: 'men', day: 0.08, rain: true, from: pose([-6.5, 1.5, 10], [0, 1.4, -0.5], 36), to: pose([0.3, 0.8, 6.4], [0, 1.45, -0.5], 33) },
+  { name: 'eyes', day: 0, rain: true, from: pose([0.5, 1.72, 2.2], [0, 1.7, 0], 24), to: pose([0.15, 1.7, 1.0], [0, 1.7, 0], 20) },
+  { name: 'lens', day: 0, rain: true, from: pose([0.05, 1.6, 2.1], [0, 1.62, -6], 30), to: pose([0, 1.6, 1.55], [0, 1.62, -8], 34) },
+  { name: 'coin', day: 0, rain: false, from: pose([0, 0.5, 6], [0, 1.8, 0], 40), to: pose([0.2, 1.4, 4.2], [0, 2.2, 0], 36) },
+  { name: 'sunset', day: 0.6, rain: false, from: pose([-3, 1.5, 9], [0, 1.6, 0], 36), to: pose([0.6, 1.55, 3.6], [0, 1.68, 0], 28) },
   { name: 'sunrise', day: 0.42, rain: false, from: pose([-5, 4.6, 15], [0, 1.6, -2], 40), to: pose([-2.2, 1.35, 8.6], [0.4, 1.5, -1.5], 36) },
-  // slow push to the parcel changing hands
   { name: 'handover', day: 0.3, rain: false, from: pose([0, 2, 10.5], [0, 1.35, 0], 36), to: pose([0.5, 1.5, 4.6], [0, 1.35, 0], 32) },
-  // everyone, and the name
   { name: 'end', day: 0, rain: false, from: pose([0, 2, 16], [0, 1.9, 0], 40), to: pose([0, 1.35, 12], [0, 1.35, 0], 42) },
 ]
+
+/** The home page's sections, each flying through these shots in turn. */
+export const SECTIONS: number[][] = [[0], [1, 2], [3, 4], [5, 6, 7], [8, 9, 10], [11], [12]]
+const FIRST = SECTIONS.map((_, i) => SECTIONS.slice(0, i).reduce((n, s) => n + s.length, 0))
+/** Page progress (section number and fraction) as a position along the shot list. */
+export const shotPosition = (progress: number) => {
+  const s = Math.min(SECTIONS.length - 1, Math.max(0, Math.floor(progress)))
+  return FIRST[s] + Math.min(0.999, Math.max(0, progress - s)) * SECTIONS[s].length
+}
+/** The section a shot belongs to. */
+export const sectionOf = (shot: number) => FIRST.findLastIndex((first) => first <= shot)
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const ease = (u: number) => u * u * u * (u * (u * 6 - 15) + 10)

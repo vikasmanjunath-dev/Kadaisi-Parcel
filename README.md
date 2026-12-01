@@ -36,7 +36,7 @@ Open http://localhost:5173.
 ## What is in it
 
 - **Public website:** home, a service catalogue with a page for each service, solutions and industries, pricing and quote calculator, a fare page for each area, partners, riders, business, about, careers, guides, contact, support and FAQ, policies, tracking.
-- **Desktop home page:** a 3D night road with the film's story acted along it: people with recorded human motion (Microsoft Rocketbox), lorries, an auto, a tea stall, rain and a sunrise. Scrolling moves a directed camera from shot to shot. No film clips.
+- **Desktop home page:** a 3D night road with the film's story acted in thirteen staged scenes (depot, the boss, the lorry, the tea stall, the mirror, his men, the sunglasses close-up, the glasses held up, the coin, sunset, sunrise, the handover, the end). People move with recorded human motion (Microsoft Rocketbox). Each scene's meaning and rules are in [PLAN-3D.md](PLAN-3D.md). Scrolling moves a directed camera from shot to shot. No film clips; always dark.
 - **Customers:** book, find riders, live map, request a pickup, delivery code, contact after acceptance.
 - **Riders:** go on duty (with consent), ghost mode, accept or decline, update status, close a delivery with the receiver's code.
 - **Safety:** block, report, account deletion, row-level security on every table.
@@ -58,7 +58,7 @@ Open http://localhost:5173.
 | The 3D film | `public/media/film3d-layers-wide.mp4`, `film3d-layers-small.mp4` (picture, cut-outs, filled background, depths and caption corner stacked); rebuild with `scripts/film3d/make.sh` (macOS) |
 | Rain, dust and headlight glow | `src/content/atmosphere.ts` (visitors can switch it off with the cloud button) |
 | 3D world | `src/world/path.ts` (scenes, text, camera), `models.ts` (people and vehicles), `scene.ts` |
-| Home world | `src/world/flight.ts` (the camera shot for each part), `road.ts` (street, sets, light, grade), `cast.ts` (people, motions, vehicles); assets in `public/real/` |
+| Home world | `src/world/flight.ts` (the thirteen shots and which section shows which), `road.ts` (street, sets, light, grade), `cast.ts` (people, motions, vehicles); assets in `public/real/` |
 | Shot-by-shot 3D corrections | `scripts/film3d/tune.py` (what to cut out and how near it sits), then run `make.sh` |
 | Camera moves | `src/content/camera.ts`, one per shot |
 | Flat fallback | `public/media/film-wide.mp4`, `film-small.mp4` (browsers without WebGL), `poster.webp`; subtitles in `src/content/film.ts` |

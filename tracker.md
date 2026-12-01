@@ -22,6 +22,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-025 | M2 | home: content centred as a SaaS layout; header centred | P1 | 5 | ✅ | | e2e desktop home; screenshots light and dark | KR2.1 |
 | T-026 | M2 | desktop home: 3D road with a film screen at each gate (owner's demo, D-010) | P1 | 13 | ✅ | | e2e 3D road; unit flight; screenshots | KR2.1 |
 | T-027 | M2 | home world with acted scenes, realistic people, directed camera (D-011) | P1 | 13 | ✅ | | e2e 3D road; screenshots | KR2.1 |
+| T-028 | M2 | thirteen meaningful scenes, lit vehicles and cigar, sunglasses sequence, alignment check (PLAN-3D.md) | P1 | 8 | ✅ | | e2e overlaps 0; screenshots of all scenes | KR2.1 |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)

@@ -2,7 +2,7 @@
 // capture. Real skies light it, the road is wet asphalt, and the picture is graded like a night film.
 import {
   ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, EquirectangularReflectionMapping,
-  Fog, Group, HalfFloatType, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap,
+  CylinderGeometry, ConeGeometry, MeshBasicMaterial, SpotLight, DoubleSide, ShapeGeometry, Shape, Path, Fog, Group, HalfFloatType, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap,
   PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, RepeatWrapping, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3,
   WebGLRenderer, WebGLRenderTarget, type Texture,
 } from 'three'
@@ -14,13 +14,15 @@ import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { GAP, SHOTS, flightAt, gateZ } from './flight'
-import { auto, car, lorry, person, type Motion, type Person, type Vehicle, type Who } from './cast'
+import { GAP, SHOTS, flightAt, gateZ, shotPosition } from './flight'
+import { auto, car, glassesProp, lorry, person, type Motion, type Person, type Vehicle, type Who } from './cast'
 import { canvasPlane, glow } from './models'
 
 export type RoadView = { progress: number; time: number; light: boolean; rain: boolean; aim: { x: number; y: number } }
 export type Road = {
   render: (view: RoadView) => void
+  /** Footprints that overlap in the scenes built so far; empty when everything is aligned. */
+  problems: () => string[]
   /** Resolves when the first scene's people and sky have arrived. */
   ready: Promise<void>
   resize: (width: number, height: number, ratio: number) => void
@@ -50,7 +52,7 @@ const GRADE = {
     }`,
 }
 
-type Stage = { group: Group; ready: Promise<unknown>; animate: (t: number, dt: number, move: number) => void }
+type Stage = { group: Group; ready: Promise<unknown>; problems: () => string[]; animate: (t: number, dt: number, move: number) => void }
 
 export function createRoad(canvas: HTMLCanvasElement): Road {
   seed = 5
@@ -156,24 +158,39 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   }
 
   // ───────── the scenes ─────────
+  type Claim = { id: string; x0: number; x1: number; z0: number; z1: number }
   function stage(i: number): Stage {
     const group = new Group()
     group.position.z = gateZ(i)
     const jobs: Promise<unknown>[] = []
     const people: Person[] = []
+    const claims: Claim[] = []
     const updates: ((t: number, dt: number, move: number) => void)[] = []
-    const vehicle = (v: Vehicle, x: number, z: number, turn = 0) => { v.root.position.set(x, 0, z); v.root.rotation.y = turn; group.add(v.root); return v }
-    const cast = (who: Who, motion: Motion, x: number, z: number, turn = 0, opts: Parameters<typeof person>[2] = {}, then?: (p: Person) => void) =>
+    /** Everything standing in the scene takes up ground; no two may overlap. */
+    const claim = (id: string, x: number, z: number, w: number, d: number, turn = 0) => {
+      const hw = (Math.abs(Math.cos(turn)) * w + Math.abs(Math.sin(turn)) * d) / 2, hd = (Math.abs(Math.sin(turn)) * w + Math.abs(Math.cos(turn)) * d) / 2
+      claims.push({ id, x0: x - hw, x1: x + hw, z0: z - hd, z1: z + hd })
+    }
+    const vehicle = (v: Vehicle, x: number, z: number, turn = 0, still = true, size: [number, number] = [2.6, 7]) => {
+      v.root.position.set(x, 0, z); v.root.rotation.y = turn; group.add(v.root)
+      if (still) claim(`vehicle ${claims.length}`, x, z, size[0], size[1], turn)
+      return v
+    }
+    const CAR: [number, number] = [1.9, 4.3]
+    const cast = (who: Who, motion: Motion, x: number, z: number, turn = 0, opts: Parameters<typeof person>[2] = {}, then?: (p: Person) => void, solid = true) => {
+      if (solid) claim(`${who} ${claims.length}`, x, z, 0.8, 0.8)
       jobs.push(person(who, motion, { offset: random() * 3, ...opts }).then((p) => {
         if (!alive) return
         p.root.position.set(x, 0, z); p.root.rotation.y = turn
         group.add(p.root); people.push(p); then?.(p)
       }))
+    }
     const carry = (p: Person, count: number) => {
       for (let n = 0; n < count; n++) jobs.push(put(p.root, 'cardboard_box_01', 0, 0.98 + n * 0.27, 0.34, n * 0.12, 0.95))
     }
-    /** Walks to and fro between two points, turning at each end. */
-    const pace = (who: Who, a: [number, number], b: [number, number], boxes: number, delay = 0) =>
+    /** Walks to and fro between two points, turning at each end; its whole lane is kept clear. */
+    const pace = (who: Who, a: [number, number], b: [number, number], boxes: number, delay = 0) => {
+      claim(`${who} lane ${claims.length}`, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.abs(a[0] - b[0]) + 0.8, Math.abs(a[1] - b[1]) + 0.8)
       cast(who, 'm_walk_neutral_01', a[0], a[1], 0, boxes ? { arms: 'm_hold_bag_idle' } : {}, (p) => {
         if (boxes) carry(p, boxes)
         const far = Math.hypot(b[0] - a[0], b[1] - a[1])
@@ -184,83 +201,140 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
           p.root.position.set(a[0] + (b[0] - a[0]) * u, 0, a[1] + (b[1] - a[1]) * u)
           p.root.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]) + (back ? Math.PI : 0)
         })
-      })
+      }, false)
+    }
     const stack = (x: number, z: number) => {
+      claim(`parcels ${claims.length}`, x + 0.5, z, 1.6, 0.8)
       for (const [dx, dy] of [[0, 0], [0.5, 0], [1, 0], [0.25, 0.27], [0.75, 0.27], [0.5, 0.54]]) jobs.push(put(group, 'cardboard_box_01', x + dx, dy, z, dx * 0.2, 1))
+    }
+    const thing = (name: string, x: number, z: number, turn = 0, size = 0.9, y = 0) => { claim(`${name} ${claims.length}`, x, z, size, size); jobs.push(put(group, name, x, y, z, turn)) }
+    const wall = (w: number, h: number, x: number, z: number, material: MeshStandardMaterial = brick) => {
+      const m = new Mesh(unit, material); m.scale.set(w, h, 0.5); m.position.set(x, h / 2, z); m.receiveShadow = true; group.add(m); return m
+    }
+    const spot = (colour: string, power: number, x: number, y: number, z: number, aimAt: [number, number, number], angle = 0.5) => {
+      const s = new SpotLight(colour, power, 18, angle, 0.7, 1.5); s.position.set(x, y, z); s.target.position.set(...aimAt); group.add(s, s.target)
     }
     const name = SHOTS[i].name
 
     if (name === 'depot') {
-      vehicle(lorry({ open: true, beam: false }), -4.9, -4.2, Math.PI - 0.55)
-      stack(2.4, -1.4); jobs.push(put(group, 'wooden_crate_01', 4.2, 0, -0.4, 0.4), put(group, 'plastic_crate_01', -1.9, 0, -3.4), put(group, 'Barrel_01', 4.6, 0, -2.4))
-      pace('porter', [-2.6, 0.2], [2.4, 0.2], 2); pace('builder', [3.2, -2.8], [-2.2, -2.4], 1, 2.2)
-      cast('manA', 'm_idle_neutral_03', 3.4, 0.9, -0.9)
-      const clock = canvasPlane(1.5, 1.5, [512, 512], (c) => {
+      // symmetry: the open lorry in the middle with its load facing us, a porter on each side
+      vehicle(lorry({ open: true, beam: false }), 0, -3.4, Math.PI)
+      wall(26, 7.5, 0, -9.2)
+      const clock = canvasPlane(1.6, 1.6, [512, 512], (c) => {
         c.fillStyle = '#f3e6bd'; c.beginPath(); c.arc(256, 256, 250, 0, 7); c.fill()
         c.strokeStyle = '#2a1d10'; c.lineWidth = 12
         for (let h = 0; h < 12; h++) { const a = h * Math.PI / 6; c.beginPath(); c.moveTo(256 + 200 * Math.sin(a), 256 - 200 * Math.cos(a)); c.lineTo(256 + 232 * Math.sin(a), 256 - 232 * Math.cos(a)); c.stroke() }
         const hand = (turn: number, len: number, width: number) => { c.lineWidth = width; c.beginPath(); c.moveTo(256, 256); c.lineTo(256 + len * Math.sin(turn), 256 - len * Math.cos(turn)); c.stroke() }
         hand((11 + 57 / 60) * Math.PI / 6, 130, 18); hand(57 * Math.PI / 30, 190, 10) // three minutes to midnight
       })
-      clock.position.set(0, 4.4, -5); group.add(clock); glow('#ffe2a0', 3, [0, 4.4, -5.1], group, 0.35)
+      clock.position.set(0, 5.9, -8.9); group.add(clock); glow('#ffe2a0', 3.4, [0, 5.9, -8.8], group, 0.4)
+      pace('porter', [-5.4, 1.8], [-2.6, 1.8], 2); pace('builder', [5.4, 1.8], [2.6, 1.8], 2, 1.4)
+      stack(-6.6, -3.6); stack(5.4, -3.6); thing('Barrel_01', 6.8, -1.6); thing('wooden_crate_01', -6.6, -1.4, 0.3)
+      for (const x of [-7, 7]) { glow('#ffb457', 2.2, [x, 5.2, -8.6], group, 0.5); spot('#ffb457', 22, x, 5.2, -8.4, [x * 0.5, 0, 0], 0.7) }
     } else if (name === 'boss') {
       cast('boss', 'm_idle_neutral_01', 0, 0, 0.1, { speed: 0.8, offset: 0 })
-      // his own lights: warm key, teal edge from behind, a small catch light for the glasses
       const own = (colour: string, power: number, x: number, y: number, z: number) => { const l = new PointLight(colour, power, 7, 1.8); l.position.set(x, y, z); group.add(l) }
       own('#ffd2a6', 1.1, 1.1, 2.1, 1.1); own('#3fd2dc', 5, -1.2, 2.2, -1.1); own('#ff8a30', 5, 1.3, 1.5, -1); own('#cfe2ff', 0.8, -0.7, 1.6, 1.5)
-      vehicle(car('#0d0f14', true), -2.7, -6.5, 0.12); vehicle(car('#101218'), 2.9, -7.5, -0.15)
-      pace('porter', [-5.5, -3.4], [5.5, -3.4], 3); jobs.push(put(group, 'Barrel_01', -2.2, 0, -1.2), put(group, 'wooden_crate_01', 2.1, 0, -1.4, 0.5))
-    } else if (name === 'road') {
-      const truck = vehicle(lorry(), -3.2, -20), rick = vehicle(auto(), -9, -9, Math.PI / 2)
+      vehicle(car('#0d0f14', true), -2.9, -6.8, 0.1, true, CAR); vehicle(car('#101218', true), 2.9, -7.2, -0.12, true, CAR) // headlights behind him
+      pace('porter', [-6, -3.2], [6, -3.2], 3); thing('Barrel_01', -2.4, 0.6); thing('wooden_crate_01', 2.5, 0.5, 0.5)
+    } else if (name === 'lorry') {
+      const truck = vehicle(lorry(), -2.5, -22, 0, false), rick = vehicle(auto(), -9, -11, Math.PI / 2, false)
+      vehicle(lorry({ beam: false }), 6.6, -12, 0.06) // one parked up the street, lights on
       updates.push((t, dt) => {
-        truck.root.position.z = -30 + ((t * 6.5) % 34)
-        rick.root.position.x = -8 + ((t * 3.2) % 17)
-        for (const w of truck.wheels) w.rotation.x += dt * 12
+        truck.root.position.z = -34 + ((t * 7) % 40)
+        rick.root.position.x = -9 + ((t * 3.2) % 18)
+        for (const w of truck.wheels) w.rotation.x += dt * 13
         for (const w of rick.wheels) w.rotation.x += dt * 11
       })
-      // tea stall
-      jobs.push(put(group, 'CoffeeCart_01', 4.6, 0, -0.8, -Math.PI / 2 - 0.2), put(group, 'brass_pot_01', 4.2, 1.02, -0.5, 0, 0.8), put(group, 'chinese_stool', 2.6, 0, 0.7), put(group, 'chinese_stool', 3.3, 0, 1.6))
-      cast('manA', 'm_gestic_talk_relaxed_01', 5.5, -0.8, -Math.PI / 2)
-      cast('manB', 'm_drink_drinking', 3.1, -0.2, Math.PI / 2 - 0.3)
-      cast('builder', 'm_gestic_talk_cool', 3.3, 0.9, 2.4)
+      spot('#ffb457', 25, 4.5, 6, 2, [0, 0, -6], 0.8)
+    } else if (name === 'tea') {
+      thing('CoffeeCart_01', 4.7, -0.8, -Math.PI / 2 - 0.2, 1.3); jobs.push(put(group, 'brass_pot_01', 4.3, 1.02, -0.5, 0, 0.8))
+      thing('chinese_stool', 2.2, 0.3, 0, 0.5); thing('chinese_stool', 2.2, 1.4, 0.5, 0.5)
+      cast('manA', 'm_gestic_talk_relaxed_01', 6.2, -0.9, -Math.PI / 2)
+      cast('manB', 'm_drink_drinking', 3.2, -0.3, Math.PI / 2 - 0.25)
+      cast('builder', 'm_gestic_talk_cool', 3.4, 1.1, 2.48)
+      glow('#ffb457', 5, [4.2, 3.2, -0.5], group, 0.7); spot('#ffb457', 34, 4.2, 4.2, 0.6, [3.8, 0, 0], 0.9)
+      const fast = vehicle(lorry(), -2.4, -40, 0, false) // streaks past the stall
+      updates.push((t, dt) => { fast.root.position.z = -45 + ((t * 20) % 70); for (const w of fast.wheels) w.rotation.x += dt * 30 })
+    } else if (name === 'mirror') {
+      const chase = [-2.1, 1.7, -0.5].map((x, k) => vehicle(car('#0c0e13', true), x, -9 - k * 6, 0, false))
+      updates.push((t) => chase.forEach((c, k) => { c.root.position.z = -9 - k * 6 + ((t * 2.2) % 5); c.root.position.x = [-2.1, 1.7, -0.5][k] + Math.sin(t * 0.7 + k) * 0.2 }))
+      vehicle(lorry({ beam: false }), 7.2, -13, 0.05)
     } else if (name === 'men') {
-      cast('boss', 'm_idle_neutral_01', 0, 0.8, 0)
-      cast('manA', 'm_idle_neutral_03', -1.5, -0.3, 0.2); cast('manB', 'm_gestic_talk_cool', 1.5, -0.4, -0.35)
-      cast('builder', 'm_idle_neutral_01', -2.8, -1.4, 0.3); cast('porter', 'm_idle_neutral_03', 2.8, -1.5, -0.3)
-      vehicle(car('#0b0d12'), -3.4, -6.5, 0.1); vehicle(car('#15171d'), 0.4, -8.5); vehicle(car('#0b0d12'), 4, -6.7, -0.1)
+      const pole = new Mesh(new BoxGeometry(0.16, 4.4, 0.16), new MeshStandardMaterial({ color: '#16181d', metalness: 0.6, roughness: 0.5 }))
+      pole.position.set(-6.3, 2.2, -1.4); group.add(pole); claim('clock post', -6.3, -1.4, 0.4, 0.4)
+      const face = canvasPlane(1.1, 1.1, [512, 512], (c) => {
+        c.fillStyle = '#f1e4b8'; c.beginPath(); c.arc(256, 256, 250, 0, 7); c.fill(); c.strokeStyle = '#2a1d10'; c.lineWidth = 12
+        for (let h = 0; h < 12; h++) { const a = h * Math.PI / 6; c.beginPath(); c.moveTo(256 + 200 * Math.sin(a), 256 - 200 * Math.cos(a)); c.lineTo(256 + 232 * Math.sin(a), 256 - 232 * Math.cos(a)); c.stroke() }
+        const hand = (turn: number, len: number, width: number) => { c.lineWidth = width; c.beginPath(); c.moveTo(256, 256); c.lineTo(256 + len * Math.sin(turn), 256 - len * Math.cos(turn)); c.stroke() }
+        hand((4 + 55 / 60) * Math.PI / 6, 130, 18); hand(55 * Math.PI / 30, 190, 10) // five minutes to five
+      })
+      face.position.set(-6.3, 4.6, -1.3); group.add(face); glow('#ffe2a0', 2.4, [-6.3, 4.6, -1.3], group, 0.4)
+      cast('porter', 'm_idle_neutral_03', -4.6, 0.6, Math.PI) // a man's back
+      cast('boss', 'm_idle_neutral_01', 0, 0.9, 0); cast('manA', 'm_idle_neutral_03', -1.7, -0.3, 0.2); cast('manB', 'm_gestic_talk_cool', 1.7, -0.4, -0.35)
+      cast('builder', 'm_idle_neutral_01', -3.1, -1.5, 0.3); cast('porter', 'm_idle_neutral_03', 3.1, -1.6, -0.3)
+      vehicle(car('#0b0d12', true), -3.6, -7, 0.1, true, CAR); vehicle(car('#15171d', true), 0.4, -9, 0, true, CAR); vehicle(car('#0b0d12', true), 4.2, -7.4, -0.1, true, CAR)
+    } else if (name === 'eyes') {
+      cast('boss', 'm_idle_touch_face_01', 0, 0, 0, { reflect: true })
+      // the three cars behind the camera whose lights are in his glasses
+      for (const x of [-2.4, 0, 2.4]) { vehicle(car('#0c0e13', true), x, 9, Math.PI, true, CAR); spot('#ffe8c0', 22, x * 0.6, 1.1, 6, [0, 1.65, 0], 0.22) }
+    } else if (name === 'lens') {
+      jobs.push(person('boss', 'm_idle_neutral_01', { bare: true }).then((p) => { if (!alive) return; p.root.position.set(-2.4, 0, -1); p.root.rotation.y = 0.5; group.add(p.root); people.push(p) }))
+      claim('boss', -2.4, -1, 0.8, 0.8)
+      // the glasses, held up in front of the camera
+      const held = glassesProp(); held.position.set(0, 1.62, 0.95); held.scale.setScalar(4.2); group.add(held)
+      const lane = [[-2.6, -9], [2.5, -17], [0, -27]].map(([x, z], k) => vehicle(lorry(), x, z, 0, k === 2, [2.6, 7]))
+      updates.push((t, dt) => { for (const k of [0, 1]) { lane[k].root.position.z = [-9, -17][k] + ((t * (3 + k)) % 9); for (const w of lane[k].wheels) w.rotation.x += dt * 5 } })
+    } else if (name === 'coin') {
+      cast('boss', 'm_gestic_laugh_loud', 0, 0, 0, { bare: true })
+      const coin = new Mesh(new CylinderGeometry(0.1, 0.1, 0.018, 40), new MeshStandardMaterial({ color: '#f1b53a', metalness: 1, roughness: 0.22, emissive: '#6a4300', emissiveIntensity: 0.5 }))
+      group.add(coin)
+      const shaft = new Mesh(new ConeGeometry(2.3, 9, 32, 1, true), new MeshBasicMaterial({ color: '#ffe3ac', transparent: true, opacity: 0.06, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }))
+      shaft.position.set(0, 4.5, 0); group.add(shaft); spot('#ffe3ac', 40, 0, 7, 0.4, [0, 1.5, 0], 0.32)
+      updates.push((t) => { const u = (t * 0.7) % 1; coin.position.set(0.28, 1.5 + Math.sin(u * Math.PI) * 1.1, 0.35); coin.rotation.set(t * 9, 0.4, t * 3) })
+      vehicle(car('#0b0d12', true), -3.4, -7.5, 0.1, true, CAR); vehicle(car('#0e1015', true), 3.4, -7.5, -0.1, true, CAR)
+      cast('builder', 'm_cheer_01', 3.4, -2.6, -0.4); cast('manA', 'm_cheer_01', -3.4, -2.6, 0.4)
+    } else if (name === 'sunset') {
+      cast('boss', 'm_drink_drinking', 0, 0, 0.12, { speed: 0.75, offset: 0 })
+      cast('manB', 'm_idle_neutral_03', -2.7, -1.6, 0.35); cast('manA', 'm_idle_neutral_01', 2.8, -1.7, -0.35)
+      vehicle(lorry({ beam: false }), 4.6, -10, -0.2)
+      for (const [x, z, s] of [[-30, -14, 9], [32, -18, 11], [-44, -24, 13]]) { const hill = new Mesh(new ConeGeometry(s, s * 0.6, 7), new MeshStandardMaterial({ color: '#2a1f26', roughness: 1 })); hill.position.set(x, s * 0.2, z); group.add(hill) }
     } else if (name === 'sunrise') {
-      const hall = new Mesh(unit, brick); hall.scale.set(15, 5.4, 0.6); hall.position.set(0, 2.7, -7.2)
-      const door = new Mesh(unit, shutter); door.scale.set(5.4, 3.8, 0.12); door.position.set(1.6, 1.9, -6.85)
-      group.add(hall, door); glow('#ffd27a', 14, [-3, 5.5, -9], group, 0.7)
-      const truck = vehicle(lorry({ beam: false }), 11, -3.8, -Math.PI / 2)
+      wall(15, 5.4, 0, -7.4); const door = new Mesh(unit, shutter); door.scale.set(5.4, 3.8, 0.14); door.position.set(1.6, 1.9, -7.08); group.add(door)
+      glow('#ffd27a', 14, [-3, 5.5, -9], group, 0.7)
+      const truck = vehicle(lorry({ beam: false }), 11, -4.4, -Math.PI / 2, false)
+      claim('lorry arrives', 5.2, -4.4, 7, 2.6)
       updates.push((_t, _dt, move) => {
-        const x = 11 - 14 * move // the lorry arrives as the camera comes down
+        const x = 11 - 5.8 * Math.min(1, move * 1.4) // arrives as the camera comes down
         for (const w of truck.wheels) w.rotation.x += (truck.root.position.x - x) / 0.52
         truck.root.position.x = x
       })
-      stack(-3.2, -1.6); pace('porter', [-4, 0.6], [1.5, 0.2], 2); pace('builder', [3.5, 1], [-1, -1.2], 1, 1.7); cast('manA', 'm_wave_01', 3, -1.2, -0.6)
+      cast('porter', 'm_idle_neutral_01', -1.1, 0.2, Math.PI / 2, { arms: 'm_hold_bag_idle' }); cast('builder', 'm_idle_neutral_01', 1.1, 0.2, -Math.PI / 2, { arms: 'm_hold_bag_idle' })
+      jobs.push(put(group, 'cardboard_box_01', 0, 1.1, 0.2, 0).then(() => {})) // the parcel between their hands
+      stack(-4.6, -2.4); thing('Barrel_01', 7.5, -1.2)
     } else if (name === 'handover') {
       cast('boss', 'm_idle_neutral_01', 0, 0.1, 0.1, { arms: 'm_hold_bag_idle' }, (p) => carry(p, 1))
-      cast('elder', 'm_claphands_01', -1.15, -0.25, 0.4); cast('mother', 'f_claphands_01', 1.1, -0.3, -0.42)
-      cast('porter', 'm_cheer_01', -2.7, -1.7, 0.3); cast('builder', 'm_gestic_laugh_loud', 2.7, -1.8, -0.35)
-      const truck = vehicle(lorry({ beam: false }), 0.5, -7.5, Math.PI / 2); truck.root.scale.setScalar(0.95)
-      stack(3.2, -3); glow('#ffc27a', 9, [-2, 3.6, -10], group, 0.45)
+      cast('elder', 'm_gestic_laugh_loud', -1.2, -0.3, 0.4); cast('mother', 'f_claphands_01', 1.2, -0.3, -0.42)
+      cast('porter', 'm_cheer_01', -3, -1.8, 0.3); cast('builder', 'm_gestic_laugh_loud', 3, -1.9, -0.35)
+      vehicle(lorry({ beam: false }), 0, -7.8, Math.PI / 2)
+      stack(3.4, -4.2); glow('#ffc27a', 9, [-2, 3.6, -10], group, 0.45)
     } else {
-      const row: [Who, Motion][] = [['manA', 'm_wave_01'], ['elder', 'm_claphands_01'], ['porter', 'm_wave_01'], ['boss', 'm_idle_neutral_01'], ['builder', 'm_cheer_01'], ['mother', 'f_claphands_01'], ['manB', 'm_wave_01']]
-      row.forEach(([who, motion], k) => cast(who, motion, (k - 3) * 1.15, -Math.abs(k - 3) * 0.35, -(k - 3) * 0.08))
+      const row: [Who, Motion][] = [['manA', 'm_wave_01'], ['elder', 'm_gestic_laugh_loud'], ['porter', 'm_wave_01'], ['boss', 'm_idle_neutral_01'], ['builder', 'm_cheer_01'], ['mother', 'f_claphands_01'], ['manB', 'm_wave_01']]
+      row.forEach(([who, motion], k) => cast(who, motion, (k - 3) * 1.25, -Math.abs(k - 3) * 0.4, -(k - 3) * 0.08))
       const words = canvasPlane(10, 2.6, [2000, 520], (c) => {
         c.textAlign = 'center'; c.textBaseline = 'middle'
         c.fillStyle = '#ffce55'; c.font = '800 250px "Arial Narrow", "Helvetica Neue", sans-serif'; c.fillText('KADAISI PARCEL', 1000, 190, 1920)
         c.fillStyle = '#fff3dc'; c.font = '700 74px "Helvetica Neue", sans-serif'; c.fillText('T H E   L A S T   P A R C E L', 1000, 420, 1700)
       })
-      words.position.set(0, 3.35, -1.8); group.add(words)
+      words.position.set(0, 3.35, -2.4); group.add(words)
     }
     // every scene is lit like a set: a warm key on the faces, a teal edge from behind, a soft catch light
     const lamp = (colour: string, power: number, x: number, y: number, z: number) => { const l = new PointLight(colour, power, 9, 1.8); l.position.set(x, y, z); group.add(l) }
-    if (name !== 'boss') { lamp('#ffc896', 3, 2.2, 2.6, 2.6); lamp('#46cfda', 7, -3, 2.8, -2.4); lamp('#cfe0ff', 1.2, -2, 1.8, 3) }
+    if (name !== 'boss' && name !== 'eyes') { lamp('#ffc896', 3, 2.2, 2.6, 2.6); lamp('#46cfda', 7, -3, 2.8, -2.4); lamp('#cfe0ff', 1.2, -2, 1.8, 3) }
     updates.push((t, dt) => { for (const p of people) { p.mixer.update(dt); p.tick?.(t) } })
     scene.add(group)
-    return { group, ready: Promise.all(jobs), animate: (t, dt, move) => { for (const u of updates) u(t, dt, move) } }
+    const problems = () => claims.flatMap((a, k) => claims.slice(k + 1).filter((b) => a.x0 < b.x1 - 0.02 && b.x0 < a.x1 - 0.02 && a.z0 < b.z1 - 0.02 && b.z0 < a.z1 - 0.02).map((b) => `${name}: ${a.id} overlaps ${b.id}`))
+    return { group, ready: Promise.all(jobs), problems, animate: (t, dt, move) => { for (const u of updates) u(t, dt, move) } }
   }
 
   const stages: (Stage | undefined)[] = []
@@ -293,10 +367,19 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   composer.addPass(grade)
 
   const face = new Vector3()
+  // the rear-view mirror: a dark frame with an oval opening, fixed in front of the camera
+  const mirror = (() => {
+    const outer = new Shape(); outer.moveTo(-1.6, -0.9); outer.lineTo(1.6, -0.9); outer.lineTo(1.6, 0.9); outer.lineTo(-1.6, 0.9); outer.closePath()
+    const hole = new Path(); hole.absellipse(0, 0.05, 0.62, 0.22, 0, Math.PI * 2, false); outer.holes.push(hole)
+    const m = new Mesh(new ShapeGeometry(outer, 48), new MeshBasicMaterial({ color: '#020203', depthTest: false }))
+    m.position.set(0, 0, -1); m.renderOrder = 999; m.visible = false; camera.add(m); scene.add(camera)
+    return m
+  })()
   const eye = new Vector3(), colour = new Color(), other = new Color()
   let last = 0
   return {
     ready,
+    problems: () => stages.flatMap((st) => st?.problems() ?? []),
     resize(width, height, ratio) {
       renderer.setPixelRatio(ratio)
       renderer.setSize(width, height, false)
@@ -308,7 +391,8 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     render({ progress, time, rain: asked, aim }) {
       const dt = Math.min(0.06, last ? time - last : 0.016)
       last = time
-      const f = flightAt(progress)
+      const q = shotPosition(progress)
+      const f = flightAt(q)
       eye.set(...f.eye)
       // a hand-held breath, and the mouse leans the camera a little
       camera.position.set(eye.x + Math.sin(time * 0.53) * 0.04 + aim.x * 0.6, eye.y + Math.sin(time * 0.71) * 0.025 - aim.y * 0.3, eye.z)
@@ -325,7 +409,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         if (s.group.visible) s.animate(time, dt, k === i ? f.move : k < i ? 1 : 0)
       })
 
-      const n = Math.min(SHOTS.length - 1, Math.floor(progress))
+      const n = Math.min(SHOTS.length - 1, Math.floor(q))
       const here = SHOTS[n], next = SHOTS[Math.min(SHOTS.length - 1, n + 1)]
       const day = here.day + (next.day - here.day) * f.travel // always a night film: dawn stays low and golden
       colour.set('#070b18').lerp(other.set('#e9a678'), day)
@@ -359,14 +443,20 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         rainGeometry.attributes.position.needsUpdate = true
       }
       bloom.strength = 0.28 - day * 0.14
-      // the lens opens only for the boss's close-up
-      const closeUp = SHOTS[i].name === 'boss' && f.travel < 0.1 && f.move > 0.35
-      lensBlur.enabled = closeUp
-      if (closeUp) {
-        const uniforms = lensBlur.uniforms as Record<string, { value: number }>
-        uniforms.focus.value = camera.position.distanceTo(face.set(0.02, 1.7, gateZ(i) + 0.1))
-        uniforms.aperture.value = 0.006 * (f.move - 0.35)
+      // the lens opens for the close-ups; in the glasses shot focus racks from the lens to the road
+      const where = (x: number, y: number, dz: number) => camera.position.distanceTo(face.set(x, y, gateZ(i) + dz))
+      const shot = SHOTS[i].name
+      let aperture = 0, focus = 5
+      if (f.travel < 0.1) {
+        if (shot === 'boss' && f.move > 0.35) { focus = where(0.02, 1.7, 0.1); aperture = 0.006 * (f.move - 0.35) }
+        else if (shot === 'eyes') { focus = where(0, 1.7, 0); aperture = 0.008 }
+        else if (shot === 'lens') { const r = Math.min(1, Math.max(0, (f.move - 0.3) / 0.5)); focus = 1.2 + 11.8 * r * r * (3 - 2 * r); aperture = 0.012 }
+        else if (shot === 'sunset' && f.move > 0.3) { focus = where(0, 1.7, 0.1); aperture = 0.004 * (f.move - 0.3) }
       }
+      lensBlur.enabled = aperture > 0
+      if (aperture > 0) { const uniforms = lensBlur.uniforms as Record<string, { value: number }>; uniforms.focus.value = focus; uniforms.aperture.value = aperture }
+      mirror.visible = shot === 'mirror'
+      if (shot === 'sunset') { key.color.set('#ff8fae'); rim.color.set('#ffb36b') }
       grade.uniforms.time.value = time
       grade.uniforms.day.value = day
       composer.render(dt)

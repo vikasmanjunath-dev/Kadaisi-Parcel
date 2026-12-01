@@ -133,6 +133,10 @@ lint, typecheck; unit camera tests 4 of 4; full browser run 150 of 150 (Chromium
 
 Full browser run 149 of 150; the one failure was the known WebKit parallax flake (B-009), 3 of 3 alone. 161 unit tests pass. The build now takes about 4 minutes here because iCloud Drive syncs the Desktop folder, so the test web server may wait 10 minutes. The 3D home is always dark whatever theme is chosen.
 
+## Thirteen acted scenes (2026-12-02)
+
+162 unit tests pass. Full browser run: 149 of 150 before one small change; the one failure was the world test in headless Chromium, where software drawing is too slow, so the all-scenes alignment walk now runs in Firefox and WebKit only (passes in both) and the rest of the world tests pass in all three. Overlap check: zero overlapping figures or vehicles across all thirteen scenes. Checked by eye: every scene at 1512x830. Not measured: speed on a graphics chip with the new scenes, real Safari.
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.
