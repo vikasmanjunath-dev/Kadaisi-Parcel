@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { stubExternal } from './util'
+import { filmBackdrop, stubExternal } from './util'
+
+test.beforeEach(({ page }) => filmBackdrop(page))
 
 test('security headers are sent and nothing is blocked by the content policy', async ({ page }) => {
   await stubExternal(page)

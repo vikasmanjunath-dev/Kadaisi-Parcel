@@ -36,6 +36,7 @@ Open http://localhost:5173.
 ## What is in it
 
 - **Public website:** home, a service catalogue with a page for each service, solutions and industries, pricing and quote calculator, a fare page for each area, partners, riders, business, about, careers, guides, contact, support and FAQ, policies, tracking.
+- **Desktop home page:** a 3D night road the camera flies down as you scroll. A screen at each gate plays that part of your film, uncropped, and you fly into it. Scenery from the story stands beside the road, and the sky turns to dawn.
 - **Customers:** book, find riders, live map, request a pickup, delivery code, contact after acceptance.
 - **Riders:** go on duty (with consent), ghost mode, accept or decline, update status, close a delivery with the receiver's code.
 - **Safety:** block, report, account deletion, row-level security on every table.
@@ -57,6 +58,7 @@ Open http://localhost:5173.
 | The 3D film | `public/media/film3d-layers-wide.mp4`, `film3d-layers-small.mp4` (picture, cut-outs, filled background, depths and caption corner stacked); rebuild with `scripts/film3d/make.sh` (macOS) |
 | Rain, dust and headlight glow | `src/content/atmosphere.ts` (visitors can switch it off with the cloud button) |
 | 3D world | `src/world/path.ts` (scenes, text, camera), `models.ts` (people and vehicles), `scene.ts` |
+| Home road | `src/world/flight.ts` (gates, the film seconds each screen plays, camera), `src/world/road.ts` (road, scenery, lights), `src/components/HomeRoad.tsx` |
 | Shot-by-shot 3D corrections | `scripts/film3d/tune.py` (what to cut out and how near it sits), then run `make.sh` |
 | Camera moves | `src/content/camera.ts`, one per shot |
 | Flat fallback | `public/media/film-wide.mp4`, `film-small.mp4` (browsers without WebGL), `poster.webp`; subtitles in `src/content/film.ts` |
@@ -99,7 +101,7 @@ Tests create accounts ending `@example.test` and remove them afterwards. They re
 - Map pins cluster below zoom 13 (the brief said 17, which would cluster almost everything at city scale).
 - Accent text colours and secondary label opacity are adjusted from the brief to meet AA contrast.
 - The film is made 3D from two surfaces per frame: subjects cut out by macOS's built-in subject detection, plus hand corrections, over a background filled in where they hide it. Each of the 29 shots has its own camera move. Captions are laid back flat and the end card tilts as one plate.
-- As you scroll, each shot moves forward continuously and starts again at the cut. Rain, dust and glow are additions, off until the visitor turns them on.
+- Where the film is the backdrop (phones, computers without a graphics chip, other pages), each shot moves forward as you scroll and starts again at the cut. Rain, dust and glow are additions, off until the visitor turns them on.
 - The 3D world is a separate rebuild in simple shapes (three.js). It imitates the film; it is not the film. The hero has the film's cigar; set `SHOW_CIGAR` in `src/world/models.ts` to `false` to remove it. Tobacco imagery in commercial promotion is restricted in India, so get advice before publishing.
 - The film view is not a 3D remodel. Nothing behind a character was ever filmed, so look closely and the filled background can be soft. Smoke is not cut out; it moves with its smoker. `src/content/camera.ts` sets the camera.
 - "Watch the film" (or adding `?watch` to the address) plays the whole film with the camera moves. The viewpoint follows the mouse, or phone tilt where the browser allows it.
@@ -109,15 +111,16 @@ Tests create accounts ending `@example.test` and remove them afterwards. They re
 - The film's black bars were removed in the web copies. Its subtitles sat in those bars, so the site draws them as text.
 - The film's lettering and subtitles appear only on the home page and in "Watch the film", never behind other pages' content. Scrolling home stops at 59.4 s, with the whole ending on screen.
 - The home page is six scenes, one idea and one main button each, then the end card with nothing over it. Panels never animate; only the film moves.
-- Scrolling moves the film; it does not autoplay. "Watch the film" plays it whole with sound. With reduced motion or data saver, only the poster shows until then.
+- On the road, scrolling flies the camera and the screen ahead plays its part of the film, muted. Elsewhere scrolling moves the film itself. "Watch the film" plays it whole with sound. With reduced motion or data saver there is no road and only the poster shows until then.
 
 ## Look
 
 - One accent, the film's lamp gold, for actions, links and focus (`--blue*` tokens in `src/index.css`). Green, red and orange stay for status.
-- Theme button: System, Light or Dark, shared with the app; System follows the device. The theme changes the site around the film; the film is always shown as made. The 3D world stays dark.
+- Theme button: System, Light or Dark, shared with the app; System follows the device. The theme changes the site and the road (night or day); the film is always shown as made. The 3D world stays dark.
 - Desktop home is one screen per scene. Each scene has a still (`public/media/stills/`) behind the film, so full-page captures and printouts show it.
 - Portrait screens pin the whole, uncropped frame under the header; content passes beneath it.
-- Desktop home: the whole frame sits under the header with the film buttons in a bar below it, and the camera barely moves so nothing at the edges is lost. Each scene's card is centred over the picture (600 px wide), and the header sits in the same centred column. On the price card the three speed cards are the speed choice. Phones held sideways keep the card at the side.
+- The road is drawn in windows 1024 px and wider, held sideways, with a graphics chip and without reduced motion or data saver; `kp-road` = `on` or `off` in the browser's storage overrides. Without it, a desktop home shows the whole film frame under the header.
+- Home cards are centred (600 px). On the price card the three speed cards are the speed choice. Phones held sideways keep the card at the side.
 - Desktop app screens have a top bar; phones keep the bottom tabs. Log in, sign up and tracking use the brand bar and one centred card.
 - Without a graphics chip the film uses a coarse mesh and panels lose their blur.
 - Type, radius and control sizes follow the Apple scale in `tailwind.config.js`.

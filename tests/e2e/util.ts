@@ -39,3 +39,7 @@ export async function twoUsers(browser: Browser, use: { viewport?: { width: numb
   }
   return [await make(), await make()] as const
 }
+
+/** The older film backdrop, which phones and computers without a graphics chip still get: these tests are
+ * about it, so the 3D road is switched off unless a test switches it on itself. */
+export const filmBackdrop = (page: Page) => page.addInitScript(() => { if (!localStorage.getItem('kp-road')) localStorage.setItem('kp-road', 'off') })

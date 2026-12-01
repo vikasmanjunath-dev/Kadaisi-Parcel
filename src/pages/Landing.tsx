@@ -20,6 +20,8 @@ const link = 'inline-flex min-h-11 items-center font-semibold text-[var(--blue-t
 function Scene({ id, film, eyebrow, title, text, action, top, children }: {
   id: string; film: number; eyebrow: string; title: string; text: string; action: [string, string]; top?: boolean; children?: ReactNode
 }) {
+  // shown only with the 3D road (see index.css)
+  const hint = top && <p className="road-hint justify-center text-footnote text-label-2">Scroll to fly into the film ↓</p>
   const Title = top ? 'h1' : 'h2'
   return (
     <section id={id} data-film={film} aria-labelledby={`${id}-h`} className="scene scroll-mt-16">
@@ -31,6 +33,7 @@ function Scene({ id, film, eyebrow, title, text, action, top, children }: {
           <p className="mx-auto max-w-[46ch] text-balance text-body text-label-2">{text}</p>
           {children}
           <p className="flex justify-center"><Link to={action[0]} className={`${buttonClass('primary')} w-full sm:w-auto sm:min-w-[240px]`}>{action[1]}</Link></p>
+          {hint}
         </div>
       </div>
     </section>

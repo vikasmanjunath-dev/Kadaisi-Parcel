@@ -66,7 +66,7 @@ function warehouse(g: Group, x: number, z: number) {
   return shutter
 }
 
-function build(k: number): Built {
+export function build(k: number): Built {
   seed = 11 + k * 977 // the same street whatever order the scenes are built in
   const g = new Group()
   g.position.x = k * SPACING

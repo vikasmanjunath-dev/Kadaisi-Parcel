@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { sql } from '../helpers'
-import { stubExternal } from './util'
+import AxeBuilder from '@axe-core/playwright'
+import { filmBackdrop, stubExternal } from './util'
+
+test.beforeEach(({ page }) => filmBackdrop(page))
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
   test(`every public link works and nothing overflows at ${viewport.width}px`, async ({ page }) => {
@@ -247,4 +250,60 @@ test('desktop home shows the whole film frame under the header, with the buttons
   expect(box.y).toBeGreaterThanOrEqual(60)
   const controls = (await page.getByTestId('film-controls').boundingBox())!
   expect(controls.y).toBeGreaterThanOrEqual(box.y + box.height - 1)
+})
+
+test.describe('desktop home: the 3D road', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+  test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('kp-road', 'on')))
+
+  test('fills the window, and the screen ahead plays its part of the film', async ({ page }) => {
+    await stubExternal(page)
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    const asked: string[] = []
+    page.on('request', (r) => r.url().endsWith('.mp4') && asked.push(new URL(r.url()).pathname))
+    await page.addInitScript(() => {
+      const w = window as unknown as { blocked: string[] }
+      w.blocked = []
+      addEventListener('securitypolicyviolation', (e) => w.blocked.push(`${e.violatedDirective} ${e.blockedURI}`))
+    })
+    await page.goto('/')
+    let nudge = 0
+    const ready = () => page.evaluate(() => document.querySelector('[data-testid=home-road]')?.getAttribute('data-ready') ?? null)
+    await expect.poll(async () => { await page.mouse.move(200 + (nudge++ % 20), 200); return ready() }, { timeout: 40_000 }).toBe('1')
+    const road = page.getByTestId('home-road')
+    expect(await road.boundingBox()).toMatchObject({ x: 0, y: 0, width: 1440, height: 900 })
+    const film = page.getByTestId('road-film')
+    const playingWithin = (from: number, to: number) => expect.poll(() => film.evaluate((v: HTMLVideoElement, [a, b]) => !v.paused && v.muted && v.currentTime >= a && v.currentTime < b, [from, to]), { timeout: 20_000 }).toBe(true)
+    await playingWithin(0, 3.8)
+    await page.evaluate(() => window.scrollTo({ top: document.getElementById('price')!.getBoundingClientRect().top + scrollY - 60, behavior: 'instant' }))
+    await expect(road).toHaveAttribute('data-gate', '1', { timeout: 20_000 })
+    await playingWithin(3.7, 6.3)
+    // every card stays centred over the road
+    const off = await page.locator('main section.scene .glass').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - document.documentElement.clientWidth / 2) }))
+    expect(Math.max(...off)).toBeLessThan(2)
+    await page.getByRole('button', { name: 'Go to: Tracking' }).click()
+    await expect(road).toHaveAttribute('data-gate', '3', { timeout: 20_000 })
+    const { violations } = await new AxeBuilder({ page }).analyze()
+    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id} ${v.nodes[0].target}`)).toEqual([])
+    expect(asked.filter((u) => u.includes('layers'))).toEqual([]) // the backdrop film is not fetched for the road
+    expect(await page.evaluate(() => (window as unknown as { blocked: string[] }).blocked)).toEqual([]) // content policy
+    // leaving home takes the road away and brings the film backdrop; coming back restores it
+    await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Services' }).click()
+    await expect(road).toHaveCount(0)
+    await expect(page.getByTestId('film')).toHaveAttribute('src', /^blob:/, { timeout: 20_000 })
+    await page.getByRole('link', { name: 'Kadaisi Parcel' }).first().click()
+    await expect(page.getByTestId('home-road')).toHaveAttribute('data-ready', '1', { timeout: 40_000 })
+    expect(errors).toEqual([])
+  })
+
+  test('stays away when the visitor asks for less motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await page.getByRole('heading', { level: 1 }).waitFor()
+    await page.mouse.move(300, 300)
+    await page.waitForTimeout(1500)
+    await expect(page.getByTestId('home-road')).toHaveCount(0)
+    await expect(page.locator('.site')).not.toHaveAttribute('data-road', '')
+  })
 })

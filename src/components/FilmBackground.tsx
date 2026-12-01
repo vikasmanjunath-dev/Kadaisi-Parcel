@@ -1,11 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentProps } from 'react'
 import { ArrowUp, CloudRain, Film, Volume2, VolumeX, X } from 'lucide-react'
 import { SCRUB_END, SCRUB_START, TITLE_FROM, cueAt, scrubLength, timeAt, type Anchor } from '../content/film'
 import { filmCamera } from '../content/camera'
 import { atmosphereAt } from '../content/atmosphere'
 import { createFilm3D, supports3D, type View, softwareGraphics } from '../lib/film3d'
 
+// three.js: fetched only where the road is drawn. If it cannot be fetched, the film backdrop takes over.
+const HomeRoad = lazy(() => import('./HomeRoad').catch(() => ({ default: RoadMissing })))
+function RoadMissing({ onFail }: ComponentProps<typeof import('./HomeRoad').default>) {
+  useEffect(() => { onFail() }, [onFail])
+  return <></>
+}
+const PARTS = ['Start', 'Price', 'Riders', 'Tracking', 'Hand over', 'Questions', 'The end']
+
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
+/** The home page's 3D road: desktop with a graphics chip. Elsewhere the film itself lies behind the page.
+ * `kp-road` in storage forces it on or off. */
+const roadAllowed = () => {
+  let choice: string | null = null
+  try { choice = localStorage.getItem('kp-road') } catch { /* private mode */ }
+  if (choice === 'off' || calm() || !matchMedia('(min-width: 1024px) and (orientation: landscape)').matches || !supports3D()) return false
+  return choice === 'on' || !softwareGraphics()
+}
 const small = () => matchMedia('(max-width: 900px)').matches
 // the 3D files carry depth and a background layer under the picture; the plain ones are for browsers without WebGL
 // the full picture is about 22 MB: on a slow connection (where the browser says) send the 9 MB one
@@ -20,10 +36,15 @@ const file = (threeD: boolean) => `/media/${threeD ? 'film3d-layers' : 'film'}-$
  * "Watch the film" plays it normally with sound. Under reduced motion or data saver
  * only the poster shows until the visitor asks to watch.
  */
-export default function FilmBackground({ watching, setWatching, pin }: { watching: boolean; setWatching: (v: boolean) => void ; pin?: boolean }) {
+export default function FilmBackground({ watching, setWatching, pin, light }: { watching: boolean; setWatching: (v: boolean) => void ; pin?: boolean; light?: boolean }) {
   const video = useRef<HTMLVideoElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [threeD] = useState(supports3D)
+  const [roadOK, setRoadOK] = useState(roadAllowed)
+  const road = !!pin && !watching && roadOK
+  const [roadDrawn, setRoadDrawn] = useState(false)
+  const [part, setPart] = useState(0)
+  const [close, setClose] = useState(false) // the road's screen fills the window
   const [drawn, setDrawn] = useState(false)
   const [awake, setAwake] = useState(false)
   const [calmPage] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -63,19 +84,45 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
 
   useEffect(() => {
     if (watchingRef.current) return load()
-    if (calm()) return
+    if (calm() || road) return // the road streams its own copy of the film
     let t: number
     const start = () => { t = window.setTimeout(load, 600) }
     if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true })
     return () => { removeEventListener('load', start); clearTimeout(t) }
-  }, [load])
+  }, [load, road])
+
+  // B-009: under the pinned frame of a tall screen the browser sometimes leaves keyboard focus off screen
+  // (Firefox, when Tab is pressed quickly); bring it into view once the browser has done its own scrolling
+  useEffect(() => {
+    if (!pin) return
+    let timer = 0
+    const keep = (e: FocusEvent) => {
+      const el = e.target as HTMLElement
+      if (!upright() || !el.closest('main') || !el.matches(':focus-visible')) return
+      clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        const box = el.getBoundingClientRect()
+        if (box.top < (stage.current?.getBoundingClientRect().bottom ?? 0) || box.bottom > innerHeight - 88) el.scrollIntoView({ block: 'center' })
+      }, 120)
+    }
+    addEventListener('focusin', keep)
+    return () => { clearTimeout(timer); removeEventListener('focusin', keep) }
+  }, [pin])
+
+  // the road gives every part of the home page a stretch to fly through
+  useEffect(() => {
+    if (!road) { setRoadDrawn(false); return }
+    const site = stage.current?.closest('.site')
+    site?.setAttribute('data-road', '')
+    return () => site?.removeAttribute('data-road')
+  }, [road])
 
   useEffect(() => () => { if (src) URL.revokeObjectURL(src) }, [src])
 
   // Ease the film towards the scene that matches the scroll position.
   useEffect(() => {
     const v = video.current
-    if (!v || !src || watching || calm()) return
+    if (!v || !src || watching || road || calm()) return
     let frame = 0
     let shown = v.currentTime
     const anchors = (): Anchor[] => {
@@ -114,7 +161,7 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
       cancelAnimationFrame(frame); resized.disconnect(); v.style.transform = ''
       removeEventListener('scroll', wake); removeEventListener('resize', wake); v.removeEventListener('loadeddata', wake)
     }
-  }, [src, watching, threeD])
+  }, [src, watching, threeD, road])
 
   // Nothing moves until the visitor does, so setting up 3D waits for that and stays out of page load.
   useEffect(() => {
@@ -128,7 +175,7 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
   // Draw the current frame in 3D, with the viewpoint following the shot, the scroll and the pointer.
   useEffect(() => {
     const v = video.current, c = canvas.current
-    if (!threeD || !src || !v || !c || !(awake || watching)) return
+    if (!threeD || !src || !v || !c || road || !(awake || watching)) return
     const phone = small()
     const weak = softwareGraphics()
     // without a graphics chip: a coarse mesh, fewer pixels and solid panels instead of blurred glass
@@ -212,7 +259,7 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
       removeEventListener('pointermove', move); removeEventListener('deviceorientation', tilt)
       film.dispose()
     }
-  }, [src, threeD, awake || watching]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [src, threeD, road, awake || watching]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // iOS only paints seeked frames after the video has played once.
   const prime = () => {
@@ -252,18 +299,34 @@ export default function FilmBackground({ watching, setWatching, pin }: { watchin
   const btn = 'press glass flex h-12 min-w-12 items-center justify-center gap-2 rounded-full px-3 text-subhead font-semibold text-label shadow-float'
   return (
     <>
-      <div ref={stage} data-testid="film-stage" className={`film-stage fixed inset-0 -z-10 overflow-hidden bg-black ${pin && !watching ? 'pinned' : ''}`} aria-hidden>
+      <div ref={stage} data-testid="film-stage" className={`film-stage fixed inset-0 -z-10 overflow-hidden bg-black ${pin && !watching ? 'pinned' : ''} ${road ? 'road' : ''}`} aria-hidden>
         {/* with 3D the video only feeds the canvas, so it is invisible */}
         <video ref={video} src={src} poster={threeD ? undefined : '/media/poster.webp'} muted playsInline preload="auto" data-testid="film"
           onLoadedData={prime} onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} onSeeked={(e) => setTime(e.currentTarget.currentTime)}
           // edge to edge; on tall screens the end title is fitted so its lettering is not cut off
           className={`absolute inset-0 h-full w-full ${threeD ? 'opacity-0' : watching ? 'object-contain' : 'object-cover'} ${!threeD && time >= TITLE_FROM ? '[@media(max-aspect-ratio:3/2)]:object-contain' : ''}`} />
-        {threeD && !drawn && <img src="/media/poster.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
-        {threeD && <canvas ref={canvas} data-testid="film-3d" className={`absolute inset-0 h-full w-full ${drawn ? '' : 'opacity-0'}`} />}
+        {threeD && !(road ? roadDrawn : drawn) && <img src="/media/poster.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
+        {threeD && <canvas ref={canvas} data-testid="film-3d" className={`absolute inset-0 h-full w-full ${drawn && !road ? '' : 'opacity-0'}`} />}
+        {road && awake && (
+          <Suspense fallback={null}>
+            <HomeRoad light={!!light} rain={airOn} film={`/media/film-${slowLink() ? 'small' : 'wide'}.mp4`}
+              onTime={setTime} onGate={setPart} onClose={setClose} onDrawn={() => setRoadDrawn(true)} onFail={() => setRoadOK(false)} />
+          </Suspense>
+        )}
         <div className={`film-vignette absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_60%,rgba(0,0,0,.3))] ${watching ? 'opacity-40' : ''}`} />
         <div className={`film-veil absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/60 transition-opacity duration-300 ${watching ? 'opacity-0' : 'opacity-100'}`} />
       </div>
-      {cue && (pin || watching) && (
+      {road && roadDrawn && (
+        <nav aria-label="Parts of the page" className="road-dots fixed right-4 top-1/2 z-30 flex -translate-y-1/2 flex-col">
+          {PARTS.map((name, i) => (
+            <button key={name} type="button" aria-label={`Go to: ${name}`} aria-current={i === part ? 'step' : undefined} title={name} className="grid h-7 w-7 place-items-center"
+              onClick={() => { const to = document.querySelectorAll('main [data-film]')[i]; if (to) scrollTo({ top: to.getBoundingClientRect().top + scrollY - 60, behavior: 'smooth' }) }}>
+              <span className={`block rounded-full shadow-float ${i === part ? 'h-2.5 w-2.5 bg-blue' : 'h-2 w-2 bg-white/60'}`} />
+            </button>
+          ))}
+        </nav>
+      )}
+      {cue && (pin || watching) && (!road || close) && (
         <p data-testid="subtitle" lang="ta-Latn"
           className={`film-cue ${pin && !watching ? 'pinned' : ''} pointer-events-none fixed left-1/2 z-40 w-max max-w-[92vw] -translate-x-1/2 rounded-card bg-black/90 px-5 py-2 text-center ${watching ? 'bottom-24' : 'top-[calc(76px+env(safe-area-inset-top))]'}`}>
           <span className="block text-title2 text-[#FFD46B]">{cue.ta}</span>

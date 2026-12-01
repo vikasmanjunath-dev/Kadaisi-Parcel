@@ -110,6 +110,21 @@ Two timing-sensitive tests each failed once in a full run (keyboard focus in Fir
 
 Not tried: real Safari, real devices, your capture tool.
 
+## 3D road on the desktop home page (2026-12-01)
+
+| Check | Result |
+|---|---|
+| lint, typecheck, build; Vitest | pass; 162 of 162 (5 new for the camera path) |
+| Initial JS; offline cache | 126.9 KB gzip; 891 KiB (the 3D library is not pre-downloaded) |
+| Playwright full run | 149 of 150. The one failure was the B-009 Firefox focus test, then fixed |
+| After the focus fix | that test 8 of 8 in Firefox and WebKit; full run not repeated |
+| New road tests (Chromium, Firefox, WebKit) | pass: fills the window, screen plays its part, cards centred, dots, no content-policy blocks, axe, leave and return, off under reduced motion |
+| Six trips away from home and back; "Watch the film" and back | no errors |
+| Scrolling, headless Chromium with graphics, 1440x810 at 2x | 16.7 ms median (60 Hz), 2 frames over 34 ms in about 500 |
+| Screenshots | dark and light, 1512x830 and 1280x720; film colours on the screens compared with the source |
+
+Not measured: Lighthouse with the road (headless Chromium draws without a graphics chip, so it gets the film backdrop); real Safari; battery use; older graphics chips.
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.

@@ -70,6 +70,17 @@
   .site .film-cue.pinned { top: auto; bottom: 12px; } /* subtitles below the picture, not across it */
   .site .film-controls.pinned button { border: 1px solid rgba(160,150,135,.42); } /* readable on the dark bar */
 }
+/* home with the 3D road: it fills the window, and each part of the page has a card, then a stretch of
+   road to fly into the film on the screen ahead */
+.site .film-stage.pinned.road { top: 0; height: 100vh; }
+.site .film-stage.pinned.road :is(canvas, img) { height: 100%; max-height: none; margin: 0; aspect-ratio: auto; object-fit: cover; }
+.site .film-stage.pinned.road video { width: 1px; height: 1px; margin: 0; max-height: none; aspect-ratio: auto; }
+.site[data-road] .scene { min-height: 250svh; }
+.site[data-road] .end-card { height: 220svh; }
+.site[data-road] .still { height: calc(100svh - 60px); }
+.site[data-road] .film-controls.pinned { bottom: 12px; }
+.road-hint { display: none; }
+.site[data-road] .road-hint { display: flex; }
 /* portrait: the whole, uncropped frame stays at the top and the content passes underneath */
 @media (orientation: portrait) {
   .site .film-stage.pinned { top: calc(60px + env(safe-area-inset-top)); bottom: auto; height: calc(100vw * 804 / 1920); z-index: 20; }
