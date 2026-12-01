@@ -114,7 +114,7 @@ Tests create accounts ending `@example.test` and remove them afterwards. They re
 ## Look
 
 - One accent, the film's lamp gold, for actions, links and focus (`--blue*` tokens in `src/index.css`). Green, red and orange stay for status.
-- The website opens dark. The sun/moon button in the header switches to light; the choice is remembered and shared with the app. The 3D world stays dark because it is a night scene.
+- The website opens dark. The sun/moon button in the header switches to light; the choice is remembered and shared with the app. Light shows the film relit for daylight (a grade in `src/lib/film3d.ts`), with text on white cards. The 3D world stays dark because it is a night scene.
 - The home page has Track and Check price in one box.
 - The website film is 1920x804, the source's full picture size (about 50 MB). Rendering stops at 1920 pixels wide. Where the browser reports a connection under 8 Mbps, the 9 MB version is sent.
 - [FILM_PRODUCTION_BRIEF.md](FILM_PRODUCTION_BRIEF.md): shot list for a live-action or 3D remake.

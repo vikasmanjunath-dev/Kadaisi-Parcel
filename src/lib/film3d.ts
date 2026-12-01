@@ -67,6 +67,17 @@ ${SHARED}
 uniform float layer;
 uniform float dof;      // softening of the far background
 uniform float still;    // 1 while a caption is on screen
+uniform float grade;    // 1: the daylight grade used by the light theme
+// Relight rather than veil: open the shadows, keep black points and colour, warm slightly. Nothing is
+// washed with white, so edges and contrast survive.
+vec3 lit(vec3 c) {
+  if (grade < 0.5) return c;
+  vec3 g = pow(c, vec3(0.68));
+  g = mix(g, g * g * (3.0 - 2.0 * g), 0.22);          // gentle film contrast
+  float l = dot(g, vec3(0.2126, 0.7152, 0.0722));
+  g = mix(vec3(l), g, 1.14);                          // keep the colour rich
+  return clamp(g * vec3(1.05, 1.01, 0.96), 0.0, 1.0); // warm key light
+}
 varying vec2 at;
 varying float level;
 void main() {
@@ -84,7 +95,7 @@ void main() {
     // the near surface: exactly the cut-out, with a soft one-pixel edge
     float alpha = smoothstep(0.3, 0.7, matte(at));
     if (alpha < 0.02) discard;
-    gl_FragColor = vec4(picture(at), alpha);
+    gl_FragColor = vec4(lit(picture(at)), alpha);
     return;
   }
   // the background: the filled version wherever a cut-out (or its edge) was lifted off
@@ -99,12 +110,12 @@ void main() {
     vec2 a = vec2(soft, soft * 2.39), b = vec2(soft, -soft * 2.39);
     colour = (colour * 2.0 + picture(at + a) + picture(at - a) + picture(at + b) + picture(at - b)) / 6.0;
   }
-  gl_FragColor = vec4(mix(colour, filledBackground(at), smoothstep(0.03, 0.2, cover)), 1.0);
+  gl_FragColor = vec4(lit(mix(colour, filledBackground(at), smoothstep(0.03, 0.2, cover))), 1.0);
 }
 `
 
 export const FRAME_ASPECT = 1920 / 804
-export type View = { x: number; y: number; dolly: number; still: boolean; dof: number; travel?: number; tilt?: [number, number]; air?: Air & { time: number }; fit: 'cover' | 'contain' }
+export type View = { x: number; y: number; dolly: number; still: boolean; dof: number; travel?: number; tilt?: [number, number]; grade?: boolean; air?: Air & { time: number }; fit: 'cover' | 'contain' }
 export type Film3D = { upload: () => boolean; draw: (view: View) => void; cost: () => number; limit: (maxWidth: number) => void; dispose: () => void }
 
 /** The least magnification that keeps the frame edges off screen for this viewpoint. */
@@ -158,7 +169,7 @@ export function createFilm3D(canvas: HTMLCanvasElement, video: HTMLVideoElement,
     gl.texParameteri(gl.TEXTURE_2D, key, value)
   }
   const at = (name: string) => gl.getUniformLocation(program, name)
-  const u = { layer: at('layer'), scale: at('scale'), cam: at('cam'), dolly: at('dolly'), zoom: at('zoom'), still: at('still'), dof: at('dof'), tilt: at('tilt') }
+  const u = { layer: at('layer'), scale: at('scale'), cam: at('cam'), dolly: at('dolly'), zoom: at('zoom'), still: at('still'), grade: at('grade'), dof: at('dof'), tilt: at('tilt') }
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE) // the canvas itself stays opaque
   gl.enable(gl.DEPTH_TEST)
   gl.clearColor(0, 0, 0, 1)
@@ -196,6 +207,7 @@ export function createFilm3D(canvas: HTMLCanvasElement, video: HTMLVideoElement,
       gl.uniform1f(u.zoom, zoom)
       gl.uniform1f(u.still, view.still ? 1 : 0)
       gl.uniform1f(u.dof, view.dof)
+      gl.uniform1f(u.grade, view.grade ? 1 : 0)
       gl.uniform2f(u.tilt, view.tilt?.[0] ?? 0, view.tilt?.[1] ?? 0)
       gl.useProgram(program)
       gl.bindBuffer(gl.ARRAY_BUFFER, grid)

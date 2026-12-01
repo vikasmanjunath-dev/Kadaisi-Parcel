@@ -71,7 +71,7 @@ React Router upgraded to 7.18.7; `npm audit --omit=dev` reports 0 vulnerabilitie
 
 ## Light theme (2026-12-01)
 
-153 Vitest and 111 Playwright tests pass, including an axe check of nine public pages in the light theme in Chromium, Firefox and WebKit. Light-theme scrolling on this Mac: 8.3 ms median frame. Contrast of headings drawn directly over the film was judged by eye; automated checks cannot measure it.
+153 Vitest and 111 Playwright tests pass, including an axe check of nine public pages in the light theme in Chromium, Firefox and WebKit. Light-theme scrolling on this Mac: 8.3 ms median frame. Revised the same day: the white veil is gone; the film is relit in the renderer and light-theme headings sit on white cards. Over ten film moments mean brightness rose from 40 to 90 of 255, with at most 1.4% of pixels at full white. 111 tests pass after the change; both themes scroll at 8.3 ms median.
 
 ## Not covered
 

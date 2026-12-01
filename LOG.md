@@ -23,3 +23,4 @@
 - blocked: T-013; real Safari and devices; legal review
 - next: owner review
 - 2026-12-01 light theme with header toggle; 153 vitest, 111 playwright pass; light scroll 8.3 ms median
+- 2026-12-01 light theme: veil removed, film relit in shader, headings on white cards; 111 playwright pass

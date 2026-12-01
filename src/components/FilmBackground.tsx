@@ -157,8 +157,9 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
         y: within(shot.y + eye.y * 0.055 * weight, 0.055),
         dolly: shot.dolly * 0.6 + (shot.travel ?? 0) * 0.3 * weight,
         travel: (shot.travel ?? 0) * weight * (watchingRef.current ? 0.5 : 1),
-        // the film's own captions are white: under the light theme's pale veil they would only smudge
-        still: shot.still && (watchingRef.current || !c.closest('.force-light')),
+        still: shot.still,
+        // the light theme relights the picture; "Watch in 3D" always shows the film as made
+        grade: !watchingRef.current && !!c.closest('.force-light'),
         dof: shot.dof,
         // the end card answers the pointer by turning
         tilt: ending && !still ? [(shot.tilt?.[0] ?? 0) + eye.x * 0.14, (shot.tilt?.[1] ?? 0) + eye.y * 0.08] : undefined,
@@ -169,7 +170,7 @@ export default function FilmBackground({ watching, setWatching }: { watching: bo
         if (air.rain || air.dust || air.glows.length) view.air = { ...air, time: now / 1000 }
       }
       // nothing new to show: leave the last picture up and spare the battery
-      const key = `${view.still} ${view.x.toFixed(5)} ${view.y.toFixed(5)} ${view.dolly.toFixed(5)} ${view.travel?.toFixed(5)} ${view.tilt?.map((n) => n.toFixed(5))} ${view.fit} ${!!view.air} ${c.clientWidth}x${c.clientHeight}`
+      const key = `${view.still} ${view.x.toFixed(5)} ${view.y.toFixed(5)} ${view.dolly.toFixed(5)} ${view.travel?.toFixed(5)} ${view.tilt?.map((n) => n.toFixed(5))} ${view.fit} ${view.grade} ${!!view.air} ${c.clientWidth}x${c.clientHeight}`
       if (!newPicture && key === drawnView && !(view.air && now - drawnAt > 30)) return // weather alone: 30 a second
       drawnView = key
       drawnAt = now
