@@ -18,3 +18,7 @@ Cancel a job the rider cannot finish:
 psql "$DB" -v awb=KP0000000000 -f scripts/ops/cancel-stuck.sql
 ```
 No output after a command means nothing matched. Tested on local data by `tests/security/ops.test.ts`.
+Remove someone's enquiries when they ask (the privacy page promises this):
+```bash
+psql "$DB" -v phone=9000000000 -f scripts/ops/delete-enquiries.sql
+```

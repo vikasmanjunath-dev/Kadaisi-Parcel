@@ -45,4 +45,12 @@ describe('operator runbook', () => {
     expect(state(shipment)).toBe('cancelled/cancelled')
     expect(run('close-delivered', awb)).toBe('')
   })
+  it('removes only the enquiries of the number that asked', () => {
+    const mine = `8${String(Date.now()).slice(-9)}`, other = `7${String(Date.now()).slice(-9)}`
+    for (const p of [mine, other]) sql(`insert into enquiries (topic, name, phone, email, message) values ('General question', 'Ops Test', '${p}', '', '')`)
+    const remove = execFileSync('psql', [DB, '-qtA', '-v', `phone=${mine}`, '-f', 'scripts/ops/delete-enquiries.sql']).toString().trim()
+    expect(remove).toBe('deleted')
+    expect(sql(`select string_agg(phone, ',') from enquiries where phone in ('${mine}', '${other}')`)).toBe(other)
+    sql(`delete from enquiries where phone = '${other}'`)
+  })
 })
