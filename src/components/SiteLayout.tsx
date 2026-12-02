@@ -56,12 +56,13 @@ export default function SiteLayout() {
   const link = ({ isActive }: { isActive: boolean }) => `inline-flex min-h-11 items-center px-3 text-subhead ${isActive ? 'font-semibold text-label underline underline-offset-8' : 'text-label-2'}`
 
   return (
-    <div className={`${light ? 'force-light' : 'force-dark'} site min-h-screen`}>
+    <div className={`${light ? 'force-light' : 'force-dark'} site ${pathname === '/' ? '' : 'page'} min-h-screen`} data-watching={watching || undefined}>
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-btn focus:bg-surface focus:p-3">Skip to content</a>
       <FilmBackground watching={watching} setWatching={setWatching} pin={pathname === '/'} light={light} onRoad={setRoad} />
+      {pathname !== '/' && !watching && <div aria-hidden className="page-canvas" />}{/* inner pages read on a calm canvas, not over the film */}
       <div className={`transition-opacity duration-300 ${watching ? 'invisible opacity-0' : 'opacity-100'}`}>
         <header className="glass sticky top-0 z-30 border-b-[.5px] border-separator pt-[env(safe-area-inset-top)]">
-          <div className="gutter mx-auto flex h-[60px] max-w-[1040px] items-center gap-2">
+          <div className="gutter mx-auto flex h-[60px] max-w-[1180px] items-center gap-2">
             <Link to="/" className="mr-auto inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-headline text-label"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg ring-1 ring-white/15" />{APP_NAME}</Link>
             <nav aria-label="Site" className="hidden lg:flex">{NAV.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}</nav>
             <button type="button" className="press grid h-11 w-11 place-items-center rounded-full text-label hover:bg-fill" onClick={switchTheme} aria-label={`Theme: ${NAMES[theme]}`} title={`Theme: ${NAMES[theme]}. Change to ${NAMES[NEXT[theme]]}`}>
