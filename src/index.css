@@ -144,15 +144,15 @@
 /* other pages */
 @media (min-width: 1024px) {
   .site .hug { width: fit-content; max-width: 44rem; }
-  .site .hug, .site .narrow { margin-inline: auto; }
-  .site .narrow { max-width: 44rem; }
+  .site .hug { margin-inline: auto; }
   .site .hug [role='radio'] { min-width: 9rem; }
-  /* a short last row of cards sits centred */
-  .site main ul.cards { display: flex; flex-wrap: wrap; justify-content: center; }
-  .site main ul.cards > li { width: calc((100% - 2rem) / 2); }
-  .site main ul.cards-3 > li { width: calc((100% - 4rem) / 3); }
-  .site main ul.cards-4 > li { width: calc((100% - 6rem) / 4); }
-  .site main ul.cards { gap: 1rem; }
+  /* two sections side by side: each heading stacks its lead under the title */
+  .site .pair .section-head { display: block; }
+  .site .pair .section-head > p { margin-top: .75rem; }
+  .site .pair > section { height: 100%; display: flex; flex-direction: column; }
+  .site .pair > section > :last-child { flex: 1; }
+  /* cards keep an even grid, aligned to the same left edge as the headings */
+  .site main ul.cards { gap: 1.25rem; }
 }
 
 html { -webkit-text-size-adjust: 100%; }
