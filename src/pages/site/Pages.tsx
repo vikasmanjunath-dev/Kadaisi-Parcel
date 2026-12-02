@@ -178,9 +178,9 @@ export function Support() {
 export function Prohibited() {
   return (
     <>
-      <Hero title="What you cannot send" lead="Riders may refuse any parcel they believe contains these. If you are unsure, do not send it." />
+      <Hero title="What you cannot send" headline="Keep every parcel safe to carry" lead="Riders may refuse any parcel they believe contains these. If you are unsure, do not send it." />
       <Block id="banned" title="Not accepted"><Cards columns="md:grid-cols-2" items={c.CANNOT_SEND.map((x) => ({ title: x.group, text: x.items }))} /></Block>
-      <Block id="ok" title="Usually fine"><ul className={`${panel} narrow grid gap-2 sm:grid-cols-2`}>{c.CAN_SEND.map((x) => <li key={x}>✓ {x}</li>)}</ul></Block>
+      <Block id="ok" title="Usually fine"><Checklist columns={3} items={c.CAN_SEND} /></Block>
     </>
   )
 }
