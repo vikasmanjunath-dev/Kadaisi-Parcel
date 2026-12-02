@@ -115,42 +115,80 @@ export function Solutions() {
 export function Partners() {
   return (
     <>
-      <Hero title="Partner with us" lead="Earn with your vehicle today, and tell us if one of the other programmes interests you.">{primary('/signup?role=rider', 'Sign up as a rider')}</Hero>
-      <Block id="terms" title="What every partner agrees to">
-        <Cards items={[
-          { title: 'The community standards', text: 'The same rules apply to everyone who uses the service.', extra: more('/standards', 'Read them') },
-          { title: 'Fixed fares, shown first', text: 'Every request shows its fare before it is accepted.', extra: more('/pricing', 'How fares work') },
-          { title: 'Privacy by default', text: 'Contact details are shared only for a job in progress.', extra: more('/privacy', 'Privacy') },
-        ]} />
+      <Hero title="Partners" headline="Earn with your vehicle, on your own hours"
+        lead="Riding is open today for bikes, autos, vans and mini trucks. Fleet owners, pickup points and franchise partners can register interest for the programmes we plan next."
+        facts={[['4', 'Vehicle types accepted'], ['You', 'Decide when you are on duty'], ['Fixed', 'Fare shown before you accept'], [String(PARTNERS.length), 'Partner programmes']]}>
+        {primary('/signup?role=rider', 'Sign up as a rider')}{secondary('/riders', 'Rider details')}
+      </Hero>
+      <Block id="programmes" eyebrow="Programmes" title="Ways to partner with us">
+        <Cards columns="md:grid-cols-2" items={PARTNERS.map((p) => ({ title: p.title, text: p.text, extra: <div className="mt-3 flex items-center justify-between gap-3"><Badge status={p.status} />{more(p.to, p.cta)}</div> }))} />
       </Block>
-      <Block id="programmes" title="Programmes">
-        <Cards columns="sm:grid-cols-2" items={PARTNERS.map((p) => ({ title: p.title, text: p.text, extra: <><p className="mt-2"><Badge status={p.status} /></p>{more(p.to, p.cta)}</> }))} />
+      <Block id="vehicles" eyebrow="Your vehicle" title="See what you would carry" lead="Pick your vehicle to see what it suits and how a request looks before you accept it.">
+        <VehiclePicker />
       </Block>
+      <Block id="ride-how" eyebrow="Riding" title="How riding works"><Steps steps={RIDE_STEPS} /></Block>
+      <div className="pair grid gap-6 lg:grid-cols-2">
+        <Block id="need" eyebrow="Before you sign up" title="What you need" lead="Have these ready before you sign up.">
+          <Checklist columns={1} items={['A bike, auto, van or mini truck with its registration number', 'A valid driving licence and the papers your vehicle requires', 'A smartphone with location turned on', 'An Indian mobile number']} />
+        </Block>
+        <Block id="terms" eyebrow="For everyone" title="What every partner agrees to" lead="The same rules for riders, senders and receivers.">
+          <Checklist columns={1} items={[
+            <>The same <Link className="underline" to="/standards">community standards</Link> apply to everyone</>,
+            <>Every request shows its <Link className="underline" to="/pricing">fixed fare</Link> before it is accepted</>,
+            <>Contact details are shared only for a job in progress (<Link className="underline" to="/privacy">privacy</Link>)</>,
+            'The receiver’s code is entered at the door to finish a delivery',
+          ]} />
+        </Block>
+      </div>
+      <Block id="ride-faq" eyebrow="Questions" title="Rider questions"><FaqList items={FAQ_RIDE} /></Block>
+      <p className={`${panel} text-subhead`}><strong className="text-[var(--orange-text)]">Beware of franchise scams.</strong> <span className="text-label-2">We never ask for money by phone or message to reserve a franchise, a territory or a rider account.</span></p>
+      <CtaBand title="Ready to ride?" text="Sign up with your vehicle details, go on duty when it suits you, and accept only the requests you want.">
+        {primary('/signup?role=rider', 'Sign up as a rider')}{secondary('/contact?topic=Fleet%20owner', 'Fleet owners')}
+      </CtaBand>
     </>
   )
 }
 
 export function Contact() {
   const [params] = useSearchParams()
+  const contact = [SUPPORT.phone && <a key="p" className="underline" href={`tel:${SUPPORT.phone}`}>{SUPPORT.phone}</a>, SUPPORT.email && <a key="e" className="underline" href={`mailto:${SUPPORT.email}`}>{SUPPORT.email}</a>].filter(Boolean)
   return (
     <>
-      <Hero title="Contact us" lead="Ask a question, tell us about your business or register interest in a planned service.">{secondary('/support', 'Read the FAQ')}</Hero>
-      <EnquiryForm key={params.get('topic') ?? ''} topic={params.get('topic') ?? undefined} />
-      <Block id="include" title="What to include" lead="A few details let us answer in one message.">
-        <ul className={`${panel} narrow list-disc space-y-1 pl-8 text-subhead`}>
-          <li>The tracking number, if it is about a parcel (KP followed by 10 digits)</li>
-          <li>The areas you are sending between, and the speed you chose</li>
-          <li>What happened, and when</li>
-          <li>Never your password or a delivery code: we will not ask for them</li>
+      <Hero title="Contact" headline="Talk to us" lead="Ask a question, tell us about your business, or register interest in a planned service. The form is the quickest way to reach us.">
+        {secondary('/support', 'Read the answers first')}{secondary('/track', 'Track a parcel')}
+      </Hero>
+      <nav aria-label="Common topics" className="space-y-3">
+        <p className="text-[15px] font-medium">What is it about?</p>
+        <ul className="flex flex-wrap gap-2">
+          {['General question', 'Business delivery', 'Fleet owner', 'Pickup point', 'Franchise', 'Careers'].filter((t) => TOPICS.includes(t)).map((t) => {
+            const on = (params.get('topic') ?? TOPICS[0]) === t
+            return <li key={t}><Link to={`/contact?topic=${encodeURIComponent(t)}`} replace preventScrollReset aria-current={on ? 'true' : undefined}
+              className={`press inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-medium ${on ? 'bg-[var(--blue-solid)] text-[var(--on-accent)]' : 'bg-fill text-label'}`}>{t}</Link></li>
+          })}
         </ul>
-      </Block>
-      <Block id="other" title="Other ways">
-        <Cards columns="md:grid-cols-3" items={[
-          { title: 'A parcel in progress', text: 'Open it from your dashboard to see the rider’s contact details once accepted.', extra: more('/login', 'Log in') },
-          { title: 'Report a person', text: 'Use Report on the rider card or parcel page.', extra: more('/standards', 'Community standards') },
-          { title: 'Phone and email', text: [SUPPORT.phone, SUPPORT.email].filter(Boolean).join(' · ') || 'Not set up yet. Please use the form.' },
-        ]} />
-      </Block>
+      </nav>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <EnquiryForm key={params.get('topic') ?? ''} topic={params.get('topic') ?? undefined} />
+        <aside className="space-y-4" aria-label="Before you write">
+          <Checklist title="What to include" columns={1} items={[
+            'The tracking number, if it is about a parcel (KP followed by 10 digits)',
+            'The areas you are sending between, and the speed you chose',
+            'What happened, and when',
+          ]} />
+          <div className={`${panel} space-y-1 text-subhead`}>
+            <h3 className="text-headline">Never share these</h3>
+            <p className="text-label-2">Your password or a delivery code. We will never ask for them, and we never send payment links by SMS.</p>
+          </div>
+          <div className={`${panel} space-y-1 text-subhead`}>
+            <h3 className="text-headline">Other ways</h3>
+            <ul className="rows">
+              <li className="py-2"><p className="font-semibold">A parcel in progress</p><p className="text-label-2">Open it from your dashboard to see the rider’s contact details once accepted.</p>{more('/login', 'Log in')}</li>
+              <li className="py-2"><p className="font-semibold">Report a person</p><p className="text-label-2">Use Report on the rider card or the parcel page.</p>{more('/standards', 'Community standards')}</li>
+              <li className="pt-2"><p className="font-semibold">Phone and email</p><p className="text-label-2">{contact.length ? contact.flatMap((x, i) => (i ? [' · ', x] : [x])) : 'Not set up yet. Please use the form.'}</p></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
     </>
   )
 }
