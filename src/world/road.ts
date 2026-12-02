@@ -709,20 +709,47 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   composer.addPass(grade)
 
   const face = new Vector3()
-  // the rear-view mirror: a dark frame with an oval opening, fixed in front of the camera
-  const mirror = (() => {
-    const outer = new Shape(); outer.moveTo(-1.6, -0.9); outer.lineTo(1.6, -0.9); outer.lineTo(1.6, 0.9); outer.lineTo(-1.6, 0.9); outer.closePath()
-    const hole = new Path(); hole.absellipse(0, 0.05, 0.62, 0.22, 0, Math.PI * 2, false); outer.holes.push(hole)
-    const m = new Mesh(new ShapeGeometry(outer, 48), new MeshBasicMaterial({ color: '#020203', depthTest: false }))
-    m.position.set(0, 0, -1); m.renderOrder = 999; m.visible = false; camera.add(m); scene.add(camera)
-    const edge = new Shape(); edge.absellipse(0, 0.05, 0.645, 0.232, 0, Math.PI * 2, false)
-    const inner = new Path(); inner.absellipse(0, 0.05, 0.62, 0.22, 0, Math.PI * 2, true); edge.holes.push(inner)
-    const chrome = new Mesh(new ShapeGeometry(edge, 64), new MeshBasicMaterial({ color: '#8a8f98', depthTest: false })) // the mirror's chrome rim
-    chrome.position.z = 0.001; chrome.renderOrder = 1000; m.add(chrome)
-    return m
+  // the specs shot: the film's glasses, worn. The road is seen through smoked lenses with beads of rain on them, the heavy frame soft in front
+  const specs = (() => {
+    const g = glassesProp(false, false, true) // clear lenses, held up at arm's length
+    g.rotation.y = Math.PI // he looks through them: the front faces the road, the temples come back towards him (the hand below is set out for this turn)
+    // his hand and sleeve come in from the top left and pinch the temple at the hinge, thumb in front, as in the reference shot
+    const skin = new MeshStandardMaterial({ color: '#6a412c', roughness: 0.66 }), sleeve = new MeshStandardMaterial({ color: '#1b2234', roughness: 0.85 })
+    const limb = (a: [number, number, number], b: [number, number, number], r: number, mat: MeshStandardMaterial) => {
+      const from = new Vector3(...a), to = new Vector3(...b), dir = to.clone().sub(from)
+      const m = new Mesh(new CapsuleGeometry(r, Math.max(0.001, dir.length() - 2 * r), 6, 14), mat)
+      m.position.copy(from).add(to).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), dir.normalize()); g.add(m)
+    }
+    limb([0.0745, 0.012, -0.007], [0.108, 0.034, -0.034], 0.0062, skin)   // thumb across the front of the hinge
+    limb([0.0735, 0.002, 0.02], [0.1, 0.03, 0.012], 0.0058, skin)     // forefinger behind it
+    limb([0.092, 0.012, 0.03], [0.118, 0.036, 0.02], 0.0056, skin)    // the other fingers curled behind the temple
+    limb([0.1, 0.03, -0.01], [0.138, 0.05, -0.03], 0.0125, skin)         // the back of the hand
+    limb([0.098, 0.016, 0.004], [0.128, 0.04, -0.012], 0.0095, skin)   // the heel of the palm
+    limb([0.138, 0.05, -0.03], [0.185, 0.072, -0.06], 0.0088, skin)      // wrist
+    limb([0.17, 0.065, -0.05], [0.5, 0.2, -0.3], 0.02, sleeve)           // the sleeve with its cuff, out of the frame
+    Object.assign(g.userData.lensMaterial as MeshPhysicalMaterial, { envMapIntensity: 0.15, clearcoat: 0, specularIntensity: 0.12, roughness: 0.05 }) // glass you can see straight through
+    const panes = g.userData.panes as Mesh[]
+    let s = 11
+    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647 // its own sequence: the world's stays as it was
+    const bead = new MeshPhysicalMaterial({ color: '#e4eef8', roughness: 0.04, clearcoat: 1, transparent: true, opacity: 0.2, depthWrite: false })
+    const round = new SphereGeometry(1, 14, 10)
+    const beads = [-1, 1].flatMap((side) => Array.from({ length: 7 }, () => {
+      const m = new Mesh(round, bead), r = 0.0004 + rnd() ** 2 * 0.0007
+      m.scale.set(r, r * 1.3, r * 0.45); m.renderOrder = 3
+      const b = { m, x: side * 0.0395 + (rnd() - 0.5) * 0.047, y: (rnd() - 0.5) * 0.03, speed: 0.0004 + rnd() * rnd() * 0.004 }
+      g.add(m)
+      return b
+    }))
+    const holder = new Group(); holder.add(g); holder.visible = false
+    camera.add(holder); scene.add(camera)
+    return { holder, panes, beads }
   })()
-  const eye = new Vector3(), colour = new Color(), other = new Color()
-  let last = 0
+  // the glass is not part of the depth the blur reads, or the whole view through it would be blurred as if it were an inch away
+  const blurRender = lensBlur.render.bind(lensBlur)
+  lensBlur.render = (...args: Parameters<typeof blurRender>) => { for (const p of specs.panes) p.visible = false; blurRender(...args); for (const p of specs.panes) p.visible = true }
+  const eye = new Vector3(), colour = new Color(), other = new Color(), aimAt = new Vector3()
+  const lent: { spec: LightSpec; at: Vector3; far: number }[] = [], spare: Vector3[] = [] // reused every frame: no garbage for the collector to stall on
+  let last = 0, frames = 0
   return {
     ready,
     problems: () => stages.flatMap((st) => st?.problems() ?? []),
