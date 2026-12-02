@@ -14,34 +14,64 @@ export const SHOTS: Shot[] = [
   { name: 'boss', day: 0, rain: false, from: pose([2.4, 1.7, 8], [0, 1.45, 0], 34), to: pose([0.36, 1.58, 1.45], [-0.01, 1.66, 0], 26) },
   { name: 'lorry', day: 0.05, rain: true, from: pose([0.3, 1.15, 14], [-1.2, 1.7, -6], 40), to: pose([2.7, 0.6, 8.8], [-1.3, 1.7, -4.5], 38) },
   { name: 'tea', day: 0.05, rain: true, from: pose([-1.5, 1.7, 9], [3.6, 1.2, -1], 38), to: pose([1.1, 1.2, 6], [3.8, 1.35, -0.8], 34) },
-  { name: 'mirror', day: 0.08, rain: true, from: pose([0, 1.5, 7], [0, 1.1, -12], 40), to: pose([0, 1.4, 4.5], [0, 1.0, -14], 34) },
+  { name: 'specs', day: 0.08, rain: true, from: pose([2.0, 2.4, 9], [1.6, 2.7, -40], 46), to: pose([2.0, 2.35, -12], [1.6, 2.65, -62], 44) },
   { name: 'men', day: 0.08, rain: true, from: pose([-7.6, 1.2, 8.6], [-4.4, 2.5, -1], 34), to: pose([0.3, 0.8, 6.4], [0, 1.45, -0.5], 33) },
   // low angle against the sky: he flicks his glasses on with a twirl of the fingers
   { name: 'flip', day: 0, rain: false, from: pose([0.45, 0.28, 3.4], [0, 2.0, 0], 42), to: pose([0.12, 0.22, 2.3], [0, 1.95, 0], 36) },
   { name: 'eyes', day: 0, rain: true, from: pose([0.35, 1.72, 2.4], [0, 1.7, 0], 24), to: pose([0.02, 1.69, 1.05], [0, 1.69, 0], 19) },
   { name: 'touch', day: 0, rain: true, from: pose([-1.7, 1.55, 3.3], [0, 1.62, 0], 28), to: pose([-0.95, 1.62, 2], [0.04, 1.64, 0], 24) },
-  { name: 'lens', day: 0, rain: true, from: pose([0.2, 1.55, 2.2], [0, 1.6, -6], 30), to: pose([0.05, 1.58, 1.6], [0, 1.6, -8], 34) },
   { name: 'coin', day: 0, rain: false, from: pose([0.2, 0.4, 5.2], [0, 1.8, 0], 40), to: pose([0.3, 1.75, 3.1], [0, 2.1, 0], 32) },
   { name: 'sunset', day: 0.4, rain: false, from: pose([-3, 1.4, 8], [0, 1.7, 0], 36), to: pose([0.7, 1.55, 3.3], [0, 1.75, 0], 26) },
   { name: 'sunrise', day: 0.3, rain: false, from: pose([-5, 4.6, 15], [0, 1.6, -2], 40), to: pose([-2.2, 1.35, 8.6], [0.4, 1.5, -1.5], 36) },
-  { name: 'handover', day: 0.3, rain: false, from: pose([0, 2, 10.5], [0, 1.35, 0], 36), to: pose([0.5, 1.5, 4.6], [0, 1.35, 0], 32) },
+  { name: 'handover', day: 0.3, rain: false, from: pose([0, 2, 10.5], [0, 1.35, 0], 36), to: pose([0.1, 1.5, 2.4], [0, 1.42, 0.1], 30) },
+  { name: 'thanks', day: 0.35, rain: false, from: pose([3.4, 1.7, 7.6], [-0.9, 1.3, 0.2], 40), to: pose([2.4, 1.6, 5.6], [-0.7, 1.35, 0.4], 38) },
   { name: 'end', day: 0, rain: false, from: pose([0, 1.7, 10], [0, 2.3, 0], 40), to: pose([0, 1.25, 6.6], [0, 2.4, 0], 42) },
 ]
 
 /** The film's own captions, in its style, for each scene. */
 export const CAPTIONS: Record<string, string> = {
-  depot: '11:57 PM · CITY DEPOT', boss: '11:58 PM · LOADING', lorry: '12:20 AM · ON THE ROAD', tea: '1:40 AM · TEA STALL', mirror: '3:10 AM · THREE BEHIND US',
-  men: '4:55 AM · FIVE MINUTES', flip: '4:55 AM · THE SIGNAL', eyes: '4:56 AM · THREE LORRIES BEHIND', touch: '4:57 AM · STEADY', lens: '4:58 AM · THE ROAD AHEAD',
-  coin: '4:59 AM · LUCK TURNS', sunset: '5:00 AM · FIRST LIGHT', sunrise: '5:00 AM · DELIVERED', handover: '5:02 AM · RIGHT ON TIME', end: '',
+  depot: '11:57 PM · CITY DEPOT', boss: '11:58 PM · LOADING', lorry: '12:20 AM · ON THE ROAD', tea: '1:40 AM · TEA STALL', specs: '3:10 AM · THROUGH THE SPECS',
+  men: '4:55 AM · FIVE MINUTES', flip: '4:55 AM · THE SIGNAL', eyes: '4:56 AM · THREE LORRIES BEHIND', touch: '4:57 AM · STEADY',
+  coin: '4:59 AM · LUCK TURNS', sunset: '5:00 AM · FIRST LIGHT', sunrise: '5:00 AM · DELIVERED', handover: '5:02 AM · RIGHT ON TIME', thanks: '5:04 AM · THANK YOU', end: '',
+}
+
+/** Why each scene is in the story: shown small beside the caption. */
+export const PURPOSES: Record<string, string> = {
+  depot: 'Time is running out: the last parcel must leave before midnight.',
+  boss: 'The one who will not be stopped. Everything on the road rests on him.',
+  lorry: 'The lorry is the hero of the city: it keeps going, whatever the rain.',
+  tea: 'Ordinary people watch it pass. He pauses for one glass of tea, no more.',
+  specs: 'He reads the night through his glasses: lorries together, every district ahead.',
+  men: 'He is not alone: his people stand with him, five minutes to the deadline.',
+  flip: 'His signal. The glasses go on and the night is his.',
+  eyes: 'He has already seen it coming: three lorries, mirrored in the lenses.',
+  touch: 'Steady. One touch of the frame, then calm.',
+  coin: 'Luck turns. A coin, a star, a laugh.',
+  sunset: 'Calm after the storm: first light, one more sip of tea.',
+  sunrise: 'Arrival: the shutter rises with the sun.',
+  handover: 'The promise kept: the parcel reaches the one who waited, and she smiles.',
+  thanks: 'Thank you, from the heart. He waves, and the lorry rolls on to the next town.',
+  end: '',
+}
+
+/** What is said in the scenes where people speak: [who, line], shown as subtitles. */
+export const DIALOGUE: Record<string, [string, string][]> = {
+  handover: [['Hero', 'Your parcel, amma. Sealed, safe, and right on time.'], ['Customer', 'All night on the road, in this rain? You kept your word. Thank you!']],
+  thanks: [['Customer', 'God bless you, thambi. Come for tea when you pass this way.'], ['Hero', 'Next time, amma. Next parcel, next town. We never stop.']],
 }
 
 /** The home page's sections, each flying through these shots in turn. */
-export const SECTIONS: number[][] = [[0], [1, 2], [3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13], [14]]
+export const SECTIONS: number[][] = [[0], [1, 2], [3, 4], [5, 6, 7, 8], [9, 10, 11], [12, 13], [14]]
 const FIRST = SECTIONS.map((_, i) => SECTIONS.slice(0, i).reduce((n, s) => n + s.length, 0))
 /** Page progress (section number and fraction) as a position along the shot list. */
+/** How much of its section's scroll each shot gets (1 unless said): the highway through the specs is held longer. */
+const WEIGHT: Record<string, number> = { specs: 2.4 }
 export const shotPosition = (progress: number) => {
   const s = Math.min(SECTIONS.length - 1, Math.max(0, Math.floor(progress)))
-  return FIRST[s] + Math.min(0.999, Math.max(0, progress - s)) * SECTIONS[s].length
+  const weights = SECTIONS[s].map((k) => WEIGHT[SHOTS[k].name] ?? 1), total = weights.reduce((a, b) => a + b, 0)
+  let at = Math.min(0.999, Math.max(0, progress - s)) * total
+  for (let k = 0; k < weights.length; k++) { if (at < weights[k] || k === weights.length - 1) return FIRST[s] + k + Math.min(0.999, at / weights[k]); at -= weights[k] }
+  return FIRST[s]
 }
 /** The section a shot belongs to. */
 export const sectionOf = (shot: number) => FIRST.findLastIndex((first) => first <= shot)
