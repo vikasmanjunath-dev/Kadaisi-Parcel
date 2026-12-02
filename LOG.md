@@ -50,3 +50,4 @@
 - 2026-12-02 owner references: black acetate glasses, thick tan cigar, glasses flick hero shot (15 scenes), haze cones removed, dawn darker
 - 2026-12-02 depot set and detailed lorry (cab, grille, planked body, painted tailboard, double rear wheels, plate); lamps, shutters, sign
 - 2026-12-02 coin (star-faced coin, sparks, rising camera) and sunset (dusk gradient sky, low sun); sunrise darkened; sun glow only in its own scene
+- 2026-12-02 handover (gold-sealed parcel, warm light, teal sash) and end (closer cast, star coin over the name, the last parcel)

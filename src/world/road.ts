@@ -157,6 +157,27 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     glow('#ffab4a', 2.4, [side * 7.8, 4.6, z], scene, 0.75)
   }
 
+  /** Teal sari border with a gold edge. */
+  const sari = () => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 128
+    const x = c.getContext('2d')!; x.fillStyle = '#0f6b66'; x.fillRect(0, 0, 64, 128); x.fillStyle = '#e3a11c'; x.fillRect(0, 0, 6, 128); x.fillRect(58, 0, 6, 128)
+    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace
+    return t
+  }
+  /** The film's coin: gold, a star on both faces. */
+  const goldCoin = () => {
+    const face = canvasPlane(1, 1, [256, 256], (c) => {
+      c.fillStyle = '#f1b53a'; c.beginPath(); c.arc(128, 128, 126, 0, 7); c.fill()
+      c.strokeStyle = '#a56d12'; c.lineWidth = 10; c.beginPath(); c.arc(128, 128, 112, 0, 7); c.stroke()
+      c.fillStyle = '#a56d12'; c.beginPath()
+      for (let k = 0; k < 10; k++) { const r = k % 2 ? 36 : 84, a2 = k * Math.PI / 5 - Math.PI / 2; c.lineTo(128 + r * Math.cos(a2), 128 + r * Math.sin(a2)) }
+      c.fill()
+    }).material as MeshBasicMaterial
+    const edge = new MeshStandardMaterial({ color: '#f1b53a', metalness: 1, roughness: 0.25 })
+    const coin = new Mesh(new CylinderGeometry(0.15, 0.15, 0.026, 48), [edge, new MeshStandardMaterial({ map: face.map, metalness: 0.9, roughness: 0.3 }), new MeshStandardMaterial({ map: face.map, metalness: 0.9, roughness: 0.3 })])
+    return coin
+  }
+
   // ───────── the scenes ─────────
   type Claim = { id: string; x0: number; x1: number; z0: number; z1: number }
   function stage(i: number): Stage {
@@ -214,6 +235,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     const spot = (colour: string, power: number, x: number, y: number, z: number, aimAt: [number, number, number], angle = 0.5) => {
       const s = new SpotLight(colour, power, 18, angle, 0.7, 1.5); s.position.set(x, y, z); s.target.position.set(...aimAt); group.add(s, s.target)
     }
+    const lamp = (colour: string, power: number, x: number, y: number, z: number) => { const l = new PointLight(colour, power, 9, 1.8); l.position.set(x, y, z); group.add(l) }
     const name = SHOTS[i].name
 
     if (name === 'depot') {
@@ -334,15 +356,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     } else if (name === 'coin') {
       // luck turns: he laughs, glasses off, and a gold coin with a star spins up into a shaft of light
       cast('boss', 'm_gestic_laugh_loud', 0, 0, 0, { bare: true })
-      const face = canvasPlane(1, 1, [256, 256], (c) => {
-        c.fillStyle = '#f1b53a'; c.beginPath(); c.arc(128, 128, 126, 0, 7); c.fill()
-        c.strokeStyle = '#a56d12'; c.lineWidth = 10; c.beginPath(); c.arc(128, 128, 112, 0, 7); c.stroke()
-        c.fillStyle = '#a56d12'; c.beginPath()
-        for (let k = 0; k < 10; k++) { const r = k % 2 ? 36 : 84, a2 = k * Math.PI / 5 - Math.PI / 2; c.lineTo(128 + r * Math.cos(a2), 128 + r * Math.sin(a2)) }
-        c.fill()
-      }).material as MeshBasicMaterial
-      const edge = new MeshStandardMaterial({ color: '#f1b53a', metalness: 1, roughness: 0.25 })
-      const coin = new Mesh(new CylinderGeometry(0.15, 0.15, 0.026, 48), [edge, new MeshStandardMaterial({ map: face.map, metalness: 0.9, roughness: 0.3 }), new MeshStandardMaterial({ map: face.map, metalness: 0.9, roughness: 0.3 })])
+      const coin = goldCoin()
       group.add(coin); glow('#ffd27a', 1.1, [0, 0, 0], coin, 0.6)
       const sparks = new Points(new BufferGeometry().setAttribute('position', new BufferAttribute(Float32Array.from({ length: 60 * 3 }, () => (random() - 0.5) * 1.6), 3)), new PointsMaterial({ color: '#ffe6a8', size: 0.035, transparent: true, opacity: 0.85, depthWrite: false, blending: AdditiveBlending }))
       group.add(sparks); spot('#ffe3ac', 46, 0, 7, 0.4, [0, 1.6, 0], 0.3)
@@ -373,8 +387,20 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       jobs.push(put(group, 'cardboard_box_01', 0, 1.1, 0.2, 0).then(() => {})) // the parcel between their hands
       stack(-4.6, -2.4); thing('Barrel_01', 7.5, -1.2)
     } else if (name === 'handover') {
-      cast('boss', 'm_idle_neutral_01', 0, 0.1, 0.1, { arms: 'm_hold_bag_idle' }, (p) => carry(p, 1))
-      cast('elder', 'm_gestic_laugh_loud', -1.2, -0.3, 0.4); cast('mother', 'f_claphands_01', 1.2, -0.3, -0.42)
+      cast('boss', 'm_idle_neutral_01', 0, 0.1, 0.1, { arms: 'm_hold_bag_idle' }, (p) => {
+        carry(p, 1)
+        const seal = new Mesh(new BoxGeometry(0.13, 0.13, 0.012), new MeshStandardMaterial({ color: '#f1b53a', metalness: 1, roughness: 0.25, emissive: '#7a4a00', emissiveIntensity: 0.6 })) // the gold diamond seal
+        seal.position.set(0, 1.1, 0.64); seal.rotation.z = Math.PI / 4; p.root.add(seal)
+      })
+      lamp('#ffd9a0', 2.6, 0, 1.7, 1.3) // a warm light on the parcel
+      cast('elder', 'm_gestic_laugh_loud', -1.2, -0.3, 0.4)
+      cast('mother', 'f_claphands_01', 1.2, -0.3, -0.42, {}, (p) => { // the film's yellow and teal sari: a teal drape across the shoulder
+        const bone = p.root.getObjectByName('Bip01_Spine2'); if (!bone) return
+        group.updateMatrixWorld(true)
+        const drape = new Mesh(new BoxGeometry(0.085, 0.5, 0.012), new MeshStandardMaterial({ map: sari(), roughness: 0.85 }))
+        drape.position.copy(p.root.worldToLocal(bone.getWorldPosition(new Vector3()).add(new Vector3(0.0, 0.0, 0.1)))); drape.rotation.z = 0.8
+        p.root.add(drape); bone.attach(drape)
+      })
       cast('porter', 'm_cheer_01', -3, -1.8, 0.3); cast('builder', 'm_gestic_laugh_loud', 3, -1.9, -0.35)
       vehicle(lorry({ beam: false }), 0, -7.8, Math.PI / 2)
       stack(3.4, -4.2); glow('#ffc27a', 9, [-2, 3.6, -10], group, 0.45)
@@ -387,9 +413,14 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         c.fillStyle = '#fff3dc'; c.font = '700 74px "Helvetica Neue", sans-serif'; c.fillText('T H E   L A S T   P A R C E L', 1000, 420, 1700)
       })
       words.position.set(0, 3.35, -2.4); group.add(words)
+      const crown = goldCoin(); crown.scale.setScalar(1.6); crown.position.set(0, 5.15, -2.4); group.add(crown) // the coin over the name
+      glow('#ffd27a', 3.2, [0, 5.15, -2.3], group, 0.5)
+      updates.push((t) => { crown.rotation.set(Math.PI / 2, t * 0.9, 0); crown.position.y = 5.15 + Math.sin(t * 1.3) * 0.08 })
+      thing('cardboard_box_01', 0, 1.9, 0.3, 1.0, 0); // the last parcel
+      const mark = new Mesh(new BoxGeometry(0.2, 0.2, 0.02), new MeshStandardMaterial({ color: '#f1b53a', metalness: 1, roughness: 0.25, emissive: '#7a4a00', emissiveIntensity: 0.6 }))
+      mark.position.set(0, 0.62, 2.42); mark.rotation.z = Math.PI / 4; group.add(mark); lamp('#ffd9a0', 3, 0, 1.6, 3.2)
     }
     // every scene is lit like a set: a warm key on the faces, a teal edge from behind, a soft catch light
-    const lamp = (colour: string, power: number, x: number, y: number, z: number) => { const l = new PointLight(colour, power, 9, 1.8); l.position.set(x, y, z); group.add(l) }
     if (name !== 'boss' && name !== 'eyes') { lamp('#ffc896', 3, 2.2, 2.6, 2.6); lamp('#46cfda', 7, -3, 2.8, -2.4); lamp('#cfe0ff', 1.2, -2, 1.8, 3) }
     updates.push((t, dt) => { for (const p of people) { p.mixer.update(dt); p.tick?.(t) } })
     scene.add(group)

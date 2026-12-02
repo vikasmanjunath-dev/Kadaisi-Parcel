@@ -24,8 +24,8 @@ export const SHOTS: Shot[] = [
   { name: 'coin', day: 0, rain: false, from: pose([0.2, 0.4, 5.2], [0, 1.8, 0], 40), to: pose([0.3, 1.75, 3.1], [0, 2.1, 0], 32) },
   { name: 'sunset', day: 0.4, rain: false, from: pose([-3, 1.4, 8], [0, 1.7, 0], 36), to: pose([0.7, 1.55, 3.3], [0, 1.75, 0], 26) },
   { name: 'sunrise', day: 0.3, rain: false, from: pose([-5, 4.6, 15], [0, 1.6, -2], 40), to: pose([-2.2, 1.35, 8.6], [0.4, 1.5, -1.5], 36) },
-  { name: 'handover', day: 0.22, rain: false, from: pose([0, 2, 10.5], [0, 1.35, 0], 36), to: pose([0.5, 1.5, 4.6], [0, 1.35, 0], 32) },
-  { name: 'end', day: 0, rain: false, from: pose([0, 2, 16], [0, 1.9, 0], 40), to: pose([0, 1.35, 12], [0, 1.35, 0], 42) },
+  { name: 'handover', day: 0.3, rain: false, from: pose([0, 2, 10.5], [0, 1.35, 0], 36), to: pose([0.5, 1.5, 4.6], [0, 1.35, 0], 32) },
+  { name: 'end', day: 0, rain: false, from: pose([0, 1.7, 10], [0, 2.3, 0], 40), to: pose([0, 1.25, 6.6], [0, 2.4, 0], 42) },
 ]
 
 /** The home page's sections, each flying through these shots in turn. */
