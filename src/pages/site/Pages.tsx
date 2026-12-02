@@ -119,7 +119,7 @@ export function Business() {
 export function About() {
   return (
     <>
-      <Hero title="About us" lead={`${APP_NAME} is a Chennai parcel delivery service. The name means “the last parcel”: the idea that the final one of the night matters as much as the first.`}>{secondary('/', 'Watch our film on the home page')}</Hero>
+      <Hero title="About us" headline="The last parcel matters as much as the first" facts={[[String(OFFERINGS.filter((x) => x.status === 'live').length), 'Services available today'], [String(OFFERINGS.filter((x) => x.status === 'planned').length), 'Services planned next'], [String(Object.keys(AREAS).length), 'Chennai areas served'], ['3', 'Delivery speeds']]} lead={`${APP_NAME} is a Chennai parcel delivery service. The name means “the last parcel”: the idea that the final one of the night matters as much as the first.`}>{secondary('/', 'Watch our film on the home page')}</Hero>
       <Block id="values" title="What we hold to">
         <Cards items={[
           { title: 'Say the price first', text: 'No surprises at the door.' },
