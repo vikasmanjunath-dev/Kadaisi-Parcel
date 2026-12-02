@@ -110,12 +110,13 @@ export function build(k: number): Built {
     street(g)
     streetLamp(-8, -3, g); streetLamp(1, -5, g); streetLamp(8, -3, g)
     const lorry = truck(); lorry.position.set(-1, 0, -0.5); g.add(lorry)
-    const rickshaw = auto(); rickshaw.position.set(2, 0, 3); g.add(rickshaw)
+    const second = truck(); second.position.set(2, 0, 3.6); g.add(second)
     const dashes: Mesh[] = []
     for (let i = -8; i < 8; i++) dashes.push(box(1.1, 0.02, 0.14, paint('#e8c36a', 0.4), [i * 2.2, 0.02, 1.7], g))
     animate = (t) => {
       lorry.position.x = -1.4 + Math.sin(t * 0.4) * 1.4
-      rickshaw.position.x = 3 - ((t * 0.9) % 11) + 2
+      second.position.x = -16 + ((t * 5) % 34)
+      for (const w of second.wheels) w.rotation.y = -t * 5
       for (const w of lorry.wheels) w.rotation.y = -t * 5
       dashes.forEach((d, i) => { d.position.x = (((i - 8) * 2.2 - t * 5) % 35.2 + 52.8) % 35.2 - 17.6 })
     }
