@@ -140,11 +140,11 @@ export function FaqList({ items, bare }: { items: Faq[]; bare?: boolean }) {
     <div className={`${bare ? '' : `${panel} narrow !py-0`} rows`}>
       {items.map((f) => (
         <details key={f.q} className="group">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-2 text-body">
+          <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 py-3 text-[17px] font-medium">
             <span className="flex-1">{f.q}</span>
             <ChevronDown size={20} strokeWidth={1.75} className="text-label-2 group-open:rotate-180" aria-hidden />
           </summary>
-          <p className="pb-3 text-subhead text-label-2">{f.a}</p>
+          <p className={`max-w-[48rem] pb-5 ${type.text}`}>{f.a}</p>
         </details>
       ))}
     </div>
