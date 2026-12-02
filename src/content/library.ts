@@ -63,6 +63,12 @@ export const GUIDES: Guide[] = [
     { heading: 'Rush: within 2 hours', body: 'The highest fare, for urgent parcels. Sealed, packaged food is best sent on this option.' },
     { heading: 'Times are targets', body: 'They are not guarantees. The fare is shown before you book and is fixed once you confirm.' },
   ] },
+  { slug: 'late-or-damaged', title: 'If a parcel is late or damaged', summary: 'What to do, and what we cannot do.', sections: [
+    { heading: 'Late', body: 'Check the status with your tracking number. Times are targets, not guarantees. If a rider has accepted, open the parcel to see their contact details and ask for an update.' },
+    { heading: 'Damaged', body: 'Look at the parcel before you give the delivery code. Once the code is entered, the delivery is closed. If something is wrong, do not give the code, and use Report on the parcel page.' },
+    { heading: 'Lost', body: 'Use Report on the parcel page, then write to us with the tracking number from the Contact page.' },
+    { heading: 'What we cannot do', body: 'No insurance cover is offered at present, so we cannot promise compensation. Do not send items you cannot afford to lose.' },
+  ] },
   { slug: 'rider-first-day', title: 'A rider’s first day', summary: 'Going on duty and closing a delivery.', sections: [
     { heading: 'Before you start', body: 'Check your documents, fuel, phone charge and a dry bag.' },
     { heading: 'Go on duty', body: 'Switch on, agree to location sharing and keep the app open. Customers cannot see you once it is closed.' },

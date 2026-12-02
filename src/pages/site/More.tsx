@@ -156,6 +156,13 @@ export function Areas() {
   return (
     <>
       <Hero title="Areas we serve" lead="Pickup and drop must both be in Chennai. These are the areas you can choose when booking.">{primary('/signup', 'Send a parcel')}</Hero>
+      <Block id="rules" title="How the service area works">
+        <Cards items={[
+          { title: 'Both ends in Chennai', text: 'Pickup and drop must each be one of the areas below.' },
+          { title: 'Fares by area', text: 'The fare comes from the distance between area centres, so it is known before you book.', extra: more('/pricing', 'See pricing') },
+          { title: 'Outside Chennai', text: 'Not available yet. Outstation delivery is planned.', extra: more('/services#coming-soon', 'Coming soon') },
+        ]} />
+      </Block>
       <Block id="list" title="Choose an area">
         <Cards columns="sm:grid-cols-2 lg:grid-cols-3" items={Object.keys(AREAS).map((a) => ({
           title: a,

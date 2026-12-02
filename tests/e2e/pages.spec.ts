@@ -46,6 +46,15 @@ test('a missing page offers a way on, and tracking explains the number', async (
 
 test('support describes its answers for search engines', async ({ page }) => {
   await page.goto('/support')
-  const data = await page.locator('script[type="application/ld+json"]').last().textContent()
-  expect(JSON.parse(data!)['@type']).toBe('FAQPage')
+  await expect.poll(async () => {
+    const all = await page.locator('script[type="application/ld+json"]').allTextContents()
+    return all.map((text) => JSON.parse(text)['@type'])
+  }).toContain('FAQPage')
+})
+
+test('the late or damaged guide is honest about cover, and areas explain the rules', async ({ page }) => {
+  await page.goto('/guides/late-or-damaged')
+  await expect(page.getByText('No insurance cover is offered at present', { exact: false })).toBeVisible()
+  await page.goto('/areas')
+  await expect(page.getByRole('heading', { name: 'How the service area works' })).toBeVisible()
 })
