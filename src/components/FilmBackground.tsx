@@ -321,6 +321,24 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
         <div className={`film-vignette absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_60%,rgba(0,0,0,.3))] ${watching ? 'opacity-40' : ''}`} />
         <div className={`film-veil absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/60 transition-opacity duration-300 ${watching ? 'opacity-0' : 'opacity-100'}`} />
       </div>
+      {road && roadDrawn && scene === 'specs' && <RegionPicker />}
+      {road && roadDrawn && DIALOGUE[scene] && (
+        <div data-testid="scene-dialogue" aria-live="polite" className="pointer-events-none fixed bottom-[232px] left-5 z-30 max-w-[46ch] space-y-1.5 text-[15px] leading-snug">
+          {DIALOGUE[scene].map(([who, line]) => <p key={line} className="film-caption text-[#fff6dc]"><span className="mr-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#ffd27a]">{who}</span>{line}</p>)}
+        </div>
+      )}
+      {road && roadDrawn && (PURPOSES[scene] || SCENE_SERVICE[scene]) && (
+        <div className="fixed bottom-[100px] left-5 z-30 max-w-[36ch] space-y-1 text-[12px] leading-snug">
+          {PURPOSES[scene] && <p data-testid="scene-purpose" className="film-caption pointer-events-none text-[#f1e6c8]/80">{PURPOSES[scene]}</p>}
+          {SCENE_SERVICE[scene] && (
+            <p data-testid="scene-service" className="film-caption text-[#f1e6c8]/90">
+              <Link to={SCENE_SERVICE[scene].to} className="font-semibold text-[#ffd27a] hover:underline">{SCENE_SERVICE[scene].name}</Link>
+              <span className="ml-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#f1e6c8]/60">{SCENE_SERVICE[scene].live ? 'Live' : 'Coming soon'}</span>
+              <span className="block">{SCENE_SERVICE[scene].line}</span>
+            </p>
+          )}
+        </div>
+      )}
       {road && roadDrawn && CAPTIONS[scene] && <p data-testid="scene-caption" className="film-caption pointer-events-none fixed bottom-[72px] left-5 z-30 text-subhead font-semibold tracking-[.22em] text-[#f1e6c8]">{CAPTIONS[scene]}</p>}
       {road && roadDrawn && (
         <nav aria-label="Parts of the page" className="road-dots fixed right-4 top-1/2 z-30 flex -translate-y-1/2 flex-col">
