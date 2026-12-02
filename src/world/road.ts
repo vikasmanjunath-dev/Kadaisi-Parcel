@@ -293,6 +293,19 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         hand((11 + 57 / 60) * Math.PI / 6, 130, 18); hand(57 * Math.PI / 30, 190, 10) // three minutes to midnight
       })
       clock.position.set(0, 6.4, -8.9); group.add(clock); glow('#ffe2a0', 3.4, [0, 6.4, -8.8], group, 0.4)
+      // the second hand sweeps: the last minutes are really running out
+      const sweep = new Group(), secondHand = new Mesh(unit, new MeshStandardMaterial({ color: '#c0231c', emissive: '#6a0f0b', emissiveIntensity: 0.6 }))
+      secondHand.scale.set(0.014, 0.6, 0.006); secondHand.position.y = 0.2; sweep.add(secondHand); sweep.position.set(0, 6.4, -8.86); group.add(sweep)
+      updates.push((t) => { sweep.rotation.z = -((t + 20) % 60) * Math.PI / 30 })
+      // the day's tally and the last departure, chalked up either side
+      for (const [x, lines] of [[-10.6, ['LOADED TODAY', '1,199 / 1,200']], [10.6, ['LAST LORRY OUT', 'BY 12:00 MIDNIGHT']]] as const) {
+        const tally = canvasPlane(3.4, 1.15, [680, 230], (c) => {
+          c.fillStyle = '#15191d'; c.fillRect(0, 0, 680, 230); c.strokeStyle = '#6b4a2a'; c.lineWidth = 14; c.strokeRect(7, 7, 666, 216)
+          c.fillStyle = '#e8e4d4'; c.textAlign = 'center'; c.font = '700 54px "Arial Narrow", Arial'; c.fillText(lines[0], 340, 92, 600)
+          c.fillStyle = '#ffd36a'; c.font = '800 70px "Arial Narrow", Arial'; c.fillText(lines[1], 340, 178, 620)
+        })
+        tally.position.set(x, 5.6, -8.9); group.add(tally)
+      }
       pace('porter', [-5.4, 1.8], [-2.6, 1.8], 2); pace('builder', [5.4, 1.8], [2.6, 1.8], 2, 1.4)
       stack(-6.6, -3.6); stack(5.4, -3.6); thing('Barrel_01', 6.8, -1.6); thing('wooden_crate_01', -6.6, -1.4, 0.3)
       // roller shutters, a painted sign, chalk lines on the floor and two hanging lamps either side of the lorry
