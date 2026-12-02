@@ -264,7 +264,7 @@ function dress(root: Group, head: Object3D, neck: Object3D | undefined, bare: bo
     tail.position.set(n.x + 0.05, n.y - 0.17, n.z + 0.125); tail.rotation.set(-0.12, 0, 0.1)
     root.add(loop, tail); neck.attach(loop); neck.attach(tail)
   }
-  if (!SHOW_CIGAR) return { glasses: g }
+  if (!SHOW_CIGAR || !smoke) return { glasses: g }
   // a thick tan cigar clamped in the teeth at the corner of the mouth, tilted up, a band, grey ash, glowing ember
   const cigar = new Group()
   const wrapper = new MeshStandardMaterial({ color: '#9b6a37', roughness: 0.85 })
