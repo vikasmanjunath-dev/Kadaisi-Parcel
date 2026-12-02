@@ -6,7 +6,7 @@ import {
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import { glow } from './models'
+import { canvasPlane, glow } from './models'
 
 export type Who = 'boss' | 'porter' | 'builder' | 'manA' | 'manB' | 'elder' | 'mother'
 const FILE: Record<Who, string> = {
@@ -217,26 +217,54 @@ function tail(parent: Object3D, x: number, y: number, z: number) {
   glow('#ff3020', 0.7, [x, y, z - 0.08], parent, 0.5)
 }
 
-/** The film's goods lorry: orange cab, red body with gold diamonds, amber roof lamps. Faces +z. */
+/** The film's goods lorry: orange cab, red planked body with gold diamonds and painted lettering, amber roof lamps. Faces +z. */
 export function lorry({ open = false, beam = true } = {}): Vehicle {
   const root = new Group()
-  const red = paint('#8e1620'), orange = paint('#d8620f'), gold = paint('#e3a11c')
-  block(root, 2.3, 0.28, 6.2, rubber, 0, 0.95, -0.3)
-  block(root, 2.4, 1.5, 1.7, orange, 0, 1.95, 2.1) // cab
-  block(root, 2.2, 0.55, 1.55, orange, 0, 2.95, 2.05)
-  block(root, 2.0, 0.62, 0.04, glass, 0, 2.55, 2.97)
-  for (const x of [-1.21, 1.21]) block(root, 0.03, 0.6, 0.8, glass, x, 2.5, 2.25)
-  block(root, 1.3, 0.5, 0.05, chrome, 0, 1.55, 2.97)
-  const cab = lit('#ffb02e', 3)
-  for (const x of [-0.5, 0.5]) block(root, 0.3, 0.08, 0.05, cab, x, 2.2, 2.97) // lit sidelights
-  for (let i = 0; i < 4; i++) block(root, 1.2, 0.03, 0.06, rubber, 0, 1.38 + i * 0.11, 2.99)
-  block(root, 2.5, 0.24, 0.2, chrome, 0, 1.02, 3.02)
-  for (let i = -2; i <= 2; i++) block(root, 0.14, 0.09, 0.12, lit('#ffb02e', 3), i * 0.45, 3.27, 2.75)
-  // load body
-  const wall = (w: number, h: number, d: number, x: number, y: number, z: number) => block(root, w, h, d, red, x, y, z)
-  wall(2.45, 0.12, 4.1, 0, 1.17, -1.15); wall(0.1, 1.9, 4.1, -1.18, 2.15, -1.15); wall(0.1, 1.9, 4.1, 1.18, 2.15, -1.15); wall(2.45, 1.9, 0.1, 0, 2.15, 0.85); wall(2.45, 0.12, 4.1, 0, 3.12, -1.15)
-  if (!open) wall(2.45, 1.9, 0.08, 0, 2.15, -3.18)
+  const red = paint('#8e1620'), orange = paint('#d8620f'), gold = paint('#e3a11c'), dark = new MeshStandardMaterial({ color: '#15161a', roughness: 0.8, metalness: 0.4 })
+  const wood = new MeshStandardMaterial({ color: '#6b3a22', roughness: 0.85 })
+  // chassis, axles and the tank slung underneath
+  for (const x of [-0.55, 0.55]) block(root, 0.16, 0.2, 6.5, dark, x, 0.98, -0.2)
+  for (const z of [2.15, -1.55, -2.65]) block(root, 2.3, 0.1, 0.12, dark, 0, 0.52, z)
+  const tank = new Mesh(new CylinderGeometry(0.28, 0.28, 1.1, 20), new MeshStandardMaterial({ color: '#9aa0a8', metalness: 0.9, roughness: 0.35 })); tank.rotation.z = Math.PI / 2; tank.position.set(1.0, 0.8, 0.6); root.add(tank)
+  // cab: lower body, upper body, windscreen, side windows, roof visor and amber lamps
+  block(root, 2.36, 1.1, 1.85, orange, 0, 1.6, 2.05)
+  block(root, 2.28, 0.95, 1.6, orange, 0, 2.62, 1.95)
+  block(root, 2.0, 0.78, 0.05, glass, 0, 2.62, 2.78).rotation.x = -0.1
+  for (const x of [-1.15, 1.15]) block(root, 0.04, 0.7, 0.95, glass, x, 2.62, 2.15)
+  block(root, 2.42, 0.07, 0.55, orange, 0, 3.17, 2.72)
+  for (let i = -2; i <= 2; i++) block(root, 0.15, 0.1, 0.13, lit('#ffb02e', 3), i * 0.45, 3.28, 2.9)
+  // front: grille with chrome slats, bumper, plate, mirrors, wipers, exhaust, steps
+  block(root, 1.4, 0.62, 0.05, dark, 0, 1.55, 3.0)
+  for (let i = 0; i < 5; i++) block(root, 1.38, 0.035, 0.07, chrome, 0, 1.33 + i * 0.12, 3.03)
+  block(root, 2.55, 0.26, 0.28, chrome, 0, 0.95, 3.1)
+  const plate = canvasPlane(0.52, 0.13, [256, 64], (c) => { c.fillStyle = '#f2c230'; c.fillRect(0, 0, 256, 64); c.fillStyle = '#111'; c.font = '700 40px Arial'; c.textAlign = 'center'; c.fillText('TN 09 AX 4821', 128, 46) })
+  plate.position.set(0, 0.95, 3.26); root.add(plate)
+  for (const x of [-1.32, 1.32]) { block(root, 0.34, 0.03, 0.03, dark, x * 0.93, 2.7, 2.95); block(root, 0.1, 0.34, 0.07, dark, x, 2.62, 2.95) }
+  for (const x of [-0.55, 0.55]) { block(root, 0.03, 0.4, 0.03, chrome, x, 2.45, 2.82).rotation.z = 0.5; block(root, 0.2, 0.12, 0.06, lit('#ffb02e', 2.4), x * 1.9, 1.08, 3.2) }
+  const stack = new Mesh(new CylinderGeometry(0.05, 0.05, 1.5, 12), chrome); stack.position.set(1.3, 2.7, 1.2); root.add(stack)
+  for (const x of [-1.3, 1.3]) block(root, 0.3, 0.05, 0.4, dark, x, 1.0, 2.1)
+  const cab = lit('#ffb02e', 2.4)
+  for (const x of [-1.2, 1.2]) block(root, 0.04, 0.09, 0.2, cab, x, 1.95, 3.0) // lit sidelights
+  // load body: floor, planked sides with gold diamond panels, headboard, tailboard with the painted rear
+  block(root, 2.5, 0.12, 4.4, wood, 0, 1.17, -1.25)
+  for (const side of [-1, 1]) {
+    for (let k = 0; k < 4; k++) block(root, 0.06, 0.4, 4.4, k % 2 ? red : paint('#7c1019'), side * 1.24, 1.5 + k * 0.42, -1.25)
+    for (let i = 0; i < 5; i++) block(root, 0.03, 0.34, 0.34, gold, side * 1.28, 2.1, -3.0 + i * 0.85).rotation.x = Math.PI / 4
+    for (let i = 0; i < 6; i++) block(root, 0.1, 1.7, 0.1, dark, side * 1.27, 2.0, -3.4 + i * 0.88)
+    block(root, 0.04, 0.05, 4.4, lit('#ffffff', 0.6), side * 1.3, 1.25, -1.25) // reflective tape
+  }
+  block(root, 2.5, 1.7, 0.1, red, 0, 2.05, 0.95)
+  const tailboard = canvasPlane(2.3, 0.9, [1024, 400], (c) => {
+    c.fillStyle = '#8e1620'; c.fillRect(0, 0, 1024, 400)
+    c.strokeStyle = '#e3a11c'; c.lineWidth = 10; c.strokeRect(14, 14, 996, 372)
+    c.fillStyle = '#e3a11c'; c.textAlign = 'center'; c.font = '800 130px "Arial Narrow", Arial'; c.fillText('KADAISI PARCEL', 512, 170)
+    c.font = '700 80px Arial'; c.fillStyle = '#f3d27a'; c.fillText('HORN OK PLEASE', 512, 290)
+    for (const x of [90, 934]) { c.save(); c.translate(x, 200); c.rotate(Math.PI / 4); c.fillStyle = '#e3a11c'; c.fillRect(-26, -26, 52, 52); c.restore() }
+  })
+  if (!open) { tailboard.position.set(0, 1.9, -3.4); tailboard.rotation.y = Math.PI; root.add(tailboard); block(root, 2.5, 1.3, 0.06, red, 0, 1.95, -3.37) }
   else {
+    tailboard.position.set(0, 1.45, -3.43); tailboard.rotation.y = Math.PI; tailboard.scale.y = 0.55; root.add(tailboard) // the dropped tailboard
+    block(root, 2.5, 0.6, 0.05, red, 0, 1.45, -3.4)
     const tape = lit('#e3a11c', 0.15), card = new MeshStandardMaterial({ color: '#a67a4b', roughness: 0.85 })
     for (let row = 0; row < 3; row++) for (let col = 0; col < 3; col++) for (let depth = 0; depth < 4; depth++) {
       if (row === 2 && col === 1) continue
@@ -244,13 +272,13 @@ export function lorry({ open = false, beam = true } = {}): Vehicle {
       block(root, 0.66, 0.58, 0.88, card, x, y, z); block(root, 0.1, 0.59, 0.89, tape, x, y, z)
     }
   }
-  for (const side of [-1, 1]) {
-    block(root, 0.03, 0.09, 4, gold, side * 1.25, 3.0, -1.15); block(root, 0.03, 0.09, 4, gold, side * 1.25, 1.36, -1.15)
-    for (let i = 0; i < 4; i++) { const d = block(root, 0.03, 0.34, 0.34, gold, side * 1.25, 2.2, -2.65 + i); d.rotation.x = Math.PI / 4 }
-    tail(root, side * 1.05, 1.1, -3.38)
-  }
-  const wheels = [-2.5, -1.4, 2.2].flatMap((z) => [-1.08, 1.08].map((x) => wheel(root, 0.52, 0.34, x, z)))
-  for (const x of [-0.85, 0.85]) headlight(root, x, 1.35, 3.0, beam && x > 0)
+  for (const x of [-1.05, 1.05]) { tail(root, x, 1.1, -3.42); block(root, 0.34, 0.3, 0.04, dark, x, 0.75, -3.1) } // rear lights, mud flaps
+  block(root, 2.5, 0.16, 0.2, dark, 0, 0.9, -3.45)
+  // wheels: single at the front, doubled on the two rear axles, with arches over them
+  const wheels = [-1.08, 1.08].map((x) => wheel(root, 0.52, 0.34, x, 2.15))
+  for (const z of [-1.55, -2.65]) for (const x of [-1.25, -0.88, 0.88, 1.25]) wheels.push(wheel(root, 0.52, 0.3, x, z))
+  for (const z of [2.15, -1.55, -2.65]) for (const x of [-1.15, 1.15]) block(root, 0.5, 0.06, 1.2, dark, x, 1.12, z)
+  for (const x of [-0.88, 0.88]) headlight(root, x, 1.45, 3.04, beam && x > 0)
   return { root, wheels }
 }
 

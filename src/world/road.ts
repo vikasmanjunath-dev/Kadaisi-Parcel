@@ -2,7 +2,7 @@
 // capture. Real skies light it, the road is wet asphalt, and the picture is graded like a night film.
 import {
   ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, EquirectangularReflectionMapping,
-  CylinderGeometry, ConeGeometry, MeshBasicMaterial, SpotLight, DoubleSide, ShapeGeometry, Shape, Path, Fog, Group, HalfFloatType, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap,
+  CylinderGeometry, ConeGeometry, SphereGeometry, MeshBasicMaterial, SpotLight, DoubleSide, ShapeGeometry, Shape, Path, Fog, Group, HalfFloatType, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap,
   PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, RepeatWrapping, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3,
   WebGLRenderer, WebGLRenderTarget, type Texture,
 } from 'three'
@@ -227,10 +227,23 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         const hand = (turn: number, len: number, width: number) => { c.lineWidth = width; c.beginPath(); c.moveTo(256, 256); c.lineTo(256 + len * Math.sin(turn), 256 - len * Math.cos(turn)); c.stroke() }
         hand((11 + 57 / 60) * Math.PI / 6, 130, 18); hand(57 * Math.PI / 30, 190, 10) // three minutes to midnight
       })
-      clock.position.set(0, 5.9, -8.9); group.add(clock); glow('#ffe2a0', 3.4, [0, 5.9, -8.8], group, 0.4)
+      clock.position.set(0, 6.4, -8.9); group.add(clock); glow('#ffe2a0', 3.4, [0, 6.4, -8.8], group, 0.4)
       pace('porter', [-5.4, 1.8], [-2.6, 1.8], 2); pace('builder', [5.4, 1.8], [2.6, 1.8], 2, 1.4)
       stack(-6.6, -3.6); stack(5.4, -3.6); thing('Barrel_01', 6.8, -1.6); thing('wooden_crate_01', -6.6, -1.4, 0.3)
-      for (const x of [-7, 7]) { glow('#ffb457', 2.2, [x, 5.2, -8.6], group, 0.5); spot('#ffb457', 22, x, 5.2, -8.4, [x * 0.5, 0, 0], 0.7) }
+      // roller shutters, a painted sign, chalk lines on the floor and two hanging lamps either side of the lorry
+      for (const x of [-9.2, -5.2, 5.2, 9.2]) {
+        const frame = new Mesh(unit, new MeshStandardMaterial({ color: '#17181c', roughness: 0.8 })); frame.scale.set(3.9, 4.5, 0.12); frame.position.set(x, 2.25, -8.92); group.add(frame)
+        const roller = new Mesh(unit, shutter); roller.scale.set(3.6, 4.2, 0.1); roller.position.set(x, 2.2, -8.84); group.add(roller)
+      }
+      const sign = canvasPlane(7, 0.8, [1400, 160], (c) => { c.fillStyle = '#d9d2c0'; c.font = '800 96px "Arial Narrow", Arial'; c.textAlign = 'center'; c.fillText('CITY DEPOT  ·  BAY 3', 700, 118) })
+      sign.position.set(0, 5.05, -8.9); group.add(sign)
+      for (const x of [-2, 2]) { const m = new Mesh(unit, new MeshStandardMaterial({ color: '#d6a419', roughness: 0.6 })); m.scale.set(0.12, 0.01, 6.2); m.position.set(x, 0.012, -3.4); group.add(m) }
+      for (const x of [-7, 7]) {
+        const chain = new Mesh(new CylinderGeometry(0.02, 0.02, 2.2, 8), new MeshStandardMaterial({ color: '#222', metalness: 0.8 })); chain.position.set(x, 6.4, -4.4); group.add(chain)
+        const shade = new Mesh(new ConeGeometry(0.55, 0.42, 24, 1, true), new MeshStandardMaterial({ color: '#2a2c31', metalness: 0.7, roughness: 0.5, side: DoubleSide })); shade.position.set(x, 5.2, -4.4); group.add(shade)
+        const bulb = new Mesh(new SphereGeometry(0.13, 14, 10), new MeshStandardMaterial({ color: '#ffd9a0', emissive: '#ffb457', emissiveIntensity: 4 })); bulb.position.set(x, 5.0, -4.4); group.add(bulb)
+        glow('#ffb457', 1.1, [x, 4.95, -4.4], group, 0.55); spot('#ffb457', 38, x, 5.0, -4.4, [x * 0.4, 0, -2], 0.75)
+      }
     } else if (name === 'boss') {
       cast('boss', 'm_idle_neutral_01', 0, 0, 0.1, { speed: 0.8, offset: 0 })
       const own = (colour: string, power: number, x: number, y: number, z: number) => { const l = new PointLight(colour, power, 7, 1.8); l.position.set(x, y, z); group.add(l) }
