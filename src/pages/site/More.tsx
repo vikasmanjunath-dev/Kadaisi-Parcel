@@ -1,32 +1,63 @@
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { buttonClass } from '../../components/ui'
-import { Block, Cards, FaqList, FareTable, Hero, Steps, panel } from '../../components/site-blocks'
+import { Block, Cards, Checklist, CtaBand, FaqList, FareTable, Hero, Steps, panel } from '../../components/site-blocks'
 import { Badge, OfferingGrid } from '../../components/offerings'
-import EnquiryForm from '../../components/EnquiryForm'
+import EnquiryForm, { TOPICS } from '../../components/EnquiryForm'
+import { AudiencePicker, SectionNav, ServiceFinder, VehiclePicker } from '../../components/interactive'
 import { GROUPS, OFFERINGS, offering, slugify } from '../../content/services'
 import { GUIDES, INDUSTRIES, PARTNERS } from '../../content/library'
-import { SEND_STEPS, SOLUTIONS } from '../../content/site'
+import { FAQ_RIDE, FEATURES, RIDE_STEPS, SEND_STEPS } from '../../content/site'
 import { AREAS, SUPPORT } from '../../lib/config'
-import { quotePaise, rupees } from '../../lib/domain'
+import { SERVICES, quotePaise, rupees } from '../../lib/domain'
 import { SpeedGuide } from './Extra'
 
 const primary = (to: string, label: string) => <Link to={to} className={buttonClass()}>{label}</Link>
 const secondary = (to: string, label: string) => <Link to={to} className={buttonClass('secondary')}>{label}</Link>
 const more = (to: string, label: string) => <Link to={to} className="inline-flex min-h-11 items-center text-subhead font-semibold text-[var(--blue-text)]">{label} →</Link>
 
+const live = OFFERINGS.filter((s) => s.status === 'live'), planned = OFFERINGS.filter((s) => s.status === 'planned')
+const fare = (k: keyof typeof SERVICES) => rupees(SERVICES[k].base)
+
 export function Services() {
-  const soon = OFFERINGS.filter((s) => s.status === 'planned')
   return (
     <>
-      <Hero title="Services" lead="What you can book today. What we plan to add is listed under Coming soon and cannot be booked yet.">{primary('/signup', 'Send a parcel')}{secondary('/pricing', 'See pricing')}</Hero>
+      <Hero title="Services" headline="Parcel delivery across Chennai, booked from your phone"
+        lead="Choose the vehicle and the speed that suit the parcel. Every booking has a fixed fare, a tracking number anyone can follow, and a 4-digit code that proves the handover."
+        facts={[[String(live.length), 'Services you can book today'], ['3', 'Delivery speeds'], ['2 h', 'Fastest target, with Rush'], ['30 kg', 'Maximum per booking']]}>
+        {primary('/signup', 'Send a parcel')}{secondary('/pricing', 'See pricing')}
+      </Hero>
+      <SectionNav items={[['finder', 'Find a service'], ['included', 'Included'], ['parcel-delivery', 'Parcel delivery'], ['goods-transport', 'Goods transport'], ['business-and-supply-chain', 'Business'], ['speeds', 'Speeds'], ['coming-soon', 'Coming soon']]} />
+      <Block id="finder" eyebrow="Service finder" title="The right service in two taps" lead="Tell us what you are sending and when it should arrive. We will suggest the service, vehicle and speed, with the starting fare.">
+        <ServiceFinder />
+      </Block>
+      <Block id="included" eyebrow="With every booking" title="Included, whichever service you choose" lead="No add-ons to buy for the basics. These come with every parcel.">
+        <Cards items={FEATURES} />
+      </Block>
       {GROUPS.map((g) => {
-        const items = OFFERINGS.filter((s) => s.group === g && s.status === 'live')
-        return items.length > 0 && <Block key={g} id={slugify(g)} title={g}><OfferingGrid items={items} /></Block>
+        const items = live.filter((s) => s.group === g)
+        return items.length > 0 && <Block key={g} id={slugify(g)} eyebrow="Available now" title={g} lead={GROUP_LEAD[g]}><OfferingGrid items={items} /></Block>
       })}
       <SpeedGuide />
-      <Block id="coming-soon" title="Coming soon" lead="Not available to book. No prices yet."><OfferingGrid items={soon} /></Block>
+      <Block id="coming-soon" eyebrow="Planned" title="Coming soon" lead="Not available to book and not priced yet. Register interest on any of them and we will tell you when it opens.">
+        <div className="space-y-6">
+          {GROUPS.map((g) => {
+            const items = planned.filter((s) => s.group === g)
+            return items.length > 0 && <div key={g} className="space-y-3"><h3 className="px-1 text-headline text-label-2">{g}</h3><OfferingGrid items={items} /></div>
+          })}
+        </div>
+      </Block>
+      <CtaBand title="Not sure which service fits?" text={`Standard starts at ${fare('standard')}, Express at ${fare('express')} and Rush at ${fare('same_day')}, plus distance. Get the exact fare before you book.`}>
+        {primary('/pricing', 'Get a quote')}{secondary('/contact', 'Ask us')}
+      </CtaBand>
     </>
   )
+}
+
+const GROUP_LEAD: Record<string, string> = {
+  'Parcel delivery': 'Same-day, next-day, documents and personal parcels, by bike or larger vehicle.',
+  'Goods transport': 'More space for bulky cartons, within the same 30 kg limit.',
+  'Business and supply chain': 'One account for a shop or office, with every order tracked.',
+  'Add-on services': 'Extras on top of delivery.',
 }
 
 export function ServiceDetail() {
