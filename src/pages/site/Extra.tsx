@@ -117,7 +117,7 @@ export function WorkedExample() {
     [`${kg - 1} extra kg at ₹15`, rupees((kg - 1) * 1500)],
   ]
   return (
-    <Block id="example" title="A fare, worked out" lead={`${kg} kg from T. Nagar to Velachery, Express.`}>
+    <Block id="example" eyebrow="Example" title="A fare, worked out" lead={`${kg} kg from T. Nagar to Velachery, Express.`}>
       <div className={`${panel} narrow space-y-2 text-subhead`}>
         {lines.map(([k, v]) => <p key={k} className="flex justify-between gap-4"><span className="text-label-2">{k}</span><span className="tnum">{v}</span></p>)}
         <p className="flex justify-between gap-4 border-t-[.5px] border-separator pt-2 text-headline"><span>Fare, to the nearest rupee</span><span className="tnum">{rupees(quotePaise(from, to, kg, 'express'))}</span></p>
