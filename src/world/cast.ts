@@ -83,7 +83,7 @@ export async function person(who: Who, motion: Motion, { arms, offset = 0, speed
   root.add(model, contactShadow())
   model.scale.setScalar(HEIGHT[who])
   const head = model.getObjectByName('Bip01_Head')
-  const dressed = who === 'boss' && head ? dress(root, head, model.getObjectByName('Bip01_Neck'), bare, reflect, reflection, lights) : undefined
+  const dressed = who === 'boss' && head ? dress(root, head, model.getObjectByName('Bip01_Neck'), bare, smoke, reflect, reflection, lights) : undefined
   const mixer = new AnimationMixer(model)
   const main = mixer.clipAction(pick(motions.animations, motion, arms ? 'body' : 'all'))
   main.play()
