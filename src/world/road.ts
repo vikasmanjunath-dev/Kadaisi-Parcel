@@ -474,7 +474,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       spot('#ffb457', 24, -3, 4.5, 3, [0, 1.6, 0], 0.5); spot('#4fc7d6', 18, 2.6, 4, -3.5, [0, 1.8, 0], 0.5)
     } else if (name === 'eyes') {
       cast('boss', 'm_idle_neutral_01', 0, 0, 0, { reflect: true, reflection: rearView.texture, speed: 0.6, offset: 0 })
-      // the three cars behind the camera whose lights are in his glasses
+      // the three lorries behind the camera whose lights are in his glasses
       const behind = [-3.2, 0, 3.2].map((x) => vehicle(lorry({ lights: sink, cab: x ? '#2d5fa8' : '#d8620f', body: x ? '#cfd2d6' : '#8e1620' }), x, 13, Math.PI, false))
       updates.push((t, dt) => behind.forEach((c, k) => { c.root.position.z = 13 - ((t * 0.9 + k * 0.6) % 3); for (const w of c.wheels) w.rotation.x -= dt * 2 })) // closing slowly
       for (const x of [-3.2, 0, 3.2]) { spot('#ffe8c0', 5, x * 0.6, 1.1, 6, [0, 1.65, 0], 0.22) }
