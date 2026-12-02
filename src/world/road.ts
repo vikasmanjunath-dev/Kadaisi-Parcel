@@ -2,7 +2,7 @@
 // capture. Real skies light it, the road is wet asphalt, and the picture is graded like a night film.
 import {
   ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, EquirectangularReflectionMapping,
-  CylinderGeometry, ConeGeometry, SphereGeometry, CanvasTexture, MeshBasicMaterial, SpotLight, DoubleSide, ShapeGeometry, Shape, Path, Fog, Group, HalfFloatType, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap,
+  CapsuleGeometry, CylinderGeometry, ConeGeometry, SphereGeometry, CanvasTexture, MeshBasicMaterial, SpotLight, DoubleSide, Fog, Group, HalfFloatType, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap,
   PerspectiveCamera, PlaneGeometry, PointLight, CatmullRomCurve3, TubeGeometry, Points, PointsMaterial, RepeatWrapping, Scene, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3,
   WebGLRenderer, WebGLRenderTarget, type Texture,
 } from 'three'
