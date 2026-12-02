@@ -127,3 +127,12 @@ export const SAFETY: Doc = [
   { heading: '“Delivery failed” messages', body: 'Check the status with your tracking number on this website instead of following links in a message.' },
   { heading: 'If something feels wrong', body: 'Use Report on the rider or customer in the app, and Block to stop further contact. In an emergency, call the police on 112.' },
 ]
+
+/** What the sender sees at each step of a parcel's journey (tracking page, How it works, Support). */
+export const WHAT_YOU_SEE: Record<string, string> = {
+  booked: 'Your booking is saved with a tracking number and the fare you were quoted. No rider has it yet.',
+  accepted: 'A rider you asked has accepted. Their name and number appear, so you can agree on pickup.',
+  picked_up: 'The parcel is with the rider.',
+  in_transit: 'The rider is on the way to the drop address.',
+  delivered: 'The receiver gave the 4-digit code and the delivery is closed. Contact details disappear.',
+}
