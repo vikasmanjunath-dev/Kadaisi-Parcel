@@ -838,7 +838,9 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         const u = rippleMaterial.uniforms; u.time.value = time; u.k.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360))
       }
       if (rain.visible) {
-        for (let k = 0; k < DROPS; k++) {
+        const shown = SHOTS[i].name === 'specs' ? 700 : 1500 // a light rain; lighter still on the highway
+        rainGeometry.setDrawRange(0, shown * 2)
+        for (let k = 0; k < shown; k++) {
           const x = (seeds[k * 3] - 0.5) * 22 + camera.position.x, dz = camera.position.z - seeds[k * 3 + 2] * 26 + 1
           const y = (((seeds[k * 3 + 1] * 9 - time * 10) % 9) + 9) % 9
           const len = 0.16 + seeds[k * 3 + 1] * 0.34
