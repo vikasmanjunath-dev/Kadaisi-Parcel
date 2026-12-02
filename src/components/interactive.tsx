@@ -1,6 +1,6 @@
 // Interactive pieces for the inner pages: each one answers a question the visitor came with, using the same data and fare
 // formula as the booking, so nothing shown here can drift from what the product really does.
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Bike, Boxes, Briefcase, Cake, CarFront, Check, FileText, Gift, Package, Store, Truck, User, Van, type LucideIcon } from 'lucide-react'
@@ -150,7 +150,9 @@ export function FareExplorer() {
                 className={`press w-full rounded-[16px] p-3 text-left transition-colors ${pick === k ? 'bg-fill ring-2 ring-[var(--blue-solid)]' : 'hover:bg-fill'}`}>
                 <span className="mb-2 flex items-baseline justify-between"><span className="text-[15px] font-semibold">{SERVICES[k].label} <span id={`${id}-${k}`} className="font-normal text-label-2">· {SERVICES[k].eta}</span></span><span className="tnum text-[22px] font-semibold">₹<Roll value={fares[i] / 100} /></span></span>
                 <span className="block h-3 overflow-hidden rounded-full bg-fill">
-                  <motion.span className="block h-full rounded-full" style={{ background: ['#8E8E93', '#F2AE3D', '#E8590C'][i] }} animate={{ width: `${(fares[i] / max) * 100}%` }} transition={{ type: 'spring', stiffness: 220, damping: 30 }} />
+                  {/* revealed by a clip, not resized: the page is not laid out again on every frame of the spring, and the ends stay round */}
+                  <motion.span className="block h-full w-full rounded-full" style={{ background: ['#8E8E93', '#F2AE3D', '#E8590C'][i] }} initial={false}
+                    animate={{ clipPath: `inset(0 ${(100 - (fares[i] / max) * 100).toFixed(2)}% 0 0 round 999px)` }} transition={{ type: 'spring', stiffness: 220, damping: 30 }} />
                 </span>
               </button>
           ))}
@@ -265,16 +267,26 @@ export function StatusTimeline() {
   const [at, setAt] = useState(0)
   const [auto, setAuto] = useState(true)
   const still = useReducedMotion()
+  const list = useRef<HTMLOListElement>(null)
+  const [seen, setSeen] = useState(false)
+  // it walks only while on screen, so it never works out of sight
   useEffect(() => {
-    if (!auto || still) return
+    const el = list.current
+    if (!el) return
+    const watch = new IntersectionObserver(([e]) => setSeen(e.isIntersecting))
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
+  useEffect(() => {
+    if (!auto || still || !seen) return
     const t = setInterval(() => setAt((n) => (n + 1) % FLOW.length), 2600)
     return () => clearInterval(t)
-  }, [auto, still])
+  }, [auto, still, seen])
   return (
-    <ol className={`${panel} grid gap-2 !p-3 sm:grid-cols-5 lg:!p-4`}>
+    <ol ref={list} className={`${panel} grid gap-2 !p-3 sm:grid-cols-5 lg:!p-4`}>
       {FLOW.map((s, i) => (
         <li key={s} className="relative">
-          {i > 0 && <span aria-hidden className="absolute right-1/2 top-9 hidden h-[3px] w-full -translate-y-1/2 rounded-full bg-fill sm:block"><motion.span className="block h-full rounded-full bg-[var(--blue-solid)]" animate={{ width: i <= at ? '100%' : '0%' }} transition={{ duration: 0.4 }} /></span>}
+          {i > 0 && <span aria-hidden className="absolute right-1/2 top-9 hidden h-[3px] w-full -translate-y-1/2 rounded-full bg-fill sm:block"><motion.span className="block h-full w-full origin-left rounded-full bg-[var(--blue-solid)]" initial={false} animate={{ scaleX: i <= at ? 1 : 0 }} transition={{ duration: 0.4 }} /></span>}
           <div onClick={() => { setAuto(false); setAt(i) }}
             className={`relative grid h-full w-full cursor-pointer grid-cols-[auto_1fr] items-start gap-x-4 gap-y-1 rounded-[18px] p-4 text-left transition-colors sm:flex sm:flex-col sm:items-center sm:gap-3 sm:px-3 sm:pb-5 sm:text-center ${at === i ? 'bg-fill' : 'hover:bg-fill'}`}>
             <button type="button" aria-pressed={at === i} aria-label={`Step ${i + 1}: ${STATUS_LABEL[s]}`} onClick={(e) => { e.stopPropagation(); setAuto(false); setAt(i) }}
