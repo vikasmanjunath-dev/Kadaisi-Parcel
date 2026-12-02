@@ -274,29 +274,6 @@ export function truckFront() {
   return g
 }
 
-/** Head-on, for the road behind. */
-export function car() {
-  const g = new Group()
-  box(1.9, 0.62, 1.4, paint('#18213a'), [0, 0.72, 0], g)
-  box(1.35, 0.55, 1.2, paint('#1d3350', 0.1, 0.3), [0, 1.28, -0.1], g)
-  for (const x of [-0.62, 0.62]) {
-    ball(0.13, paint('#fff3cf', 2.4), [x, 0.74, 0.72], g)
-    glow('#ffe3a0', 1.7, [x, 0.74, 0.85], g)
-    box(0.3, 0.45, 0.3, paint('#07080c'), [x * 1.3, 0.3, 0.45], g)
-  }
-  return g
-}
-
-export function auto() {
-  const g = new Group()
-  box(1.5, 0.9, 1.1, paint('#f0b021', 0.1), [0, 0.95, 0], g)
-  box(1.25, 0.6, 1.05, paint('#f0b021', 0.1), [-0.08, 1.65, 0], g)
-  box(0.9, 0.45, 0.02, paint('#14232f', 0.2), [-0.05, 1.65, 0.54], g)
-  for (const x of [-0.5, 0.55]) mesh(new CylinderGeometry(0.3, 0.3, 0.2, 18), paint('#0b0c10'), [x, 0.32, 0.55], g).rotation.x = Math.PI / 2
-  glow('#fff0b8', 1.1, [0.85, 0.95, 0.4], g)
-  return g
-}
-
 export function canvasPlane(width: number, height: number, pixels: [number, number], draw: (c: CanvasRenderingContext2D) => void, lit = false) {
   const c = document.createElement('canvas'); [c.width, c.height] = pixels
   draw(c.getContext('2d')!)
