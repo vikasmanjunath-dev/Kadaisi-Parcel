@@ -674,7 +674,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   const drops = new Float32Array(DROPS * 6)
   const rainGeometry = new BufferGeometry()
   rainGeometry.setAttribute('position', new BufferAttribute(drops, 3))
-  const rain = new LineSegments(rainGeometry, new LineBasicMaterial({ color: '#b8d0f5', transparent: true, opacity: 0.2, blending: AdditiveBlending, depthWrite: false }))
+  const rain = new LineSegments(rainGeometry, new LineBasicMaterial({ color: '#b8d0f5', transparent: true, opacity: 0.15, blending: AdditiveBlending, depthWrite: false }))
   rain.frustumCulled = false; scene.add(rain)
 
   // rings spreading on the wet road, flattened to the ground: the rain is felt, not just seen
