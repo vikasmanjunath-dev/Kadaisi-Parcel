@@ -54,11 +54,14 @@ export function distanceKm(a: Point, b: Point) {
   const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2
   return 2 * 6371 * Math.asin(Math.sqrt(h))
 }
-export function quotePaise(from: Point, to: Point, weight: number, service: Service) {
+/** The fare for a road distance: base for the speed, plus per km, plus ₹15 for each kg after the first, to the nearest rupee. */
+export function farePaise(roadKm: number, weight: number, service: Service) {
   const s = SERVICES[service]
-  const raw = s.base + distanceKm(from, to) * 1.3 * s.perKm + Math.max(Math.ceil(weight) - 1, 0) * 1500
+  const raw = s.base + roadKm * s.perKm + Math.max(Math.ceil(weight) - 1, 0) * 1500
   return Math.round(raw / 100) * 100
 }
+/** Between two areas the road distance is estimated as 1.3 times the straight line. */
+export const quotePaise = (from: Point, to: Point, weight: number, service: Service) => farePaise(distanceKm(from, to) * 1.3, weight, service)
 export const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN')}`
 
 export type Rider = { id: string; full_name: string; area: string; vehicle_type: string | null; tags: string[]; bio: string; photo: string | null; lat?: number; lng?: number; heartbeat_at?: string }
