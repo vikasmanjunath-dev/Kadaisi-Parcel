@@ -144,11 +144,11 @@ export function build(k: number): Built {
     }
   } else if (id === 'chase') {
     for (let i = -5; i <= 5; i++) box(0.18, 0.02, 1.4, paint('#c9a65a', 0.35), [0, 0.02, i * 2.6], g)
-    const cars: Group[] = []
-    for (const [x, z] of [[-5.2, -3], [5.2, -3], [0, -8]]) { const c = car(); c.position.set(x, 0, z); c.scale.setScalar(1.25); g.add(c); cars.push(c) }
+    const convoy: Group[] = []
+    for (const [x, z] of [[-5.2, -3], [5.2, -3], [0, -8]]) { const c = truck(); c.rotation.y = -Math.PI / 2; c.position.set(x * 1.3, 0, z - 2); c.scale.setScalar(0.85); g.add(c); convoy.push(c) }
     const leader = figure({ armL: -0.28, armR: 1.4 }); leader.position.set(0, 0, 2.4); leader.scale.setScalar(1.2); g.add(leader)
     for (const [x, z] of [[-6.4, 0], [-2.9, -0.6], [2.9, -0.6], [6.4, 0]]) { const m = shadowMan(); m.position.set(x, 0, z); g.add(m) }
-    animate = (t) => cars.forEach((c, i) => { c.position.y = Math.sin(t * 9 + i * 2) * 0.012 })
+    animate = (t) => convoy.forEach((c, i) => { c.position.y = Math.sin(t * 9 + i * 2) * 0.012 })
   } else if (id === 'hero') {
     const h = hero(); g.add(h)
     const medal = coin(); medal.position.set(2.5, 3.5, 0.8); g.add(medal)
