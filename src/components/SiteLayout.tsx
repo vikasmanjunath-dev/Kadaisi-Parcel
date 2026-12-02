@@ -95,7 +95,7 @@ export default function SiteLayout() {
         )}
 
         <footer className="glass border-t-[.5px] border-separator pb-24">
-          <div className="gutter mx-auto max-w-[1040px] py-8">
+          <div className="gutter mx-auto max-w-[1180px] py-8">
             <p className="mb-6 flex gap-2 text-footnote text-label-2"><ShieldAlert size={18} strokeWidth={1.75} className="shrink-0 text-[var(--orange-text)]" aria-hidden />{ALERT}</p>
             <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
               {FOOTER.map((c) => (
