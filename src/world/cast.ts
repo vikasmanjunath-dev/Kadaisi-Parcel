@@ -1,8 +1,8 @@
 // The people and vehicles of the home page's world. People are Microsoft Rocketbox avatars (MIT) moved by
 // that library's motion capture; vehicles are built here.
 import {
-  AnimationClip, AnimationMixer, Color, BoxGeometry, CanvasTexture, CircleGeometry, NormalBlending, RepeatWrapping, SRGBColorSpace, CylinderGeometry, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D,
-  SphereGeometry, TorusGeometry, ExtrudeGeometry, ShapeGeometry, Shape, Path, MeshBasicMaterial, CapsuleGeometry, PlaneGeometry, Vector3, type KeyframeTrack, type Texture, type SkinnedMesh,
+  DoubleSide, AnimationClip, AnimationMixer, Color, BoxGeometry, CanvasTexture, CircleGeometry, NormalBlending, RepeatWrapping, SRGBColorSpace, CylinderGeometry, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D,
+  SphereGeometry, TorusGeometry, Quaternion, ExtrudeGeometry, ShapeGeometry, Shape, Path, MeshBasicMaterial, CapsuleGeometry, PlaneGeometry, Vector3, type KeyframeTrack, type Texture, type SkinnedMesh,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
