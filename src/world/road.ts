@@ -563,9 +563,37 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         trim.position.z += 0.012
         p.root.add(drape, trim); bone.attach(drape); bone.attach(trim)
       })
-      cast('porter', 'm_cheer_01', -3, -1.8, 0.3); cast('builder', 'm_gestic_laugh_loud', 3, -1.9, -0.35)
+      // the parcel between their hands: brown carton, gold tape and the gold diamond seal, sliding from his hands to hers
+      const carton = new Mesh(unit, new MeshStandardMaterial({ color: '#a67a4b', roughness: 0.85 })); carton.scale.set(0.44, 0.3, 0.36)
+      const goldTape = new MeshStandardMaterial({ color: '#f1b53a', metalness: 1, roughness: 0.25, emissive: '#7a4a00', emissiveIntensity: 0.5 })
+      const tape = new Mesh(unit, goldTape); tape.scale.set(0.06, 0.304, 0.364)
+      const seal = new Mesh(unit, goldTape); seal.scale.set(0.1, 0.1, 0.012); seal.position.set(0, 0.04, 0.186); seal.rotation.z = Math.PI / 4
+      parcel.add(carton, tape, seal); group.add(parcel)
+      updates.push((_t, _dt, move) => { given = move; parcel.position.set(-0.07 + 0.14 * move, 1.05 + Math.sin(move * Math.PI) * 0.04, 0.25) })
+      lamp('#ffd9a0', 2.2, 0, 1.7, 1.4)
+      cast('elder', 'm_gestic_laugh_loud', -2.0, -0.6, 0.5)
+      cast('porter', 'm_cheer_01', -3.2, -1.9, 0.3); cast('builder', 'm_gestic_laugh_loud', 3.2, -1.9, -0.35)
       vehicle(lorry({ lights: sink, beam: false }), 0, -7.8, Math.PI / 2)
-      stack(3.4, -4.2); glow('#ffc27a', 9, [-2, 3.6, -10], group, 0.45)
+      stack(3.4, -4.2); glow('#ffc27a', 6, [-2, 3.6, -10], group, 0.3)
+    } else if (name === 'thanks') {
+      // at her door: she hugs the parcel to her chest, smiling, and thanks him; he waves from the lorry's step and goes on to the next town
+      cast('mother', 'f_idle_neutral_01', 0.6, 0.4, -0.35, {}, (p) => {
+        const box = new Group()
+        const carton = new Mesh(unit, new MeshStandardMaterial({ color: '#a67a4b', roughness: 0.85 })); carton.scale.set(0.44, 0.3, 0.36)
+        const band = new MeshStandardMaterial({ color: '#f1b53a', metalness: 1, roughness: 0.25, emissive: '#7a4a00', emissiveIntensity: 0.5 })
+        const tape = new Mesh(unit, band); tape.scale.set(0.06, 0.304, 0.364)
+        const seal = new Mesh(unit, band); seal.scale.set(0.1, 0.1, 0.012); seal.position.set(0, 0.04, 0.186); seal.rotation.z = Math.PI / 4
+        box.add(carton, tape, seal); p.root.add(box); box.position.set(0, 1.12, 0.3) // held against her, in front of the chest
+        const at = new Vector3()
+        reach(p, () => { box.getWorldPosition(at); const r = new Vector3(0.24, 0, 0).applyQuaternion(p.root.quaternion); return [at.clone().add(r), at.clone().sub(r)] }, () => 1)
+        smile(p, () => 1)
+      })
+      // her doorway: a lit door, a step and a lamp
+      wall(6, 3.6, 1.2, -1.4); const doorway = new Mesh(unit, new MeshStandardMaterial({ color: '#7a5330', emissive: '#c9822f', emissiveIntensity: 0.35 })); doorway.scale.set(1.1, 2.2, 0.05); doorway.position.set(1.2, 1.1, -1.12); group.add(doorway)
+      lamp('#ffd9a0', 2.4, 1.2, 2.4, -0.4)
+      cast('boss', 'm_wave_01', -2.3, 1.6, 0.6, { smoke: false }, (p) => smile(p, () => 1)) // turning back to wave as he goes
+      vehicle(lorry({ lights: sink, beam: false }), -4.6, -2.6, Math.PI / 2)
+      cast('elder', 'm_claphands_01', 3.0, -0.8, -0.5); cast('builder', 'm_wave_01', 3.8, 0.6, -0.8)
     } else {
       const row: [Who, Motion][] = [['manA', 'm_wave_01'], ['elder', 'm_gestic_laugh_loud'], ['porter', 'm_wave_01'], ['boss', 'm_idle_neutral_01'], ['builder', 'm_cheer_01'], ['mother', 'f_claphands_01'], ['manB', 'm_wave_01']]
       row.forEach(([who, motion], k) => cast(who, motion, (k - 3) * 1.25, -Math.abs(k - 3) * 0.4, -(k - 3) * 0.08))
