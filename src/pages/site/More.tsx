@@ -235,7 +235,7 @@ export function Guide() {
 export function Areas() {
   return (
     <>
-      <Hero title="Areas we serve" lead="Pickup and drop must both be in Chennai. These are the areas you can choose when booking.">{primary('/signup', 'Send a parcel')}</Hero>
+      <Hero title="Areas we serve" headline="Across Chennai, area to area" facts={[[String(Object.keys(AREAS).length), 'Areas you can choose'], ['Both ends', 'Pickup and drop inside Chennai'], ['Fixed', 'Fare known before you book'], ['Planned', 'Outstation delivery']]} lead="Pickup and drop must both be in Chennai. These are the areas you can choose when booking.">{primary('/signup', 'Send a parcel')}</Hero>
       <Block id="rules" title="How the service area works">
         <Cards items={[
           { title: 'Both ends in Chennai', text: 'Pickup and drop must each be one of the areas below.' },
