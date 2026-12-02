@@ -189,7 +189,7 @@ function Document({ title, lead, doc, draft }: { title: string; lead: string; do
   return (
     <>
       <Hero title={title} lead={lead}>{draft && <p className="text-footnote text-[var(--orange-text)]">Draft. Have it reviewed by a lawyer before launch.</p>}</Hero>
-      <article className={`${panel} narrow space-y-5`}>
+      <article className={`${panel} space-y-5 [&>section]:max-w-3xl`}>
         {doc.map((s) => <section key={s.heading}><h2 className="text-title3">{s.heading}</h2><p className="mt-1 text-body text-label-2">{s.body}</p></section>)}
       </article>
     </>
