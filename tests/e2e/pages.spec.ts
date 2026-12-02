@@ -34,3 +34,18 @@ test('pricing works a fare out and services compare the speeds', async ({ page }
   await expect(page.getByRole('heading', { name: 'Choose a speed' })).toBeVisible()
   await expect(page.getByRole('heading', { name: /^Rush: / })).toBeVisible()
 })
+
+test('a missing page offers a way on, and tracking explains the number', async ({ page }) => {
+  await page.goto('/no-such-page')
+  await expect(page.getByRole('heading', { name: 'Pages people look for' })).toBeVisible()
+  await page.getByRole('main').getByRole('link', { name: 'Pricing' }).click()
+  await expect(page).toHaveURL(/\/pricing$/)
+  await page.goto('/track')
+  await expect(page.getByText('KP followed by 10 digits.')).toBeVisible()
+})
+
+test('support describes its answers for search engines', async ({ page }) => {
+  await page.goto('/support')
+  const data = await page.locator('script[type="application/ld+json"]').last().textContent()
+  expect(JSON.parse(data!)['@type']).toBe('FAQPage')
+})

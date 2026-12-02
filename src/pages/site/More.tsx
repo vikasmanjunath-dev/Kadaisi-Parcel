@@ -74,6 +74,13 @@ export function Partners() {
   return (
     <>
       <Hero title="Partner with us" lead="Earn with your vehicle today, and tell us if one of the other programmes interests you.">{primary('/signup?role=rider', 'Sign up as a rider')}</Hero>
+      <Block id="terms" title="What every partner agrees to">
+        <Cards items={[
+          { title: 'The community standards', text: 'The same rules apply to everyone who uses the service.', extra: more('/standards', 'Read them') },
+          { title: 'Fixed fares, shown first', text: 'Every request shows its fare before it is accepted.', extra: more('/pricing', 'How fares work') },
+          { title: 'Privacy by default', text: 'Contact details are shared only for a job in progress.', extra: more('/privacy', 'Privacy') },
+        ]} />
+      </Block>
       <Block id="programmes" title="Programmes">
         <Cards columns="sm:grid-cols-2" items={PARTNERS.map((p) => ({ title: p.title, text: p.text, extra: <><p className="mt-2"><Badge status={p.status} /></p>{more(p.to, p.cta)}</> }))} />
       </Block>
@@ -87,6 +94,14 @@ export function Contact() {
     <>
       <Hero title="Contact us" lead="Ask a question, tell us about your business or register interest in a planned service.">{secondary('/support', 'Read the FAQ')}</Hero>
       <EnquiryForm key={params.get('topic') ?? ''} topic={params.get('topic') ?? undefined} />
+      <Block id="include" title="What to include" lead="A few details let us answer in one message.">
+        <ul className={`${panel} narrow list-disc space-y-1 pl-8 text-subhead`}>
+          <li>The tracking number, if it is about a parcel (KP followed by 10 digits)</li>
+          <li>The areas you are sending between, and the speed you chose</li>
+          <li>What happened, and when</li>
+          <li>Never your password or a delivery code: we will not ask for them</li>
+        </ul>
+      </Block>
       <Block id="other" title="Other ways">
         <Cards columns="md:grid-cols-3" items={[
           { title: 'A parcel in progress', text: 'Open it from your dashboard to see the rider’s contact details once accepted.', extra: more('/login', 'Log in') },

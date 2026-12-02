@@ -32,6 +32,7 @@ export default function Track() {
       <form onSubmit={submit} className="space-y-3">
         <TextField label="Tracking number" value={code} onChange={(e) => setCode(e.target.value)} placeholder="KP0000000000" />
         <Button type="submit" className="w-full">Track</Button>
+        {!awb && <p className="text-footnote text-label-2">The number is KP followed by 10 digits. Names, phones and addresses are never shown here. <Link className="underline" to="/how-it-works">How tracking works</Link></p>}
       </form>
       {state.loading && <Loading />}
       {state.error && <Empty icon={PackageSearch} title="Something went wrong" text={state.error} action={<Button onClick={() => setTick(tick + 1)}>Try again</Button>} />}

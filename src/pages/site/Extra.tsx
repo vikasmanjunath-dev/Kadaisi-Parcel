@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { buttonClass } from '../../components/ui'
 import { Block, Cards, FaqList, Hero, Steps, panel } from '../../components/site-blocks'
@@ -80,10 +80,17 @@ export function Sitemap() {
 }
 
 /** Search across every answer on the support page; shows nothing until the visitor types. */
+const all = [...c.FAQ_SEND, ...c.FAQ_MORE, ...c.FAQ_RIDE]
 export function HelpSearch() {
   const [q, setQ] = useState('')
   const words = q.toLowerCase().split(/\s+/).filter(Boolean)
-  const all = [...c.FAQ_SEND, ...c.FAQ_MORE, ...c.FAQ_RIDE]
+  // the same answers, described for search engines
+  useEffect(() => {
+    const tag = Object.assign(document.createElement('script'), { type: 'application/ld+json' })
+    tag.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: all.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) })
+    document.head.append(tag)
+    return () => tag.remove()
+  }, [])
   const hits = words.length ? all.filter((f) => words.every((w) => `${f.q} ${f.a}`.toLowerCase().includes(w))) : []
   return (
     <Block id="search" title="Search the answers">
