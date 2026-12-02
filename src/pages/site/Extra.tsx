@@ -132,7 +132,7 @@ export function SpeedGuide() {
   return (
     <Block id="speeds" title="Choose a speed" lead="Every service is booked in the same way. The speed sets the fare and the target time.">
       <Cards items={rows.map(([k, text]) => ({ title: `${SERVICES[k].label}: ${SERVICES[k].eta}`, text: `${text} From ${rupees(SERVICES[k].base)} plus ${rupees(SERVICES[k].perKm)} a km.` }))} />
-      <p className="narrow mx-auto mt-3 text-center text-footnote text-label-2">Times are targets, not guarantees. See <Link className="underline" to="/terms">the terms</Link>.</p>
+      <p className="mt-3 text-footnote text-label-2">Times are targets, not guarantees. See <Link className="underline" to="/terms">the terms</Link>.</p>
     </Block>
   )
 }
