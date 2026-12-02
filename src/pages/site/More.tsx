@@ -225,7 +225,7 @@ export function Guide() {
   return (
     <>
       <Hero title={g.title} lead={g.summary}>{secondary('/guides', 'All guides')}</Hero>
-      <article className={`${panel} narrow space-y-5`}>
+      <article className={`${panel} space-y-5 [&>section]:max-w-3xl`}>
         {g.sections.map((s) => <section key={s.heading}><h2 className="text-title3">{s.heading}</h2><p className="mt-1 text-body text-label-2">{s.body}</p></section>)}
       </article>
     </>
