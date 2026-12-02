@@ -55,3 +55,6 @@
 - 2026-12-02 boss: thrown tea glass with drops; men: opens on the five-to-five clock and a man's back, arcs to the boss; glare eased
 - 2026-12-02 lorry scene: dead-centre head-on approach, flared roof lamps, wheel spray, camera ends alongside
 - 2026-12-02 trucks only; lenses reflect lorries live; rain with ripples; district/state boards and shop signs; light pool + prebuild (5 s stall gone, 60 fps); film captions (T-030)
+
+## 2026-12-02 People polish
+Trousers no longer take the shirt colour (texture mask, flipped to match image orientation), people differ in height, contact shadows and self-shadowing added, mother sash curved. Checked: typecheck, lint, 163 unit tests, 3D road e2e in Firefox and WebKit (6 pass). Full 152-test suite not rerun since.

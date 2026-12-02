@@ -35,3 +35,4 @@ Not verified: the directors' specific techniques (a web search returned nothing 
 - Boards beside the road name districts, states and union territories (Tamil Nadu, Andhra Pradesh, Maharashtra, Mumbai (Bombay), Karnataka, Telangana, Kerala, Odisha, West Bengal, Puducherry, Delhi, Chandigarh); shopfronts carry painted signs.
 - Captions (`CAPTIONS` in `src/world/flight.ts`) follow the film's own style: time and place at bottom-left.
 - Smoothness: scenes ask for lights from a fixed pool (no scene adds a light, which would rebuild every shader), later scenes are built in idle time and sent to the graphics chip ahead of the visitor, and every effect is drawn once before the first scroll.
+- People: costume colour is painted only on the upper body (elder orange shirt, mother yellow top, boss navy jacket); heights differ by a few per cent; each person stands on a soft contact shadow and shades themselves; the mother's sash is a curved band that follows her chest.

@@ -2,7 +2,7 @@
 // that library's motion capture; vehicles are built here.
 import {
   AnimationClip, AnimationMixer, Color, BoxGeometry, CanvasTexture, CircleGeometry, NormalBlending, RepeatWrapping, SRGBColorSpace, CylinderGeometry, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D,
-  SphereGeometry, TorusGeometry, ExtrudeGeometry, ShapeGeometry, Shape, Path, MeshBasicMaterial, CapsuleGeometry, Vector3, type KeyframeTrack, type Texture, type SkinnedMesh,
+  SphereGeometry, TorusGeometry, ExtrudeGeometry, ShapeGeometry, Shape, Path, MeshBasicMaterial, CapsuleGeometry, PlaneGeometry, Vector3, type KeyframeTrack, type Texture, type SkinnedMesh,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
@@ -50,6 +50,22 @@ function pick(clips: AnimationClip[], name: Motion, part: 'all' | 'arms' | 'body
   return new AnimationClip(`${name}:${part}`, -1, tracks)
 }
 
+const HEIGHT: Record<Who, number> = { boss: 1.02, porter: 1, builder: 1.03, manA: 1, manB: 1.04, elder: 0.97, mother: 0.95 } // people are not all one height
+let soft: MeshBasicMaterial | undefined
+/** A soft dark patch on the ground under a person, so feet sit on the road. */
+function contactShadow() {
+  if (!soft) {
+    const c = document.createElement('canvas'); c.width = c.height = 64
+    const x = c.getContext('2d')!, g = x.createRadialGradient(32, 32, 2, 32, 32, 31)
+    g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(0.6, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)')
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64)
+    soft = new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, depthWrite: false })
+  }
+  const m = new Mesh(new PlaneGeometry(1.15, 1.15), soft)
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.012; m.renderOrder = -1
+  return m
+}
+
 export type Person = { root: Group; mixer: AnimationMixer; head: Object3D | undefined; hand: Object3D | undefined; glasses?: Group; tick?: (t: number) => void }
 
 /** One person doing one motion; `arms` plays a second motion on the arms alone (walking while holding). */
@@ -60,10 +76,12 @@ export async function person(who: Who, motion: Motion, { arms, offset = 0, speed
     const m = o as SkinnedMesh
     if (!m.isMesh) return
     m.castShadow = true
+    m.receiveShadow = true // the chin, nose and arms shade the body
     m.frustumCulled = false // the bones move the mesh away from its resting bounds
   })
   const root = new Group()
-  root.add(model)
+  root.add(model, contactShadow())
+  model.scale.setScalar(HEIGHT[who])
   const head = model.getObjectByName('Bip01_Head')
   const dressed = who === 'boss' && head ? dress(root, head, model.getObjectByName('Bip01_Neck'), bare, reflect, reflection, lights) : undefined
   const mixer = new AnimationMixer(model)

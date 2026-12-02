@@ -3,7 +3,7 @@
 import {
   ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, EquirectangularReflectionMapping,
   CylinderGeometry, ConeGeometry, SphereGeometry, CanvasTexture, MeshBasicMaterial, SpotLight, DoubleSide, ShapeGeometry, Shape, Path, Fog, Group, HalfFloatType, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap,
-  PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, RepeatWrapping, Scene, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3,
+  PerspectiveCamera, PlaneGeometry, PointLight, CatmullRomCurve3, TubeGeometry, Points, PointsMaterial, RepeatWrapping, Scene, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3,
   WebGLRenderer, WebGLRenderTarget, type Texture,
 } from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
@@ -187,13 +187,6 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     for (const dx of [-0.9, 0.9]) { const p = new Mesh(new BoxGeometry(0.08, 3.6, 0.08), boardPost); p.position.set(side * 8.6, 1.8, z + dx * (side > 0 ? 1 : -1) * 0.9); scene.add(p) }
     glow('#ffffff', 2.2, [side * 8.3, 3.6, z], scene, 0.12)
   })
-  /** Teal sari border with a gold edge. */
-  const sari = () => {
-    const c = document.createElement('canvas'); c.width = 64; c.height = 128
-    const x = c.getContext('2d')!; x.fillStyle = '#0f6b66'; x.fillRect(0, 0, 64, 128); x.fillStyle = '#e3a11c'; x.fillRect(0, 0, 6, 128); x.fillRect(58, 0, 6, 128)
-    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace
-    return t
-  }
   /** The film's coin: gold, a star on both faces. */
   const goldCoin = () => {
     const face = canvasPlane(1, 1, [256, 256], (c) => {
@@ -457,9 +450,13 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       cast('mother', 'f_claphands_01', 1.2, -0.3, -0.42, {}, (p) => { // the film's yellow and teal sari: a teal drape across the shoulder
         const bone = p.root.getObjectByName('Bip01_Spine2'); if (!bone) return
         group.updateMatrixWorld(true)
-        const drape = new Mesh(new BoxGeometry(0.085, 0.5, 0.012), new MeshStandardMaterial({ map: sari(), roughness: 0.85 }))
-        drape.position.copy(p.root.worldToLocal(bone.getWorldPosition(new Vector3()).add(new Vector3(0.0, 0.0, 0.1)))); drape.rotation.z = 0.8
-        p.root.add(drape); bone.attach(drape)
+        // a sash from the shoulder across the chest to the opposite hip, following the body
+        const c = p.root.worldToLocal(bone.getWorldPosition(new Vector3()))
+        const path = new CatmullRomCurve3([[0.13, 0.12, 0.0], [0.09, 0.03, 0.115], [0.0, -0.07, 0.14], [-0.09, -0.18, 0.115], [-0.12, -0.27, 0.04]].map(([x, y, z]) => new Vector3(c.x + x, c.y + y, c.z + z)))
+        const drape = new Mesh(new TubeGeometry(path, 24, 0.017, 8), new MeshStandardMaterial({ color: '#0f6b66', roughness: 0.85 }))
+        const trim = new Mesh(new TubeGeometry(path, 24, 0.0065, 6), new MeshStandardMaterial({ color: '#e3a11c', metalness: 0.8, roughness: 0.35 }))
+        trim.position.z += 0.012
+        p.root.add(drape, trim); bone.attach(drape); bone.attach(trim)
       })
       cast('porter', 'm_cheer_01', -3, -1.8, 0.3); cast('builder', 'm_gestic_laugh_loud', 3, -1.9, -0.35)
       vehicle(lorry({ lights: sink, beam: false }), 0, -7.8, Math.PI / 2)
