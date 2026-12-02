@@ -7,6 +7,10 @@ import { atmosphereAt } from '../content/atmosphere'
 import { createFilm3D, supports3D, type View, softwareGraphics } from '../lib/film3d'
 
 // three.js: fetched only where the road is drawn. If it cannot be fetched, the film backdrop takes over.
+import RegionPicker from './RegionPicker'
+import { Link } from 'react-router-dom'
+import { SCENE_SERVICE } from '../content/scenes'
+import { DIALOGUE, PURPOSES } from '../world/flight'
 const HomeRoad = lazy(() => import('./HomeRoad').catch(() => ({ default: RoadMissing })))
 function RoadMissing({ onFail }: ComponentProps<typeof import('./HomeRoad').default>) {
   useEffect(() => { onFail() }, [onFail])
