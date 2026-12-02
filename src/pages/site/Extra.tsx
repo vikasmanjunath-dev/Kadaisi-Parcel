@@ -1,34 +1,28 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { buttonClass } from '../../components/ui'
-import { Block, Cards, FaqList, Hero, Steps, panel } from '../../components/site-blocks'
+import { Block, Cards, Checklist, CtaBand, FaqList, Hero, Steps, panel } from '../../components/site-blocks'
 import * as c from '../../content/site'
+import { StatusTimeline } from '../../components/interactive'
 import { GUIDES } from '../../content/library'
 import { slugify } from '../../content/services'
 import { AREAS } from '../../lib/config'
-import { FLOW, SERVICES, STATUS_LABEL, distanceKm, quotePaise, rupees, type Service } from '../../lib/domain'
+import { SERVICES, distanceKm, quotePaise, rupees, type Service } from '../../lib/domain'
 
 const primary = (to: string, label: string) => <Link to={to} className={buttonClass()}>{label}</Link>
 const secondary = (to: string, label: string) => <Link to={to} className={buttonClass('secondary')}>{label}</Link>
 
-const WHAT_YOU_SEE: Record<string, string> = {
-  booked: 'Your booking is saved with a tracking number and the fare you were quoted. No rider has it yet.',
-  accepted: 'A rider you asked has accepted. Their name and number appear, so you can agree on pickup.',
-  picked_up: 'The parcel is with the rider.',
-  in_transit: 'The rider is on the way to the drop address.',
-  delivered: 'The receiver gave the 4-digit code and the delivery is closed. Contact details disappear.',
-}
 
 export function HowItWorks() {
   return (
     <>
-      <Hero title="How it works" lead="From booking to the receiver’s door: what happens, what you see and who can see it.">{primary('/signup', 'Send a parcel')}{secondary('/pricing', 'See pricing')}</Hero>
+      <Hero title="How it works" headline="From booking to the receiver’s door" facts={[['4', 'Steps from booking to delivery'], ['4-digit', 'Code proves the handover'], ['5', 'Wrong tries lock the code'], ['30 kg', 'Maximum per booking']]} lead="From booking to the receiver’s door: what happens, what you see and who can see it.">{primary('/signup', 'Send a parcel')}{secondary('/pricing', 'See pricing')}</Hero>
       <Block id="send" title="Sending a parcel"><Steps steps={c.SEND_STEPS} /></Block>
       <Block id="status" title="What you see at each step" lead="The same steps appear on the tracking page, which anyone with the tracking number can open.">
-        <Cards items={FLOW.map((s) => ({ title: STATUS_LABEL[s], text: WHAT_YOU_SEE[s] }))} columns="md:grid-cols-2 lg:grid-cols-3" />
+        <StatusTimeline />
       </Block>
       <Block id="handover" title="The handover code">
-        <div className={`${panel} narrow space-y-2 text-subhead text-label-2`}>
+        <div className={`${panel} max-w-none space-y-3 text-[16px] leading-relaxed text-label-2`}>
           <p>Every parcel has a 4-digit code on the sender’s parcel page. Give it to the receiver, not to anyone else.</p>
           <p>The rider enters the code at the door. The parcel is marked delivered only then. Five wrong tries lock it.</p>
           <p>You can cancel any time before the rider picks the parcel up. <Link className="underline" to="/cancellation">Read the cancellation policy</Link>.</p>
