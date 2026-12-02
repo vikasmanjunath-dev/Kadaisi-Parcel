@@ -483,24 +483,36 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       cast('boss', 'm_idle_touch_face_01', 0, 0, 0, { speed: 0.7, offset: 0 })
       vehicle(lorry({ lights: sink, beam: false }), 0.6, -9, 0.08); vehicle(lorry({ lights: sink, cab: '#2f7a4c', body: '#a8332c' }), -4.6, -8.6, 0.2)
       spot('#ffe8c0', 20, -2.5, 1.7, 3.2, [0, 1.65, 0], 0.3); spot('#ff9a4a', 14, 3, 2.2, -1.5, [0, 1.65, 0], 0.4)
-    } else if (name === 'lens') {
-      jobs.push(person('boss', 'm_idle_neutral_01', { bare: true, lights: sink }).then((p) => { if (!alive) return; p.root.position.set(-2.4, 0, -1); p.root.rotation.y = 0.5; group.add(p.root); people.push(p) }))
-      claim('boss', -2.4, -1, 0.8, 0.8)
-      // the glasses, held up in front of the camera
-      // clear lenses, tilted, as held out at arm's length
-      const held = glassesProp(false, true, true); held.position.set(-0.14, 1.58, 0.95); held.scale.setScalar(2.6); held.rotation.set(0.1, -0.3, 0.65); group.add(held)
-      const lane = [[-2.6, -9], [2.5, -17], [0, -27]].map(([x, z], k) => vehicle(lorry({ lights: sink }), x, z, 0, k === 2, [2.6, 7]))
-      updates.push((t, dt) => { for (const k of [0, 1]) { lane[k].root.position.z = [-9, -17][k] + ((t * (3 + k)) % 9); for (const w of lane[k].wheels) w.rotation.x += dt * 5 } })
     } else if (name === 'coin') {
-      // luck turns: he laughs, glasses off, and a gold coin with a star spins up into a shaft of light
-      cast('boss', 'm_gestic_laugh_loud', 0, 0, 0, { bare: true })
-      const coin = goldCoin()
-      group.add(coin); glow('#ffd27a', 1.1, [0, 0, 0], coin, 0.6)
-      const sparks = new Points(new BufferGeometry().setAttribute('position', new BufferAttribute(Float32Array.from({ length: 60 * 3 }, () => (random() - 0.5) * 1.6), 3)), new PointsMaterial({ color: '#ffe6a8', size: 0.035, transparent: true, opacity: 0.85, depthWrite: false, blending: AdditiveBlending }))
-      group.add(sparks); spot('#ffe3ac', 46, 0, 7, 0.4, [0, 1.6, 0], 0.3)
-      updates.push((t) => {
-        const u = (t * 0.7) % 1, y = 1.8 + Math.sin(u * Math.PI) * 1.3
-        coin.position.set(0.3, y, 0.4); coin.rotation.set(t * 9, 0.4, t * 3); sparks.position.set(0.3, y, 0.4)
+      // luck turns: he flicks a gold coin off his thumb, it climbs into the light, falls, and he snatches it out of the air, then laughs
+      const coin = goldCoin(); coin.scale.multiplyScalar(0.32) // a real coin's size, if a big one
+      group.add(coin)
+      const flash = glow('#ffd27a', 0.5, [0, 0, 0], coin, 0) // the star on the coin catches the light as it lands
+      const sparks = new Points(new BufferGeometry().setAttribute('position', new BufferAttribute(Float32Array.from({ length: 40 * 3 }, () => (random() - 0.5) * 0.9), 3)), new PointsMaterial({ color: '#ffe6a8', size: 0.03, transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending }))
+      group.add(sparks); spot('#ffe3ac', 40, 0, 7, 0.4, [0, 1.6, 0], 0.3)
+      let tossed = -1, laugh = 0
+      const palm = new Vector3(), other = new Vector3()
+      cast('boss', 'm_idle_neutral_01', 0, 0, 0, { bare: true, offset: 0 }, (p) => {
+        const left = p.root.getObjectByName('Bip01_L_Hand')
+        // the right hand stays out in front of his chest, palm up: it throws from there and catches there, then lifts the coin to his eyes
+        reach(p, () => { left?.getWorldPosition(other); return [other.clone(), p.root.localToWorld(new Vector3(-0.16, 1.18 + 0.3 * laugh, 0.36 - 0.12 * laugh))] }, () => 1)
+        smile(p, () => 0.15 + 0.85 * laugh)
+        updates.push((t, _dt, move, active) => {
+          if (!active) { tossed = -1; laugh = 0 }
+          else if (tossed < 0 && move > 0.12) tossed = t
+          const air = tossed < 0 ? 0 : t - tossed, up = 1.25 // seconds in the air
+          if (p.hand) { p.hand.getWorldPosition(palm); group.worldToLocal(palm) }
+          const u = Math.min(1, air / up)
+          coin.position.set(palm.x + 0.02, palm.y + 0.06 + Math.sin(Math.PI * u) * 1.5, palm.z + 0.03)
+          if (air > 0 && air < up) coin.rotation.set(air * 26, 0.4, 0) // spinning only while it flies
+          else coin.rotation.set(Math.PI / 2 - 0.3, 0, 0) // flat on the thumb, then face up in his palm: heads
+          const caught = air >= up ? Math.min(1, (air - up) / 0.6) : 0
+          laugh = caught
+          flash.material.opacity = air >= up ? 0.9 * Math.max(0, 1 - (air - up) / 1.2) : 0
+          flash.scale.setScalar(0.3 + caught * 0.5)
+          ;(sparks.material as PointsMaterial).opacity = flash.material.opacity
+          sparks.position.copy(coin.position)
+        })
       })
       vehicle(lorry({ lights: sink, cab: '#2d5fa8', body: '#cfd2d6' }), -4.2, -10, 0.1); vehicle(lorry({ lights: sink, cab: '#2f7a4c', body: '#a8332c' }), 4.2, -10, -0.1)
       cast('builder', 'm_cheer_01', 3.4, -2.6, -0.4); cast('manA', 'm_cheer_01', -3.4, -2.6, 0.4)
