@@ -82,12 +82,12 @@ export default function SiteLayout() {
           )}
         </header>
 
-        <main id="content" key={pathname} className={`gutter mx-auto min-h-screen ${pathname === '/' ? '' : 'page-in'} ${pathname === '/' ? '' : 'max-w-[1040px] space-y-8 pb-8 lg:space-y-16 lg:pb-16'}`}>
+        <main id="content" key={pathname} className={`gutter mx-auto min-h-screen ${pathname === '/' ? '' : 'page-in'} ${pathname === '/' ? '' : 'max-w-[1180px] space-y-16 pb-16 lg:space-y-28 lg:pb-28'}`}>
           <Outlet />
         </main>
 
         {pathname !== '/' && (
-          <aside aria-label="Explore" className="gutter mx-auto max-w-[1040px] pb-8 lg:pb-20">
+          <aside aria-label="Explore" className="gutter mx-auto max-w-[1180px] pb-16 lg:pb-28">
             <Block id="explore" title="Keep exploring" lead="More about what we deliver, what it costs and how to reach us.">
               <Cards items={EXPLORE.map(([to, title, text]) => ({ title, text, extra: <Link to={to} className="inline-flex min-h-11 items-center font-bold text-[var(--blue-text)]">Open {title.toLowerCase()} →</Link> }))} />
             </Block>
