@@ -196,7 +196,7 @@ export function Contact() {
 export function Careers() {
   return (
     <>
-      <Hero title="Careers" lead="No openings are listed at the moment. If you would like to work with us, leave your details and the kind of work you are after." >{secondary('/riders', 'Looking to deliver? See riding')}</Hero>
+      <Hero title="Careers" headline="Help build delivery people can trust" lead="No openings are listed at the moment. If you would like to work with us, leave your details and the kind of work you are after." >{secondary('/riders', 'Looking to deliver? See riding')}</Hero>
       <Block id="areas-of-work" title="Kinds of work">
         <Cards items={[
           { title: 'Operations', text: 'Keeping riders and parcels moving.' },
