@@ -112,7 +112,7 @@ describe('film scroll mapping', () => {
     expect(scrubLength(900, 1500, 800)).toBe(700)
   })
   it('shows a subtitle only inside its window', () => {
-    expect(cueAt(16)?.en).toMatch(/Three cars/)
+    expect(cueAt(16)?.en).toMatch(/Three trucks/)
     expect(cueAt(17.5)).toBeUndefined()
     expect(cueAt(0)).toBeUndefined()
   })
