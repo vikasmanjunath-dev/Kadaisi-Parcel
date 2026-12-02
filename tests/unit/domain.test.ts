@@ -156,3 +156,16 @@ describe('3D camera', () => {
     expect(filmCamera(57).dof).toBe(0)
   })
 })
+
+describe('farePaise (the fare explorer and the booking share it)', () => {
+  it('adds base, distance and each kg after the first, to the nearest rupee', async () => {
+    const { farePaise } = await import('../../src/lib/domain')
+    expect(farePaise(18, 2, 'express')).toBe(31200) // 99 + 18 × 11 + 15
+    expect(farePaise(1, 1, 'standard')).toBe(5800) // 49 + 9
+  })
+  it('gives the booking quote for the estimated road distance between two areas', async () => {
+    const { farePaise, quotePaise, distanceKm } = await import('../../src/lib/domain')
+    const a = { lat: 13.0418, lng: 80.2341 }, b = { lat: 12.9815, lng: 80.218 }
+    expect(quotePaise(a, b, 5, 'same_day')).toBe(farePaise(distanceKm(a, b) * 1.3, 5, 'same_day'))
+  })
+})
