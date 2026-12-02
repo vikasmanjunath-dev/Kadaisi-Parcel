@@ -1,16 +1,21 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, type LucideIcon } from 'lucide-react'
 import { Roll, Segmented, Select, TextField, buttonClass } from './ui'
 import type { Faq } from '../content/site'
 import { APP_NAME, AREAS } from '../lib/config'
 import { SERVICES, distanceKm, quotePaise, rupees, type Service } from '../lib/domain'
 
-export const panel = 'glass rounded-card p-5 shadow-float md:p-7'
-export const eyebrowClass = 'text-footnote font-bold uppercase tracking-widest text-[var(--orange-text)]'
+export const panel = 'glass rounded-card p-6 shadow-float lg:p-8'
+export const eyebrowClass = 'text-[13px] font-semibold uppercase tracking-[.14em] text-[var(--orange-text)]'
+/** Apple-scale marketing type for the inner pages */
+export const type = { hero: 'text-[40px] font-semibold leading-[1.06] tracking-[-0.025em] lg:text-[60px]', h2: 'text-[30px] font-semibold leading-[1.12] tracking-[-0.02em] lg:text-[44px]', lead: 'text-[17px] leading-[1.55] text-label-2 lg:text-[20px]', h3: 'text-[19px] font-semibold leading-[1.3] tracking-[-0.01em]', text: 'text-[15px] leading-[1.6] text-label-2 lg:text-[16px]' }
 export function useTitle(title: string) { useEffect(() => { document.title = `${title} · ${APP_NAME}` }, [title]) }
 
-export function Hero({ title, lead, children }: { title: string; lead: string; children?: ReactNode }) {
+export type Fact = [value: string, label: string]
+
+/** The page header. With a headline, the page name sits above it as a label, inside the same h1, so the heading and the tab still name the page. */
+export function Hero({ title, headline, lead, eyebrow, facts, children }: { title: string; headline?: string; lead: string; eyebrow?: string; facts?: Fact[]; children?: ReactNode }) {
   useTitle(title)
   useEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
