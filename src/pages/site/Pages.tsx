@@ -89,13 +89,10 @@ export function Riders() {
       <Block id="vehicles" title="Vehicles we accept"><Cards items={c.VEHICLE_GUIDE} columns="sm:grid-cols-2 lg:grid-cols-4" /></Block>
       <Block id="ride-rules" title="What we expect"><Cards items={STANDARDS.slice(0, 3).map((x) => ({ title: x.heading, text: x.body }))} /></Block>
       <Block id="need" title="What you need">
-        <ul className={`${panel} narrow list-disc space-y-1 pl-8`}>
-          <li>A bike, auto, van or mini truck with its registration number</li>
-          <li>A valid driving licence and the papers your vehicle requires</li>
-          <li>A smartphone with location turned on and an Indian mobile number</li>
-        </ul>
+        <Checklist columns={1} items={['A bike, auto, van or mini truck with its registration number', 'A valid driving licence and the papers your vehicle requires', 'A smartphone with location turned on and an Indian mobile number']} />
       </Block>
       <Block id="ride-faq" title="Rider questions"><FaqList items={c.FAQ_RIDE} /></Block>
+      <CtaBand title="Start riding" text="Sign up with your vehicle details, go on duty when it suits you, and accept only the requests you want.">{primary('/signup?role=rider', 'Sign up as a rider')}{secondary('/partners', 'Other partner programmes')}</CtaBand>
     </>
   )
 }
