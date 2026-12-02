@@ -1,35 +1,75 @@
 import { Link } from 'react-router-dom'
 import { buttonClass } from '../../components/ui'
-import { Block, Cards, FaqList, FareTable, Hero, Quote, Steps, panel } from '../../components/site-blocks'
+import { Ban, MessageSquare, Search, ShieldAlert, Users, XCircle } from 'lucide-react'
+import { Block, Cards, Checklist, CtaBand, FaqList, FareTable, Hero, Quote, Steps, Tiles, eyebrowClass, panel, type Tile } from '../../components/site-blocks'
 import * as c from '../../content/site'
-import { APP_NAME, SUPPORT } from '../../lib/config'
+import { APP_NAME, AREAS, SUPPORT } from '../../lib/config'
 import { SERVICES, rupees, type Service } from '../../lib/domain'
 import { CANCELLATION, COOKIES, STANDARDS } from '../../content/library'
 import { OfferingGrid } from '../../components/offerings'
 import { OFFERINGS } from '../../content/services'
 import { HelpSearch, WorkedExample } from './Extra'
+import { FareExplorer, SectionNav, StatusTimeline, TrackBox } from '../../components/interactive'
 
 const primary = (to: string, label: string) => <Link to={to} className={buttonClass()}>{label}</Link>
 const secondary = (to: string, label: string) => <Link to={to} className={buttonClass('secondary')}>{label}</Link>
 
+const SPEEDS = Object.keys(SERVICES) as Service[]
+const WHEN: Record<Service, string> = { standard: 'When the next day is fine.', express: 'When it is needed the same day.', same_day: 'When it cannot wait.' }
+
+/** The three speeds side by side, straight from the rate card the booking uses. */
+function RateCards() {
+  return (
+    <ul className="grid gap-3 lg:grid-cols-3">
+      {SPEEDS.map((k) => {
+        const s = SERVICES[k]
+        const lines: [string, string][] = [['Per kilometre', rupees(s.perKm)], ['Each kg after the first', '₹15'], ['Maximum weight', '30 kg'], ['Tracking and delivery code', 'Included']]
+        return (
+          <li key={k} className={`${panel} flex flex-col gap-4`}>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-title3">{s.label}</h3>
+              <span className="rounded-full bg-fill px-2.5 py-0.5 text-caption font-semibold">{s.eta}</span>
+            </div>
+            <div>
+              <p><span className="tnum text-large text-[var(--orange-text)]">{rupees(s.base)}</span> <span className="text-subhead text-label-2">base fare</span></p>
+              <p className="mt-1 text-subhead text-label-2">{WHEN[k]}</p>
+            </div>
+            <dl className="rows text-subhead">
+              {lines.map(([a, b]) => <div key={a} className="flex justify-between gap-4 py-2"><dt className="text-label-2">{a}</dt><dd className="tnum font-semibold">{b}</dd></div>)}
+            </dl>
+            <Link to="/signup" className={`${buttonClass('secondary')} mt-auto`}>Book {s.label}</Link>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 export function Pricing() {
   return (
     <>
-      <Hero title="Pricing" lead="Base fare for the speed, plus distance, plus ₹15 for each kilogram after the first. The fare is fixed when you book and paid in person." />
+      <Hero title="Pricing" headline="Simple fares, fixed before you book"
+        lead="Base fare for the speed, plus distance, plus ₹15 for each kilogram after the first. You see the whole fare before you confirm, and it does not change after."
+        facts={[...SPEEDS.map((k): [string, string] => [rupees(SERVICES[k].base), `${SERVICES[k].label} base, ${SERVICES[k].eta.toLowerCase()}`]), ['₹15', 'Each kg after the first']]} />
+      <SectionNav items={[['fare-explorer', 'Fare explorer'], ['rates', 'Rate card'], ['quote', 'Quote by area'], ['example', 'Worked example'], ['table', 'Sample fares'], ['price-faq', 'Questions']]} />
+      <Block id="fare-explorer" eyebrow="Fare explorer" title="See your fare move as you change the trip" lead="Drag the distance and the weight. All three speeds update together; pick one to see how its fare is made.">
+        <FareExplorer />
+      </Block>
+      <Block id="rates" eyebrow="Rate card" title="Three speeds, one formula" lead="The speed sets the base fare, the per-kilometre rate and the target time. Everything else is the same.">
+        <RateCards />
+      </Block>
       <Quote />
-      <Block id="rates" title="Rate card">
-        <Cards items={(Object.keys(SERVICES) as Service[]).map((k) => ({ title: SERVICES[k].label, text: `${rupees(SERVICES[k].base)} base + ${rupees(SERVICES[k].perKm)} per km + ₹15 per extra kg. Target: ${SERVICES[k].eta.toLowerCase()}.` }))} />
-      </Block>
-      <WorkedExample />
-      <Block id="table" title="Sample 1 kg fares from T. Nagar"><FareTable from="T. Nagar" /></Block>
-      <Block id="price-faq" title="Pricing questions"><FaqList items={c.FAQ_SEND.filter((f) => /price|pay|heavy|insured/i.test(f.q))} /></Block>
-      <Block id="notes" title="Good to know">
-        <ul className={`${panel} narrow list-disc space-y-1 pl-8`}>
-          <li>Distance is estimated between area centres, with an allowance for roads.</li>
-          <li>No online payment, surge pricing or booking fee.</li>
-          <li>Planned services have no price yet.</li>
-        </ul>
-      </Block>
+      <div className="pair grid gap-6 lg:grid-cols-2">
+        <WorkedExample />
+        <Block id="included" eyebrow="Every fare" title="What the fare covers" lead="Nothing is added at the door.">
+          <Checklist columns={1} items={['Pickup by the rider you choose', 'A tracking link anyone can open', 'Handover only against the receiver’s 4-digit code', 'Free cancellation until pickup', 'No surge pricing and no booking fee', 'Paid in person: no online payment is taken']} />
+        </Block>
+      </div>
+      <Block id="table" eyebrow="Sample fares" title="1 kg fares from T. Nagar" lead="Worked out with the same formula as the booking. Distances are between area centres, with an allowance for roads."><FareTable from="T. Nagar" /></Block>
+      <Block id="price-faq" eyebrow="Questions" title="Pricing questions"><FaqList items={c.FAQ_SEND.filter((f) => /price|pay|heavy|insured/i.test(f.q))} /></Block>
+      <CtaBand title="Know your fare? Book it." text="Times are targets, not guarantees. Planned services have no price yet.">
+        {primary('/signup', 'Send a parcel')}{secondary('/services', 'All services')}
+      </CtaBand>
     </>
   )
 }
