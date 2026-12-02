@@ -182,7 +182,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   for (let z = 20, n = 0; z > middle - length / 2; z -= 15, n++) {
     const side = n % 2 ? 1 : -1
     put(scene, 'street_lamp_01', side * 8.2, 0, z, -side * Math.PI / 2, 1.5)
-    glow('#ffab4a', 2.4, [side * 7.8, 4.6, z], scene, 0.75)
+    glow('#ffab4a', 1.8, [side * 7.8, 4.6, z], scene, 0.42)
   }
 
   // highway boards along the road: districts, states and territories to the south, north and west of Chennai
