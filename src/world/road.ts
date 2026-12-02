@@ -848,7 +848,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         }
         rainGeometry.attributes.position.needsUpdate = true
       }
-      bloom.strength = 0.28 - day * 0.2
+      bloom.strength = 0.2 - day * 0.14
       // the lens opens for the close-ups; in the glasses shot focus racks from the lens to the road
       const where = (x: number, y: number, dz: number) => camera.position.distanceTo(face.set(x, y, gateZ(i) + dz))
       const shot = SHOTS[i].name
