@@ -205,9 +205,29 @@ select.field option { background: var(--surface); color: var(--label); }
 @keyframes pulse { from { transform: scale(.85); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
 
 .leaflet-control-attribution { font-size: 10px; }
+/* pages fade in, controls answer the pointer at once, and loading shows the shape of what is coming */
+.page-in { animation: page-in .3s var(--ease-standard) both; }
+@keyframes page-in { from { opacity: 0; } }
+a, button, .field, summary { transition: background-color .15s, color .15s, border-color .15s, box-shadow .2s, opacity .15s; }
+.skeleton { border-radius: 20px; background: linear-gradient(100deg, var(--fill) 30%, var(--surface-2) 50%, var(--fill) 70%) 0 0 / 220% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { to { background-position: -220% 0; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
   .press:active:not(:disabled), .lift:hover { transform: none; }
   .leaflet-marker-icon.pin-wrap { transition: none; }
   .pin.live::before { display: none; }
+}
+
+/* the glasses shot: on a wide screen the delivery-code card steps to the right so the held-up specs and the road seen through them stay clear */
+@media (orientation: landscape) and (min-width: 900px) {
+  .site[data-road] #handover .scene-column { justify-content: flex-end; padding-right: 5vw; }
+  .site[data-road] #handover .scene-column > div { width: min(100%, 420px); }
+}
+
+/* a policy or guide printed on paper: no navigation, no film, black on white */
+@media print {
+  .site header, .site footer, .film-stage, .film-caption, .road-hint, .site nav, [data-testid=home-road] { display: none !important; }
+  .site, .site main { background: #fff !important; color: #000 !important; }
+  .glass { background: none !important; box-shadow: none !important; backdrop-filter: none !important; border: 0 !important; }
+  a[href^='/']::after { content: none; }
 }
