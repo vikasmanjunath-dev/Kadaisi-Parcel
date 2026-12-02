@@ -123,12 +123,12 @@ export function Cards({ items, columns = 'md:grid-cols-2 lg:grid-cols-3' }: { it
 
 export function Steps({ steps }: { steps: string[][] }) {
   return (
-    <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map(([title, text], i) => (
-        <li key={title} className={panel}>
-          <span className="tnum text-title2 text-[var(--orange-text)]">{i + 1}</span>
-          <h3 className="text-headline">{title}</h3>
-          <p className="text-subhead text-label-2">{text}</p>
+        <li key={title} className={`${panel} space-y-3`}>
+          <span className="tnum grid h-10 w-10 place-items-center rounded-full bg-fill text-[17px] font-semibold text-[var(--orange-text)]">{i + 1}</span>
+          <h3 className={type.h3}>{title}</h3>
+          <p className={type.text}>{text}</p>
         </li>
       ))}
     </ol>
