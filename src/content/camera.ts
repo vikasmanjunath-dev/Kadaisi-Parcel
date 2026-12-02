@@ -22,7 +22,7 @@ export const MOVES: [number, number, number, number][] = [
   [0.018, 0, 0.0, 0.18], // truck head-on: it comes at you
   [0.06, 0, 0.04, 0.07], // truck on the road: track alongside
   [-0.062, 0, 0.04, 0.07], // tea stall: slide past the counter and poles
-  [0.032, 0, 0.05, 0.13], // mirror: lean in
+  [0.032, 0, 0.05, 0.13], // specs: lean in
   [-0.046, 0, 0.02, 0.09], // clock
   [0.07, -0.006, 0.04, 0.1], // line of men: arc round the leader
   [0.042, 0, 0.03, 0.12], // face
