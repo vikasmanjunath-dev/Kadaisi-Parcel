@@ -208,7 +208,7 @@ function headlight(parent: Object3D, x: number, y: number, z: number, beam: bool
   const lamp = new Mesh(new SphereGeometry(0.11, 14, 10), lit('#fff1cf', 5)); lamp.scale.z = 0.4; lamp.position.set(x, y, z); parent.add(lamp)
   glow('#ffe3a8', 0.8, [x, y, z + 0.12], parent, 0.38)
   if (beam) {
-    const s = new SpotLight('#ffe8bc', 14, 22, 0.5, 0.7, 1.4)
+    const s = new SpotLight('#ffe8bc', 9, 22, 0.5, 0.7, 1.4)
     s.position.set(x, y, z); s.target.position.set(x, 0, z + 9); parent.add(s, s.target)
   }
 }

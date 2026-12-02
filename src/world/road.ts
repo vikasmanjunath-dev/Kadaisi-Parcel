@@ -98,7 +98,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   hdr.loadAsync('/real/sky/qwantani_sunrise_puresky.hdr').then((t) => { t.mapping = EquirectangularReflectionMapping; skies.dawn = t }).catch(() => {})
 
   const length = GAP * SHOTS.length + 80, middle = -length / 2 + 40
-  const wet = new MeshPhysicalMaterial({ ...surface('asphalt_02', 3, length / 5), color: '#5d626c', roughness: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.2 })
+  const wet = new MeshPhysicalMaterial({ ...surface('asphalt_02', 3, length / 5), color: '#5d626c', roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.25 })
   const flat = (w: number, material: MeshStandardMaterial, x: number, y: number) => {
     const m = new Mesh(new PlaneGeometry(w, length), material)
     m.rotation.x = -Math.PI / 2; m.position.set(x, y, middle); m.receiveShadow = true
@@ -271,6 +271,15 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       const own = (colour: string, power: number, x: number, y: number, z: number) => { const l = new PointLight(colour, power, 7, 1.8); l.position.set(x, y, z); group.add(l) }
       own('#ffd2a6', 1.1, 1.1, 2.1, 1.1); own('#3fd2dc', 5, -1.2, 2.2, -1.1); own('#ff8a30', 5, 1.3, 1.5, -1); own('#cfe2ff', 0.8, -0.7, 1.6, 1.5)
       vehicle(car('#0d0f14', true), -2.9, -6.8, 0.1, true, CAR); vehicle(car('#101218', true), 2.9, -7.2, -0.12, true, CAR) // headlights behind him
+      // the tea glass he has thrown into the air, turning slowly, with a few drops falling from it
+      const glassOfTea = new Mesh(new CylinderGeometry(0.036, 0.03, 0.09, 16), new MeshPhysicalMaterial({ color: '#e0962e', roughness: 0.08, transmission: 0.5, transparent: true, opacity: 0.85, emissive: '#7a4306', emissiveIntensity: 0.6 }))
+      group.add(glassOfTea)
+      const drops = Array.from({ length: 6 }, () => glow('#ffc66a', 0.06, [0, 0, 0], group, 0.7))
+      updates.push((t) => {
+        const u = (t * 0.45) % 1, y = 1.85 + Math.sin(u * Math.PI) * 0.7
+        glassOfTea.position.set(0.42, y, 0.3); glassOfTea.rotation.set(t * 2.4, 0, t * 1.7)
+        drops.forEach((d, k) => { const v = Math.max(0, u - 0.05 - k * 0.035); d.position.set(0.42 + Math.sin(k * 2.1) * 0.08, 1.85 + Math.sin(v * Math.PI) * 0.7 - k * 0.04, 0.3); d.material.opacity = 0.55 * (1 - k / 7) })
+      })
       pace('porter', [-6, -3.2], [6, -3.2], 3); thing('Barrel_01', -2.4, 0.6); thing('wooden_crate_01', 2.5, 0.5, 0.5)
     } else if (name === 'lorry') {
       const truck = vehicle(lorry(), -2.5, -22, 0, false), rick = vehicle(auto(), -9, -11, Math.PI / 2, false)

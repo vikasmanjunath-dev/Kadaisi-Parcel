@@ -15,7 +15,7 @@ export const SHOTS: Shot[] = [
   { name: 'lorry', day: 0.05, rain: true, from: pose([3.4, 2.2, 14], [-0.8, 1.5, -4], 42), to: pose([1.2, 0.6, 8.5], [-1.4, 1.7, -5], 38) },
   { name: 'tea', day: 0.05, rain: true, from: pose([-1.5, 1.7, 9], [3.6, 1.2, -1], 38), to: pose([1.1, 1.2, 6], [3.8, 1.35, -0.8], 34) },
   { name: 'mirror', day: 0.08, rain: true, from: pose([0, 1.5, 7], [0, 1.1, -12], 40), to: pose([0, 1.4, 4.5], [0, 1.0, -14], 34) },
-  { name: 'men', day: 0.08, rain: true, from: pose([-6.5, 1.5, 10], [0, 1.4, -0.5], 36), to: pose([0.3, 0.8, 6.4], [0, 1.45, -0.5], 33) },
+  { name: 'men', day: 0.08, rain: true, from: pose([-7.6, 1.2, 8.6], [-4.4, 2.5, -1], 34), to: pose([0.3, 0.8, 6.4], [0, 1.45, -0.5], 33) },
   // low angle against the sky: he flicks his glasses on with a twirl of the fingers
   { name: 'flip', day: 0, rain: false, from: pose([0.45, 0.28, 3.4], [0, 2.0, 0], 42), to: pose([0.12, 0.22, 2.3], [0, 1.95, 0], 36) },
   { name: 'eyes', day: 0, rain: true, from: pose([0.35, 1.72, 2.4], [0, 1.7, 0], 24), to: pose([0.02, 1.69, 1.05], [0, 1.69, 0], 19) },
