@@ -791,36 +791,40 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       const dawn = day > 0.25 ? skies.dawn : undefined
       scene.environment = (dawn ?? skies.night) ?? null
       scene.background = dawn ? dusk : colour
-      scene.environmentIntensity = dawn ? 0.07 + day * 0.1 : 0.4
+      scene.environmentIntensity = dawn ? 0.05 + day * 0.1 : 0.26
       scene.backgroundIntensity = 1
-      renderer.toneMappingExposure = 0.88 - day * 0.26
+      renderer.toneMappingExposure = 0.74 - day * 0.22
       wet.color.copy(nightRoad).lerp(dawnRoad, day)
-      sky.intensity = 0.45 + day * 0.3
+      sky.intensity = 0.28 + day * 0.3
       sky.color.set('#6f86c9').lerp(other.set('#ffd9b5'), day)
 
-      const wanted: { spec: LightSpec; at: Vector3; far: number }[] = []
-      for (const k of [i - 1, i, i + 1]) for (const spec of stages[k]?.specs ?? []) {
+      const wanted = lent; let used = 0
+      for (let k = i - 1; k <= i + 1; k++) for (const spec of stages[k]?.specs ?? []) {
         spec.parent.updateWorldMatrix(true, false)
-        const at = spec.parent.localToWorld(new Vector3(...spec.pos))
-        wanted.push({ spec, at, far: at.distanceTo(camera.position) + (k === i ? 0 : 40) })
+        const at = (spare[used] ??= new Vector3()).set(spec.pos[0], spec.pos[1], spec.pos[2])
+        spec.parent.localToWorld(at)
+        const far = at.distanceTo(camera.position) + (k === i ? 0 : 40)
+        if (wanted[used]) { wanted[used].spec = spec; wanted[used].at = at; wanted[used].far = far } else wanted.push({ spec, at, far })
+        used++
       }
+      wanted.length = used
       wanted.sort((a, b) => a.far - b.far)
       let nPoint = 0, nSpot = 0
       for (const { spec, at } of wanted) {
         const light = spec.kind === 'spot' ? spotPool[nSpot++] : pointPool[nPoint++]
         if (!light) continue
         light.position.copy(at); light.color.set(spec.colour); light.intensity = spec.power; light.distance = spec.distance
-        if (spec.kind === 'spot' && spec.target) { const s = light as SpotLight; s.angle = spec.angle ?? 0.5; s.target.position.copy(spec.parent.localToWorld(new Vector3(...spec.target))) }
+        if (spec.kind === 'spot' && spec.target) { const s = light as SpotLight; s.angle = spec.angle ?? 0.5; s.target.position.copy(spec.parent.localToWorld(aimAt.set(spec.target[0], spec.target[1], spec.target[2]))) }
       }
       for (let k = nPoint; k < pointPool.length; k++) pointPool[k].intensity = 0
       for (let k = nSpot; k < spotPool.length; k++) spotPool[k].intensity = 0
       const z = gateZ(i)
       key.position.set(-5 - day * 3, 8, z + 7); key.target.position.set(0, 1, z - 1)
-      key.color.set('#ffd9ae').lerp(other.set('#ffb069'), day); key.intensity = 1.1 + day * 0.7
+      key.color.set('#ffd9ae').lerp(other.set('#ffb069'), day); key.intensity = 0.75 + day * 0.7
       rim.position.set(5, 5, z - 9); rim.target.position.set(0, 1, z)
       rim.color.set('#4fc7d6').lerp(other.set('#ff9a55'), day)
       const warm: [number, number, number, number][] = [[-3.6, 3.4, 1.5, 9], [3.8, 2.8, -0.5, 7], [0, 3.8, -4.5, 12]]
-      fill.forEach((l, k) => { const [x, y, dz, power] = warm[k]; l.position.set(x, y, z + dz); l.intensity = power * (1 - day * 0.6) })
+      fill.forEach((l, k) => { const [x, y, dz, power] = warm[k]; l.position.set(x, y, z + dz); l.intensity = power * 0.6 * (1 - day * 0.6) })
 
       dust.position.z = z
       rain.visible = asked || here.rain
