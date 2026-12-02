@@ -15,8 +15,9 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { GAP, SHOTS, flightAt, gateZ, shotPosition } from './flight'
-import { glassesProp, lorry, person, type LightSink, type LightSpec, type Motion, type Person, type Vehicle, type Who } from './cast'
+import { glassesProp, lorry, person, reach, smile, type LightSink, type LightSpec, type Motion, type Person, type Vehicle, type Who } from './cast'
 import { canvasPlane, glow } from './models'
+import { boardSequence, chosen, type HighwayBoard, type Region } from '../content/highway'
 
 export type RoadView = { progress: number; time: number; light: boolean; rain: boolean; aim: { x: number; y: number } }
 export type Road = {
