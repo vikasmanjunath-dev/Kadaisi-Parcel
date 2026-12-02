@@ -24,7 +24,7 @@ function Scene({ id, film, eyebrow, title, text, action, top, children }: {
   const hint = top && <p className="road-hint justify-center text-footnote text-label-2">Scroll to step into the night ↓</p>
   const Title = top ? 'h1' : 'h2'
   return (
-    <section id={id} data-film={film} aria-labelledby={`${id}-h`} className="scene scroll-mt-16">
+    <section id={id} data-film={film} data-still={id} aria-labelledby={`${id}-h`} className="scene scroll-mt-16">
       <div className="scene-column">
         <Still name={id} />
         <div className={`${panel} space-y-4 text-center`}>
@@ -89,7 +89,7 @@ export default function Landing() {
       </Scene>
 
       {/* the end card: nothing over the title */}
-      <div data-film={56.25} className="end-card" aria-hidden><Still name="end" /></div>
+      <div data-film={56.25} data-still="end" className="end-card" aria-hidden><Still name="end" /></div>
     </div>
   )
 }

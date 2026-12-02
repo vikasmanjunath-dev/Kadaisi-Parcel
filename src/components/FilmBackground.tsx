@@ -17,6 +17,8 @@ function RoadMissing({ onFail }: ComponentProps<typeof import('./HomeRoad').defa
   return <></>
 }
 const PARTS = ['Start', 'Price', 'Riders', 'Tracking', 'Hand over', 'Questions', 'The end']
+/** One still per home scene, in page order (public/media/stills). */
+const STILLS = ['home', 'price', 'rider', 'areas', 'handover', 'questions', 'end']
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
 /** The home page's 3D road: desktop with a graphics chip. Elsewhere the film itself lies behind the page.
@@ -28,6 +30,9 @@ const roadAllowed = () => {
   return choice === 'on' || !softwareGraphics()
 }
 const small = () => matchMedia('(max-width: 900px)').matches
+/** Phones and tablets: scrubbing a video while a finger scrolls makes the page stutter there (every seek decodes
+ * frames), so the home page shows each scene's still instead, faded in as its card arrives. */
+const handheld = () => matchMedia('(pointer: coarse), (max-width: 900px)').matches
 // the 3D files carry depth and a background layer under the picture; the plain ones are for browsers without WebGL
 // the full picture is about 22 MB: on a slow connection (where the browser says) send the 9 MB one
 const slowLink = () => ((navigator as { connection?: { downlink?: number } }).connection?.downlink ?? 10) < 8
@@ -47,6 +52,12 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
   const [threeD] = useState(supports3D)
   const [roadOK, setRoadOK] = useState(roadAllowed)
   const road = !!pin && !watching && roadOK
+  const [lite] = useState(handheld)
+  // The film is needed only on the home page or while it is being watched: other pages lie on their own canvas.
+  // On a phone the home page shows stills, so the film is fetched only when the visitor asks to watch it.
+  const filmNeeded = watching || (!!pin && !lite)
+  const stills = !!pin && !watching && lite
+  const [still, setStill] = useState('home')
   const [roadDrawn, setRoadDrawn] = useState(false)
   useEffect(() => { onRoad?.(road) }, [road, onRoad])
   const [part, setPart] = useState(0)
@@ -90,12 +101,30 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
 
   useEffect(() => {
     if (watchingRef.current) return load()
-    if (calm() || road) return // the road streams its own copy of the film
+    if (calm() || road || !filmNeeded) return // the road streams its own copy of the film
     let t: number
     const start = () => { t = window.setTimeout(load, 600) }
     if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true })
     return () => { removeEventListener('load', start); clearTimeout(t) }
-  }, [load, road])
+  }, [load, road, filmNeeded])
+
+  // Phones, home page: the still of the scene whose card is in view. Measured once a frame at most, while scrolling.
+  useEffect(() => {
+    if (!stills) return
+    let frame = 0
+    const pick = () => {
+      frame = 0
+      const line = innerHeight * 0.55
+      let name = 'home'
+      for (const m of document.querySelectorAll<HTMLElement>('main [data-still]')) if (m.getBoundingClientRect().top < line) name = m.dataset.still!
+      setStill(name)
+    }
+    const ask = () => { if (!frame) frame = requestAnimationFrame(pick) }
+    pick()
+    addEventListener('scroll', ask, { passive: true })
+    addEventListener('resize', ask)
+    return () => { cancelAnimationFrame(frame); removeEventListener('scroll', ask); removeEventListener('resize', ask) }
+  }, [stills])
 
   // B-009: under the pinned frame of a tall screen the browser sometimes leaves keyboard focus off screen
   // (Firefox, when Tab is pressed quickly); bring it into view once the browser has done its own scrolling
@@ -128,7 +157,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
   // Ease the film towards the scene that matches the scroll position.
   useEffect(() => {
     const v = video.current
-    if (!v || !src || watching || road || calm()) return
+    if (!v || !src || watching || road || calm() || !filmNeeded) return
     let frame = 0
     let shown = v.currentTime
     const anchors = (): Anchor[] => {
@@ -167,7 +196,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
       cancelAnimationFrame(frame); resized.disconnect(); v.style.transform = ''
       removeEventListener('scroll', wake); removeEventListener('resize', wake); v.removeEventListener('loadeddata', wake)
     }
-  }, [src, watching, threeD, road])
+  }, [src, watching, threeD, road, filmNeeded])
 
   // Nothing moves until the visitor does, so setting up 3D waits for that and stays out of page load.
   useEffect(() => {
@@ -181,7 +210,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
   // Draw the current frame in 3D, with the viewpoint following the shot, the scroll and the pointer.
   useEffect(() => {
     const v = video.current, c = canvas.current
-    if (!threeD || !src || !v || !c || road || !(awake || watching)) return
+    if (!threeD || !src || !v || !c || road || !filmNeeded || !(awake || watching)) return
     const phone = small()
     const weak = softwareGraphics()
     // without a graphics chip: a coarse mesh, fewer pixels and solid panels instead of blurred glass
@@ -265,7 +294,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
       removeEventListener('pointermove', move); removeEventListener('deviceorientation', tilt)
       film.dispose()
     }
-  }, [src, threeD, road, awake || watching]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [src, threeD, road, filmNeeded, awake || watching]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // iOS only paints seeked frames after the video has played once.
   const prime = () => {
@@ -311,8 +340,12 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
           onLoadedData={prime} onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} onSeeked={(e) => setTime(e.currentTarget.currentTime)}
           // edge to edge; on tall screens the end title is fitted so its lettering is not cut off
           className={`absolute inset-0 h-full w-full ${threeD ? 'opacity-0' : watching ? 'object-contain' : 'object-cover'} ${!threeD && time >= TITLE_FROM ? '[@media(max-aspect-ratio:3/2)]:object-contain' : ''}`} />
-        {threeD && !(road ? roadDrawn : drawn) && <img src="/media/poster.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
-        {threeD && <canvas ref={canvas} data-testid="film-3d" className={`absolute inset-0 h-full w-full ${drawn && !road ? '' : 'opacity-0'}`} />}
+        {stills ? STILLS.map((name) => (
+          // each still on its own layer: the fade is done by the compositor, with nothing redrawn
+          <img key={name} src={`/media/stills/${name}.webp`} alt="" decoding="async" data-testid={name === still ? 'film-still' : undefined}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-out will-change-[opacity] ${name === still ? 'opacity-100' : 'opacity-0'}`} />
+        )) : threeD && !(road ? roadDrawn : drawn) && <img src="/media/poster.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
+        {threeD && !stills && <canvas ref={canvas} data-testid="film-3d" className={`absolute inset-0 h-full w-full ${drawn && !road ? '' : 'opacity-0'}`} />}
         {road && awake && (
           <Suspense fallback={null}>
             <HomeRoad light={!!light} rain={airOn} onGate={setPart} onScene={setScene} onDrawn={() => setRoadDrawn(true)} onFail={() => setRoadOK(false)} />
@@ -350,7 +383,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
           ))}
         </nav>
       )}
-      {cue && (pin || watching) && !road && (
+      {cue && (pin || watching) && !road && !stills && (
         <p data-testid="subtitle" lang="ta-Latn"
           className={`film-cue ${pin && !watching ? 'pinned' : ''} pointer-events-none fixed left-1/2 z-40 w-max max-w-[92vw] -translate-x-1/2 rounded-card bg-black/90 px-5 py-2 text-center ${watching ? 'bottom-24' : 'top-[calc(76px+env(safe-area-inset-top))]'}`}>
           <span className="block text-title2 text-[#FFD46B]">{cue.ta}</span>
@@ -364,7 +397,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
           </button>
         )}
         {loading && <span role="status" className={btn}>Loading film…</span>}
-        {threeD && !calmPage && (
+        {threeD && !calmPage && !stills && (
           <button type="button" className={`${btn} ${airOn ? '' : 'opacity-70'}`} onClick={toggleAir} aria-pressed={airOn} aria-label="Rain and light effects">
             <CloudRain size={20} strokeWidth={1.75} className={airOn ? 'text-[var(--blue-text)]' : ''} aria-hidden />
           </button>
