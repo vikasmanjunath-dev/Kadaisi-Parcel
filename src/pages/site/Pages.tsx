@@ -100,7 +100,7 @@ export function Riders() {
 export function Business() {
   return (
     <>
-      <Hero title="For business" lead="Use one account to send your shop’s or office’s same-city orders. Each parcel has its own tracking number and delivery code. You can book up to 20 an hour.">{primary('/signup', 'Create an account')}</Hero>
+      <Hero title="For business" headline="Every order tracked. Every handover proven." facts={[['20', 'Bookings an hour on one account'], ['1', 'Dashboard for every order'], ['4-digit', 'Code closes each delivery'], [String(Object.keys(AREAS).length), 'Chennai areas served']]} lead="Use one account to send your shop’s or office’s same-city orders. Each parcel has its own tracking number and delivery code. You can book up to 20 an hour.">{primary('/signup', 'Create an account')}</Hero>
       <Block id="uses" title="How businesses can use it"><Cards items={c.BUSINESS_USE.map(([title, text]) => ({ title, text }))} /></Block>
       <Block id="biz" title="What you get">
         <Cards items={[
