@@ -5,7 +5,7 @@ import {
   Points, PointsMaterial, Scene, SphereGeometry, SRGBColorSpace, Vector3, WebGLRenderer, type Object3D,
 } from 'three'
 import { SPACING, STATIONS, between, cameraAt } from './path'
-import { auto, bird, box, canvasPlane, car, clock, elder, figure, glow, hero, lamp, mesh, paint, parcel, porter, shadowMan, truck, truckFront } from './models'
+import { bird, box, canvasPlane, clock, elder, figure, glow, hero, lamp, mesh, paint, parcel, porter, shadowMan, truck, truckFront } from './models'
 
 type Animate = (t: number) => void
 type Built = { group: Group; animate: Animate }
