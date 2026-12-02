@@ -6,3 +6,7 @@ playwright-report
 supabase/.temp
 supabase/.branches
 .DS_Store
+
+# local tool settings and stray test output
+undefined/
+test-results*/
