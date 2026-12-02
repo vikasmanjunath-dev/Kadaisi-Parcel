@@ -51,3 +51,4 @@
 - 2026-12-02 depot set and detailed lorry (cab, grille, planked body, painted tailboard, double rear wheels, plate); lamps, shutters, sign
 - 2026-12-02 coin (star-faced coin, sparks, rising camera) and sunset (dusk gradient sky, low sun); sunrise darkened; sun glow only in its own scene
 - 2026-12-02 handover (gold-sealed parcel, warm light, teal sash) and end (closer cast, star coin over the name, the last parcel)
+- 2026-12-02 tea stall (canopy, sign, bulb, steaming kettle, glasses) and mirror chrome rim; teal edge light lowered everywhere

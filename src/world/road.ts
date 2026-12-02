@@ -288,8 +288,21 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       cast('manA', 'm_gestic_talk_relaxed_01', 6.2, -0.9, -Math.PI / 2)
       cast('manB', 'm_drink_drinking', 3.2, -0.3, Math.PI / 2 - 0.25)
       cast('builder', 'm_gestic_talk_cool', 3.4, 1.1, 2.48)
-      glow('#ffb457', 5, [4.2, 3.2, -0.5], group, 0.7); spot('#ffb457', 34, 4.2, 4.2, 0.6, [3.8, 0, 0], 0.9)
-      const fast = vehicle(lorry(), -2.4, -40, 0, false) // streaks past the stall
+      // the stall: striped canopy on four poles, a hanging bulb, a steaming kettle, glasses of tea and a sign
+      const stripes = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 32; const x = c.getContext('2d')!; for (let k = 0; k < 8; k++) { x.fillStyle = k % 2 ? '#e9ddc2' : '#b3262c'; x.fillRect(k * 16, 0, 16, 32) } const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t })()
+      const canopy = new Mesh(new PlaneGeometry(3.4, 2.4), new MeshStandardMaterial({ map: stripes, side: DoubleSide, roughness: 0.9 }))
+      canopy.rotation.set(-Math.PI / 2 + 0.18, 0, 0); canopy.position.set(4.7, 2.7, -0.7); group.add(canopy)
+      const pole = new MeshStandardMaterial({ color: '#3a2a1e', roughness: 0.8 })
+      for (const [x, z] of [[3.1, 0.4], [6.3, 0.4], [3.1, -1.8], [6.3, -1.8]]) { const m = new Mesh(new BoxGeometry(0.07, 2.7, 0.07), pole); m.position.set(x, 1.35, z); group.add(m) }
+      const bulb = new Mesh(new SphereGeometry(0.1, 14, 10), new MeshStandardMaterial({ color: '#ffd9a0', emissive: '#ffb457', emissiveIntensity: 4 })); bulb.position.set(4.4, 2.35, -0.4); group.add(bulb)
+      glow('#ffb457', 1.3, [4.4, 2.35, -0.4], group, 0.6); spot('#ffb457', 20, 4.4, 2.35, -0.4, [4.2, 0, -0.2], 0.9)
+      const sign = canvasPlane(1.6, 0.5, [512, 160], (c) => { c.fillStyle = '#16120d'; c.fillRect(0, 0, 512, 160); c.fillStyle = '#ffce55'; c.font = '800 110px "Arial Narrow", Arial'; c.textAlign = 'center'; c.fillText('TEA · CHAI', 256, 122) })
+      sign.position.set(4.7, 2.45, 0.5); group.add(sign)
+      const glassMat = new MeshPhysicalMaterial({ color: '#d98a2b', roughness: 0.1, transmission: 0.6, transparent: true, opacity: 0.85, emissive: '#6b3a05', emissiveIntensity: 0.4 })
+      for (let k = 0; k < 5; k++) { const g2 = new Mesh(new CylinderGeometry(0.035, 0.03, 0.08, 14), glassMat); g2.position.set(3.95 + k * 0.1, 1.07, -0.2); group.add(g2) }
+      const steam = Array.from({ length: 9 }, () => glow('#e8edf5', 0.2, [0, 0, 0], group, 0.1))
+      updates.push((t) => steam.forEach((w, k) => { const u = (t * 0.3 + k / steam.length) % 1; w.position.set(4.2 + Math.sin(u * 6 + k) * 0.06, 1.18 + u * 0.9, -0.5); w.scale.setScalar(0.1 + u * 0.35); w.material.opacity = 0.2 * (1 - u) })) // kettle steam
+      const fast = vehicle(lorry(), -2.6, -40, 0, false) // streaks past the stall
       updates.push((t, dt) => { fast.root.position.z = -45 + ((t * 20) % 70); for (const w of fast.wheels) w.rotation.x += dt * 30 })
     } else if (name === 'mirror') {
       const chase = [-2.1, 1.7, -0.5].map((x, k) => vehicle(car('#0c0e13', true), x, -9 - k * 6, 0, false))
@@ -421,7 +434,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       mark.position.set(0, 0.62, 2.42); mark.rotation.z = Math.PI / 4; group.add(mark); lamp('#ffd9a0', 3, 0, 1.6, 3.2)
     }
     // every scene is lit like a set: a warm key on the faces, a teal edge from behind, a soft catch light
-    if (name !== 'boss' && name !== 'eyes') { lamp('#ffc896', 3, 2.2, 2.6, 2.6); lamp('#46cfda', 7, -3, 2.8, -2.4); lamp('#cfe0ff', 1.2, -2, 1.8, 3) }
+    if (name !== 'boss' && name !== 'eyes') { lamp('#ffc896', 2.6, 2.2, 2.6, 2.6); lamp('#46cfda', 3.6, -3, 3.4, -2.4); lamp('#cfe0ff', 1.1, -2, 1.8, 3) }
     updates.push((t, dt) => { for (const p of people) { p.mixer.update(dt); p.tick?.(t) } })
     scene.add(group)
     const problems = () => claims.flatMap((a, k) => claims.slice(k + 1).filter((b) => a.x0 < b.x1 - 0.02 && b.x0 < a.x1 - 0.02 && a.z0 < b.z1 - 0.02 && b.z0 < a.z1 - 0.02).map((b) => `${name}: ${a.id} overlaps ${b.id}`))
@@ -473,6 +486,10 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     const hole = new Path(); hole.absellipse(0, 0.05, 0.62, 0.22, 0, Math.PI * 2, false); outer.holes.push(hole)
     const m = new Mesh(new ShapeGeometry(outer, 48), new MeshBasicMaterial({ color: '#020203', depthTest: false }))
     m.position.set(0, 0, -1); m.renderOrder = 999; m.visible = false; camera.add(m); scene.add(camera)
+    const edge = new Shape(); edge.absellipse(0, 0.05, 0.645, 0.232, 0, Math.PI * 2, false)
+    const inner = new Path(); inner.absellipse(0, 0.05, 0.62, 0.22, 0, Math.PI * 2, true); edge.holes.push(inner)
+    const chrome = new Mesh(new ShapeGeometry(edge, 64), new MeshBasicMaterial({ color: '#8a8f98', depthTest: false })) // the mirror's chrome rim
+    chrome.position.z = 0.001; chrome.renderOrder = 1000; m.add(chrome)
     return m
   })()
   const eye = new Vector3(), colour = new Color(), other = new Color()
