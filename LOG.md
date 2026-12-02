@@ -54,3 +54,4 @@
 - 2026-12-02 tea stall (canopy, sign, bulb, steaming kettle, glasses) and mirror chrome rim; teal edge light lowered everywhere
 - 2026-12-02 boss: thrown tea glass with drops; men: opens on the five-to-five clock and a man's back, arcs to the boss; glare eased
 - 2026-12-02 lorry scene: dead-centre head-on approach, flared roof lamps, wheel spray, camera ends alongside
+- 2026-12-02 trucks only; lenses reflect lorries live; rain with ripples; district/state boards and shop signs; light pool + prebuild (5 s stall gone, 60 fps); film captions (T-030)

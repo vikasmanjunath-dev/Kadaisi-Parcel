@@ -3,7 +3,7 @@
 import {
   ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, EquirectangularReflectionMapping,
   CylinderGeometry, ConeGeometry, SphereGeometry, CanvasTexture, MeshBasicMaterial, SpotLight, DoubleSide, ShapeGeometry, Shape, Path, Fog, Group, HalfFloatType, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap,
-  PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, RepeatWrapping, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3,
+  PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, RepeatWrapping, Scene, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3,
   WebGLRenderer, WebGLRenderTarget, type Texture,
 } from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
@@ -15,7 +15,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { GAP, SHOTS, flightAt, gateZ, shotPosition } from './flight'
-import { auto, car, glassesProp, lorry, person, type Motion, type Person, type Vehicle, type Who } from './cast'
+import { glassesProp, lorry, person, type LightSink, type LightSpec, type Motion, type Person, type Vehicle, type Who } from './cast'
 import { canvasPlane, glow } from './models'
 
 export type RoadView = { progress: number; time: number; light: boolean; rain: boolean; aim: { x: number; y: number } }
@@ -52,7 +52,7 @@ const GRADE = {
     }`,
 }
 
-type Stage = { group: Group; ready: Promise<unknown>; problems: () => string[]; animate: (t: number, dt: number, move: number, active: boolean) => void }
+type Stage = { group: Group; ready: Promise<unknown>; specs: LightSpec[]; problems: () => string[]; animate: (t: number, dt: number, move: number, active: boolean) => void }
 
 export function createRoad(canvas: HTMLCanvasElement): Road {
   seed = 5
@@ -89,6 +89,9 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   key.shadow.normalBias = 0.02
   const rim = new DirectionalLight('#4fc7d6', 1.5) // backlight that separates people from the night
   scene.add(sky, key, key.target, rim, rim.target)
+  // the only lights the scenes ever use: lent, each frame, to the nearest requests
+  const pointPool = Array.from({ length: 8 }, () => { const l = new PointLight('#ffffff', 0, 9, 1.8); scene.add(l); return l })
+  const spotPool = Array.from({ length: 5 }, () => { const l = new SpotLight('#ffffff', 0, 20, 0.5, 0.7, 1.5); scene.add(l, l.target); return l })
   const fill = [0, 1, 2].map(() => { const l = new PointLight('#ff9d4a', 0, 24, 1.6); scene.add(l); return l })
 
   // skies: they light every surface and reflect in paint and wet road
@@ -128,10 +131,14 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     return m
   })
   const front = new PlaneGeometry(1, 1)
+  const SHOPS: [string, string, string][] = [['TEA · COFFEE', '#7a1f1f', '#ffe9a8'], ['MEDICALS', '#0e5a4a', '#ffffff'], ['SWEETS · BAKERY', '#8a3a12', '#ffe9a8'], ['TAILORS', '#1d3a6b', '#ffffff'], ['HARDWARE', '#3d3d3d', '#f3d27a'], ['PROVISIONS', '#4a2a6b', '#ffffff'], ['STATIONERY', '#14506b', '#ffffff'], ['CYCLE MART', '#6b1d4a', '#ffe9a8']]
+  const shopMaterials = SHOPS.map(([text, back, ink]) => canvasPlane(1, 1, [512, 128], (c) => { c.fillStyle = back; c.fillRect(0, 0, 512, 128); c.fillStyle = ink; c.textAlign = 'center'; c.font = '800 70px "Arial Narrow", Arial'; c.fillText(text, 256, 92, 480) }).material)
+  const shopSign = (n: number) => new Mesh(front, shopMaterials[n])
   for (let z = 30; z > middle - length / 2; z -= 8.4) for (const side of [-1, 1]) {
     const h = 5 + random() * 6, w = 7.6, x = side * (15.5 + random() * 2.5)
     const body = new Mesh(unit, brick); body.scale.set(4, h, w); body.position.set(x, h / 2, z); body.receiveShadow = true
     const door = new Mesh(unit, shutter); door.scale.set(0.1, 2.5, w * 0.55); door.position.set(x - side * 2.02, 1.25, z)
+    const shop = shopSign(Math.floor(random() * SHOPS.length)); shop.scale.set(w * 0.8, 0.8, 1); shop.position.set(x - side * 2.06, 2.95, z); shop.rotation.y = -side * Math.PI / 2; scene.add(shop)
     const windows = new Mesh(front, panes[Math.floor(random() * panes.length)])
     windows.scale.set(w * 0.9, h - 3.2, 1); windows.position.set(x - side * 2.03, 3 + (h - 3.2) / 2, z); windows.rotation.y = -side * Math.PI / 2
     scene.add(body, door, windows)
@@ -157,6 +164,29 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     glow('#ffab4a', 2.4, [side * 7.8, 4.6, z], scene, 0.75)
   }
 
+  // highway boards along the road: districts, states and territories to the south, north and west of Chennai
+  const BOARDS: [string, string][] = [
+    ['NELLORE · TIRUPATI', 'ANDHRA PRADESH'], ['KANCHEEPURAM · VELLORE', 'TAMIL NADU'], ['PUNE · NASHIK', 'MAHARASHTRA'], ['MUMBAI (BOMBAY)', 'MAHARASHTRA'],
+    ['VISAKHAPATNAM · GUNTUR', 'ANDHRA PRADESH'], ['MADURAI · COIMBATORE', 'TAMIL NADU'], ['BENGALURU', 'KARNATAKA'], ['PUDUCHERRY', 'UNION TERRITORY'],
+    ['HYDERABAD', 'TELANGANA'], ['CHITTOOR · KURNOOL', 'ANDHRA PRADESH'], ['THANE · NAGPUR', 'MAHARASHTRA'], ['KANYAKUMARI · TIRUNELVELI', 'TAMIL NADU'],
+    ['KOCHI · THIRUVANANTHAPURAM', 'KERALA'], ['BHUBANESWAR', 'ODISHA'], ['DELHI', 'NATIONAL CAPITAL TERRITORY'], ['KOLKATA', 'WEST BENGAL'],
+    ['SALEM · TIRUCHIRAPPALLI', 'TAMIL NADU'], ['VIJAYAWADA · KRISHNA', 'ANDHRA PRADESH'], ['KOLHAPUR · SOLAPUR', 'MAHARASHTRA'], ['CHANDIGARH', 'UNION TERRITORY'],
+  ]
+  const boardPost = new MeshStandardMaterial({ color: '#5b5f66', metalness: 0.7, roughness: 0.5 })
+  BOARDS.forEach(([place, region], k) => {
+    const side = k % 2 ? 1 : -1, z = 14 - k * 33
+    const sign = canvasPlane(2.9, 1.45, [640, 320], (c) => {
+      c.fillStyle = '#0a5a39'; c.fillRect(0, 0, 640, 320); c.strokeStyle = '#f3f1e6'; c.lineWidth = 10; c.strokeRect(10, 10, 620, 300)
+      c.fillStyle = '#f3f1e6'; c.textAlign = 'center'; c.font = '700 54px Arial'; c.fillText(place, 320, 140, 580)
+      c.font = '600 38px Arial'; c.fillText(region, 320, 214, 580)
+      c.fillStyle = '#f3f1e6'; c.beginPath(); c.moveTo(250, 262); c.lineTo(390, 262); c.lineTo(390, 248); c.lineTo(430, 276); c.lineTo(390, 304); c.lineTo(390, 290); c.lineTo(250, 290); c.closePath(); c.fill()
+    })
+    sign.position.set(side * 8.6, 3.6, z)
+    sign.rotation.y = side > 0 ? -Math.PI / 2 + 0.3 : Math.PI / 2 - 0.3
+    scene.add(sign)
+    for (const dx of [-0.9, 0.9]) { const p = new Mesh(new BoxGeometry(0.08, 3.6, 0.08), boardPost); p.position.set(side * 8.6, 1.8, z + dx * (side > 0 ? 1 : -1) * 0.9); scene.add(p) }
+    glow('#ffffff', 2.2, [side * 8.3, 3.6, z], scene, 0.12)
+  })
   /** Teal sari border with a gold edge. */
   const sari = () => {
     const c = document.createElement('canvas'); c.width = 64; c.height = 128
@@ -197,10 +227,9 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       if (still) claim(`vehicle ${claims.length}`, x, z, size[0], size[1], turn)
       return v
     }
-    const CAR: [number, number] = [1.9, 4.3]
     const cast = (who: Who, motion: Motion, x: number, z: number, turn = 0, opts: Parameters<typeof person>[2] = {}, then?: (p: Person) => void, solid = true) => {
       if (solid) claim(`${who} ${claims.length}`, x, z, 0.8, 0.8)
-      jobs.push(person(who, motion, { offset: random() * 3, ...opts }).then((p) => {
+      jobs.push(person(who, motion, { offset: random() * 3, lights: sink, ...opts }).then((p) => {
         if (!alive) return
         p.root.position.set(x, 0, z); p.root.rotation.y = turn
         group.add(p.root); people.push(p); then?.(p)
@@ -232,15 +261,15 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     const wall = (w: number, h: number, x: number, z: number, material: MeshStandardMaterial = brick) => {
       const m = new Mesh(unit, material); m.scale.set(w, h, 0.5); m.position.set(x, h / 2, z); m.receiveShadow = true; group.add(m); return m
     }
-    const spot = (colour: string, power: number, x: number, y: number, z: number, aimAt: [number, number, number], angle = 0.5) => {
-      const s = new SpotLight(colour, power, 18, angle, 0.7, 1.5); s.position.set(x, y, z); s.target.position.set(...aimAt); group.add(s, s.target)
-    }
-    const lamp = (colour: string, power: number, x: number, y: number, z: number) => { const l = new PointLight(colour, power, 9, 1.8); l.position.set(x, y, z); group.add(l) }
+    const specs: LightSpec[] = []
+    const sink: LightSink = (s) => specs.push(s)
+    const spot = (colour: string, power: number, x: number, y: number, z: number, aimAt: [number, number, number], angle = 0.5) => sink({ kind: 'spot', colour, power, distance: 18, angle, parent: group, pos: [x, y, z], target: aimAt })
+    const lamp = (colour: string, power: number, x: number, y: number, z: number) => sink({ kind: 'point', colour, power, distance: 9, parent: group, pos: [x, y, z] })
     const name = SHOTS[i].name
 
     if (name === 'depot') {
       // symmetry: the open lorry in the middle with its load facing us, a porter on each side
-      vehicle(lorry({ open: true, beam: false }), 0, -3.4, Math.PI)
+      vehicle(lorry({ lights: sink, open: true, beam: false }), 0, -3.4, Math.PI)
       wall(26, 7.5, 0, -9.2)
       const clock = canvasPlane(1.6, 1.6, [512, 512], (c) => {
         c.fillStyle = '#f3e6bd'; c.beginPath(); c.arc(256, 256, 250, 0, 7); c.fill()
@@ -268,9 +297,9 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       }
     } else if (name === 'boss') {
       cast('boss', 'm_idle_neutral_01', 0, 0, 0.1, { speed: 0.8, offset: 0 })
-      const own = (colour: string, power: number, x: number, y: number, z: number) => { const l = new PointLight(colour, power, 7, 1.8); l.position.set(x, y, z); group.add(l) }
+      const own = lamp
       own('#ffd2a6', 1.1, 1.1, 2.1, 1.1); own('#3fd2dc', 5, -1.2, 2.2, -1.1); own('#ff8a30', 5, 1.3, 1.5, -1); own('#cfe2ff', 0.8, -0.7, 1.6, 1.5)
-      vehicle(car('#0d0f14', true), -2.9, -6.8, 0.1, true, CAR); vehicle(car('#101218', true), 2.9, -7.2, -0.12, true, CAR) // headlights behind him
+      vehicle(lorry({ lights: sink, cab: '#2d5fa8', body: '#cfd2d6' }), -4, -10.4, 0.08); vehicle(lorry({ lights: sink, cab: '#2f7a4c', body: '#a8332c' }), 4, -10.8, -0.1) // lorry headlights behind him
       // the tea glass he has thrown into the air, turning slowly, with a few drops falling from it
       const glassOfTea = new Mesh(new CylinderGeometry(0.036, 0.03, 0.09, 16), new MeshPhysicalMaterial({ color: '#e0962e', roughness: 0.08, transmission: 0.5, transparent: true, opacity: 0.85, emissive: '#7a4306', emissiveIntensity: 0.6 }))
       group.add(glassOfTea)
@@ -282,17 +311,17 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       })
       pace('porter', [-6, -3.2], [6, -3.2], 3); thing('Barrel_01', -2.4, 0.6); thing('wooden_crate_01', 2.5, 0.5, 0.5)
     } else if (name === 'lorry') {
-      const truck = vehicle(lorry(), -1.2, -22, 0, false), rick = vehicle(auto(), -9, -11, Math.PI / 2, false)
+      const truck = vehicle(lorry({ lights: sink }), -1.2, -22, 0, false), rick = vehicle(lorry({ lights: sink, cab: '#2d5fa8', body: '#cfd2d6' }), 3, -30, 0, false) // a second lorry in the oncoming lane
       // spray thrown up by the lorry's wheels on the wet road
       const spray = Array.from({ length: 22 }, () => glow('#cfd8e6', 0.5, [0, 0, 0], truck.root, 0.14))
       updates.push((t) => spray.forEach((w, k) => {
         const u = (t * 1.6 + k / spray.length) % 1, side = k % 2 ? 1 : -1, row = [-2.65, -1.55, 2.15][k % 3]
         w.position.set(side * (1.35 + u * 0.7), 0.2 + u * 0.9, row - u * 0.8); w.scale.setScalar(0.35 + u * 1.1); w.material.opacity = 0.2 * (1 - u)
       }))
-      vehicle(lorry({ beam: false }), 6.6, -12, 0.06) // one parked up the street, lights on
+      vehicle(lorry({ lights: sink, beam: false }), 6.6, -12, 0.06) // one parked up the street, lights on
       updates.push((t, dt) => {
         truck.root.position.z = -34 + ((t * 7.5) % 40)
-        rick.root.position.x = -9 + ((t * 3.2) % 18)
+        rick.root.position.z = -36 + ((t * 5.2 + 14) % 40)
         for (const w of truck.wheels) w.rotation.x += dt * 13
         for (const w of rick.wheels) w.rotation.x += dt * 11
       })
@@ -317,12 +346,13 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       for (let k = 0; k < 5; k++) { const g2 = new Mesh(new CylinderGeometry(0.035, 0.03, 0.08, 14), glassMat); g2.position.set(3.95 + k * 0.1, 1.07, -0.2); group.add(g2) }
       const steam = Array.from({ length: 9 }, () => glow('#e8edf5', 0.2, [0, 0, 0], group, 0.1))
       updates.push((t) => steam.forEach((w, k) => { const u = (t * 0.3 + k / steam.length) % 1; w.position.set(4.2 + Math.sin(u * 6 + k) * 0.06, 1.18 + u * 0.9, -0.5); w.scale.setScalar(0.1 + u * 0.35); w.material.opacity = 0.2 * (1 - u) })) // kettle steam
-      const fast = vehicle(lorry(), -2.6, -40, 0, false) // streaks past the stall
+      const fast = vehicle(lorry({ lights: sink }), -2.6, -40, 0, false) // streaks past the stall
       updates.push((t, dt) => { fast.root.position.z = -45 + ((t * 20) % 70); for (const w of fast.wheels) w.rotation.x += dt * 30 })
     } else if (name === 'mirror') {
-      const chase = [-2.1, 1.7, -0.5].map((x, k) => vehicle(car('#0c0e13', true), x, -9 - k * 6, 0, false))
-      updates.push((t) => chase.forEach((c, k) => { c.root.position.z = -9 - k * 6 + ((t * 2.2) % 5); c.root.position.x = [-2.1, 1.7, -0.5][k] + Math.sin(t * 0.7 + k) * 0.2 }))
-      vehicle(lorry({ beam: false }), 7.2, -13, 0.05)
+      // three lorries in the lane behind, closing, seen in the mirror
+      const chase = [[-2.4, '#2d5fa8', '#cfd2d6'], [2.2, '#2f7a4c', '#a8332c'], [-0.1, '#c8941a', '#444a52']].map(([x, cab, body], k) => vehicle(lorry({ lights: sink, cab: cab as string, body: body as string }), x as number, -11 - k * 11, 0, false))
+      updates.push((t, dt) => chase.forEach((c, k) => { c.root.position.z = -11 - k * 11 + ((t * 2.6) % 6); c.root.position.x = [-2.4, 2.2, -0.1][k] + Math.sin(t * 0.6 + k) * 0.15; for (const w of c.wheels) w.rotation.x += dt * 4 }))
+      vehicle(lorry({ lights: sink, beam: false }), 7.2, -13, 0.05)
     } else if (name === 'men') {
       const pole = new Mesh(new BoxGeometry(0.16, 4.4, 0.16), new MeshStandardMaterial({ color: '#16181d', metalness: 0.6, roughness: 0.5 }))
       pole.position.set(-6.3, 2.2, -1.4); group.add(pole); claim('clock post', -6.3, -1.4, 0.4, 0.4)
@@ -336,11 +366,11 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       cast('porter', 'm_idle_neutral_03', -4.6, 0.6, Math.PI) // a man's back
       cast('boss', 'm_idle_neutral_01', 0, 0.9, 0); cast('manA', 'm_idle_neutral_03', -1.7, -0.3, 0.2); cast('manB', 'm_gestic_talk_cool', 1.7, -0.4, -0.35)
       cast('builder', 'm_idle_neutral_01', -3.1, -1.5, 0.3); cast('porter', 'm_idle_neutral_03', 3.1, -1.6, -0.3)
-      vehicle(car('#0b0d12', true), -3.6, -7, 0.1, true, CAR); vehicle(car('#15171d', true), 0.4, -9, 0, true, CAR); vehicle(car('#0b0d12', true), 4.2, -7.4, -0.1, true, CAR)
+      vehicle(lorry({ lights: sink, cab: '#2d5fa8', body: '#cfd2d6' }), -5, -11, 0.1); vehicle(lorry({ lights: sink }), 0, -12, 0); vehicle(lorry({ lights: sink, cab: '#2f7a4c', body: '#a8332c' }), 5, -11.4, -0.1) // lorries behind, headlights on
     } else if (name === 'flip') {
       // the hero beat: low angle against the night sky, glasses twirled between the fingers and landing on his face
       const flying = glassesProp(false, false, true); flying.visible = true; group.add(flying)
-      const spark = new PointLight('#ffd9a0', 0.4, 2, 2); flying.add(spark)
+      sink({ kind: 'point', colour: '#ffd9a0', power: 0.4, distance: 2, parent: flying, pos: [0, 0, 0] })
       cast('boss', 'm_gestic_talk_cool', 0, 0, 0.12, { speed: 0.55, offset: 0 }, (p) => {
         const hand = new Vector3(), faceAt = new Vector3(), basis = new Vector3()
         updates.push((_t, _dt, move) => {
@@ -361,25 +391,27 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       const dome = new BufferGeometry()
       dome.setAttribute('position', new BufferAttribute(Float32Array.from({ length: 360 * 3 }, (_, k) => { const a = random() * 6.283, h = 0.25 + random() * 0.7, r = 34; return k % 3 === 0 ? Math.cos(a) * r * (1 - h * 0.4) : k % 3 === 1 ? 6 + h * 26 : Math.sin(a) * r * (1 - h * 0.4) - 8 }), 3))
       group.add(new Points(dome, new PointsMaterial({ color: '#dbe6ff', size: 0.22, transparent: true, opacity: 0.85, fog: false })))
-      vehicle(auto(), 3.6, -3.4, -0.7, true, [1.5, 2.8]); // the yellow auto in the corner of the frame
-      vehicle(car('#0c0e13', true), -3.2, -8, 0.15, true, CAR); vehicle(lorry({ beam: false }), 3.4, -11, -0.1)
+      vehicle(lorry({ lights: sink, cab: '#d9a31c', body: '#444a52' }), 4.4, -8.5, -0.3) // a yellow-cabbed lorry in the corner of the frame
+      vehicle(lorry({ lights: sink, cab: '#2d5fa8', body: '#cfd2d6' }), -4.6, -9.5, 0.18)
       spot('#ffb457', 24, -3, 4.5, 3, [0, 1.6, 0], 0.5); spot('#4fc7d6', 18, 2.6, 4, -3.5, [0, 1.8, 0], 0.5)
     } else if (name === 'eyes') {
-      cast('boss', 'm_idle_neutral_01', 0, 0, 0, { reflect: true, speed: 0.6, offset: 0 })
+      cast('boss', 'm_idle_neutral_01', 0, 0, 0, { reflect: true, reflection: rearView.texture, speed: 0.6, offset: 0 })
       // the three cars behind the camera whose lights are in his glasses
-      for (const x of [-2.4, 0, 2.4]) { vehicle(car('#0c0e13', true), x, 9, Math.PI, true, CAR); spot('#ffe8c0', 5, x * 0.6, 1.1, 6, [0, 1.65, 0], 0.22) }
+      const behind = [-3.2, 0, 3.2].map((x) => vehicle(lorry({ lights: sink, cab: x ? '#2d5fa8' : '#d8620f', body: x ? '#cfd2d6' : '#8e1620' }), x, 13, Math.PI, false))
+      updates.push((t, dt) => behind.forEach((c, k) => { c.root.position.z = 13 - ((t * 0.9 + k * 0.6) % 3); for (const w of c.wheels) w.rotation.x -= dt * 2 })) // closing slowly
+      for (const x of [-3.2, 0, 3.2]) { spot('#ffe8c0', 5, x * 0.6, 1.1, 6, [0, 1.65, 0], 0.22) }
     } else if (name === 'touch') {
       // a side arc: he adjusts his glasses; a lorry waits behind him in the rain
       cast('boss', 'm_idle_touch_face_01', 0, 0, 0, { speed: 0.7, offset: 0 })
-      vehicle(lorry({ beam: false }), 0.6, -9, 0.08); vehicle(car('#0c0e13', true), -3.4, -7, 0.2, true, CAR)
+      vehicle(lorry({ lights: sink, beam: false }), 0.6, -9, 0.08); vehicle(lorry({ lights: sink, cab: '#2f7a4c', body: '#a8332c' }), -4.6, -8.6, 0.2)
       spot('#ffe8c0', 20, -2.5, 1.7, 3.2, [0, 1.65, 0], 0.3); spot('#ff9a4a', 14, 3, 2.2, -1.5, [0, 1.65, 0], 0.4)
     } else if (name === 'lens') {
-      jobs.push(person('boss', 'm_idle_neutral_01', { bare: true }).then((p) => { if (!alive) return; p.root.position.set(-2.4, 0, -1); p.root.rotation.y = 0.5; group.add(p.root); people.push(p) }))
+      jobs.push(person('boss', 'm_idle_neutral_01', { bare: true, lights: sink }).then((p) => { if (!alive) return; p.root.position.set(-2.4, 0, -1); p.root.rotation.y = 0.5; group.add(p.root); people.push(p) }))
       claim('boss', -2.4, -1, 0.8, 0.8)
       // the glasses, held up in front of the camera
       // clear lenses, tilted, as held out at arm's length
       const held = glassesProp(false, true, true); held.position.set(-0.14, 1.58, 0.95); held.scale.setScalar(2.6); held.rotation.set(0.1, -0.3, 0.65); group.add(held)
-      const lane = [[-2.6, -9], [2.5, -17], [0, -27]].map(([x, z], k) => vehicle(lorry(), x, z, 0, k === 2, [2.6, 7]))
+      const lane = [[-2.6, -9], [2.5, -17], [0, -27]].map(([x, z], k) => vehicle(lorry({ lights: sink }), x, z, 0, k === 2, [2.6, 7]))
       updates.push((t, dt) => { for (const k of [0, 1]) { lane[k].root.position.z = [-9, -17][k] + ((t * (3 + k)) % 9); for (const w of lane[k].wheels) w.rotation.x += dt * 5 } })
     } else if (name === 'coin') {
       // luck turns: he laughs, glasses off, and a gold coin with a star spins up into a shaft of light
@@ -392,19 +424,19 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         const u = (t * 0.7) % 1, y = 1.8 + Math.sin(u * Math.PI) * 1.3
         coin.position.set(0.3, y, 0.4); coin.rotation.set(t * 9, 0.4, t * 3); sparks.position.set(0.3, y, 0.4)
       })
-      vehicle(car('#0b0d12', true), -3.4, -7.5, 0.1, true, CAR); vehicle(car('#0e1015', true), 3.4, -7.5, -0.1, true, CAR)
+      vehicle(lorry({ lights: sink, cab: '#2d5fa8', body: '#cfd2d6' }), -4.2, -10, 0.1); vehicle(lorry({ lights: sink, cab: '#2f7a4c', body: '#a8332c' }), 4.2, -10, -0.1)
       cast('builder', 'm_cheer_01', 3.4, -2.6, -0.4); cast('manA', 'm_cheer_01', -3.4, -2.6, 0.4)
     } else if (name === 'sunset') {
       cast('boss', 'm_drink_drinking', 0, 0, 0.12, { speed: 0.75, offset: 0 })
       cast('manB', 'm_idle_neutral_03', -2.7, -1.6, 0.35); cast('manA', 'm_idle_neutral_01', 2.8, -1.7, -0.35)
-      vehicle(lorry({ beam: false }), 4.6, -10, -0.2)
+      vehicle(lorry({ lights: sink, beam: false }), 4.6, -10, -0.2)
       const sun = [glow('#ffb070', 26, [-4, 3.2, -40], group, 0.85), glow('#ff7a8a', 46, [-4, 3.4, -42], group, 0.35)] // a low sun behind the hills
       updates.push((_t, _dt, _move, active) => sun.forEach((g) => { g.visible = active })) // 40 m of road ahead is only 6 m in front of the next scene's camera
       for (const [x, z, s] of [[-30, -14, 9], [32, -18, 11], [-44, -24, 13]]) { const hill = new Mesh(new ConeGeometry(s, s * 0.6, 7), new MeshStandardMaterial({ color: '#2a1f26', roughness: 1 })); hill.position.set(x, s * 0.2, z); group.add(hill) }
     } else if (name === 'sunrise') {
       wall(15, 5.4, 0, -7.4); const door = new Mesh(unit, shutter); door.scale.set(5.4, 3.8, 0.14); door.position.set(1.6, 1.9, -7.08); group.add(door)
       glow('#ffd27a', 7, [-3, 5.5, -9], group, 0.4)
-      const truck = vehicle(lorry({ beam: false }), 11, -4.4, -Math.PI / 2, false)
+      const truck = vehicle(lorry({ lights: sink, beam: false }), 11, -4.4, -Math.PI / 2, false)
       claim('lorry arrives', 5.2, -4.4, 7, 2.6)
       updates.push((_t, _dt, move) => {
         const x = 11 - 5.8 * Math.min(1, move * 1.4) // arrives as the camera comes down
@@ -430,7 +462,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         p.root.add(drape); bone.attach(drape)
       })
       cast('porter', 'm_cheer_01', -3, -1.8, 0.3); cast('builder', 'm_gestic_laugh_loud', 3, -1.9, -0.35)
-      vehicle(lorry({ beam: false }), 0, -7.8, Math.PI / 2)
+      vehicle(lorry({ lights: sink, beam: false }), 0, -7.8, Math.PI / 2)
       stack(3.4, -4.2); glow('#ffc27a', 9, [-2, 3.6, -10], group, 0.45)
     } else {
       const row: [Who, Motion][] = [['manA', 'm_wave_01'], ['elder', 'm_gestic_laugh_loud'], ['porter', 'm_wave_01'], ['boss', 'm_idle_neutral_01'], ['builder', 'm_cheer_01'], ['mother', 'f_claphands_01'], ['manB', 'm_wave_01']]
@@ -453,7 +485,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     updates.push((t, dt) => { for (const p of people) { p.mixer.update(dt); p.tick?.(t) } })
     scene.add(group)
     const problems = () => claims.flatMap((a, k) => claims.slice(k + 1).filter((b) => a.x0 < b.x1 - 0.02 && b.x0 < a.x1 - 0.02 && a.z0 < b.z1 - 0.02 && b.z0 < a.z1 - 0.02).map((b) => `${name}: ${a.id} overlaps ${b.id}`))
-    return { group, ready: Promise.all(jobs), problems, animate: (t, dt, move, active) => { for (const u of updates) u(t, dt, move, active) } }
+    return { group, ready: Promise.all(jobs), specs, problems, animate: (t, dt, move, active) => { for (const u of updates) u(t, dt, move, active) } }
   }
 
   // a dusk sky: deep indigo overhead, plum, then pink and amber at the horizon
@@ -467,20 +499,72 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   })()
   const stages: (Stage | undefined)[] = []
   const open = (i: number) => stages[i] ??= stage(i)
-  const ready = Promise.all([skyReady, open(0).ready]).then(() => { if (alive) open(1) })
+  const ready = Promise.all([skyReady, open(0).ready]).then(() => {
+    if (!alive) return
+    // draw one frame with every effect on, so none of them compiles in the middle of a scroll
+    const keep = [lensBlur.enabled, mirror.visible, rain.visible, ripples.visible]
+    lensBlur.enabled = mirror.visible = rain.visible = ripples.visible = true
+    try { composer.render(0) } catch { /* the first real frame will show any problem */ }
+    renderer.setRenderTarget(rearView); renderer.render(scene, rearCamera); renderer.setRenderTarget(null)
+    ;[lensBlur.enabled, mirror.visible, rain.visible, ripples.visible] = keep
+    open(1); warm()
+  })
+  const warmTarget = new WebGLRenderTarget(96, 96), warmCamera = new PerspectiveCamera(80, 1, 0.1, 160)
+  // the rest of the story is built in idle moments, one scene at a time, with its textures and shaders prepared,
+  // so reaching a scene never makes the page stop
+  function warm() {
+    if (!alive) return
+    const next = SHOTS.findIndex((_, n) => !stages[n])
+    if (next < 0) return
+    const idle: (f: () => void) => void = (f) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300))
+    idle(() => {
+      if (!alive) return
+      const built = open(next)
+      built.ready.then(() => {
+        if (!alive) return
+        built.group.traverse((o) => { const m = (o as Mesh).material as MeshStandardMaterial | undefined; if (m?.map) renderer.initTexture(m.map) })
+        // draw the scene once into a tiny target from a camera that sees it: its shaders, textures and geometry are
+        // sent to the graphics chip now, not when the visitor arrives
+        built.group.visible = true
+        warmCamera.position.set(0, 3, gateZ(next) + 12); warmCamera.lookAt(0, 1.5, gateZ(next) - 6)
+        renderer.setRenderTarget(warmTarget); renderer.render(scene, warmCamera); renderer.setRenderTarget(null)
+        built.group.visible = false
+        setTimeout(warm, 400)
+      }).catch(() => {})
+    })
+  }
 
   // dust in the lamp light, and rain
   const motes = new BufferGeometry()
   motes.setAttribute('position', new BufferAttribute(Float32Array.from({ length: 240 * 3 }, (_, k) => (k % 3 === 0 ? random() * 18 - 9 : k % 3 === 1 ? random() * 6 : random() * -40 + 8)), 3))
   const dust = new Points(motes, new PointsMaterial({ color: '#ffd9a0', size: 0.03, transparent: true, opacity: 0.55, depthWrite: false, blending: AdditiveBlending }))
   dust.frustumCulled = false; scene.add(dust)
-  const DROPS = 900
+  const DROPS = 2600
   const seeds = Float32Array.from({ length: DROPS * 3 }, random)
   const drops = new Float32Array(DROPS * 6)
   const rainGeometry = new BufferGeometry()
   rainGeometry.setAttribute('position', new BufferAttribute(drops, 3))
-  const rain = new LineSegments(rainGeometry, new LineBasicMaterial({ color: '#b8d0f5', transparent: true, opacity: 0.14, blending: AdditiveBlending, depthWrite: false }))
+  const rain = new LineSegments(rainGeometry, new LineBasicMaterial({ color: '#b8d0f5', transparent: true, opacity: 0.2, blending: AdditiveBlending, depthWrite: false }))
   rain.frustumCulled = false; scene.add(rain)
+
+  // rings spreading on the wet road, flattened to the ground: the rain is felt, not just seen
+  const RIPPLES = 260
+  const rippleSeed = Float32Array.from({ length: RIPPLES * 3 }, random)
+  const ripplePos = new Float32Array(RIPPLES * 3)
+  const rippleGeometry = new BufferGeometry()
+  rippleGeometry.setAttribute('position', new BufferAttribute(ripplePos, 3))
+  rippleGeometry.setAttribute('seed', new BufferAttribute(Float32Array.from({ length: RIPPLES }, random), 1))
+  const rippleMaterial = new ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { time: { value: 0 }, k: { value: 800 } },
+    vertexShader: 'attribute float seed; uniform float time; uniform float k; varying float v; void main() { float u = fract(time * 0.8 + seed); v = 1.0 - u; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = (0.04 + u * 0.2) * 2.0 * k / max(0.5, -mv.z); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'varying float v; void main() { vec2 c = (gl_PointCoord - 0.5) * vec2(2.0, 6.5); float d = length(c); float ring = smoothstep(0.62, 0.86, d) * (1.0 - smoothstep(0.86, 1.0, d)); gl_FragColor = vec4(0.78, 0.84, 0.96, ring * v * 0.3); }',
+  })
+  const ripples = new Points(rippleGeometry, rippleMaterial)
+  ripples.frustumCulled = false; scene.add(ripples)
+
+  // what is behind him, drawn live for the glasses
+  const rearView = new WebGLRenderTarget(512, 256, { type: HalfFloatType, samples: 2 })
+  const rearCamera = new PerspectiveCamera(58, 2, 0.1, 140)
 
   const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }) // smooth edges
   const composer = new EffectComposer(renderer, target)
@@ -556,6 +640,22 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       sky.intensity = 0.45 + day * 0.3
       sky.color.set('#6f86c9').lerp(other.set('#ffd9b5'), day)
 
+      const wanted: { spec: LightSpec; at: Vector3; far: number }[] = []
+      for (const k of [i - 1, i, i + 1]) for (const spec of stages[k]?.specs ?? []) {
+        spec.parent.updateWorldMatrix(true, false)
+        const at = spec.parent.localToWorld(new Vector3(...spec.pos))
+        wanted.push({ spec, at, far: at.distanceTo(camera.position) + (k === i ? 0 : 40) })
+      }
+      wanted.sort((a, b) => a.far - b.far)
+      let nPoint = 0, nSpot = 0
+      for (const { spec, at } of wanted) {
+        const light = spec.kind === 'spot' ? spotPool[nSpot++] : pointPool[nPoint++]
+        if (!light) continue
+        light.position.copy(at); light.color.set(spec.colour); light.intensity = spec.power; light.distance = spec.distance
+        if (spec.kind === 'spot' && spec.target) { const s = light as SpotLight; s.angle = spec.angle ?? 0.5; s.target.position.copy(spec.parent.localToWorld(new Vector3(...spec.target))) }
+      }
+      for (let k = nPoint; k < pointPool.length; k++) pointPool[k].intensity = 0
+      for (let k = nSpot; k < spotPool.length; k++) spotPool[k].intensity = 0
       const z = gateZ(i)
       key.position.set(-5 - day * 3, 8, z + 7); key.target.position.set(0, 1, z - 1)
       key.color.set('#ffd9ae').lerp(other.set('#ffb069'), day); key.intensity = 1.1 + day * 0.7
@@ -566,11 +666,21 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
 
       dust.position.z = z
       rain.visible = asked || here.rain
+      ripples.visible = rain.visible
+      if (ripples.visible) {
+        for (let k = 0; k < RIPPLES; k++) {
+          const base = camera.position.z + 1, z = base - ((((base - rippleSeed[k * 3 + 2] * 34) % 34) + 34) % 34)
+          ripplePos.set([camera.position.x + (rippleSeed[k * 3] - 0.5) * 15, 0.03, z], k * 3)
+        }
+        ;(rippleGeometry.attributes.position as BufferAttribute).needsUpdate = true
+        const u = rippleMaterial.uniforms; u.time.value = time; u.k.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360))
+      }
       if (rain.visible) {
         for (let k = 0; k < DROPS; k++) {
           const x = (seeds[k * 3] - 0.5) * 22 + camera.position.x, dz = camera.position.z - seeds[k * 3 + 2] * 26 + 1
           const y = (((seeds[k * 3 + 1] * 9 - time * 10) % 9) + 9) % 9
-          drops.set([x, y, dz, x - 0.02, y - 0.26, dz], k * 6)
+          const len = 0.16 + seeds[k * 3 + 1] * 0.34
+          drops.set([x, y, dz, x - 0.025, y - len, dz], k * 6)
         }
         rainGeometry.attributes.position.needsUpdate = true
       }
@@ -589,6 +699,10 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       lensBlur.enabled = aperture > 0
       if (aperture > 0) { const uniforms = lensBlur.uniforms as Record<string, { value: number }>; uniforms.focus.value = focus; uniforms.aperture.value = aperture }
       mirror.visible = shot === 'mirror'
+      if (shot === 'eyes' && f.travel < 0.2) { // the glasses mirror the lorries closing behind him
+        rearCamera.position.set(0, 1.69, gateZ(i) + 0.16); rearCamera.lookAt(0, 1.5, gateZ(i) + 30)
+        renderer.setRenderTarget(rearView); renderer.render(scene, rearCamera); renderer.setRenderTarget(null)
+      }
       if (shot === 'sunset') { key.color.set('#ff8fae'); rim.color.set('#ffb36b') }
       grade.uniforms.time.value = time
       grade.uniforms.day.value = day
@@ -601,7 +715,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         m.geometry?.dispose()
         for (const material of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) material.dispose()
       })
-      skies.night?.dispose(); skies.dawn?.dispose()
+      skies.night?.dispose(); skies.dawn?.dispose(); rearView.dispose(); warmTarget.dispose(); rippleMaterial.dispose()
       composer.dispose(); target.dispose()
       renderer.dispose()
       // visitors come and go from home: release the graphics context, but only once the canvas is gone

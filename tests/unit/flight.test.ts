@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SECTIONS, SHOTS, flightAt, gateZ, progressAt, sectionOf, shotPosition } from '../../src/world/flight'
+import { CAPTIONS, SECTIONS, SHOTS, flightAt, gateZ, progressAt, sectionOf, shotPosition } from '../../src/world/flight'
 
 describe('the camera on the home page', () => {
   it('moves without jumps through every shot and journey', () => {
@@ -34,6 +34,10 @@ describe('the camera on the home page', () => {
     expect(shotPosition(0)).toBe(0)
     expect(Math.floor(shotPosition(2.5))).toBe(SECTIONS[2][0] + 1)
     expect(SHOTS.map((s) => s.name)).toEqual(['depot', 'boss', 'lorry', 'tea', 'mirror', 'men', 'flip', 'eyes', 'touch', 'lens', 'coin', 'sunset', 'sunrise', 'handover', 'end'])
+  })
+
+  it('has a caption entry for every scene, and none for a scene that does not exist', () => {
+    expect(Object.keys(CAPTIONS).sort()).toEqual(SHOTS.map((s) => s.name).sort())
   })
 
   it('reads progress from where the sections are', () => {

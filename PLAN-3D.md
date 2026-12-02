@@ -21,10 +21,17 @@ Each scene of the 3D world stands for one beat of the 60-second film (shot numbe
 | 14 | end | 29 | The last parcel | the whole cast, the name |
 
 ## Rules
+0. Vehicles: trucks only. No cars, autos or bikes anywhere; background lorries vary in cab and body colour, and only the film's red-and-orange lorry carries the painted name.
 1. Alignment: every person and vehicle claims a footprint; no two footprints may overlap, nothing floats or sinks, and every figure faces its scene's subject. The page reports `data-overlaps` and a test requires 0.
 2. Light: every light that exists in the story is lit in the scene: headlights (glow, beam and cone of haze), tail lights, roof lamps, street lamps, the cigar's ember (it lights his face a little).
 3. Night film look: sodium orange against deep teal, wet road reflecting lights, rain, bloom on practicals, shallow focus on close-ups, grain. Dawn stays low and golden. Home is always dark; dawn scenes are low-key dusk, never daylight.
-4. Trucks: the red lorry with orange cab, gold diamonds and amber roof lamps appears in depot, lorry, tea, lens, sunset, sunrise and handover.
+4. Trucks: lorries move in the lane in the mirror, behind him (reflected live in his lenses) and through the held-up glasses. The red lorry with orange cab, gold diamonds and amber roof lamps appears in depot, lorry, tea, lens, sunset, sunrise and handover.
 5. Costume continuity: the boss keeps shaved head, black beard, thick black acetate glasses with a gold hinge pin (see STYLE-REFERENCES.md), a tan cigar in the teeth, teal checked scarf, navy jacket; glasses come off only in the coin scene.
 
 Not verified: the directors' specific techniques (a web search returned nothing usable); the look follows the film's own brief.
+
+## Environment
+- Rain: 2600 streaks that follow the camera, plus rings spreading on the wet road; on in every rainy scene and on request.
+- Boards beside the road name districts, states and union territories (Tamil Nadu, Andhra Pradesh, Maharashtra, Mumbai (Bombay), Karnataka, Telangana, Kerala, Odisha, West Bengal, Puducherry, Delhi, Chandigarh); shopfronts carry painted signs.
+- Captions (`CAPTIONS` in `src/world/flight.ts`) follow the film's own style: time and place at bottom-left.
+- Smoothness: scenes ask for lights from a fixed pool (no scene adds a light, which would rebuild every shader), later scenes are built in idle time and sent to the graphics chip ahead of the visitor, and every effect is drawn once before the first scroll.

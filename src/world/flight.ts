@@ -28,6 +28,13 @@ export const SHOTS: Shot[] = [
   { name: 'end', day: 0, rain: false, from: pose([0, 1.7, 10], [0, 2.3, 0], 40), to: pose([0, 1.25, 6.6], [0, 2.4, 0], 42) },
 ]
 
+/** The film's own captions, in its style, for each scene. */
+export const CAPTIONS: Record<string, string> = {
+  depot: '11:57 PM · CITY DEPOT', boss: '11:58 PM · LOADING', lorry: '12:20 AM · ON THE ROAD', tea: '1:40 AM · TEA STALL', mirror: '3:10 AM · THREE BEHIND US',
+  men: '4:55 AM · FIVE MINUTES', flip: '4:55 AM · THE SIGNAL', eyes: '4:56 AM · THREE LORRIES BEHIND', touch: '4:57 AM · STEADY', lens: '4:58 AM · THE ROAD AHEAD',
+  coin: '4:59 AM · LUCK TURNS', sunset: '5:00 AM · FIRST LIGHT', sunrise: '5:00 AM · DELIVERED', handover: '5:02 AM · RIGHT ON TIME', end: '',
+}
+
 /** The home page's sections, each flying through these shots in turn. */
 export const SECTIONS: number[][] = [[0], [1, 2], [3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13], [14]]
 const FIRST = SECTIONS.map((_, i) => SECTIONS.slice(0, i).reduce((n, s) => n + s.length, 0))

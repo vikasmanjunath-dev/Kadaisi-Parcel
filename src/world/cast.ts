@@ -1,12 +1,17 @@
 // The people and vehicles of the home page's world. People are Microsoft Rocketbox avatars (MIT) moved by
 // that library's motion capture; vehicles are built here.
 import {
-  AnimationClip, AnimationMixer, BoxGeometry, CanvasTexture, CircleGeometry, NormalBlending, RepeatWrapping, SRGBColorSpace, CylinderGeometry, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D,
-  PointLight, SphereGeometry, SpotLight, TorusGeometry, ExtrudeGeometry, ShapeGeometry, Shape, Path, MeshBasicMaterial, CapsuleGeometry, Vector3, type KeyframeTrack, type SkinnedMesh,
+  AnimationClip, AnimationMixer, Color, BoxGeometry, CanvasTexture, CircleGeometry, NormalBlending, RepeatWrapping, SRGBColorSpace, CylinderGeometry, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D,
+  SphereGeometry, TorusGeometry, ExtrudeGeometry, ShapeGeometry, Shape, Path, MeshBasicMaterial, CapsuleGeometry, Vector3, type KeyframeTrack, type Texture, type SkinnedMesh,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { canvasPlane, glow } from './models'
+
+/** A light a scene wants. Scenes never add lights themselves: adding or removing one makes three.js rebuild every
+ * material's shader. The world lends a fixed pool of lights to the nearest requests instead. */
+export type LightSpec = { kind: 'point' | 'spot'; colour: string; power: number; distance: number; angle?: number; parent: Object3D; pos: [number, number, number]; target?: [number, number, number] }
+export type LightSink = (spec: LightSpec) => void
 
 export type Who = 'boss' | 'porter' | 'builder' | 'manA' | 'manB' | 'elder' | 'mother'
 const FILE: Record<Who, string> = {
@@ -48,7 +53,7 @@ function pick(clips: AnimationClip[], name: Motion, part: 'all' | 'arms' | 'body
 export type Person = { root: Group; mixer: AnimationMixer; head: Object3D | undefined; hand: Object3D | undefined; glasses?: Group; tick?: (t: number) => void }
 
 /** One person doing one motion; `arms` plays a second motion on the arms alone (walking while holding). */
-export async function person(who: Who, motion: Motion, { arms, offset = 0, speed = 1, bare = false, reflect = false }: { arms?: Motion; offset?: number; speed?: number; bare?: boolean; reflect?: boolean } = {}): Promise<Person> {
+export async function person(who: Who, motion: Motion, { arms, offset = 0, speed = 1, bare = false, reflect = false, reflection, lights }: { arms?: Motion; offset?: number; speed?: number; bare?: boolean; reflect?: boolean; reflection?: Texture; lights?: LightSink } = {}): Promise<Person> {
   const [body, motions] = await Promise.all([load(FILE[who]), load('motions')])
   const model = clone(body.scene) as Group
   model.traverse((o) => {
@@ -60,7 +65,7 @@ export async function person(who: Who, motion: Motion, { arms, offset = 0, speed
   const root = new Group()
   root.add(model)
   const head = model.getObjectByName('Bip01_Head')
-  const dressed = who === 'boss' && head ? dress(root, head, model.getObjectByName('Bip01_Neck'), bare, reflect) : undefined
+  const dressed = who === 'boss' && head ? dress(root, head, model.getObjectByName('Bip01_Neck'), bare, reflect, reflection, lights) : undefined
   const mixer = new AnimationMixer(model)
   const main = mixer.clipAction(pick(motions.animations, motion, arms ? 'body' : 'all'))
   main.play()
@@ -81,7 +86,7 @@ const rounded = (w: number, h: number, r: number) => {
 }
 /** Thick black acetate frames with rounded-square lenses and a gold hinge pin (real size).
  * `reflect`: three lit headlights in the lenses; `held`: pinched by a hand; `clear`: untinted lenses. */
-export function glassesProp(reflect = false, held = false, clear = false) {
+export function glassesProp(reflect = false, held = false, clear = false, reflection?: Texture) {
   const frame = new MeshPhysicalMaterial({ color: '#07080a', roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.3 })
   const gold = new MeshStandardMaterial({ color: '#e3b04b', metalness: 1, roughness: 0.2 })
   const lens = new MeshPhysicalMaterial({ color: clear ? '#cfe0ea' : '#040507', roughness: 0.04, metalness: clear ? 0 : 0.3, clearcoat: 1, transparent: true, opacity: clear ? 0.12 : 0.9 })
@@ -91,12 +96,17 @@ export function glassesProp(reflect = false, held = false, clear = false) {
   const ring = new ExtrudeGeometry(outer, { depth: 0.0045, bevelEnabled: true, bevelSize: 0.0006, bevelThickness: 0.0006, bevelSegments: 2, curveSegments: 10 })
   ring.translate(0, 0, -0.00225)
   const pane = new ShapeGeometry(rounded(0.0495, 0.0355, 0.008), 10)
+  if (reflection) { // the lens shows what is behind him: the picture is mirrored and its middle fills the glass
+    const at = pane.attributes.position, uv = pane.attributes.uv
+    for (let k = 0; k < at.count; k++) uv.setXY(k, 0.5 - (at.getX(k) / 0.0495) * 0.5, 0.5 + (at.getY(k) / 0.0355) * 0.34 - 0.03)
+  }
+  const mirrored = reflection ? new MeshBasicMaterial({ map: reflection, color: new Color(1.5, 1.5, 1.6) }) : undefined
   for (const side of [-1, 1]) {
     const r = new Mesh(ring, frame); r.position.x = side * 0.0335; g.add(r)
-    const l = new Mesh(pane, lens); l.position.set(side * 0.0335, 0, 0.0004); g.add(l)
+    const l = new Mesh(pane, mirrored ?? lens); l.position.set(side * 0.0335, 0, 0.0004); g.add(l)
     const temple = new Mesh(new BoxGeometry(0.0046, 0.0056, 0.108), frame); temple.position.set(side * 0.0635, 0.009, -0.054); temple.rotation.y = side * 0.07; g.add(temple)
     const pin = new Mesh(new CylinderGeometry(0.0016, 0.0016, 0.0058, 12), gold); pin.position.set(side * 0.0618, 0.009, -0.0035); g.add(pin)
-    if (reflect) for (const [dx, dy] of [[-0.011, -0.004], [0.001, 0.007], [0.012, -0.003]]) { // three pairs of headlights, mirrored
+    if (reflect && !reflection) for (const [dx, dy] of [[-0.011, -0.004], [0.001, 0.007], [0.012, -0.003]]) { // three pairs of headlights, mirrored
       const light = new Mesh(new CircleGeometry(0.0034, 16), new MeshBasicMaterial({ color: '#fff1cf' })); light.position.set(side * 0.0335 + dx, dy, 0.0013); g.add(light)
     }
   }
@@ -113,7 +123,7 @@ export function glassesProp(reflect = false, held = false, clear = false) {
   return g
 }
 
-function dress(root: Group, head: Object3D, neck: Object3D | undefined, bare: boolean, reflect: boolean): { glasses: Group; tick?: (t: number) => void } {
+function dress(root: Group, head: Object3D, neck: Object3D | undefined, bare: boolean, reflect: boolean, reflection?: Texture, lights?: LightSink): { glasses: Group; tick?: (t: number) => void } {
   root.updateMatrixWorld(true)
   const where = (bone: string, or: [number, number, number]) => {
     const b = head.getObjectByName(bone)
@@ -123,7 +133,7 @@ function dress(root: Group, head: Object3D, neck: Object3D | undefined, bare: bo
   const eyes = where('Bip01_LEye', [0.03, 0.07, 0.07]).add(where('Bip01_REye', [-0.03, 0.07, 0.07])).multiplyScalar(0.5)
   const lips = where('Bip01_MBottomLip', [0, 0.01, 0.1])
   const gold = new MeshStandardMaterial({ color: '#e3b04b', metalness: 1, roughness: 0.18 })
-  const g = glassesProp(reflect)
+  const g = glassesProp(reflect, false, false, reflection)
   g.position.set(eyes.x, eyes.y - 0.003, eyes.z + 0.03)
   if (!bare) { root.add(g); head.attach(g) }
   if (neck) {
@@ -148,8 +158,8 @@ function dress(root: Group, head: Object3D, neck: Object3D | undefined, bare: bo
   ember.scale.z = 0.35; ember.position.z = 0.1; cigar.add(ember)
   cigar.position.set(lips.x + 0.016, lips.y + 0.003, lips.z + 0.035); cigar.rotation.set(0.2, 0.42, 0)
   root.add(cigar); head.attach(cigar)
-  const emberLight = new PointLight('#ff7a2a', 0.1, 1.2, 2) // the ember lights his face
-  emberLight.position.set(0, 0, 0.1); cigar.add(emberLight)
+  const emberLight: LightSpec = { kind: 'point', colour: '#ff7a2a', power: 0.1, distance: 1.2, parent: cigar, pos: [0, 0, 0.1] } // the ember lights his face
+  lights?.(emberLight)
   // smoke curling up from the tip
   const wisps = Array.from({ length: 14 }, () => glow('#c9ccd4', 0.05, [0, 0, 0], root, 0.1))
   for (const w of wisps) w.material.blending = NormalBlending
@@ -162,7 +172,7 @@ function dress(root: Group, head: Object3D, neck: Object3D | undefined, bare: bo
       w.scale.setScalar(0.018 + u * 0.09)
       w.material.opacity = 0.17 * (1 - u) * Math.min(1, u * 8)
     })
-    emberLight.intensity = 0.1 + Math.sin(t * 2.3) * 0.03 + Math.sin(t * 7.1) * 0.015
+    emberLight.power = 0.1 + Math.sin(t * 2.3) * 0.03 + Math.sin(t * 7.1) * 0.015
     ember.scale.z = 0.35 + Math.sin(t * 2.3) * 0.06
   }
   return { glasses: g, tick }
@@ -204,13 +214,10 @@ function wheel(parent: Object3D, r: number, width: number, x: number, z: number)
   }; g.position.set(x, r, z); parent.add(g)
   return g
 }
-function headlight(parent: Object3D, x: number, y: number, z: number, beam: boolean) {
+function headlight(parent: Object3D, x: number, y: number, z: number, beam: boolean, lights?: LightSink) {
   const lamp = new Mesh(new SphereGeometry(0.11, 14, 10), lit('#fff1cf', 5)); lamp.scale.z = 0.4; lamp.position.set(x, y, z); parent.add(lamp)
   glow('#ffe3a8', 0.8, [x, y, z + 0.12], parent, 0.38)
-  if (beam) {
-    const s = new SpotLight('#ffe8bc', 9, 22, 0.5, 0.7, 1.4)
-    s.position.set(x, y, z); s.target.position.set(x, 0, z + 9); parent.add(s, s.target)
-  }
+  if (beam) lights?.({ kind: 'spot', colour: '#ffe8bc', power: 9, distance: 22, angle: 0.5, parent, pos: [x, y, z], target: [x, 0, z + 9] })
 }
 function tail(parent: Object3D, x: number, y: number, z: number) {
   const lamp = new Mesh(new BoxGeometry(0.3, 0.12, 0.04), lit('#ff2418', 4)); lamp.position.set(x, y, z); parent.add(lamp)
@@ -218,9 +225,10 @@ function tail(parent: Object3D, x: number, y: number, z: number) {
 }
 
 /** The film's goods lorry: orange cab, red planked body with gold diamonds and painted lettering, amber roof lamps. Faces +z. */
-export function lorry({ open = false, beam = true } = {}): Vehicle {
+export function lorry({ open = false, beam = true, cab = '#d8620f', body = '#8e1620', lights }: { open?: boolean; beam?: boolean; cab?: string; body?: string; lights?: LightSink } = {}): Vehicle {
   const root = new Group()
-  const red = paint('#8e1620'), orange = paint('#d8620f'), gold = paint('#e3a11c'), dark = new MeshStandardMaterial({ color: '#15161a', roughness: 0.8, metalness: 0.4 })
+  const hero = cab === '#d8620f' && body === '#8e1620' // only the film's own lorry carries the painted name
+  const red = paint(body), orange = paint(cab), gold = paint('#e3a11c'), dark = new MeshStandardMaterial({ color: '#15161a', roughness: 0.8, metalness: 0.4 })
   const wood = new MeshStandardMaterial({ color: '#6b3a22', roughness: 0.85 })
   // chassis, axles and the tank slung underneath
   for (const x of [-0.55, 0.55]) block(root, 0.16, 0.2, 6.5, dark, x, 0.98, -0.2)
@@ -243,19 +251,20 @@ export function lorry({ open = false, beam = true } = {}): Vehicle {
   for (const x of [-0.55, 0.55]) { block(root, 0.03, 0.4, 0.03, chrome, x, 2.45, 2.82).rotation.z = 0.5; block(root, 0.2, 0.12, 0.06, lit('#ffb02e', 2.4), x * 1.9, 1.08, 3.2) }
   const stack = new Mesh(new CylinderGeometry(0.05, 0.05, 1.5, 12), chrome); stack.position.set(1.3, 2.7, 1.2); root.add(stack)
   for (const x of [-1.3, 1.3]) block(root, 0.3, 0.05, 0.4, dark, x, 1.0, 2.1)
-  const cab = lit('#ffb02e', 2.4)
-  for (const x of [-1.2, 1.2]) block(root, 0.04, 0.09, 0.2, cab, x, 1.95, 3.0) // lit sidelights
+  const sidelight = lit('#ffb02e', 2.4)
+  for (const x of [-1.2, 1.2]) block(root, 0.04, 0.09, 0.2, sidelight, x, 1.95, 3.0) // lit sidelights
   // load body: floor, planked sides with gold diamond panels, headboard, tailboard with the painted rear
   block(root, 2.5, 0.12, 4.4, wood, 0, 1.17, -1.25)
   for (const side of [-1, 1]) {
-    for (let k = 0; k < 4; k++) block(root, 0.06, 0.4, 4.4, k % 2 ? red : paint('#7c1019'), side * 1.24, 1.5 + k * 0.42, -1.25)
+    for (let k = 0; k < 4; k++) block(root, 0.06, 0.4, 4.4, k % 2 ? red : paint(`#${new Color(body).multiplyScalar(0.82).getHexString()}`), side * 1.24, 1.5 + k * 0.42, -1.25)
     for (let i = 0; i < 5; i++) block(root, 0.03, 0.34, 0.34, gold, side * 1.28, 2.1, -3.0 + i * 0.85).rotation.x = Math.PI / 4
     for (let i = 0; i < 6; i++) block(root, 0.1, 1.7, 0.1, dark, side * 1.27, 2.0, -3.4 + i * 0.88)
     block(root, 0.04, 0.05, 4.4, lit('#ffffff', 0.6), side * 1.3, 1.25, -1.25) // reflective tape
   }
   block(root, 2.5, 1.7, 0.1, red, 0, 2.05, 0.95)
   const tailboard = canvasPlane(2.3, 0.9, [1024, 400], (c) => {
-    c.fillStyle = '#8e1620'; c.fillRect(0, 0, 1024, 400)
+    c.fillStyle = body; c.fillRect(0, 0, 1024, 400)
+    if (!hero) { c.fillStyle = '#e8e0c8'; c.textAlign = 'center'; c.font = '700 90px Arial'; c.fillText('HORN OK PLEASE', 512, 240); return }
     c.strokeStyle = '#e3a11c'; c.lineWidth = 10; c.strokeRect(14, 14, 996, 372)
     c.fillStyle = '#e3a11c'; c.textAlign = 'center'; c.font = '800 130px "Arial Narrow", Arial'; c.fillText('KADAISI PARCEL', 512, 170)
     c.font = '700 80px Arial'; c.fillStyle = '#f3d27a'; c.fillText('HORN OK PLEASE', 512, 290)
@@ -278,7 +287,7 @@ export function lorry({ open = false, beam = true } = {}): Vehicle {
   const wheels = [-1.08, 1.08].map((x) => wheel(root, 0.52, 0.34, x, 2.15))
   for (const z of [-1.55, -2.65]) for (const x of [-1.25, -0.88, 0.88, 1.25]) wheels.push(wheel(root, 0.52, 0.3, x, z))
   for (const z of [2.15, -1.55, -2.65]) for (const x of [-1.15, 1.15]) block(root, 0.5, 0.06, 1.2, dark, x, 1.12, z)
-  for (const x of [-0.88, 0.88]) headlight(root, x, 1.45, 3.04, beam && x > 0)
+  for (const x of [-0.88, 0.88]) headlight(root, x, 1.45, 3.04, beam && x > 0, lights)
   return { root, wheels }
 }
 

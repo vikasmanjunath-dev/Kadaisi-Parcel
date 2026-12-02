@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { SHOTS, flightAt, progressAt, sectionOf, shotPosition } from '../world/flight'
 import { createRoad, type Road } from '../world/road'
 
-type Props = { light: boolean; rain: boolean; onGate: (g: number) => void; onDrawn: () => void; onFail: () => void }
+type Props = { light: boolean; rain: boolean; onGate: (g: number) => void; onScene: (name: string) => void; onDrawn: () => void; onFail: () => void }
 
 /** The home page's 3D world. Scrolling moves the camera from one staged shot of the story to the next. */
 export default function HomeRoad(props: Props) {
@@ -19,8 +19,8 @@ export default function HomeRoad(props: Props) {
     road.ready.then(() => { loaded = true }).catch((error) => { if (!gone) fail(error) })
     const aim = { x: 0, y: 0 }, eye = { x: 0, y: 0 }
     const move = (e: PointerEvent) => { aim.x = e.clientX / innerWidth - 0.5; aim.y = e.clientY / innerHeight - 0.5 }
-    // full screen resolution, up to a sharp 4K-class canvas; slower machines step down below
-    let ratio = Math.min(devicePixelRatio || 1, 2), slow = 0
+    // sharp on a retina screen (1.5 pixels per point); slower machines step down below
+    let ratio = Math.min(devicePixelRatio || 1, 1.5), slow = 0
     const resize = () => road.resize(c.clientWidth || innerWidth, c.clientHeight || innerHeight, ratio)
     const observer = new ResizeObserver(resize)
     observer.observe(c)
@@ -38,7 +38,7 @@ export default function HomeRoad(props: Props) {
       eye.x += (aim.x - eye.x) * follow
       eye.y += (aim.y - eye.y) * follow
       const { gate: g } = flightAt(shotPosition(shown))
-      if (g !== gate) { gate = g; c.dataset.gate = String(g); c.dataset.scene = SHOTS[g].name; latest.current.onGate(sectionOf(g)) }
+      if (g !== gate) { gate = g; c.dataset.gate = String(g); c.dataset.scene = SHOTS[g].name; latest.current.onScene(SHOTS[g].name); latest.current.onGate(sectionOf(g)) }
       if (now - checked > 1500) { checked = now; const bad = road.problems(); c.dataset.overlaps = String(bad.length); c.dataset.overlapList = bad.join('; ') }
       road.render({ progress: shown, time: now / 1000, light: latest.current.light, rain: latest.current.rain, aim: eye })
       if (!loaded) return

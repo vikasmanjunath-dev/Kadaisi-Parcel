@@ -24,6 +24,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-027 | M2 | home world with acted scenes, realistic people, directed camera (D-011) | P1 | 13 | ✅ | | e2e 3D road; screenshots | KR2.1 |
 | T-028 | M2 | thirteen meaningful scenes, lit vehicles and cigar, sunglasses sequence, alignment check (PLAN-3D.md) | P1 | 8 | ✅ | | e2e overlaps 0; screenshots of all scenes | KR2.1 |
 | T-029 | M2 | style from owner's references: black acetate glasses, tan cigar, flick shot, darker dawn (STYLE-REFERENCES.md) | P1 | 5 | ✅ | | screenshots; unit; e2e | KR2.1 |
+| T-030 | M2 | trucks only; live truck reflection in the glasses; 3D rain with ripples; highway boards; fixed light pool and prebuild; captions | P1 | 13 | ✅ | | screenshots of all 15 scenes; frame times; unit | KR2.1 |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)

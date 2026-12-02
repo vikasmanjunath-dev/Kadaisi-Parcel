@@ -79,6 +79,7 @@
 .site[data-road] .end-card { height: 220svh; }
 .site[data-road] .still { height: calc(100svh - 60px); }
 .site[data-road] .film-controls.pinned { bottom: 12px; }
+.film-caption { text-shadow: 0 1px 10px rgba(0,0,0,.85); }
 .road-hint { display: none; }
 .site[data-road] .road-hint { display: flex; }
 /* portrait: the whole, uncropped frame stays at the top and the content passes underneath */

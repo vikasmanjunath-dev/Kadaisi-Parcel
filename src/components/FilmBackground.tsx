@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type Componen
 import { ArrowUp, CloudRain, Film, Volume2, VolumeX, X } from 'lucide-react'
 import { SCRUB_END, SCRUB_START, TITLE_FROM, cueAt, scrubLength, timeAt, type Anchor } from '../content/film'
 import { filmCamera } from '../content/camera'
+import { CAPTIONS } from '../world/flight'
 import { atmosphereAt } from '../content/atmosphere'
 import { createFilm3D, supports3D, type View, softwareGraphics } from '../lib/film3d'
 
@@ -45,6 +46,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
   const [roadDrawn, setRoadDrawn] = useState(false)
   useEffect(() => { onRoad?.(road) }, [road, onRoad])
   const [part, setPart] = useState(0)
+  const [scene, setScene] = useState('')
   const [drawn, setDrawn] = useState(false)
   const [awake, setAwake] = useState(false)
   const [calmPage] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -309,12 +311,13 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
         {threeD && <canvas ref={canvas} data-testid="film-3d" className={`absolute inset-0 h-full w-full ${drawn && !road ? '' : 'opacity-0'}`} />}
         {road && awake && (
           <Suspense fallback={null}>
-            <HomeRoad light={!!light} rain={airOn} onGate={setPart} onDrawn={() => setRoadDrawn(true)} onFail={() => setRoadOK(false)} />
+            <HomeRoad light={!!light} rain={airOn} onGate={setPart} onScene={setScene} onDrawn={() => setRoadDrawn(true)} onFail={() => setRoadOK(false)} />
           </Suspense>
         )}
         <div className={`film-vignette absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_60%,rgba(0,0,0,.3))] ${watching ? 'opacity-40' : ''}`} />
         <div className={`film-veil absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/60 transition-opacity duration-300 ${watching ? 'opacity-0' : 'opacity-100'}`} />
       </div>
+      {road && roadDrawn && CAPTIONS[scene] && <p data-testid="scene-caption" className="film-caption pointer-events-none fixed bottom-[72px] left-5 z-30 text-subhead font-semibold tracking-[.22em] text-[#f1e6c8]">{CAPTIONS[scene]}</p>}
       {road && roadDrawn && (
         <nav aria-label="Parts of the page" className="road-dots fixed right-4 top-1/2 z-30 flex -translate-y-1/2 flex-col">
           {PARTS.map((name, i) => (

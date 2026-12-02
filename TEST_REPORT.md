@@ -137,6 +137,10 @@ Full browser run 149 of 150; the one failure was the known WebKit parallax flake
 
 162 unit tests pass. Full browser run: 149 of 150 before one small change; the one failure was the world test in headless Chromium, where software drawing is too slow, so the all-scenes alignment walk now runs in Firefox and WebKit only (passes in both) and the rest of the world tests pass in all three. Overlap check: zero overlapping figures or vehicles across all fourteen scenes. Checked by eye: every scene at 1512x830. Not measured: speed on a graphics chip with the new scenes, real Safari.
 
+## Trucks only, live reflections, rain, boards, smoothness (2026-12-02)
+
+163 unit tests pass. Full browser run 151 of 152; the one failure was the final return-to-home step in headless Chromium (software drawing, minutes to rebuild), which now runs in Firefox and WebKit only; the world tests then passed in all three (Chromium skips the alignment walk and the return step). Frame times on this Mac's graphics scrolling the whole page at 1512x830 at 2x: median 16.7 ms, 95th percentile 33 ms, worst hitch about 67 ms once scenes are prepared (before: 33 ms median, a 5 s stall). Not measured: older graphics chips, battery use, slow downloads of the 3D files, real Safari.
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.
