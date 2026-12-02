@@ -440,22 +440,28 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       cast('builder', 'm_idle_neutral_01', -3.1, -1.5, 0.3); cast('porter', 'm_idle_neutral_03', 3.1, -1.6, -0.3)
       vehicle(lorry({ lights: sink, cab: '#2d5fa8', body: '#cfd2d6' }), -5, -11, 0.1); vehicle(lorry({ lights: sink }), 0, -12, 0); vehicle(lorry({ lights: sink, cab: '#2f7a4c', body: '#a8332c' }), 5, -11.4, -0.1) // lorries behind, headlights on
     } else if (name === 'flip') {
-      // the hero beat: low angle against the night sky, glasses twirled between the fingers and landing on his face
+      // the hero beat: low angle against the night sky. The glasses are in his right hand; he lifts them to his face and slides them on
       const flying = glassesProp(false, false, true); flying.visible = true; group.add(flying)
       sink({ kind: 'point', colour: '#ffd9a0', power: 0.4, distance: 2, parent: flying, pos: [0, 0, 0] })
-      cast('boss', 'm_gestic_talk_cool', 0, 0, 0.12, { speed: 0.55, offset: 0 }, (p) => {
-        const hand = new Vector3(), faceAt = new Vector3(), basis = new Vector3()
+      let lifted = 0, slid = 0
+      const ease = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u) }
+      cast('boss', 'm_idle_neutral_01', 0, 0, 0.12, { speed: 0.55, offset: 0 }, (p) => {
+        const hand = new Vector3(), faceAt = new Vector3(), other = new Vector3()
+        const left = p.root.getObjectByName('Bip01_L_Hand')
+        reach(p, () => { // the right hand comes up in front of the face; the left stays where it is
+          left?.getWorldPosition(other); p.head?.getWorldPosition(faceAt)
+          return [other.clone(), faceAt.clone().add(new Vector3(0.05, -0.05, 0.34 - 0.2 * slid))]
+        }, () => lifted)
         updates.push((_t, _dt, move) => {
-          const wear = move > 0.72
+          lifted = ease(0.15, 0.55, move); slid = ease(0.55, 0.75, move)
+          const wear = move > 0.75
           if (p.glasses) p.glasses.visible = wear
           flying.visible = !wear
           if (wear || !p.hand || !p.head) return
-          p.hand.getWorldPosition(hand); p.head.getWorldPosition(faceAt)
-          group.worldToLocal(hand); group.worldToLocal(faceAt)
-          faceAt.add(basis.set(0, 0.0, 0.1))
-          const u = Math.min(1, Math.max(0, (move - 0.25) / 0.47)), e = u * u * (3 - 2 * u)
-          flying.position.lerpVectors(hand, faceAt, e); flying.position.y += Math.sin(Math.PI * e) * 0.32
-          flying.rotation.set(0.5 - e * 0.5, e * Math.PI * 5, 0.3 * (1 - e)); flying.scale.setScalar(3.2 - 2.2 * e)
+          p.hand.getWorldPosition(hand); group.worldToLocal(hand)
+          flying.position.set(hand.x - 0.06, hand.y + 0.03, hand.z + 0.04) // pinched at the temple, lenses facing out
+          flying.rotation.set(0, 0.12, 0); flying.scale.setScalar(1)
+          if (p.glasses && slid > 0) { p.glasses.getWorldPosition(faceAt); group.worldToLocal(faceAt); flying.position.lerp(faceAt, slid) }
         })
       })
       // an open night sky for the low angle: a pale moon and a dome of stars
