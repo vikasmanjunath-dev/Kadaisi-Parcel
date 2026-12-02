@@ -142,7 +142,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   const panes = Array.from({ length: 5 }, () => {
     const m = canvasPlane(1, 1, [256, 256], (c) => {
       for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) {
-        const x = 14 + col * 48, y = 16 + row * 60, on = random() < 0.38
+        const x = 14 + col * 48, y = 16 + row * 60, on = random() < 0.2
         c.fillStyle = '#120f10'; c.fillRect(x - 3, y - 3, 36, 44)
         c.fillStyle = on ? ['#ffb85a', '#ffd9a0', '#7fd7d0'][Math.floor(random() * 3)] : '#1a2130'; c.fillRect(x, y, 30, 38)
         c.fillStyle = '#120f10'; c.fillRect(x + 14, y, 2, 38)
