@@ -94,54 +94,155 @@ export async function person(who: Who, motion: Motion, { arms, offset = 0, speed
   return { root, mixer, head, hand: model.getObjectByName('Bip01_R_Hand'), glasses: dressed?.glasses, tick: dressed?.tick }
 }
 
-/** The film's boss: gold-framed dark glasses, teal scarf, cigar. */
-const SHOW_CIGAR = true // tobacco imagery in promotion is restricted in India: set false to remove it
-const rounded = (w: number, h: number, r: number) => {
-  const s = new Shape(), x = w / 2, y = h / 2
-  s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y)
-  s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y)
-  return s
+const _s = new Vector3(), _e = new Vector3(), _w = new Vector3(), _t = new Vector3(), _d = new Vector3(), _p = new Vector3(), _o = new Vector3(), _c = new Vector3()
+const _q1 = new Quaternion(), _q2 = new Quaternion(), _q3 = new Quaternion()
+/** Turns a bone (whose x axis runs down the bone, as in these skeletons) so that it points at `target`. */
+function aimAt(bone: Object3D, child: Object3D, target: Vector3) {
+  bone.updateWorldMatrix(true, true)
+  bone.getWorldPosition(_c); child.getWorldPosition(_o)
+  _o.sub(_c).normalize(); _p.copy(target).sub(_c).normalize()
+  _q1.setFromUnitVectors(_o, _p)
+  bone.getWorldQuaternion(_q2); bone.parent!.getWorldQuaternion(_q3)
+  bone.quaternion.copy(_q3.invert().multiply(_q1).multiply(_q2))
+  bone.updateWorldMatrix(false, true)
 }
-/** Thick black acetate frames with rounded-square lenses and a gold hinge pin (real size).
- * `reflect`: three lit headlights in the lenses; `held`: pinched by a hand; `clear`: untinted lenses. */
-export function glassesProp(reflect = false, held = false, clear = false, reflection?: Texture) {
-  const frame = new MeshPhysicalMaterial({ color: '#07080a', roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.3 })
-  const gold = new MeshStandardMaterial({ color: '#e3b04b', metalness: 1, roughness: 0.2 })
-  const lens = new MeshPhysicalMaterial({ color: clear ? '#cfe0ea' : '#040507', roughness: 0.04, metalness: clear ? 0 : 0.3, clearcoat: 1, transparent: true, opacity: clear ? 0.12 : 0.9 })
-  const g = new Group()
-  const outer = rounded(0.058, 0.044, 0.011)
-  outer.holes.push(new Path(rounded(0.049, 0.035, 0.008).getPoints(12)))
-  const ring = new ExtrudeGeometry(outer, { depth: 0.0045, bevelEnabled: true, bevelSize: 0.0006, bevelThickness: 0.0006, bevelSegments: 2, curveSegments: 10 })
-  ring.translate(0, 0, -0.00225)
-  const pane = new ShapeGeometry(rounded(0.0495, 0.0355, 0.008), 10)
-  if (reflection) { // the lens shows what is behind him: the picture is mirrored and its middle fills the glass
-    const at = pane.attributes.position, uv = pane.attributes.uv
-    for (let k = 0; k < at.count; k++) uv.setXY(k, 0.5 - (at.getX(k) / 0.0495) * 0.5, 0.5 + (at.getY(k) / 0.0355) * 0.34 - 0.03)
+/** Both arms reach for two points in the world (the hand nearest each takes it), blended in by `weight` from where the motion has them. */
+export function reach(p: Person, points: () => [Vector3, Vector3], weight: () => number) {
+  const get = (s: string, n: string) => p.root.getObjectByName(`Bip01_${s}_${n}`)
+  const arms = ['L', 'R'].map((s) => ({ up: get(s, 'UpperArm'), fore: get(s, 'Forearm'), hand: get(s, 'Hand') }))
+  if (arms.some((a) => !a.up || !a.fore || !a.hand)) return
+  const before = p.tick, rest = [new Vector3(), new Vector3()]
+  p.tick = (t) => {
+    before?.(t)
+    const w = weight()
+    if (w < 0.002) return
+    p.root.updateWorldMatrix(true, true)
+    const [A, B] = points()
+    arms.forEach((a, k) => a.hand!.getWorldPosition(rest[k]))
+    const straight = rest[0].distanceToSquared(A) + rest[1].distanceToSquared(B) <= rest[0].distanceToSquared(B) + rest[1].distanceToSquared(A)
+    p.root.getWorldPosition(_c)
+    arms.forEach((a, k) => {
+      const goal = (straight ? [A, B] : [B, A])[k]
+      a.up!.getWorldPosition(_s); a.fore!.getWorldPosition(_e); a.hand!.getWorldPosition(_w)
+      const la = _s.distanceTo(_e), lb = _e.distanceTo(_w)
+      _t.copy(rest[k]).lerp(goal, w)
+      _d.copy(_t).sub(_s)
+      let d = _d.length(); const far = la + lb - 0.002
+      if (d > far) { _d.multiplyScalar(far / d); d = far }
+      _d.normalize()
+      const x = (la * la - lb * lb + d * d) / (2 * d), h = Math.sqrt(Math.max(la * la - x * x, 0))
+      _o.copy(_s).sub(_c); _o.y = 0; _o.normalize().multiplyScalar(0.6); _o.y = -1 // the elbow drops and sits out from the body
+      _o.addScaledVector(_d, -_o.dot(_d)).normalize()
+      _p.copy(_s).addScaledVector(_d, x).addScaledVector(_o, h)
+      aimAt(a.up!, a.fore!, _p)
+      _t.copy(_s).addScaledVector(_d, d)
+      aimAt(a.fore!, a.hand!, _t)
+    })
   }
-  const mirrored = reflection ? new MeshBasicMaterial({ map: reflection, color: new Color(1.5, 1.5, 1.6) }) : undefined
-  for (const side of [-1, 1]) {
-    const r = new Mesh(ring, frame); r.position.x = side * 0.0335; g.add(r)
-    const l = new Mesh(pane, mirrored ?? lens); l.position.set(side * 0.0335, 0, 0.0004); g.add(l)
-    const temple = new Mesh(new BoxGeometry(0.0046, 0.0056, 0.108), frame); temple.position.set(side * 0.0635, 0.009, -0.054); temple.rotation.y = side * 0.07; g.add(temple)
-    const pin = new Mesh(new CylinderGeometry(0.0016, 0.0016, 0.0058, 12), gold); pin.position.set(side * 0.0618, 0.009, -0.0035); g.add(pin)
-    if (reflect && !reflection) for (const [dx, dy] of [[-0.011, -0.004], [0.001, 0.007], [0.012, -0.003]]) { // three pairs of headlights, mirrored
-      const light = new Mesh(new CircleGeometry(0.0034, 16), new MeshBasicMaterial({ color: '#fff1cf' })); light.position.set(side * 0.0335 + dx, dy, 0.0013); g.add(light)
+}
+
+/** A warm smile with eyes that crease in contentment, moved on the face bones (the picture's bones follow). `amount` is read each frame, 0 to 1. */
+export function smile(p: Person, amount: () => number) {
+  const find = (n: string) => p.root.getObjectByName(`Bip01_${n}`)
+  const bones = ['LMouthCorner', 'RMouthCorner', 'LCheek', 'RCheek', 'LEyeBlinkTop', 'REyeBlinkTop', 'LEyeBlinkBottom', 'REyeBlinkBottom', 'LOuterEyebrow', 'ROuterEyebrow'].map((n) => { const b = find(n); return b && { b, rest: b.position.clone(), side: n.startsWith('L') ? 1 : -1, kind: n.slice(1) } })
+  const before = p.tick
+  p.tick = (t) => {
+    before?.(t)
+    const s = amount() * (0.88 + 0.12 * Math.sin(t * 1.3))
+    const c = Math.max(0, 1 - Math.abs((t % 4.3) - 0.12) / 0.1) // a slow blink now and then
+    for (const e of bones) {
+      if (!e) continue
+      const r = e.rest, side = e.side
+      // the face bones are in centimetres; their own axes: y points down the face, z outward on the left and inward on the right, x forward
+      if (e.kind === 'MouthCorner') e.b.position.set(r.x, r.y - 1.9 * s, r.z + side * 2.0 * s)
+      else if (e.kind === 'Cheek') e.b.position.set(r.x + 0.6 * s, r.y - 1.0 * s, r.z)
+      else if (e.kind === 'EyeBlinkTop') e.b.position.set(r.x, r.y + 0.5 * s + 1.1 * c, r.z)
+      else if (e.kind === 'EyeBlinkBottom') e.b.position.set(r.x, r.y - 0.6 * s - 0.4 * c, r.z)
+      else e.b.position.set(r.x, r.y - 0.25 * s, r.z)
     }
   }
-  const bridge = new Mesh(new BoxGeometry(0.0125, 0.0058, 0.0046), frame); bridge.position.y = 0.0105; g.add(bridge)
+}
+
+/** The film's boss: gold-framed dark glasses, teal scarf, cigar. */
+const SHOW_CIGAR = true // tobacco imagery in promotion is restricted in India: set false to remove it
+/** The film's specs, read from the owner's pictures: heavy black acetate, wide rectangular lenses with a thick brow and a thinner
+ * bottom rim, a high arched bridge, broad flat temples with steel hinge studs, and a thin teal line inside the rim.
+ * Real size (about 14 cm across). `reflect`: three lit headlights in the lenses; `held`: pinched by a hand; `clear`: untinted lenses.
+ * `userData.panes` holds the lens glass, `userData.lensMaterial` its material (the specs shot thins it to look through). */
+const LENS = { w: 0.064, h: 0.047, top: 0.0072, bottom: 0.0052, side: 0.0056, x: 0.0405 }
+const lensShape = (w: number, h: number, rt: number, rb: number, dy = 0) => {
+  const s = new Shape(), x = w / 2, y = h / 2
+  s.moveTo(-x + rb, -y + dy); s.lineTo(x - rb, -y + dy); s.quadraticCurveTo(x, -y + dy, x, -y + rb + dy); s.lineTo(x, y - rt + dy)
+  s.quadraticCurveTo(x, y + dy, x - rt, y + dy); s.lineTo(-x + rt, y + dy); s.quadraticCurveTo(-x, y + dy, -x, y - rt + dy); s.lineTo(-x, -y + rb + dy)
+  s.quadraticCurveTo(-x, -y + dy, -x + rb, -y + dy)
+  return s
+}
+let smoke: CanvasTexture | undefined, water: CanvasTexture | undefined
+const tint = (clear: boolean) => {
+  if (clear ? water : smoke) return clear ? water! : smoke!
+  const c = document.createElement('canvas'); c.width = 4; c.height = 128
+  const x = c.getContext('2d')!, g = x.createLinearGradient(0, 0, 0, 128)
+  // smoked grey-green, darker over the brow and lighter toward the cheek (the film's gradient lens)
+  for (const [at, colour] of (clear ? [[0, 'rgba(190,215,228,.16)'], [1, 'rgba(190,215,228,.06)']] : [[0, 'rgba(5,9,10,.82)'], [0.55, 'rgba(10,17,19,.66)'], [1, 'rgba(20,32,34,.48)']]) as [number, string][]) g.addColorStop(at, colour)
+  x.fillStyle = g; x.fillRect(0, 0, 4, 128)
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace
+  if (clear) water = t; else smoke = t
+  return t
+}
+export function glassesProp(reflect = false, held = false, clear = false, reflection?: Texture) {
+  const frame = new MeshPhysicalMaterial({ color: '#050608', roughness: 0.62, clearcoat: 0.25, clearcoatRoughness: 0.35, specularIntensity: 0.4, envMapIntensity: 0.25 })
+  const teal = new MeshStandardMaterial({ color: '#1f8ba3', roughness: 0.3, metalness: 0.5, emissive: '#0a4656', emissiveIntensity: 0.7 })
+  const steel = new MeshStandardMaterial({ color: '#c3c8cf', metalness: 1, roughness: 0.22 })
+  const lens = new MeshPhysicalMaterial({ color: '#ffffff', map: tint(clear), roughness: 0.12, metalness: 0.1, clearcoat: 0.3, clearcoatRoughness: 0.2, specularIntensity: 0.45, transparent: true, depthWrite: false, side: DoubleSide })
+  const g = new Group()
+  const innerW = LENS.w - 2 * LENS.side, innerH = LENS.h - LENS.top - LENS.bottom, dy = (LENS.bottom - LENS.top) / 2
+  const outer = lensShape(LENS.w, LENS.h, 0.006, 0.012)
+  outer.holes.push(new Path(lensShape(innerW, innerH, 0.0035, 0.0085, dy).getPoints(14)))
+  const ring = new ExtrudeGeometry(outer, { depth: 0.007, bevelEnabled: true, bevelSize: 0.0011, bevelThickness: 0.0011, bevelSegments: 3, curveSegments: 12 })
+  ring.translate(0, 0, -0.0035)
+  const line = lensShape(innerW + 0.0008, innerH + 0.0008, 0.0035, 0.0085, dy)
+  line.holes.push(new Path(lensShape(innerW - 0.0004, innerH - 0.0004, 0.0035, 0.0085, dy).getPoints(14)))
+  const edge = new ExtrudeGeometry(line, { depth: 0.0094, bevelEnabled: false, curveSegments: 12 }); edge.translate(0, 0, -0.0047)
+  const pane = new ShapeGeometry(lensShape(innerW, innerH, 0.0035, 0.0085, dy), 12)
+  const at = pane.attributes.position, uv = pane.attributes.uv
+  for (let k = 0; k < at.count; k++) {
+    const u = at.getX(k) / innerW, v = (at.getY(k) - dy) / innerH // -0.5 .. 0.5 across the glass
+    // with a reflection the lens shows what is behind him: mirrored, its middle filling the glass
+    uv.setXY(k, reflection ? 0.5 - u : 0.5 + u, reflection ? 0.5 + v * 0.68 - 0.03 : 0.5 + v)
+  }
+  const mirrored = reflection ? new MeshBasicMaterial({ map: reflection, color: new Color(0.8, 0.82, 0.9) }) : undefined
+  const panes: Mesh[] = []
+  for (const side of [-1, 1]) {
+    const x = side * LENS.x
+    const r = new Mesh(ring, frame); r.position.x = x; g.add(r)
+    const e = new Mesh(edge, teal); e.position.x = x; g.add(e)
+    const l = new Mesh(pane, mirrored ?? lens); l.position.set(x, 0, 0.0008); l.renderOrder = 2; g.add(l); panes.push(l)
+    if (mirrored) { const smoked = new Mesh(pane, lens); smoked.position.set(x, 0, 0.0012); smoked.renderOrder = 3; g.add(smoked) } // dark glass over the reflection
+    const outerX = x + side * LENS.w / 2
+    const temple = new Mesh(new BoxGeometry(0.0058, 0.0092, 0.114), frame); temple.position.set(outerX - side * 0.0026, 0.0086, -0.0585); temple.rotation.y = side * 0.05; g.add(temple)
+    const hinge = new Mesh(new BoxGeometry(0.0066, 0.0098, 0.0072), steel); hinge.position.set(outerX - side * 0.0026, 0.0086, -0.0058); g.add(hinge)
+    for (const z of [-0.013, -0.022]) { const stud = new Mesh(new CylinderGeometry(0.0013, 0.0013, 0.0008, 12), steel); stud.rotation.z = Math.PI / 2; stud.position.set(outerX + side * 0.0003, 0.0086, z); g.add(stud) }
+    if (reflect && !reflection) for (const [dx, dy2] of [[-0.011, -0.004], [0.001, 0.007], [0.012, -0.003]]) { // three pairs of headlights, mirrored
+      const light = new Mesh(new CircleGeometry(0.0034, 16), new MeshBasicMaterial({ color: '#fff1cf' })); light.position.set(x + dx, dy2, 0.0013); g.add(light)
+    }
+  }
+  const brow = new Mesh(new BoxGeometry(0.0215, LENS.top, 0.0092), frame); brow.position.set(0, LENS.h / 2 - LENS.top / 2, 0); g.add(brow)
+  const arch = new Mesh(new TorusGeometry(0.0074, 0.0027, 10, 28, Math.PI), frame); arch.position.set(0, 0.0072, 0); arch.scale.z = 1.5; g.add(arch)
   if (held) { // pinched by the temple, the hand coming in from the side
     const skin = new MeshStandardMaterial({ color: '#6f4630', roughness: 0.7 })
+    const hand = new Group(); hand.position.x = -0.0044; g.add(hand)
     const part = (r: number, len: number, x: number, y: number, z: number, rx: number, rz: number) => {
-      const m = new Mesh(new CapsuleGeometry(r, len, 6, 14), skin); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); g.add(m)
+      const m = new Mesh(new CapsuleGeometry(r, len, 6, 14), skin); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); hand.add(m)
     }
     part(0.0046, 0.034, -0.0665, 0.0035, -0.04, 1.2, 0.5)       // thumb on the outside
     part(0.0048, 0.044, -0.0605, 0.0115, -0.046, 1.35, -0.4)    // forefinger on the inside
     part(0.0105, 0.07, -0.082, -0.002, -0.07, 1.3, 1.0)         // the hand, from the side
   }
+  g.userData.panes = panes; g.userData.lensMaterial = lens; g.userData.lensY = dy
   return g
 }
 
-function dress(root: Group, head: Object3D, neck: Object3D | undefined, bare: boolean, reflect: boolean, reflection?: Texture, lights?: LightSink): { glasses: Group; tick?: (t: number) => void } {
+function dress(root: Group, head: Object3D, neck: Object3D | undefined, bare: boolean, smoke: boolean, reflect: boolean, reflection?: Texture, lights?: LightSink): { glasses: Group; tick?: (t: number) => void } {
   root.updateMatrixWorld(true)
   const where = (bone: string, or: [number, number, number]) => {
     const b = head.getObjectByName(bone)
