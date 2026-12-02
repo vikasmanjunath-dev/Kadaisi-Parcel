@@ -212,7 +212,7 @@ export function Careers() {
 export function Guides() {
   return (
     <>
-      <Hero title="Guides" lead="Short, practical advice for senders and riders." />
+      <Hero title="Guides" headline="Practical advice for senders and riders" lead="Packing, choosing a vehicle, and spotting delivery scams. Short reads you can finish in a few minutes." />
       <Block id="all" title="All guides"><Cards items={GUIDES.map((g) => ({ title: g.title, text: g.summary, extra: more(`/guides/${g.slug}`, 'Read') }))} /></Block>
     </>
   )
