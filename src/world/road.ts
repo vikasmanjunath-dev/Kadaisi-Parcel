@@ -632,11 +632,11 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   const ready = Promise.all([skyReady, open(0).ready]).then(() => {
     if (!alive) return
     // draw one frame with every effect on, so none of them compiles in the middle of a scroll
-    const keep = [lensBlur.enabled, mirror.visible, rain.visible, ripples.visible]
-    lensBlur.enabled = mirror.visible = rain.visible = ripples.visible = true
+    const keep = [lensBlur.enabled, specs.holder.visible, rain.visible, ripples.visible]
+    lensBlur.enabled = specs.holder.visible = rain.visible = ripples.visible = true
     try { composer.render(0) } catch { /* the first real frame will show any problem */ }
     renderer.setRenderTarget(rearView); renderer.render(scene, rearCamera); renderer.setRenderTarget(null)
-    ;[lensBlur.enabled, mirror.visible, rain.visible, ripples.visible] = keep
+    ;[lensBlur.enabled, specs.holder.visible, rain.visible, ripples.visible] = keep
     open(1); warm()
   })
   const warmTarget = new WebGLRenderTarget(96, 96), warmCamera = new PerspectiveCamera(80, 1, 0.1, 160)
