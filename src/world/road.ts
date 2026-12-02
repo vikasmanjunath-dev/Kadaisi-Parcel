@@ -762,6 +762,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       camera.updateProjectionMatrix()
     },
     render({ progress, time, rain: asked, aim }) {
+      renderer.shadowMap.needsUpdate = (frames++ & 1) === 0
       const dt = Math.min(0.06, last ? time - last : 0.016)
       last = time
       const q = shotPosition(progress)
