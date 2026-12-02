@@ -107,7 +107,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 
     await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }))
     await expect.poll(time, { message: 'last scene' }).toBeGreaterThan(58)
     await to(marks[2].at + ((16.6 - 10) / 10) * (marks[3].at - marks[2].at))
-    await expect(page.getByTestId('subtitle')).toContainText('Three cars behind us.')
+    await expect(page.getByTestId('subtitle')).toContainText('Three trucks behind us.')
 
     await page.getByRole('button', { name: 'Watch the film' }).click()
     await expect.poll(() => film.evaluate((v: HTMLVideoElement) => !v.paused && !v.muted && v.currentTime < 5)).toBe(true)
