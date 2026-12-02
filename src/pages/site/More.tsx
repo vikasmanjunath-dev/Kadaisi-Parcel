@@ -67,12 +67,12 @@ export function ServiceDetail() {
   const related = OFFERINGS.filter((x) => x.group === s.group && x.slug !== s.slug).slice(0, 3)
   return (
     <div key={s.slug} className="space-y-8">
-      <Hero title={s.name} lead={s.intro}>
+      <Hero eyebrow={s.group} title={s.name} lead={s.intro} facts={live ? [[`From ${fare('standard')}`, 'Base fare, plus distance'], ['30 kg', 'Maximum per booking'], ['2 h', 'Fastest target, with Rush'], ['4-digit', 'Code at the handover']] : undefined}>
         <p className="w-full"><Badge status={s.status} />{!live && <span className="ml-2 text-subhead text-label-2">Not available to book yet.</span>}</p>
         {live ? <>{primary('/signup', 'Book now')}{secondary('/pricing', 'Check the fare')}</> : <a href="#interest" className={buttonClass()}>Register interest</a>}
       </Hero>
       <Block id="features" title={live ? 'What you get' : 'What we plan to offer'}>
-        <ul className={`${panel} narrow grid gap-2 sm:grid-cols-2`}>{s.features.map((f) => <li key={f}>✓ {f}</li>)}</ul>
+        <Checklist items={s.features} />
       </Block>
       <Block id="good" title="Good for"><ul className={`${panel} narrow flex flex-wrap gap-2`}>{s.goodFor.map((f) => <li key={f} className="rounded-full bg-fill px-3 py-1 text-subhead">{f}</li>)}</ul></Block>
       {live && <Block id="how" title="How to book"><Steps steps={SEND_STEPS} /></Block>}
