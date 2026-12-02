@@ -891,6 +891,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     },
     dispose() {
       alive = false
+      removeEventListener('road:region', onRegion)
       scene.traverse((o) => {
         const m = o as Mesh
         m.geometry?.dispose()
