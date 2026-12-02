@@ -5,7 +5,7 @@ export const SCRUB_END = 59.4 // seconds: the whole ending, with its last line; 
 export const TITLE_FROM = 56.25
 export const CUES = [
   { from: 5.29, to: 6.25, ta: 'Oru sottu kooda sindhala.', en: 'Didn’t spill a single drop.' },
-  { from: 15.92, to: 17.5, ta: 'Anna, pinnaadi moonu vandi.', en: 'Boss. Three cars behind us.' },
+  { from: 15.92, to: 17.5, ta: 'Anna, pinnaadi moonu vandi.', en: 'Boss. Three trucks behind us.' },
   { from: 20.04, to: 21.25, ta: 'Tea aarudhu.', en: 'My tea’s getting cold.' },
   { from: 28.92, to: 30.88, ta: 'Namma pasanga dhaan.', en: 'Those are our boys.' },
   { from: 49.58, to: 51.25, ta: 'Correct time-ku vandhutteenga!', en: 'You made it right on time!' },
