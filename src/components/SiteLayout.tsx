@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Menu, Monitor, Moon, ShieldAlert, Sun, X } from 'lucide-react'
 import FilmBackground from './FilmBackground'
@@ -36,9 +36,9 @@ export default function SiteLayout() {
   const ThemeIcon = { system: Monitor, light: Sun, dark: Moon }[theme]
   const switchTheme = () => { setTheme(NEXT[theme]); choose(NEXT[theme]) }
   const { pathname, hash } = useLocation()
+  // before the new page is painted, so it never shows for a moment at the old scroll position
+  useLayoutEffect(() => { setMenu(false); window.scrollTo(0, 0) }, [pathname])
   useEffect(() => {
-    setMenu(false)
-    window.scrollTo(0, 0)
     if (!hash) return
     // the section may arrive a moment later, with its lazily loaded page
     let tries = 0
