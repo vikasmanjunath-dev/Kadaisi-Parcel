@@ -86,17 +86,28 @@ export function ServiceDetail() {
 export function Solutions() {
   return (
     <>
-      <Hero title="Solutions" lead="Who sends with us, and which services suit them.">{primary('/signup', 'Get started')}{secondary('/contact?topic=Business%20delivery', 'Talk to us')}</Hero>
-      <Block id="who" title="By who you are">
-        <Cards items={SOLUTIONS.map((s) => ({ title: s.title, text: s.text, extra: more(s.cta[0], s.cta[1]) }))} />
+      <Hero title="Solutions" headline="Delivery that fits the way you send"
+        lead="Whether you are sending one gift across town or a counter full of orders every day, the booking, the tracking and the code-checked handover work the same way."
+        facts={[['1', 'Account for all of a shop’s orders'], ['20', 'Bookings an hour on one account'], ['4-digit', 'Code closes every delivery'], [String(Object.keys(AREAS).length), 'Chennai areas served']]}>
+        {primary('/signup', 'Get started')}{secondary('/contact?topic=Business%20delivery', 'Talk to us')}
+      </Hero>
+      <SectionNav items={[['who', 'Who you are'], ['industries', 'Industries'], ['how', 'How it works'], ['scale', 'As you grow'], ['honest', 'Not yet offered']]} />
+      <Block id="who" eyebrow="By customer" title="What fits you" lead="Choose the one that describes you. The panel shows what you get and the services that suit you.">
+        <AudiencePicker />
       </Block>
-      <Block id="industries" title="By industry"><Cards items={INDUSTRIES} columns="sm:grid-cols-2 lg:grid-cols-4" /></Block>
-      <Block id="scale" title="As you grow">
-        <Cards items={['business-parcels', 'ecommerce', 'enterprise', 'warehousing', 'returns', 'api'].map((slug) => {
-          const s = offering(slug)!
-          return { title: s.name, text: s.summary, extra: <><p className="mt-2"><Badge status={s.status} /></p>{more(`/services/${slug}`, 'Details')}</> }
-        })} />
+      <Block id="industries" eyebrow="By industry" title="What local businesses send" lead="Examples of everyday use. The prohibited items list applies to every industry.">
+        <Cards items={INDUSTRIES} columns="sm:grid-cols-2 lg:grid-cols-4" />
       </Block>
+      <Block id="how" eyebrow="How it works" title="From booking to handover"><Steps steps={SEND_STEPS} /></Block>
+      <Block id="scale" eyebrow="As you grow" title="Tools for higher volume" lead="Business parcels is available today. The rest are planned, and you can register interest on each.">
+        <OfferingGrid items={['business-parcels', 'ecommerce', 'enterprise', 'warehousing', 'returns', 'api'].map((slug) => offering(slug)!)} />
+      </Block>
+      <Block id="honest" eyebrow="Plainly" title="What a business account does not do yet">
+        <Checklist items={['API integration', 'Invoicing and monthly statements', 'Prepaid wallet', 'Several users on one account', 'Cash on delivery', 'Online payment']} columns={3} />
+      </Block>
+      <CtaBand title="Sending every day?" text="Tell us your areas and how many parcels you send. We will tell you plainly what works today and what is planned.">
+        {primary('/contact?topic=Business%20delivery', 'Talk to us')}{secondary('/business', 'Business use')}
+      </CtaBand>
     </>
   )
 }
