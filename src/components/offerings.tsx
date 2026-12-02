@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { panel } from './site-blocks'
+import { ArrowRight, Building2, Check, Package, ShieldCheck, Truck } from 'lucide-react'
+import { panel, type } from './site-blocks'
 import type { Offering, Status } from '../content/services'
 
 export function Badge({ status }: { status: Status }) {
