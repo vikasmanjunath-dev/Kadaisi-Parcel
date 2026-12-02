@@ -67,7 +67,7 @@ test('menu, quote and film persist across pages', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const film = page.getByTestId('film')
-  await expect(film).toHaveAttribute('src', /^blob:/)
+  await expect(page.getByTestId('film-still')).toBeVisible()
   await film.evaluate((v: HTMLVideoElement) => { v.dataset.same = '1' })
   const before = await page.getByTestId('quote').textContent()
   await page.getByLabel('Weight (kg, up to 30)').fill('10')
@@ -78,8 +78,66 @@ test('menu, quote and film persist across pages', async ({ page }) => {
   await expect(film).toHaveAttribute('data-same', '1') // not remounted
 })
 
-// the film reaches every scene from first to last, then finishes as the footer arrives
-for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
+// Phones and tablets: the home page shows each scene's still as its card arrives, with no video scrubbed under the
+// finger (that is what made scrolling stutter), and the film is downloaded only when the visitor asks to watch it.
+for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }]) {
+  test(`phone home: each scene's still follows the scroll, the film waits to be asked for, at ${viewport.width}px`, async ({ page }) => {
+    const asked: string[] = []
+    page.on('request', (r) => r.url().endsWith('.mp4') && asked.push(r.url().split('/').pop()!))
+    await page.setViewportSize(viewport)
+    await page.goto('/')
+    const still = page.getByTestId('film-still')
+    await expect(still).toHaveAttribute('src', '/media/stills/home.webp')
+    const box = (await page.getByTestId('film-stage').boundingBox())!
+    expect(box.width / box.height).toBeCloseTo(1920 / 804, 1) // the whole frame, pinned under the header
+    expect(box.y).toBeCloseTo(60, 0)
+    for (const name of ['price', 'rider', 'areas', 'handover', 'questions', 'end']) {
+      await page.evaluate((n) => { const el = document.querySelector(`[data-still="${n}"]`)!; scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.4, behavior: 'instant' }) }, name)
+      await expect(still, name).toHaveAttribute('src', `/media/stills/${name}.webp`)
+    }
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+    await expect(still).toHaveAttribute('src', '/media/stills/home.webp')
+    await expect(page.getByTestId('film-3d')).toHaveCount(0)
+    await page.waitForTimeout(1500)
+    expect(asked, 'no film downloaded just for scrolling').toEqual([])
+
+    const film = page.getByTestId('film')
+    await page.getByRole('button', { name: 'Watch the film' }).click()
+    await expect.poll(() => film.evaluate((v: HTMLVideoElement) => !v.paused && !v.muted), { timeout: 30_000 }).toBe(true)
+    expect(asked).toEqual(['film3d-layers-small.mp4'])
+    await page.getByRole('button', { name: 'Back to site' }).click()
+    await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.paused && v.muted)).toBe(true)
+    await expect(still).toBeVisible()
+  })
+}
+
+test('inner pages download no film and run no 3D, on any screen', async ({ page }) => {
+  const asked: string[] = []
+  page.on('request', (r) => r.url().endsWith('.mp4') && asked.push(r.url()))
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport)
+    for (const path of ['/services', '/pricing', '/support']) {
+      await page.goto(path)
+      await page.mouse.move(300, 300); await page.mouse.wheel(0, 400) // the movements that would wake the 3D film
+      await page.waitForTimeout(1200)
+      await expect(page.getByTestId('film-3d'), `${path}: nothing drawn`).toHaveClass(/opacity-0/)
+      expect(await page.getByTestId('film').getAttribute('src'), path).toBeNull()
+    }
+  }
+  expect(asked).toEqual([])
+})
+
+test('phones: no backdrop blur to redraw while scrolling, on the home page or inner pages', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const path of ['/', '/pricing']) {
+    await page.goto(path)
+    const blurred = await page.locator('.glass, .section-head').evaluateAll((els) => els.filter((e) => { const s = getComputedStyle(e); return (s.backdropFilter || (s as unknown as { webkitBackdropFilter?: string }).webkitBackdropFilter || 'none') !== 'none' }).length)
+    expect(blurred, path).toBe(0)
+  }
+})
+
+// Desktop: the film reaches every scene from first to last, then finishes as the footer arrives
+for (const viewport of [{ width: 1440, height: 900 }]) {
   test(`film reaches its first and last scenes at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport)
     await page.goto('/')
@@ -114,7 +172,9 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 
     await page.keyboard.press('Escape')
     await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.paused && v.muted)).toBe(true)
   })
+}
 
+for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
   test(`six scenes, one main button each, nothing over the end card at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport)
     await page.goto('/')
@@ -288,10 +348,12 @@ test.describe('desktop home: the 3D road', () => {
     expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id} ${v.nodes[0].target}`)).toEqual([])
     expect(asked).toEqual([]) // no film clips at all: the scenes are acted in 3D
     expect(await page.evaluate(() => (window as unknown as { blocked: string[] }).blocked)).toEqual([]) // content policy
-    // leaving home takes the road away and brings the film backdrop; coming back restores it
+    // leaving home takes the road away; the page's own canvas covers the film, so none is fetched; coming back restores the road
     await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Services' }).click()
     await expect(road).toHaveCount(0)
-    await expect(page.getByTestId('film')).toHaveAttribute('src', /^blob:/, { timeout: 20_000 })
+    await page.waitForTimeout(1500)
+    expect(await page.getByTestId('film').getAttribute('src')).toBeNull()
+    expect(asked).toEqual([])
     await page.getByRole('link', { name: 'Kadaisi Parcel' }).first().click()
     // rebuilding the 3D world in software drawing (headless Chromium here) takes minutes: checked in Firefox and WebKit
     if (browserName !== 'chromium') await expect(page.getByTestId('home-road')).toHaveAttribute('data-ready', '1', { timeout: 60_000 })
