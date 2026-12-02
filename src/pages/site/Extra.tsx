@@ -37,13 +37,14 @@ export function HowItWorks() {
       </Block>
       <Block id="ride" title="Delivering as a rider"><Steps steps={c.RIDE_STEPS} /></Block>
       <Block id="prepare" title="Before you book">
-        <ul className={`${panel} narrow list-disc space-y-1 pl-8 text-subhead`}>
-          <li>Parcels up to 30 kg, pickup and drop both inside <Link className="underline" to="/areas">our Chennai areas</Link>.</li>
-          <li>Check <Link className="underline" to="/prohibited-items">what you cannot send</Link> and <Link className="underline" to="/guides/pack-a-parcel">how to pack</Link>.</li>
-          <li>Payment is in person. The fare is fixed when you book.</li>
-        </ul>
+        <Checklist columns={1} items={[
+          <>Parcels up to 30 kg, pickup and drop both inside <Link className="underline" to="/areas">our Chennai areas</Link>.</>,
+          <>Check <Link className="underline" to="/prohibited-items">what you cannot send</Link> and <Link className="underline" to="/guides/pack-a-parcel">how to pack</Link>.</>,
+          'Payment is in person. The fare is fixed when you book.',
+        ]} />
       </Block>
       <Block id="more" title="Questions"><FaqList items={c.FAQ_SEND.slice(0, 5)} /></Block>
+      <CtaBand title="Ready to send?" text="Book, choose a rider, and follow the parcel to the door.">{primary('/signup', 'Send a parcel')}{secondary('/pricing', 'See pricing')}</CtaBand>
     </>
   )
 }
