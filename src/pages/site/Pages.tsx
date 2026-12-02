@@ -129,26 +129,48 @@ export function About() {
       </Block>
       <Block id="today" title="What we do today"><OfferingGrid items={OFFERINGS.filter((x) => x.status === 'live')} /></Block>
       <Block id="next" title="What we plan next"><OfferingGrid items={OFFERINGS.filter((x) => x.status === 'planned')} /></Block>
+      <CtaBand title="Send with us" text="Fixed fares, open tracking and a code at every door.">{primary('/signup', 'Send a parcel')}{secondary('/contact', 'Contact us')}</CtaBand>
     </>
   )
 }
 
+const HELP: Tile[] = [
+  { to: '/track', icon: Search, title: 'Track a parcel', text: 'Enter the tracking number: KP followed by 10 digits.' },
+  { to: '/cancellation', icon: XCircle, title: 'Cancel a booking', text: 'When and how a booking can be cancelled.' },
+  { to: '/safety', icon: ShieldAlert, title: 'Fraud and safety', text: 'How to spot delivery scams and fake payment links.' },
+  { to: '/prohibited-items', icon: Ban, title: 'What you cannot send', text: 'Items riders will refuse, and what is usually fine.' },
+  { to: '/standards', icon: Users, title: 'Community standards', text: 'What we expect from senders, receivers and riders.' },
+  { to: '/contact', icon: MessageSquare, title: 'Contact us', text: 'Send a message with the details we need to help.' },
+]
+const TOPICS: [string, string, c.Faq[]][] = [['faq-send', 'Sending parcels', c.FAQ_SEND], ['faq-account', 'Bookings and accounts', c.FAQ_MORE], ['faq-ride', 'Riding', c.FAQ_RIDE]]
+
 export function Support() {
   return (
     <>
-      <Hero title="Support" lead="Find a parcel, read the answers, or report a problem.">{primary('/track', 'Track a parcel')}{secondary('/contact', 'Contact us')}{secondary('/safety', 'Fraud and safety')}</Hero>
-      <HelpSearch />
-      <Block id="contact" title="Get help">
-        <div className={`${panel} narrow space-y-1 text-subhead`}>
-          <p>Problem with a rider or customer? Open the parcel and use <strong>Report</strong>.</p>
-          {SUPPORT.phone && <p><a className="inline-flex min-h-11 items-center underline" href={`tel:${SUPPORT.phone}`}>Call {SUPPORT.phone}</a></p>}
-          {SUPPORT.email && <p><a className="inline-flex min-h-11 items-center underline" href={`mailto:${SUPPORT.email}`}>{SUPPORT.email}</a></p>}
-          {!SUPPORT.phone && !SUPPORT.email && <p className="text-label-2">Phone and email support are not set up yet.</p>}
-        </div>
+      <Hero title="Support" headline="How can we help?" lead="Track a parcel, find an answer, or tell us about a problem. Most questions are answered on this page.">
+        <TrackBox />
+      </Hero>
+      <Block id="quick" eyebrow="Quick help" title="Start here"><Tiles items={HELP} /></Block>
+      <Block id="journey" eyebrow="Your parcel’s journey" title="What each status means" lead="The same steps show on the tracking page. Pick a step to see what is happening and who can see what.">
+        <StatusTimeline />
       </Block>
-      <Block id="faq-send" title="Sending parcels"><FaqList items={c.FAQ_SEND} /></Block>
-      <Block id="faq-account" title="Bookings and accounts"><FaqList items={c.FAQ_MORE} /></Block>
-      <Block id="faq-ride" title="Riding"><FaqList items={c.FAQ_RIDE} /></Block>
+      <HelpSearch />
+      <div className="grid items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <nav aria-label="Answer topics" className={`${panel} lg:sticky lg:top-24`}>
+          <p className={eyebrowClass}>Topics</p>
+          <ul className="mt-2 space-y-1 text-subhead">
+            {TOPICS.map(([id, title, items]) => <li key={id}><a href={`#${id}`} className="flex min-h-10 items-center justify-between gap-2 hover:text-[var(--blue-text)]">{title}<span className="tnum text-footnote text-label-2">{items.length}</span></a></li>)}
+          </ul>
+        </nav>
+        <div className="space-y-8">
+          {TOPICS.map(([id, title, items]) => <Block key={id} id={id} eyebrow="Answers" title={title}><FaqList items={items} /></Block>)}
+        </div>
+      </div>
+      <CtaBand title="Still need help?" text={`Problem with a rider or customer? Open the parcel and use Report. ${SUPPORT.phone || SUPPORT.email ? '' : 'Phone and email support are not set up yet, so please use the form.'}`}>
+        {SUPPORT.phone && <a className={buttonClass('secondary')} href={`tel:${SUPPORT.phone}`}>Call {SUPPORT.phone}</a>}
+        {SUPPORT.email && <a className={buttonClass('secondary')} href={`mailto:${SUPPORT.email}`}>Email us</a>}
+        {primary('/contact', 'Send a message')}
+      </CtaBand>
     </>
   )
 }
