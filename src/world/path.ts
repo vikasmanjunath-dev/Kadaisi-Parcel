@@ -19,7 +19,7 @@ export const STATIONS: Station[] = [
     eye: [-1, 3.2, 14], look: [0, 2.2, 0], half: 5.6, lamps: [[-7, 6, 3, '#ffa54d', 40], [7, 6, 3, '#ffa54d', 40], [0, 3, 4, '#6fd0ff', 8]] },
   { id: 'tea', time: '1:40 AM', title: 'Tea stall', text: 'One glass, while the truck waits.', sky: '#0b1126', day: 0.05, rain: true,
     eye: [0.5, 2.8, 12], look: [0, 2, 0], half: 5.6, lamps: [[-3.5, 4, 2, '#ffb04d', 45], [3, 3.5, 3, '#ff6aa0', 9], [6, 3, -2, '#5fe0ff', 12]] },
-  { id: 'chase', time: '3:10 AM', title: 'Three cars behind', text: 'Headlights in the mirror, closing in.', line: { ta: 'Anna, pinnaadi moonu vandi.', en: 'Boss. Three cars behind us.' }, sky: '#050917', day: 0, rain: true,
+  { id: 'chase', time: '3:10 AM', title: 'Three trucks behind', text: 'Headlights through the specs, closing in.', line: { ta: 'Anna, pinnaadi moonu vandi.', en: 'Boss. Three trucks behind us.' }, sky: '#050917', day: 0, rain: true,
     eye: [0, 2.7, 13], look: [0, 2.2, -2], half: 5, lamps: [[-6, 1.4, -1, '#fff0c8', 28], [6, 1.4, -1, '#fff0c8', 28], [0, 4, 4, '#ff9a40', 14]] },
   { id: 'hero', time: '4:55 AM', title: 'Five minutes', text: 'He does not look back.', line: { ta: 'Namma pasanga dhaan.', en: 'Those are our boys.' }, sky: '#0a1028', day: 0.12, rain: true,
     eye: [0.3, 3.1, 8.2], look: [0, 2.9, 0], half: 3.2, lamps: [[-3, 4, 3, '#ff9a4a', 30], [3.4, 3, 2, '#4fb8c8', 14], [0, 2, -4, '#ffe0a0', 50]] },
