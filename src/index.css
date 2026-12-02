@@ -36,11 +36,36 @@
 .site :is(main, aside) { overflow-x: clip; line-height: 1.375rem; }
 .site :is(main, aside) .glass:not(button):not(.rounded-btn), .site .section-head {
   background: var(--glass); border: .5px solid var(--separator); box-shadow: 0 12px 40px rgba(0,0,0,.14); }
-.site .section-head { width: fit-content; max-width: 44rem; margin-inline: auto; padding: 20px 24px; border-radius: 20px; text-align: center;
+.site .section-head { padding: 20px 24px; border-radius: 20px; text-align: left; /* page and section heads: left-aligned with the content below */
   -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site .section-head { background: var(--surface); } }
 .site main [role='radio'] { height: auto; min-height: 44px; flex: 1 1 auto; white-space: nowrap; }
 .site footer h2 { font-size: .8125rem; text-transform: uppercase; letter-spacing: .08em; }
+
+/* Inner pages: a calm canvas over the film so every word reads clearly. Apple-style surfaces, with two soft
+   glows behind the frosted cards; section heads sit on the canvas itself, not in boxes. */
+.page-canvas { position: fixed; inset: 0; z-index: -5; pointer-events: none; overflow: hidden; background: var(--canvas); }
+.page-canvas::before, .page-canvas::after { content: ''; position: absolute; border-radius: 50%; filter: blur(110px); opacity: var(--orb); }
+.page-canvas::before { width: 52vw; height: 52vw; top: -22vw; right: -14vw; background: #F2AE3D; }
+.page-canvas::after { width: 40vw; height: 40vw; bottom: -20vw; left: -14vw; background: #6E7BFF; }
+.force-light.site.page { --canvas: #F5F5F7; --orb: .2; --surface: #FFFFFF; --glass: rgba(255,255,255,.74); --label: #1D1D1F; --label-2: #515154;
+  --fill: rgba(0,0,0,.045); --separator: rgba(0,0,0,.09); --blue-text: #8A4B00; --orange-text: #9A4A00; --green-text: #0F5B26; --red-text: #C11B12; }
+.force-dark.site.page { --canvas: #000000; --orb: .13; --surface: #121214; --glass: rgba(28,28,30,.66); --label: #F5F5F7; --label-2: #A1A1A6;
+  --fill: rgba(255,255,255,.07); --separator: rgba(255,255,255,.1); }
+.site.page :is(main, aside) { line-height: 1.5; }
+.site.page :is(main, aside) .glass:not(button):not(.rounded-btn) { border-radius: 24px;
+  -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.06); }
+.force-dark.site.page :is(main, aside) .glass:not(button):not(.rounded-btn) { box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.site.page .section-head { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* phones, inner pages: the film is not on screen, so its floating buttons would only cover the words and links */
+@media (max-width: 767px) { .site.page:not([data-watching]) .film-controls { display: none; } }
+
+/* jumping to a section leaves room for the header and the section bar */
+.site.page main section { scroll-margin-top: 140px; }
+
+/* range sliders on the inner pages: the brand colour, a comfortable hit area */
+.site .range { accent-color: var(--blue-solid); height: 44px; cursor: pointer; touch-action: pan-y; }
 
 /* a solid site header: nothing behind it shows through or smudges it */
 .site header.glass { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
