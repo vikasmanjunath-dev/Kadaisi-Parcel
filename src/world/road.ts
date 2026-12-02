@@ -336,6 +336,10 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         glassOfTea.position.set(0.42, y, 0.3); glassOfTea.rotation.set(t * 2.4, 0, t * 1.7)
         drops.forEach((d, k) => { const v = Math.max(0, u - 0.05 - k * 0.035); d.position.set(0.42 + Math.sin(k * 2.1) * 0.08, 1.85 + Math.sin(v * Math.PI) * 0.7 - k * 0.04, 0.3); d.material.opacity = 0.55 * (1 - k / 7) })
       })
+      // the last parcel waits at his feet, its gold seal catching the light: what the night is for
+      claim('last parcel', 0.95, 0.25, 0.6, 0.6); jobs.push(put(group, 'cardboard_box_01', 0.95, 0, 0.25, 0.4, 1))
+      const lastSeal = new Mesh(unit, new MeshStandardMaterial({ color: '#f1b53a', metalness: 1, roughness: 0.25, emissive: '#7a4a00', emissiveIntensity: 0.7 })); lastSeal.scale.set(0.13, 0.006, 0.13); lastSeal.position.set(0.95, 0.5, 0.25); lastSeal.rotation.y = Math.PI / 4 + 0.4; group.add(lastSeal)
+      glow('#ffd27a', 0.8, [0.95, 0.55, 0.25], group, 0.35)
       pace('porter', [-6, -3.2], [6, -3.2], 3); thing('Barrel_01', -2.4, 0.6); thing('wooden_crate_01', 2.5, 0.5, 0.5)
     } else if (name === 'lorry') {
       const truck = vehicle(lorry({ lights: sink }), -1.2, -22, 0, false), rick = vehicle(lorry({ lights: sink, cab: '#2d5fa8', body: '#cfd2d6' }), 3, -30, 0, false) // a second lorry in the oncoming lane
