@@ -14,7 +14,7 @@ const LAMPS: Lamp[] = [
   { from: 6.875, to: 9.375, level: 0.3, size: 0.12, power: 0.28, at: [[0.38, 0.84], [0.62, 0.84]] },
   // truck coming head-on
   { from: 9.375, to: 10.625, level: 0.5, size: 0.1, power: 0.4, at: [[0.43, 0.68], [0.57, 0.68]], end: [[0.36, 0.8], [0.62, 0.8]] },
-  // cars in the mirror
+  // trucks through the specs
   { from: 14.375, to: 17.5, level: 0.4, size: 0.035, power: 0.5, at: [[0.37, 0.41], [0.4, 0.41], [0.48, 0.46], [0.55, 0.46], [0.62, 0.38], [0.66, 0.37]] },
   // headlights between the line of men
   { from: 18.75, to: 21.25, level: 0.28, size: 0.075, power: 0.3, at: [[0.09, 0.74], [0.26, 0.74], [0.74, 0.74], [0.9, 0.74]] },
