@@ -232,7 +232,7 @@ export function lorry({ open = false, beam = true } = {}): Vehicle {
   block(root, 2.0, 0.78, 0.05, glass, 0, 2.62, 2.78).rotation.x = -0.1
   for (const x of [-1.15, 1.15]) block(root, 0.04, 0.7, 0.95, glass, x, 2.62, 2.15)
   block(root, 2.42, 0.07, 0.55, orange, 0, 3.17, 2.72)
-  for (let i = -2; i <= 2; i++) block(root, 0.15, 0.1, 0.13, lit('#ffb02e', 3), i * 0.45, 3.28, 2.9)
+  for (let i = -2; i <= 2; i++) { block(root, 0.15, 0.1, 0.13, lit('#ffb02e', 3), i * 0.45, 3.28, 2.9); glow('#ffb02e', 0.55, [i * 0.45, 3.28, 3.0], root, 0.55) } // roof lamps flare
   // front: grille with chrome slats, bumper, plate, mirrors, wipers, exhaust, steps
   block(root, 1.4, 0.62, 0.05, dark, 0, 1.55, 3.0)
   for (let i = 0; i < 5; i++) block(root, 1.38, 0.035, 0.07, chrome, 0, 1.33 + i * 0.12, 3.03)

@@ -282,10 +282,16 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       })
       pace('porter', [-6, -3.2], [6, -3.2], 3); thing('Barrel_01', -2.4, 0.6); thing('wooden_crate_01', 2.5, 0.5, 0.5)
     } else if (name === 'lorry') {
-      const truck = vehicle(lorry(), -2.5, -22, 0, false), rick = vehicle(auto(), -9, -11, Math.PI / 2, false)
+      const truck = vehicle(lorry(), -1.2, -22, 0, false), rick = vehicle(auto(), -9, -11, Math.PI / 2, false)
+      // spray thrown up by the lorry's wheels on the wet road
+      const spray = Array.from({ length: 22 }, () => glow('#cfd8e6', 0.5, [0, 0, 0], truck.root, 0.14))
+      updates.push((t) => spray.forEach((w, k) => {
+        const u = (t * 1.6 + k / spray.length) % 1, side = k % 2 ? 1 : -1, row = [-2.65, -1.55, 2.15][k % 3]
+        w.position.set(side * (1.35 + u * 0.7), 0.2 + u * 0.9, row - u * 0.8); w.scale.setScalar(0.35 + u * 1.1); w.material.opacity = 0.2 * (1 - u)
+      }))
       vehicle(lorry({ beam: false }), 6.6, -12, 0.06) // one parked up the street, lights on
       updates.push((t, dt) => {
-        truck.root.position.z = -34 + ((t * 7) % 40)
+        truck.root.position.z = -34 + ((t * 7.5) % 40)
         rick.root.position.x = -9 + ((t * 3.2) % 18)
         for (const w of truck.wheels) w.rotation.x += dt * 13
         for (const w of rick.wheels) w.rotation.x += dt * 11

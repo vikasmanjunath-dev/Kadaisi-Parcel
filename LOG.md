@@ -53,3 +53,4 @@
 - 2026-12-02 handover (gold-sealed parcel, warm light, teal sash) and end (closer cast, star coin over the name, the last parcel)
 - 2026-12-02 tea stall (canopy, sign, bulb, steaming kettle, glasses) and mirror chrome rim; teal edge light lowered everywhere
 - 2026-12-02 boss: thrown tea glass with drops; men: opens on the five-to-five clock and a man's back, arcs to the boss; glare eased
+- 2026-12-02 lorry scene: dead-centre head-on approach, flared roof lamps, wheel spray, camera ends alongside
