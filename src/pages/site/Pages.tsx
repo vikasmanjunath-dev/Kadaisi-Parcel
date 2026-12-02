@@ -108,8 +108,10 @@ export function Business() {
           { title: 'Fewer “where is it?” calls', text: 'Send your customer the tracking number.' },
           { title: 'Proof of handover', text: 'The receiver’s code closes each delivery.' },
         ]} />
-        <p className={`${panel} narrow mt-3 text-subhead text-label-2`}>Not offered yet: API integration, invoicing, prepaid wallets and multiple users on one account.</p>
+        <p className={`${panel} mt-5 text-[15px] text-label-2`}>Not offered yet: API integration, invoicing, prepaid wallets and multiple users on one account.</p>
       </Block>
+      <Block id="biz-how" eyebrow="How it works" title="From your counter to their door"><Steps steps={c.SEND_STEPS} /></Block>
+      <CtaBand title="Send your first order today" text="Create an account, book the order and share the tracking number with your customer.">{primary('/signup', 'Create an account')}{secondary('/contact?topic=Business%20delivery', 'Talk to us')}</CtaBand>
     </>
   )
 }
