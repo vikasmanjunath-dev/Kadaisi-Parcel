@@ -250,6 +250,7 @@ export function Areas() {
           extra: more(`/areas/${slugify(a)}`, `Fares from ${a}`),
         }))} />
       </Block>
+      <CtaBand title="Your area is on the list?" text="Book in a few taps. The fare is fixed before you confirm.">{primary('/signup', 'Send a parcel')}{secondary('/pricing', 'Check a fare')}</CtaBand>
     </>
   )
 }
