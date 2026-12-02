@@ -69,7 +69,7 @@ function contactShadow() {
 export type Person = { root: Group; mixer: AnimationMixer; head: Object3D | undefined; hand: Object3D | undefined; glasses?: Group; tick?: (t: number) => void }
 
 /** One person doing one motion; `arms` plays a second motion on the arms alone (walking while holding). */
-export async function person(who: Who, motion: Motion, { arms, offset = 0, speed = 1, bare = false, reflect = false, reflection, lights }: { arms?: Motion; offset?: number; speed?: number; bare?: boolean; reflect?: boolean; reflection?: Texture; lights?: LightSink } = {}): Promise<Person> {
+export async function person(who: Who, motion: Motion, { arms, offset = 0, speed = 1, bare = false, smoke = true, reflect = false, reflection, lights }: { arms?: Motion; offset?: number; speed?: number; bare?: boolean; smoke?: boolean; reflect?: boolean; reflection?: Texture; lights?: LightSink } = {}): Promise<Person> {
   const [body, motions] = await Promise.all([load(FILE[who]), load('motions')])
   const model = clone(body.scene) as Group
   model.traverse((o) => {
