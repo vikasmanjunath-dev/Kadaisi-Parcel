@@ -528,6 +528,14 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       glow('#ffd27a', 7, [-3, 5.5, -9], group, 0.4)
       const truck = vehicle(lorry({ lights: sink, beam: false }), 11, -4.4, -Math.PI / 2, false)
       claim('lorry arrives', 5.2, -4.4, 7, 2.6)
+      // the shop wakes: the shutter rolls up as the lorry pulls in and warm light from inside spills across the pavement
+      const within = new Mesh(new PlaneGeometry(5.4, 3.8), new MeshBasicMaterial({ color: '#ffd9a0', transparent: true, opacity: 0, depthWrite: false })); within.position.set(1.6, 1.9, -7.16); group.add(within)
+      spot('#ffd9a0', 22, 1.6, 2.4, -5.9, [1.6, 0, -2.2], 0.7)
+      updates.push((_t, _dt, move) => {
+        const u = Math.min(1, Math.max(0, (move - 0.15) / 0.65)), e = u * u * (3 - 2 * u)
+        door.scale.y = 3.8 * (1 - 0.62 * e); door.position.y = 3.8 - door.scale.y / 2
+        ;(within.material as MeshBasicMaterial).opacity = 0.8 * e
+      })
       updates.push((_t, _dt, move) => {
         const x = 11 - 5.8 * Math.min(1, move * 1.4) // arrives as the camera comes down
         for (const w of truck.wheels) w.rotation.x += (truck.root.position.x - x) / 0.52
