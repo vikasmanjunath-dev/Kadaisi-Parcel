@@ -2,7 +2,7 @@
 // capture. Real skies light it, the road is wet asphalt, and the picture is graded like a night film.
 import {
   ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, EquirectangularReflectionMapping,
-  CylinderGeometry, ConeGeometry, SphereGeometry, MeshBasicMaterial, SpotLight, DoubleSide, ShapeGeometry, Shape, Path, Fog, Group, HalfFloatType, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap,
+  CylinderGeometry, ConeGeometry, SphereGeometry, CanvasTexture, MeshBasicMaterial, SpotLight, DoubleSide, ShapeGeometry, Shape, Path, Fog, Group, HalfFloatType, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap,
   PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, RepeatWrapping, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3,
   WebGLRenderer, WebGLRenderTarget, type Texture,
 } from 'three'
@@ -52,7 +52,7 @@ const GRADE = {
     }`,
 }
 
-type Stage = { group: Group; ready: Promise<unknown>; problems: () => string[]; animate: (t: number, dt: number, move: number) => void }
+type Stage = { group: Group; ready: Promise<unknown>; problems: () => string[]; animate: (t: number, dt: number, move: number, active: boolean) => void }
 
 export function createRoad(canvas: HTMLCanvasElement): Road {
   seed = 5
@@ -165,7 +165,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     const jobs: Promise<unknown>[] = []
     const people: Person[] = []
     const claims: Claim[] = []
-    const updates: ((t: number, dt: number, move: number) => void)[] = []
+    const updates: ((t: number, dt: number, move: number, active: boolean) => void)[] = []
     /** Everything standing in the scene takes up ground; no two may overlap. */
     const claim = (id: string, x: number, z: number, w: number, d: number, turn = 0) => {
       const hw = (Math.abs(Math.cos(turn)) * w + Math.abs(Math.sin(turn)) * d) / 2, hd = (Math.abs(Math.sin(turn)) * w + Math.abs(Math.cos(turn)) * d) / 2
@@ -332,22 +332,36 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       const lane = [[-2.6, -9], [2.5, -17], [0, -27]].map(([x, z], k) => vehicle(lorry(), x, z, 0, k === 2, [2.6, 7]))
       updates.push((t, dt) => { for (const k of [0, 1]) { lane[k].root.position.z = [-9, -17][k] + ((t * (3 + k)) % 9); for (const w of lane[k].wheels) w.rotation.x += dt * 5 } })
     } else if (name === 'coin') {
+      // luck turns: he laughs, glasses off, and a gold coin with a star spins up into a shaft of light
       cast('boss', 'm_gestic_laugh_loud', 0, 0, 0, { bare: true })
-      const coin = new Mesh(new CylinderGeometry(0.1, 0.1, 0.018, 40), new MeshStandardMaterial({ color: '#f1b53a', metalness: 1, roughness: 0.22, emissive: '#6a4300', emissiveIntensity: 0.5 }))
-      group.add(coin)
-      const shaft = new Mesh(new ConeGeometry(2.3, 9, 32, 1, true), new MeshBasicMaterial({ color: '#ffe3ac', transparent: true, opacity: 0.06, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }))
-      shaft.position.set(0, 4.5, 0); group.add(shaft); spot('#ffe3ac', 40, 0, 7, 0.4, [0, 1.5, 0], 0.32)
-      updates.push((t) => { const u = (t * 0.7) % 1; coin.position.set(0.28, 1.5 + Math.sin(u * Math.PI) * 1.1, 0.35); coin.rotation.set(t * 9, 0.4, t * 3) })
+      const face = canvasPlane(1, 1, [256, 256], (c) => {
+        c.fillStyle = '#f1b53a'; c.beginPath(); c.arc(128, 128, 126, 0, 7); c.fill()
+        c.strokeStyle = '#a56d12'; c.lineWidth = 10; c.beginPath(); c.arc(128, 128, 112, 0, 7); c.stroke()
+        c.fillStyle = '#a56d12'; c.beginPath()
+        for (let k = 0; k < 10; k++) { const r = k % 2 ? 36 : 84, a2 = k * Math.PI / 5 - Math.PI / 2; c.lineTo(128 + r * Math.cos(a2), 128 + r * Math.sin(a2)) }
+        c.fill()
+      }).material as MeshBasicMaterial
+      const edge = new MeshStandardMaterial({ color: '#f1b53a', metalness: 1, roughness: 0.25 })
+      const coin = new Mesh(new CylinderGeometry(0.15, 0.15, 0.026, 48), [edge, new MeshStandardMaterial({ map: face.map, metalness: 0.9, roughness: 0.3 }), new MeshStandardMaterial({ map: face.map, metalness: 0.9, roughness: 0.3 })])
+      group.add(coin); glow('#ffd27a', 1.1, [0, 0, 0], coin, 0.6)
+      const sparks = new Points(new BufferGeometry().setAttribute('position', new BufferAttribute(Float32Array.from({ length: 60 * 3 }, () => (random() - 0.5) * 1.6), 3)), new PointsMaterial({ color: '#ffe6a8', size: 0.035, transparent: true, opacity: 0.85, depthWrite: false, blending: AdditiveBlending }))
+      group.add(sparks); spot('#ffe3ac', 46, 0, 7, 0.4, [0, 1.6, 0], 0.3)
+      updates.push((t) => {
+        const u = (t * 0.7) % 1, y = 1.8 + Math.sin(u * Math.PI) * 1.3
+        coin.position.set(0.3, y, 0.4); coin.rotation.set(t * 9, 0.4, t * 3); sparks.position.set(0.3, y, 0.4)
+      })
       vehicle(car('#0b0d12', true), -3.4, -7.5, 0.1, true, CAR); vehicle(car('#0e1015', true), 3.4, -7.5, -0.1, true, CAR)
       cast('builder', 'm_cheer_01', 3.4, -2.6, -0.4); cast('manA', 'm_cheer_01', -3.4, -2.6, 0.4)
     } else if (name === 'sunset') {
       cast('boss', 'm_drink_drinking', 0, 0, 0.12, { speed: 0.75, offset: 0 })
       cast('manB', 'm_idle_neutral_03', -2.7, -1.6, 0.35); cast('manA', 'm_idle_neutral_01', 2.8, -1.7, -0.35)
       vehicle(lorry({ beam: false }), 4.6, -10, -0.2)
+      const sun = [glow('#ffb070', 26, [-4, 3.2, -40], group, 0.85), glow('#ff7a8a', 46, [-4, 3.4, -42], group, 0.35)] // a low sun behind the hills
+      updates.push((_t, _dt, _move, active) => sun.forEach((g) => { g.visible = active })) // 40 m of road ahead is only 6 m in front of the next scene's camera
       for (const [x, z, s] of [[-30, -14, 9], [32, -18, 11], [-44, -24, 13]]) { const hill = new Mesh(new ConeGeometry(s, s * 0.6, 7), new MeshStandardMaterial({ color: '#2a1f26', roughness: 1 })); hill.position.set(x, s * 0.2, z); group.add(hill) }
     } else if (name === 'sunrise') {
       wall(15, 5.4, 0, -7.4); const door = new Mesh(unit, shutter); door.scale.set(5.4, 3.8, 0.14); door.position.set(1.6, 1.9, -7.08); group.add(door)
-      glow('#ffd27a', 14, [-3, 5.5, -9], group, 0.7)
+      glow('#ffd27a', 7, [-3, 5.5, -9], group, 0.4)
       const truck = vehicle(lorry({ beam: false }), 11, -4.4, -Math.PI / 2, false)
       claim('lorry arrives', 5.2, -4.4, 7, 2.6)
       updates.push((_t, _dt, move) => {
@@ -380,9 +394,18 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     updates.push((t, dt) => { for (const p of people) { p.mixer.update(dt); p.tick?.(t) } })
     scene.add(group)
     const problems = () => claims.flatMap((a, k) => claims.slice(k + 1).filter((b) => a.x0 < b.x1 - 0.02 && b.x0 < a.x1 - 0.02 && a.z0 < b.z1 - 0.02 && b.z0 < a.z1 - 0.02).map((b) => `${name}: ${a.id} overlaps ${b.id}`))
-    return { group, ready: Promise.all(jobs), problems, animate: (t, dt, move) => { for (const u of updates) u(t, dt, move) } }
+    return { group, ready: Promise.all(jobs), problems, animate: (t, dt, move, active) => { for (const u of updates) u(t, dt, move, active) } }
   }
 
+  // a dusk sky: deep indigo overhead, plum, then pink and amber at the horizon
+  const dusk = (() => {
+    const c = document.createElement('canvas'); c.width = 4; c.height = 256
+    const x = c.getContext('2d')!, g = x.createLinearGradient(0, 0, 0, 256)
+    for (const [at, colour] of [[0, '#0b0e24'], [0.35, '#2a1a4a'], [0.58, '#7a3a68'], [0.76, '#e0647a'], [0.9, '#ff9a6a'], [1, '#ffc27a']] as const) g.addColorStop(at, colour)
+    x.fillStyle = g; x.fillRect(0, 0, 4, 256)
+    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace
+    return t
+  })()
   const stages: (Stage | undefined)[] = []
   const open = (i: number) => stages[i] ??= stage(i)
   const ready = Promise.all([skyReady, open(0).ready]).then(() => { if (alive) open(1) })
@@ -452,19 +475,19 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       stages.forEach((s, k) => {
         if (!s) return
         s.group.visible = Math.abs(k - i) <= 1
-        if (s.group.visible) s.animate(time, dt, k === i ? f.move : k < i ? 1 : 0)
+        if (s.group.visible) s.animate(time, dt, k === i ? f.move : k < i ? 1 : 0, k === i)
       })
 
       const n = Math.min(SHOTS.length - 1, Math.floor(q))
       const here = SHOTS[n], next = SHOTS[Math.min(SHOTS.length - 1, n + 1)]
       const day = here.day + (next.day - here.day) * f.travel // always a night film: dawn stays low and golden
-      colour.set('#070b18').lerp(other.set('#e9a678'), day)
+      colour.set('#070b18').lerp(other.set('#d9825e'), day * 0.6)
       scene.fog!.color.copy(colour)
       const dawn = day > 0.25 ? skies.dawn : undefined
       scene.environment = (dawn ?? skies.night) ?? null
-      scene.background = dawn ?? colour
-      scene.environmentIntensity = dawn ? 0.18 + day * 0.35 : 0.4
-      scene.backgroundIntensity = dawn ? 0.12 + day * 0.25 : 1
+      scene.background = dawn ? dusk : colour
+      scene.environmentIntensity = dawn ? 0.07 + day * 0.1 : 0.4
+      scene.backgroundIntensity = 1
       renderer.toneMappingExposure = 0.88 - day * 0.26
       wet.color.copy(nightRoad).lerp(dawnRoad, day)
       sky.intensity = 0.45 + day * 0.3
@@ -488,7 +511,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         }
         rainGeometry.attributes.position.needsUpdate = true
       }
-      bloom.strength = 0.28 - day * 0.14
+      bloom.strength = 0.28 - day * 0.2
       // the lens opens for the close-ups; in the glasses shot focus racks from the lens to the road
       const where = (x: number, y: number, dz: number) => camera.position.distanceTo(face.set(x, y, gateZ(i) + dz))
       const shot = SHOTS[i].name

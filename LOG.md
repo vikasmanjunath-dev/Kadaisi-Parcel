@@ -49,3 +49,4 @@
 - 2026-12-02 sunglasses sequence: reflections push-in, side-arc touch, hand-held glasses with rack focus (fourteen scenes)
 - 2026-12-02 owner references: black acetate glasses, thick tan cigar, glasses flick hero shot (15 scenes), haze cones removed, dawn darker
 - 2026-12-02 depot set and detailed lorry (cab, grille, planked body, painted tailboard, double rear wheels, plate); lamps, shutters, sign
+- 2026-12-02 coin (star-faced coin, sparks, rising camera) and sunset (dusk gradient sky, low sun); sunrise darkened; sun glow only in its own scene
