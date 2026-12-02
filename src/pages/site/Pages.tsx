@@ -7,7 +7,7 @@ import { SERVICES, rupees, type Service } from '../../lib/domain'
 import { CANCELLATION, COOKIES, STANDARDS } from '../../content/library'
 import { OfferingGrid } from '../../components/offerings'
 import { OFFERINGS } from '../../content/services'
-import { HelpSearch } from './Extra'
+import { HelpSearch, WorkedExample } from './Extra'
 
 const primary = (to: string, label: string) => <Link to={to} className={buttonClass()}>{label}</Link>
 const secondary = (to: string, label: string) => <Link to={to} className={buttonClass('secondary')}>{label}</Link>
@@ -20,7 +20,9 @@ export function Pricing() {
       <Block id="rates" title="Rate card">
         <Cards items={(Object.keys(SERVICES) as Service[]).map((k) => ({ title: SERVICES[k].label, text: `${rupees(SERVICES[k].base)} base + ${rupees(SERVICES[k].perKm)} per km + ₹15 per extra kg. Target: ${SERVICES[k].eta.toLowerCase()}.` }))} />
       </Block>
+      <WorkedExample />
       <Block id="table" title="Sample 1 kg fares from T. Nagar"><FareTable from="T. Nagar" /></Block>
+      <Block id="price-faq" title="Pricing questions"><FaqList items={c.FAQ_SEND.filter((f) => /price|pay|heavy|insured/i.test(f.q))} /></Block>
       <Block id="notes" title="Good to know">
         <ul className={`${panel} narrow list-disc space-y-1 pl-8`}>
           <li>Distance is estimated between area centres, with an allowance for roads.</li>

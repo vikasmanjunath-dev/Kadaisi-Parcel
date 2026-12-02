@@ -8,6 +8,7 @@ import { GUIDES, INDUSTRIES, PARTNERS } from '../../content/library'
 import { SEND_STEPS, SOLUTIONS } from '../../content/site'
 import { AREAS, SUPPORT } from '../../lib/config'
 import { quotePaise, rupees } from '../../lib/domain'
+import { SpeedGuide } from './Extra'
 
 const primary = (to: string, label: string) => <Link to={to} className={buttonClass()}>{label}</Link>
 const secondary = (to: string, label: string) => <Link to={to} className={buttonClass('secondary')}>{label}</Link>
@@ -22,6 +23,7 @@ export function Services() {
         const items = OFFERINGS.filter((s) => s.group === g && s.status === 'live')
         return items.length > 0 && <Block key={g} id={slugify(g)} title={g}><OfferingGrid items={items} /></Block>
       })}
+      <SpeedGuide />
       <Block id="coming-soon" title="Coming soon" lead="Not available to book. No prices yet."><OfferingGrid items={soon} /></Block>
     </>
   )

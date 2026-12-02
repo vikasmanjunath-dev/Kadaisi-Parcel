@@ -45,6 +45,24 @@ export const GUIDES: Guide[] = [
     { heading: 'Request a rider', body: 'Open the live map or the rider list and send a request. Wait for the rider to accept.' },
     { heading: 'Share the code', body: 'Send the receiver the 4-digit code so they can give it to the rider at the door.' },
   ] },
+  { slug: 'track-a-parcel', title: 'Tracking a parcel', summary: 'Where to look and what each status means.', sections: [
+    { heading: 'Where to look', body: 'Open the Track page and type the tracking number, which is KP followed by 10 digits. No account is needed.' },
+    { heading: 'What the statuses mean', body: 'Booked: saved, no rider yet. Rider assigned: a rider accepted. Picked up: the parcel is with the rider. On the way: heading to the drop. Delivered: the receiver’s code was entered.' },
+    { heading: 'What others can see', body: 'Anyone with the number sees the status only. Names, phones and addresses stay hidden.' },
+    { heading: 'If it seems stuck', body: 'Open the parcel from your dashboard to see the rider’s contact details, or use Report on the parcel page. See Support for more.' },
+  ] },
+  { slug: 'receive-a-parcel', title: 'Receiving a parcel', summary: 'What the receiver needs to do.', sections: [
+    { heading: 'You do not need an account', body: 'The sender gives you the tracking number, so you can follow the parcel on this website.' },
+    { heading: 'The delivery code', body: 'The sender also gives you a 4-digit code. Say it to the rider at the door, once the parcel is in your hands.' },
+    { heading: 'Never before', body: 'Do not read the code out over a phone call or message. It is not needed until the rider is with you. Five wrong tries lock it.' },
+    { heading: 'Check the parcel', body: 'Look at the parcel before you give the code. Once it is entered, the delivery is closed.' },
+  ] },
+  { slug: 'choose-a-speed', title: 'Choosing a speed', summary: 'Standard, Express or Rush.', sections: [
+    { heading: 'Standard: next day', body: 'The lowest fare, for anything that can wait until the next day.' },
+    { heading: 'Express: within 6 hours', body: 'For parcels needed the same day.' },
+    { heading: 'Rush: within 2 hours', body: 'The highest fare, for urgent parcels. Sealed, packaged food is best sent on this option.' },
+    { heading: 'Times are targets', body: 'They are not guarantees. The fare is shown before you book and is fixed once you confirm.' },
+  ] },
   { slug: 'rider-first-day', title: 'A rider’s first day', summary: 'Going on duty and closing a delivery.', sections: [
     { heading: 'Before you start', body: 'Check your documents, fuel, phone charge and a dry bag.' },
     { heading: 'Go on duty', body: 'Switch on, agree to location sharing and keep the app open. Customers cannot see you once it is closed.' },

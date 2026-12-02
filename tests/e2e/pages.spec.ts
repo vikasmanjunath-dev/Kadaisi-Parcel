@@ -24,3 +24,13 @@ test('support search finds answers and says when there are none', async ({ page 
   await box.fill('zzzzqq')
   await expect(page.getByText('Nothing matches.')).toBeVisible()
 })
+
+test('pricing works a fare out and services compare the speeds', async ({ page }) => {
+  await page.goto('/pricing')
+  await expect(page.getByRole('heading', { name: 'A fare, worked out' })).toBeVisible()
+  await expect(page.getByText('Fare, to the nearest rupee')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Pricing questions' })).toBeVisible()
+  await page.goto('/services')
+  await expect(page.getByRole('heading', { name: 'Choose a speed' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Rush: / })).toBeVisible()
+})

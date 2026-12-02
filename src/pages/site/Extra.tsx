@@ -6,7 +6,7 @@ import * as c from '../../content/site'
 import { GUIDES } from '../../content/library'
 import { slugify } from '../../content/services'
 import { AREAS } from '../../lib/config'
-import { FLOW, STATUS_LABEL } from '../../lib/domain'
+import { FLOW, SERVICES, STATUS_LABEL, distanceKm, quotePaise, rupees, type Service } from '../../lib/domain'
 
 const primary = (to: string, label: string) => <Link to={to} className={buttonClass()}>{label}</Link>
 const secondary = (to: string, label: string) => <Link to={to} className={buttonClass('secondary')}>{label}</Link>
@@ -94,6 +94,36 @@ export function HelpSearch() {
       </div>
       {hits.length > 0 && <FaqList items={hits} />}
       {words.length > 0 && hits.length === 0 && <p className={`${panel} narrow text-subhead`}>Nothing matches. Try one word, or <Link className="underline" to="/contact">contact us</Link>.</p>}
+    </Block>
+  )
+}
+
+/** One fare worked out line by line with the same function the booking uses, so it cannot drift from the real price. */
+export function WorkedExample() {
+  const from = AREAS['T. Nagar'], to = AREAS['Velachery'], kg = 5, s = SERVICES.express
+  const km = distanceKm(from, to) * 1.3
+  const lines: [string, string][] = [
+    [`Express base fare`, rupees(s.base)],
+    [`Distance, about ${km.toFixed(1)} km at ${rupees(s.perKm)} a km`, rupees(Math.round(km * s.perKm))],
+    [`${kg - 1} extra kg at ₹15`, rupees((kg - 1) * 1500)],
+  ]
+  return (
+    <Block id="example" title="A fare, worked out" lead={`${kg} kg from T. Nagar to Velachery, Express.`}>
+      <div className={`${panel} narrow space-y-2 text-subhead`}>
+        {lines.map(([k, v]) => <p key={k} className="flex justify-between gap-4"><span className="text-label-2">{k}</span><span className="tnum">{v}</span></p>)}
+        <p className="flex justify-between gap-4 border-t-[.5px] border-separator pt-2 text-headline"><span>Fare, to the nearest rupee</span><span className="tnum">{rupees(quotePaise(from, to, kg, 'express'))}</span></p>
+      </div>
+    </Block>
+  )
+}
+
+/** Speeds side by side, from the same rate card the booking uses. */
+export function SpeedGuide() {
+  const rows: [Service, string][] = [['standard', 'Not urgent: the next day is fine.'], ['express', 'Needed the same day.'], ['same_day', 'Needed urgently.']]
+  return (
+    <Block id="speeds" title="Choose a speed" lead="Every service is booked in the same way. The speed sets the fare and the target time.">
+      <Cards items={rows.map(([k, text]) => ({ title: `${SERVICES[k].label}: ${SERVICES[k].eta}`, text: `${text} From ${rupees(SERVICES[k].base)} plus ${rupees(SERVICES[k].perKm)} a km.` }))} />
+      <p className="narrow mx-auto mt-3 text-center text-footnote text-label-2">Times are targets, not guarantees. See <Link className="underline" to="/terms">the terms</Link>.</p>
     </Block>
   )
 }
