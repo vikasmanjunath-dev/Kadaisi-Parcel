@@ -8,16 +8,16 @@ Each scene of the 3D world stands for one beat of the 60-second film (shot numbe
 | 1 | boss | 4-5 | The man who will not be stopped | silhouette against headlights, tea in hand, cigar lit |
 | 2 | lorry | 6-7 | The goods lorry is the hero; the city is alive | lorry head-on in rain, roof lamps lit, auto crossing |
 | 3 | tea | 8 | Ordinary people see it pass | tea stall, two men, lorry streaking past |
-| 4 | mirror | 9 | Pursuit: three cars behind us | rear-view frame, three pairs of headlights closing |
-| 5 | men | 10-11 | His people stand with him; the clock says five to five | clock, a man's back, boss and men, cars behind with headlights on |
+| 4 | specs | 9 | Pursuit: three trucks behind us | the road seen through the worn specs on a dark, lightly raining highway: hoardings stand still on the verges (districts of Andhra Pradesh, Tamil Nadu, Maharashtra incl. Mumbai (Bombay), neighbours and territories; a picker chooses the state), a convoy of lorries drives past in a single line |
+| 5 | men | 10-11 | His people stand with him; the clock says five to five | clock, a man's back, boss and men, trucks behind with headlights on |
 | 6 | flip | owner's reference | The hero's signature: he flicks his glasses on | low angle against the night sky, glasses twirled between the fingers (clear to dark) landing on his face, yellow auto in the corner, moon and stars |
 | 7 | eyes | 12 | He has seen it coming: three lights in his glasses | extreme close-up push-in, three headlight reflections in each lens |
 | 8 | touch | 13 | He steadies himself | side arc, he adjusts his glasses, a lorry waits behind in the rain |
 | 9 | lens | 14-15 | The road through the lens: his view | glasses pinched in a hand, highway and lorries behind, rack focus |
 | 10 | coin | 16-20 | Luck turns | glasses off, grin, coin spinning in a light shaft |
 | 11 | sunset | 21-23 | Calm after the storm | pink sky, hill road, lorry, tea |
-| 12 | sunrise | 24-25 | Delivery: the lorry arrives, the parcel changes hands | warehouse, shutter, birds, hands |
-| 13 | handover | 26-28 | Home: the parcel reaches the people waiting | boss with parcel, the elders laughing, warm light |
+| 12 | sunrise | 24-25 | Delivery: the lorry arrives, the parcel changes hands | warehouse, shutter (rolls up as the lorry arrives, warm light spills out), birds, hands |
+| 13 | handover | 26-28 | Home: the promise kept | the hero and the customer (the lady, no cigar) face each other, both hands on the gold-sealed parcel; it slides from his hands to hers as her smile and creased eyes grow (face bones, `smile` in cast.ts; arms by `reach`); elder and porters cheer behind |
 | 14 | end | 29 | The last parcel | the whole cast, the name |
 
 ## Rules
