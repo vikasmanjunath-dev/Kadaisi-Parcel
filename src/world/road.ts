@@ -545,17 +545,17 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       jobs.push(put(group, 'cardboard_box_01', 0, 1.1, 0.2, 0).then(() => {})) // the parcel between their hands
       stack(-4.6, -2.4); thing('Barrel_01', 7.5, -1.2)
     } else if (name === 'handover') {
-      cast('boss', 'm_idle_neutral_01', 0, 0.1, 0.1, { arms: 'm_hold_bag_idle' }, (p) => {
-        carry(p, 1)
-        const seal = new Mesh(new BoxGeometry(0.13, 0.13, 0.012), new MeshStandardMaterial({ color: '#f1b53a', metalness: 1, roughness: 0.25, emissive: '#7a4a00', emissiveIntensity: 0.6 })) // the gold diamond seal
-        seal.position.set(0, 1.1, 0.64); seal.rotation.z = Math.PI / 4; p.root.add(seal)
-      })
-      lamp('#ffd9a0', 2.6, 0, 1.7, 1.3) // a warm light on the parcel
-      cast('elder', 'm_gestic_laugh_loud', -1.2, -0.3, 0.4)
-      cast('mother', 'f_claphands_01', 1.2, -0.3, -0.42, {}, (p) => { // the film's yellow and teal sari: a teal drape across the shoulder
-        const bone = p.root.getObjectByName('Bip01_Spine2'); if (!bone) return
+      // the promise kept: the hero gives the parcel to the customer, who has waited for it all night, and she smiles
+      let given = 0
+      const parcel = new Group()
+      const side = (sign: number): [Vector3, Vector3] => { parcel.updateWorldMatrix(true, false); parcel.getWorldPosition(held); return [new Vector3(held.x + sign * 0.23, held.y - 0.02, held.z - 0.12), new Vector3(held.x + sign * 0.23, held.y - 0.02, held.z + 0.12)] }
+      const held = new Vector3(), smooth = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u) }
+      cast('boss', 'm_idle_neutral_01', -0.55, 0.1, Math.PI / 2 - 0.45, { smoke: false }, (p) => { reach(p, () => side(-1), () => 1); smile(p, () => 0.3 + 0.7 * given) }) // he holds it from his side and smiles as she takes it; no cigar at a customer's door
+      cast('mother', 'f_idle_neutral_01', 0.55, 0.1, -Math.PI / 2 + 0.45, {}, (p) => {
+        reach(p, () => side(1), () => smooth(0.1, 0.55, given)) // and she reaches out and takes it
+        smile(p, () => 0.5 + 0.8 * given) // the smile and the soft, creased eyes grow as the parcel reaches her
+        const bone = p.root.getObjectByName('Bip01_Spine2'); if (!bone) return // the film's yellow and teal sari: a teal drape across the shoulder
         group.updateMatrixWorld(true)
-        // a sash from the shoulder across the chest to the opposite hip, following the body
         const c = p.root.worldToLocal(bone.getWorldPosition(new Vector3()))
         const path = new CatmullRomCurve3([[0.13, 0.12, 0.0], [0.09, 0.03, 0.115], [0.0, -0.07, 0.14], [-0.09, -0.18, 0.115], [-0.12, -0.27, 0.04]].map(([x, y, z]) => new Vector3(c.x + x, c.y + y, c.z + z)))
         const drape = new Mesh(new TubeGeometry(path, 24, 0.017, 8), new MeshStandardMaterial({ color: '#0f6b66', roughness: 0.85 }))
