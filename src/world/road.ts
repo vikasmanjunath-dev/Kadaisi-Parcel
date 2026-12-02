@@ -381,11 +381,50 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       updates.push((t) => steam.forEach((w, k) => { const u = (t * 0.3 + k / steam.length) % 1; w.position.set(4.2 + Math.sin(u * 6 + k) * 0.06, 1.18 + u * 0.9, -0.5); w.scale.setScalar(0.1 + u * 0.35); w.material.opacity = 0.2 * (1 - u) })) // kettle steam
       const fast = vehicle(lorry({ lights: sink }), -2.6, -40, 0, false) // streaks past the stall
       updates.push((t, dt) => { fast.root.position.z = -45 + ((t * 20) % 70); for (const w of fast.wheels) w.rotation.x += dt * 30 })
-    } else if (name === 'mirror') {
-      // three lorries in the lane behind, closing, seen in the mirror
-      const chase = [[-2.4, '#2d5fa8', '#cfd2d6'], [2.2, '#2f7a4c', '#a8332c'], [-0.1, '#c8941a', '#444a52']].map(([x, cab, body], k) => vehicle(lorry({ lights: sink, cab: cab as string, body: body as string }), x as number, -11 - k * 11, 0, false))
-      updates.push((t, dt) => chase.forEach((c, k) => { c.root.position.z = -11 - k * 11 + ((t * 2.6) % 6); c.root.position.x = [-2.4, 2.2, -0.1][k] + Math.sin(t * 0.6 + k) * 0.15; for (const w of c.wheels) w.rotation.x += dt * 4 }))
-      vehicle(lorry({ lights: sink, beam: false }), 7.2, -13, 0.05)
+    } else if (name === 'specs') {
+      // a dark, lightly raining highway seen through the specs: hoardings stand still on the verges, a convoy of lorries drives past in a single line
+      const V = 11 // m/s
+      const PALETTE: [string, string][] = [['#d8620f', '#8e1620'], ['#2d5fa8', '#cfd2d6'], ['#2f7a4c', '#a8332c'], ['#c8941a', '#444a52'], ['#7a2d6b', '#d6d2c4']]
+      const convoy = Array.from({ length: 5 }, (_, k) => vehicle(lorry({ lights: sink, cab: PALETTE[k % 5][0], body: PALETTE[k % 5][1], beam: k < 2 }), 0.4, 40, Math.PI, false))
+      const mist = convoy.map((c) => Array.from({ length: 6 }, () => glow('#cfd8e6', 0.5, [0, 0, 0], c.root, 0.1))) // spray thrown up behind each lorry
+      const steel = new MeshStandardMaterial({ color: '#2b2e34', metalness: 0.7, roughness: 0.5 })
+      // hoardings on both verges: fixed, naming districts; repainted at once when the visitor picks a state
+      let cursor = 0
+      const nextBoard = () => { const s = boardSequence(region); return s[cursor++ % s.length] }
+      const SPOTS: [number, number][] = [[-8.8, -2], [8.6, -6], [-8.8, -10], [8.6, -22], [-8.8, -23.5], [8.6, -28], [-8.8, -30], [8.6, -34]] // a long road of boards; none beyond -34, where the men's scene would see them // none further on: the men's scene begins 46 m ahead
+      const paints = SPOTS.map(([x, z]) => {
+        const side = x > 0 ? 1 : -1
+        const c = document.createElement('canvas'); c.width = 1024; c.height = 640
+        const tex = new CanvasTexture(c); tex.colorSpace = SRGBColorSpace; tex.anisotropy = 4
+        const g = new Group(), face = new Mesh(front, new MeshBasicMaterial({ map: tex, color: '#b9c3bb' }))
+        face.scale.set(5.6, 3.5, 1); face.position.set(0, 4.1, 0.06) // up on tall posts, above the lorries
+        const back = new Mesh(unit, steel); back.scale.set(5.7, 3.6, 0.08); back.position.set(0, 4.1, 0)
+        g.add(face, back)
+        for (const dx of [-2.4, 2.4]) { const leg = new Mesh(unit, steel); leg.scale.set(0.12, 4.3, 0.12); leg.position.set(dx, 2.15, -0.06); g.add(leg) }
+        g.position.set(x, 0, z); g.rotation.y = -side * 0.42; group.add(g) // turned to the road, readable through the lens
+        return (b: HighwayBoard) => { paintBoard(c.getContext('2d')!, b); tex.needsUpdate = true }
+      })
+      // between the boards, the work of the night: at each town a lorry stands at the kerb, porters loading and unloading cartons
+      stack(-6.1, -20.6); stack(-6.1, -27) // on the left verge, beyond the lorries' lane, porters carry cartons from one stack to the other
+      pace('porter', [-5.1, -21.6], [-5.1, -26.2], 1); pace('builder', [-4.3, -26], [-4.3, -21.8], 1, 2.1)
+      stack(4.6, -19.6) // and on the right verge, a little further on, a man carrying cartons to the stack
+      pace('manA', [5.0, -14.6], [5.0, -18.8], 1, 0.8)
+      lamp('#ffd9a0', 1.6, -4.2, 3.2, -26); lamp('#ffd9a0', 1.6, 4.6, 3.2, -14)
+      const repaint = () => { cursor = 0; for (const p of paints) p(nextBoard()) }
+      repaint()
+      regionWatch.push(repaint)
+      updates.push((t, dt, _move, active) => {
+        convoy.forEach((c, k) => {
+          const z = 40 - ((t * V + k * 27.2) % 136) // spaced out, so both lenses keep their boards in view
+          c.root.visible = active || (z > -26 && z < 22) // beside the next scenes the convoy stays out of their ground
+          c.root.position.set(-2.5 + Math.sin(t * 0.3 + k * 1.7) * 0.08, Math.sin(t * 5 + k) * 0.008, z) // keep left: the lorries run in the left lane
+          for (const w of c.wheels) w.rotation.x += dt * V / 0.52
+          mist[k].forEach((m, n) => {
+            const u = (t * 1.4 + n / 6) % 1, side = n % 2 ? 1 : -1
+            m.position.set(side * (1.15 + u * 0.7), 0.25 + u * 1.0, -3.4 - u * 2.4 - (n % 3) * 0.3); m.scale.setScalar(0.4 + u * 1.5); m.material.opacity = 0.11 * (1 - u)
+          })
+        })
+      })
     } else if (name === 'men') {
       const pole = new Mesh(new BoxGeometry(0.16, 4.4, 0.16), new MeshStandardMaterial({ color: '#16181d', metalness: 0.6, roughness: 0.5 }))
       pole.position.set(-6.3, 2.2, -1.4); group.add(pole); claim('clock post', -6.3, -1.4, 0.4, 0.4)
