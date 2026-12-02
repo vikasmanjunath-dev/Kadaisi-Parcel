@@ -20,17 +20,24 @@ export default function HomeRoad(props: Props) {
     const aim = { x: 0, y: 0 }, eye = { x: 0, y: 0 }
     const move = (e: PointerEvent) => { aim.x = e.clientX / innerWidth - 0.5; aim.y = e.clientY / innerHeight - 0.5 }
     // sharp on a retina screen (1.5 pixels per point); slower machines step down below
-    let ratio = Math.min(devicePixelRatio || 1, 1.5), slow = 0
+    let ratio = Math.min(devicePixelRatio || 1, 1.5), spent = 0, counted = 0, settled = 0
     const resize = () => road.resize(c.clientWidth || innerWidth, c.clientHeight || innerHeight, ratio)
     const observer = new ResizeObserver(resize)
     observer.observe(c)
     resize()
+    // where each scene's section starts: measured when the page changes shape, not on every frame
+    let tops: number[] = [], measured = -1e9
+    const measure = (now: number) => { measured = now; tops = [...document.querySelectorAll<HTMLElement>('main [data-film]')].map((e) => Math.max(0, e.getBoundingClientRect().top + scrollY - 60)) }
+    let stale = true
+    const shape = new ResizeObserver(() => { stale = true })
+    shape.observe(document.body)
 
     const step = (now: number) => {
       frame = requestAnimationFrame(step)
       const passed = Math.min(600, now - last) // by real time, so a slow computer arrives just as soon, in fewer steps
       last = now
-      const tops = [...document.querySelectorAll<HTMLElement>('main [data-film]')].map((e) => Math.max(0, e.getBoundingClientRect().top + scrollY - 60))
+      if (document.hidden) return // nothing to show: no drawing, no heat
+      if (stale || now - measured > 2000) { stale = false; measure(now) }
       const goal = progressAt(scrollY, tops, document.documentElement.scrollHeight - innerHeight)
       shown = shown < 0 ? goal : shown + (goal - shown) * (1 - Math.exp(-passed / 260)) // a heavy, filmic follow
       if (Math.abs(goal - shown) < 0.002) shown = goal
@@ -43,8 +50,8 @@ export default function HomeRoad(props: Props) {
       road.render({ progress: shown, time: now / 1000, light: latest.current.light, rain: latest.current.rain, aim: eye })
       if (!loaded) return
       if (!drawn) { drawn = true; c.dataset.ready = '1'; latest.current.onDrawn() }
-      slow = passed > 40 && !document.hidden ? slow + 1 : Math.max(0, slow - 1)
-      if (slow > 45 && ratio > 1) { ratio = Math.max(1, ratio - 0.35); slow = 0; resize() }
+      // quality follows the machine: every 40 frames, if they averaged slower than ~50 fps, draw fewer pixels
+      if (++settled > 60 && passed < 250) { spent += passed; if (++counted === 40) { if (spent / counted > 20 && ratio > 0.8) { ratio = Math.max(0.8, ratio * 0.85); c.dataset.ratio = ratio.toFixed(2); resize() } spent = counted = 0 } }
     }
     addEventListener('pointermove', move, { passive: true })
     frame = requestAnimationFrame(step)
@@ -52,6 +59,7 @@ export default function HomeRoad(props: Props) {
       gone = true
       cancelAnimationFrame(frame)
       observer.disconnect()
+      shape.disconnect()
       removeEventListener('pointermove', move)
       road.dispose()
     }

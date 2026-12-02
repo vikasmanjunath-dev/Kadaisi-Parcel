@@ -81,7 +81,7 @@ export default function SiteLayout() {
           )}
         </header>
 
-        <main id="content" className={`gutter mx-auto min-h-screen ${pathname === '/' ? '' : 'max-w-[1040px] space-y-8 pb-8 lg:space-y-16 lg:pb-16'}`}>
+        <main id="content" key={pathname} className={`gutter mx-auto min-h-screen ${pathname === '/' ? '' : 'page-in'} ${pathname === '/' ? '' : 'max-w-[1040px] space-y-8 pb-8 lg:space-y-16 lg:pb-16'}`}>
           <Outlet />
         </main>
 

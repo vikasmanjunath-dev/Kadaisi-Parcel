@@ -7,6 +7,7 @@ import { SERVICES, rupees, type Service } from '../../lib/domain'
 import { CANCELLATION, COOKIES, STANDARDS } from '../../content/library'
 import { OfferingGrid } from '../../components/offerings'
 import { OFFERINGS } from '../../content/services'
+import { HelpSearch } from './Extra'
 
 const primary = (to: string, label: string) => <Link to={to} className={buttonClass()}>{label}</Link>
 const secondary = (to: string, label: string) => <Link to={to} className={buttonClass('secondary')}>{label}</Link>
@@ -95,6 +96,7 @@ export function Support() {
   return (
     <>
       <Hero title="Support" lead="Find a parcel, read the answers, or report a problem.">{primary('/track', 'Track a parcel')}{secondary('/contact', 'Contact us')}{secondary('/safety', 'Fraud and safety')}</Hero>
+      <HelpSearch />
       <Block id="contact" title="Get help">
         <div className={`${panel} narrow space-y-1 text-subhead`}>
           <p>Problem with a rider or customer? Open the parcel and use <strong>Report</strong>.</p>
@@ -137,3 +139,4 @@ export const Cancellation = () => <Document title="Cancellation" lead="When and 
 export const Cookies = () => <Document title="Cookies and storage" lead="What this site keeps in your browser." doc={COOKIES} />
 export const Standards = () => <Document title="Community standards" lead="What we expect from everyone who uses the service." doc={STANDARDS} />
 export * from './More'
+export * from './Extra'

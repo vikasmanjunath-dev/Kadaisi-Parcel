@@ -18,7 +18,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`public pages, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
     await stubExternal(page)
-    for (const path of ['/', '/track', '/track/KP0000000000', '/login', '/signup', '/forgot', '/reset', '/design', '/services', '/pricing', '/areas', '/riders', '/business', '/about', '/support', '/prohibited-items', '/privacy', '/terms', '/safety', '/solutions', '/partners', '/contact', '/careers', '/guides', '/guides/pack-a-parcel', '/services/same-day', '/services/house-shifting', '/areas/adyar', '/cancellation', '/cookies', '/standards']) {
+    for (const path of ['/', '/track', '/track/KP0000000000', '/login', '/signup', '/forgot', '/reset', '/design', '/services', '/pricing', '/areas', '/riders', '/business', '/about', '/support', '/prohibited-items', '/privacy', '/terms', '/safety', '/solutions', '/partners', '/contact', '/careers', '/guides', '/guides/pack-a-parcel', '/services/same-day', '/services/house-shifting', '/areas/adyar', '/cancellation', '/cookies', '/standards', '/how-it-works', '/sitemap']) {
       await page.goto(path)
       await page.getByRole('heading', { level: 1 }).waitFor()
       await audit(page, path)

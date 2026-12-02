@@ -58,3 +58,9 @@
 
 ## 2026-12-02 People polish
 Trousers no longer take the shirt colour (texture mask, flipped to match image orientation), people differ in height, contact shadows and self-shadowing added, mother sash curved. Checked: typecheck, lint, 163 unit tests, 3D road e2e in Firefox and WebKit (6 pass). Full 152-test suite not rerun since.
+
+## 2026-12-02 Speed pass (home 3D + site)
+Mac GPU, 1512x830@2x, scroll through all scenes: median frame 33.3 ms -> 16.7 ms (30 -> 60 fps); frames over 40 ms 44 -> 16-55 (machine was loaded: load avg 10-17, so hitch counts are noisy). Done: shadows redrawn every other frame at 1536px, light pool reuses vectors (no per-frame garbage), scene offsets cached instead of measured each frame, drawing pauses in a hidden tab, quality governor (every 40 frames slower than 50 fps -> 15% fewer pixels, floor 0.8, shown as data-ratio), other pages and sign-in prefetched when idle, pages fade in, controls ease, loading shows skeletons. Initial JS unchanged (128.8 KB gzip, limit 250). Checks: typecheck, lint, 163 unit tests; full e2e 150 pass, 2 fail (3D walk on Chromium software GL as before; one visual run hit the shared test database while another session was testing, passed alone). Firefox/WebKit 3D walk now fails at card centring because of the in-progress card at film 43.4 (other session). Not measured: real Safari, older GPUs, battery, Lighthouse.
+
+## 2026-12-02 Site content pass
+Added How it works (/how-it-works: steps, what you see at each status, handover code, who sees what) and Sitemap (/sitemap, built from the footer so it cannot drift); the Support page searches every FAQ answer; share and search metadata (Open Graph, Twitter card, Organization data) in index.html; footer links to both pages; new e2e file tests/e2e/pages.spec.ts (3 tests) and both pages in the axe run. All copy states only what the product does (no figures, reviews or promises added). Nothing deployed.

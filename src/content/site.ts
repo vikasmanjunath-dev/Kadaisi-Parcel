@@ -10,10 +10,10 @@ const ALL_FOOTER = [
   { title: 'Parcel delivery', links: [['/services/same-day', 'Same-day'], ['/services/next-day', 'Next-day'], ['/services/two-wheeler', 'Two-wheeler'], ['/services/documents', 'Documents'], ['/services/personal-courier', 'Personal courier']] },
   { title: 'Goods transport', links: [['/services/auto', 'Auto'], ['/services/van-and-mini-truck', 'Van and mini truck'], ['/services/heavy-goods', 'Heavy goods'], ['/services/house-shifting', 'Packers and movers'], ['/services/part-truckload', 'Part truckload'], ['/services/full-truckload', 'Full truckload']] },
   { title: 'Business', links: [['/business', 'For business'], ['/services/enterprise', 'Enterprise'], ['/services/ecommerce', 'E-commerce'], ['/services/warehousing', 'Warehousing'], ['/services/api', 'API'], ['/solutions', 'Industries']] },
-  { title: 'Tools', links: [['/track', 'Track a parcel'], ['/pricing', 'Rate calculator'], ['/areas', 'Areas we serve'], ['/services', 'All services']] },
+  { title: 'Tools', links: [['/track', 'Track a parcel'], ['/how-it-works', 'How it works'], ['/pricing', 'Rate calculator'], ['/areas', 'Areas we serve'], ['/services', 'All services']] },
   { title: 'Partner', links: [['/partners', 'Partner programmes'], ['/riders', 'Ride with us'], ['/signup?role=rider', 'Rider sign up'], ['/login', 'Log in']] },
   { title: 'Help', links: [['/support', 'Support & FAQ'], ['/contact', 'Contact us'], ['/guides', 'Guides'], ['/prohibited-items', 'What you cannot send'], ['/safety', 'Fraud and safety']] },
-  { title: 'Company', links: [['/world', 'Explore the 3D world'], ['/about', 'About us'], ['/careers', 'Careers'], ['/standards', 'Community standards']] },
+  { title: 'Company', links: [['/world', 'Explore the 3D world'], ['/about', 'About us'], ['/careers', 'Careers'], ['/standards', 'Community standards'], ['/sitemap', 'Sitemap']] },
   { title: 'Policies', links: [['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/cancellation', 'Cancellation'], ['/cookies', 'Cookies and storage']] },
 ] as const
 

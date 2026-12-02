@@ -14,7 +14,7 @@ const SITE = Object.entries({
   services: 'Services', 'services/:slug': 'ServiceDetail', solutions: 'Solutions', pricing: 'Pricing', areas: 'Areas', 'areas/:slug': 'AreaDetail',
   riders: 'Riders', partners: 'Partners', business: 'Business', about: 'About', careers: 'Careers', guides: 'Guides', 'guides/:slug': 'Guide',
   support: 'Support', contact: 'Contact', 'prohibited-items': 'Prohibited', privacy: 'Privacy', terms: 'Terms', safety: 'Safety',
-  cancellation: 'Cancellation', cookies: 'Cookies', standards: 'Standards',
+  'how-it-works': 'HowItWorks', sitemap: 'Sitemap', cancellation: 'Cancellation', cookies: 'Cookies', standards: 'Standards',
 } as const).map(([path, name]) => [path, page(name)] as const)
 
 const NotFound = lazy(() => import('./pages/NotFound'))
@@ -27,17 +27,21 @@ const World = lazy(() => import('./pages/World'))
 applyTheme()
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme())
 
+// the other pages are fetched while the visitor reads, so a click on them feels instant
+const warmPages = () => { for (const load of [() => import('./pages/site/Pages'), () => import('./pages/Auth'), () => import('./pages/Track')]) load().catch(() => undefined) }
+addEventListener('load', () => (window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2500)))(warmPages), { once: true })
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MotionConfig reducedMotion="user">
       <ToastProvider>
         <BrowserRouter>
           <ErrorBoundary>
-          <Suspense fallback={<div className="p-6" role="status">Loading…</div>}>
+          <Suspense fallback={<div className="p-6" role="status"><span className="skeleton block h-40" /><span className="sr-only">Loading…</span></div>}>
             <Routes>
               <Route element={<SiteLayout />}>
                 <Route path="/" element={<Landing />} />
-                {SITE.map(([path, Component]) => <Route key={path} path={path} element={<Suspense fallback={<p className="py-10" role="status">Loading…</p>}><Component /></Suspense>} />)}
+                {SITE.map(([path, Component]) => <Route key={path} path={path} element={<Suspense fallback={<div className="py-10" role="status"><span className="skeleton block h-64" /><span className="sr-only">Loading…</span></div>}><Component /></Suspense>} />)}
               </Route>
               <Route path="/track" element={<Track />} />
               <Route path="/track/:awb" element={<Track />} />
