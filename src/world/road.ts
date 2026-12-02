@@ -357,6 +357,8 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         for (const w of rick.wheels) w.rotation.x += dt * 11
       })
       spot('#ffb457', 25, 4.5, 6, 2, [0, 0, -6], 0.8)
+      // the city watches it go by: a shopkeeper and a night watchman at the kerbs, turned to the road
+      cast('manA', 'm_idle_neutral_03', -8.4, -2.2, Math.PI / 2 - 0.3); cast('manB', 'm_idle_neutral_01', 8.3, -4.5, -Math.PI / 2 + 0.3)
     } else if (name === 'tea') {
       thing('CoffeeCart_01', 4.7, -0.8, -Math.PI / 2 - 0.2, 1.3); jobs.push(put(group, 'brass_pot_01', 4.3, 1.02, -0.5, 0, 0.8))
       thing('chinese_stool', 2.2, 0.3, 0, 0.5); thing('chinese_stool', 2.2, 1.4, 0.5, 0.5)
