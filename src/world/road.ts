@@ -104,7 +104,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   const sky = new HemisphereLight('#6f86c9', '#241912', 0.5)
   const key = new DirectionalLight('#ffd9ae', 1.6)
   key.castShadow = true
-  key.shadow.mapSize.set(2048, 2048)
+  key.shadow.mapSize.set(1536, 1536)
   Object.assign(key.shadow.camera, { left: -11, right: 11, top: 9, bottom: -5, near: 1, far: 50 })
   key.shadow.bias = -0.0004
   key.shadow.normalBias = 0.02
