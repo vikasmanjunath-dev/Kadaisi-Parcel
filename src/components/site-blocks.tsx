@@ -24,34 +24,96 @@ export function Hero({ title, headline, lead, eyebrow, facts, children }: { titl
     return () => { if (meta) meta.content = before }
   }, [lead])
   return (
-    <div className="section-head mt-4 space-y-5 lg:mt-14">
-      <h1 className="text-large">{title}</h1>
-      <p className="mx-auto max-w-2xl text-body text-label-2">{lead}</p>
-      {children && <div className="flex flex-wrap justify-center gap-3">{children}</div>}
+    <div className={`section-head grid gap-10 mt-10 lg:mt-20 ${facts ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end' : ''}`}>
+      <div className="space-y-6">
+        {eyebrow && <p className={eyebrowClass}>{eyebrow}</p>}
+        {headline
+          ? <h1><span className={`block ${eyebrowClass}`}>{title}</span><span className="sr-only">: </span><span className={`mt-4 block ${type.hero}`}>{headline}</span></h1>
+          : <h1 className={type.hero}>{title}</h1>}
+        <p className={`max-w-[38rem] ${type.lead}`}>{lead}</p>
+        {children && <div className="flex flex-wrap items-center gap-3 pt-2">{children}</div>}
+      </div>
+      {facts && (
+        <dl className="grid grid-cols-2 gap-3">
+          {facts.map(([value, label]) => (
+            <div key={label} className="glass flex flex-col-reverse gap-1.5 rounded-card p-5 lg:p-6">
+              <dt className="text-[14px] leading-snug text-label-2">{label}</dt>
+              <dd className="tnum text-[30px] font-semibold leading-none tracking-[-0.02em] text-[var(--orange-text)] lg:text-[34px]">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   )
 }
 
 export function Block({ id, title, eyebrow, lead, children }: { id: string; title: string; eyebrow?: string; lead?: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="space-y-4 lg:space-y-10">
-      <div className="section-head space-y-3">
+    <section aria-labelledby={id} className="space-y-8 lg:space-y-10">
+      <div className="section-head max-w-[46rem] space-y-4">
         {eyebrow && <p className={eyebrowClass}>{eyebrow}</p>}
-        <h2 id={id} className="text-title2">{title}</h2>
-        {lead && <p className="mx-auto max-w-2xl text-body text-label-2">{lead}</p>}
+        <h2 id={id} className={type.h2}>{title}</h2>
+        {lead && <p className={type.lead}>{lead}</p>}
       </div>
       {children}
     </section>
   )
 }
 
+/** A closing call to action: one line of why, then the buttons, on one wide glass band. */
+export function CtaBand({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+  return (
+    <section aria-label={title} className={`${panel} flex flex-col gap-6 !p-8 lg:flex-row lg:items-center lg:justify-between lg:!p-12`}>
+      <div className="space-y-3">
+        <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] lg:text-[34px]">{title}</h2>
+        <p className={`max-w-[40rem] ${type.text}`}>{text}</p>
+      </div>
+      <div className="flex shrink-0 flex-wrap gap-3">{children}</div>
+    </section>
+  )
+}
+
+/** Short statements with a green tick, in one or two columns. */
+export function Checklist({ items, title, columns = 2 }: { items: readonly ReactNode[]; title?: string; columns?: 1 | 2 | 3 }) {
+  const cols = { 1: '', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-2 lg:grid-cols-3' }[columns]
+  return (
+    <div className={panel}>
+      {title && <h3 className={`mb-4 ${type.h3}`}>{title}</h3>}
+      <ul className={`grid gap-x-8 gap-y-3 text-[15px] leading-[1.55] lg:text-[16px] ${cols}`}>
+        {items.map((x, i) => <li key={i} className="flex gap-3"><Check size={18} strokeWidth={2.25} className="mt-0.5 shrink-0 text-[var(--green-text)]" aria-hidden /><span>{x}</span></li>)}
+      </ul>
+    </div>
+  )
+}
+
+export type Tile = { to: string; icon: LucideIcon; title: string; text: string }
+/** Shortcuts as cards: icon, title, one line, and an arrow. */
+export function Tiles({ items }: { items: Tile[] }) {
+  return (
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map(({ to, icon: Icon, title, text }) => (
+        <li key={to}>
+          <Link to={to} className={`${panel} press lift flex h-full items-start gap-4`}>
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] bg-fill text-[var(--orange-text)]"><Icon size={22} strokeWidth={1.75} aria-hidden /></span>
+            <span className="flex-1">
+              <span className={`block ${type.h3}`}>{title}</span>
+              <span className={`mt-1.5 block ${type.text}`}>{text}</span>
+            </span>
+            <ArrowRight size={18} className="mt-1 shrink-0 text-[var(--blue-text)]" aria-hidden />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function Cards({ items, columns = 'md:grid-cols-2 lg:grid-cols-3' }: { items: readonly { title: string; text: string; extra?: ReactNode }[]; columns?: string }) {
   return (
-    <ul className={`cards ${/lg:grid-cols-4/.test(columns) ? 'cards-4' : /lg:grid-cols-3/.test(columns) ? 'cards-3' : 'cards-2'} grid gap-3 ${columns}`}>
+    <ul className={`cards ${/lg:grid-cols-4/.test(columns) ? 'cards-4' : /lg:grid-cols-3/.test(columns) ? 'cards-3' : 'cards-2'} grid gap-5 ${columns}`}>
       {items.map((i) => (
         <li key={i.title} className={panel}>
-          <h3 className="text-headline">{i.title}</h3>
-          <p className="mt-1 text-subhead text-label-2">{i.text}</p>
+          <h3 className={type.h3}>{i.title}</h3>
+          <p className={`mt-2 ${type.text}`}>{i.text}</p>
           {i.extra}
         </li>
       ))}
