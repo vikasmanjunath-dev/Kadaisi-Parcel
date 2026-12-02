@@ -92,6 +92,13 @@ export function HelpSearch() {
       <div className={`${panel} narrow space-y-3`}>
         <label className="block text-subhead text-label-2" htmlFor="help-search">What do you need to know?</label>
         <input id="help-search" type="search" className="field" placeholder="For example: cancel, code, weight" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="flex flex-wrap items-center gap-2" aria-label="Popular searches" role="group">
+          <span className="text-[13px] text-label-2">Popular:</span>
+          {['cancel', 'code', 'weight', 'pay', 'rider', 'insured'].map((w) => (
+            <button key={w} type="button" aria-pressed={q === w} onClick={() => setQ(q === w ? '' : w)}
+              className={`press inline-flex min-h-9 items-center rounded-full px-3 text-[14px] font-medium ${q === w ? 'bg-[var(--blue-solid)] text-[var(--on-accent)]' : 'bg-fill text-label'}`}>{w}</button>
+          ))}
+        </div>
         <p className="text-footnote text-label-2" role="status" aria-live="polite">{words.length ? `${hits.length} ${hits.length === 1 ? 'answer' : 'answers'} found` : ''}</p>
       </div>
       {hits.length > 0 && <FaqList items={hits} />}
