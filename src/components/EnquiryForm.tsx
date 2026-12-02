@@ -33,16 +33,18 @@ export default function EnquiryForm({ topic, title = 'Send us a message' }: { to
   return (
     <form onSubmit={submit} noValidate className={`${panel} narrow space-y-3`} aria-label={title}>
       <h2 className="text-title3">{title}</h2>
-      <Select label="Topic" {...field('topic')}>{TOPICS.map((t) => <option key={t}>{t}</option>)}</Select>
-      <TextField label="Your name" autoComplete="name" maxLength={60} {...field('name')} />
-      <TextField label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" {...field('phone')} />
-      <TextField label="Email (optional)" type="email" autoComplete="email" maxLength={120} {...field('email')} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Select label="Topic" {...field('topic')}>{TOPICS.map((t) => <option key={t}>{t}</option>)}</Select>
+        <TextField label="Your name" autoComplete="name" maxLength={60} {...field('name')} />
+        <TextField label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" {...field('phone')} />
+        <TextField label="Email (optional)" type="email" autoComplete="email" maxLength={120} {...field('email')} />
+      </div>
       <label className="block">
         <span className="mb-1 block text-footnote text-label-2">Message (optional)</span>
         <textarea className="field !h-32 resize-y !py-3" maxLength={1000} value={v.message} onChange={field('message').onChange} />
       </label>
       {state.error && <p role="alert" className="text-footnote text-[var(--red-text)]">{state.error}</p>}
-      <Button type="submit" className="w-full" disabled={state.busy}>{state.busy ? 'Sending…' : 'Send'}</Button>
+      <Button type="submit" className="w-full sm:w-auto sm:min-w-40" disabled={state.busy}>{state.busy ? 'Sending…' : 'Send'}</Button>
       <p className="text-caption text-label-2">Used only to reply to you. See Privacy.</p>
     </form>
   )
