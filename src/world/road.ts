@@ -857,12 +857,29 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         if (shot === 'boss' && f.move > 0.35) { focus = where(0.02, 1.7, 0.1); aperture = 0.006 * (f.move - 0.35) }
         else if (shot === 'flip') { focus = where(0, 1.75, 0); aperture = 0.004 }
         else if (shot === 'eyes' || shot === 'touch') { focus = where(0, 1.7, 0); aperture = shot === 'eyes' ? 0.008 : 0.007 }
-        else if (shot === 'lens') { const r = Math.min(1, Math.max(0, (f.move - 0.3) / 0.5)); focus = 1.2 + 11.8 * r * r * (3 - 2 * r); aperture = 0.012 }
         else if (shot === 'sunset' && f.move > 0.3) { focus = where(0, 1.7, 0.1); aperture = 0.004 * (f.move - 0.3) }
       }
+      const held = shot === 'specs'
+      if (held) { // held up as we arrive, lowered as we leave
+        const ease3 = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x))
+        const lift = n < i ? 1 - ease3((f.travel - 0.4) / 0.6) : ease3(f.travel / 0.38)
+        const d = 0.5, halfHeight = d * Math.tan(camera.fov * Math.PI / 360), halfWidth = halfHeight * camera.aspect
+        // held up at arm's length and kept still: the hand rises in from the top left, then the specs stay put while the road moves through them
+        if (shot === 'specs') { // held up high, top centre and still: the lorries, the road and the boards on both verges stay in clear view below and beside them
+          specs.holder.position.set(-lift * 0.3, halfHeight * 0.06 + lift * 0.4, -d) // the whole frame in view, level with the road's horizon
+          specs.holder.rotation.set(0.03, -0.03, -0.015)
+          specs.holder.scale.setScalar(Math.min(0.93 * halfWidth / 0.0725, 1.05 * halfHeight / 0.047)) // nearly the screen's width: the left lens holds the left verge's boards, the right lens the right's
+        } else { // the lens shot: in the middle, the road ahead seen through the glass
+          specs.holder.position.set(-lift * 0.3, -0.008 + lift * 0.4, -d)
+          specs.holder.rotation.set(0.06, -0.1, -0.05)
+          specs.holder.scale.setScalar(0.6 * halfWidth / 0.0725)
+        }
+        for (const b of specs.beads) { b.y -= b.speed * dt; if (b.y < -0.0185) b.y = 0.0185; b.m.position.set(b.x, b.y, 0.0016) }
+        if (shot === 'specs') aperture = 0 // everything is sharp: the frame, the lorries, the boards (in the lens shot the focus pulls to the road)
+      }
+      specs.holder.visible = held
       lensBlur.enabled = aperture > 0
       if (aperture > 0) { const uniforms = lensBlur.uniforms as Record<string, { value: number }>; uniforms.focus.value = focus; uniforms.aperture.value = aperture }
-      mirror.visible = shot === 'mirror'
       if (shot === 'eyes' && f.travel < 0.2) { // the glasses mirror the lorries closing behind him
         rearCamera.position.set(0, 1.69, gateZ(i) + 0.16); rearCamera.lookAt(0, 1.5, gateZ(i) + 30)
         renderer.setRenderTarget(rearView); renderer.render(scene, rearCamera); renderer.setRenderTarget(null)
