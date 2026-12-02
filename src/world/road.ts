@@ -53,16 +53,36 @@ const GRADE = {
     }`,
 }
 
+/** A highway board: green with a white border, the state across the top, three districts below. */
+function paintBoard(c: CanvasRenderingContext2D, b: HighwayBoard) {
+  c.fillStyle = '#0b5a3c'; c.fillRect(0, 0, 1024, 640)
+  c.strokeStyle = '#f3f1e6'; c.lineWidth = 14; c.strokeRect(14, 14, 996, 612)
+  c.fillStyle = b.kind === 'territory' ? '#6d1f55' : '#06402a'; c.fillRect(28, 28, 968, 140)
+  c.fillStyle = '#ffe08a'; c.textAlign = 'center'; c.font = '800 84px "Arial Narrow", Arial'; c.fillText(b.state, 512, 128, 920)
+  c.fillStyle = '#f3f1e6'; c.font = '700 92px "Arial Narrow", Arial'
+  b.towns.forEach((town, k) => {
+    const y = 270 + k * 134
+    c.textAlign = 'left'; c.fillText(town, 64, y, 760); c.textAlign = 'right'; c.fillText('→', 960, y)
+    if (k < 2) { c.fillRect(60, y + 34, 904, 4) }
+  })
+}
+
 type Stage = { group: Group; ready: Promise<unknown>; specs: LightSpec[]; problems: () => string[]; animate: (t: number, dt: number, move: number, active: boolean) => void }
 
 export function createRoad(canvas: HTMLCanvasElement): Road {
   seed = 5
   let alive = true
+  // the visitor picks which state's districts the highway boards name (see RegionPicker)
+  let region: Region = chosen.region
+  const regionWatch: (() => void)[] = []
+  const onRegion = (e: Event) => { region = (e as CustomEvent<Region>).detail; for (const f of regionWatch) f() }
+  addEventListener('road:region', onRegion)
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
+  renderer.shadowMap.autoUpdate = false // redrawn every other frame in render(): a shadow one frame late is invisible, and it halves that cost
 
   const scene = new Scene()
   const night = new Color('#070b18')
