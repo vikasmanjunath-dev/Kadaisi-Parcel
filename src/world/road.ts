@@ -276,6 +276,28 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     const wall = (w: number, h: number, x: number, z: number, material: MeshStandardMaterial = brick) => {
       const m = new Mesh(unit, material); m.scale.set(w, h, 0.5); m.position.set(x, h / 2, z); m.receiveShadow = true; group.add(m); return m
     }
+    /** A sodium street lamp on the pavement, lit, its head turned to the road. */
+    const post = (x: number, z: number, turn: number) => {
+      claim(`lamp post ${claims.length}`, x, z, 0.5, 0.5); jobs.push(put(group, 'street_lamp_01', x, 0, z, turn, 1.5))
+      const head: [number, number, number] = [x + Math.sin(turn) * 0.4, 4.6, z + Math.cos(turn) * 0.4]
+      glow('#ffab4a', 1.8, head, group, 0.5); lamp('#ffab4a', 2.2, head[0], head[1] - 0.3, head[2])
+      return head
+    }
+    /** A loose flock of birds crossing the sky, wings beating. */
+    const birds = (count: number, from: [number, number, number], heading: number) => {
+      const wing = new MeshBasicMaterial({ color: '#1a1414', side: DoubleSide, fog: false })
+      const flock = Array.from({ length: count }, (_, k) => {
+        const b = new Group(), l = new Mesh(new PlaneGeometry(0.34, 0.07), wing), r = l.clone()
+        l.position.x = -0.17; r.position.x = 0.17; b.add(l, r); group.add(b)
+        return { b, l, r, dx: (k % 4) * 0.9 - 1.2 + random() * 0.5, dy: Math.floor(k / 4) * 0.55 + random() * 0.3, phase: random() * 6 }
+      })
+      updates.push((t, _dt, _move, active) => flock.forEach(({ b, l, r, dx, dy, phase }) => {
+        b.visible = active
+        const u = (t * 2.2 + phase * 3) % 60
+        b.position.set(from[0] + Math.cos(heading) * u + dx, from[1] + dy + Math.sin(t * 0.7 + phase) * 0.15, from[2] - Math.sin(heading) * u)
+        const flap = Math.sin(t * 9 + phase) * 0.6; l.rotation.z = flap; r.rotation.z = -flap
+      }))
+    }
     const specs: LightSpec[] = []
     const sink: LightSink = (s) => specs.push(s)
     const spot = (colour: string, power: number, x: number, y: number, z: number, aimAt: [number, number, number], angle = 0.5) => sink({ kind: 'spot', colour, power, distance: 18, angle, parent: group, pos: [x, y, z], target: aimAt })
@@ -472,6 +494,13 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       group.add(new Points(dome, new PointsMaterial({ color: '#dbe6ff', size: 0.22, transparent: true, opacity: 0.85, fog: false })))
       vehicle(lorry({ lights: sink, cab: '#d9a31c', body: '#444a52' }), 4.4, -8.5, -0.3) // a yellow-cabbed lorry in the corner of the frame
       vehicle(lorry({ lights: sink, cab: '#2d5fa8', body: '#cfd2d6' }), -4.6, -9.5, 0.18)
+      // the low angle looks up past two lit lamp posts, with the street's wires sagging across the stars between them
+      const a = post(-3.2, -2.4, Math.PI / 2 - 0.3), b = post(2.6, -3.6, -Math.PI / 2 + 0.3)
+      const wire = new LineBasicMaterial({ color: '#0d0f14' })
+      for (const dy of [0.35, 0.7, 1.05]) {
+        const curve = new CatmullRomCurve3([new Vector3(a[0] - 0.4, a[1] + dy, a[2]), new Vector3((a[0] + b[0]) / 2, a[1] + dy - 0.55, (a[2] + b[2]) / 2), new Vector3(b[0] + 0.4, b[1] + dy, b[2])])
+        group.add(new LineSegments(new BufferGeometry().setFromPoints(curve.getPoints(24).flatMap((v, k, all) => (k ? [all[k - 1], v] : []))), wire))
+      }
       spot('#ffb457', 24, -3, 4.5, 3, [0, 1.6, 0], 0.5); spot('#4fc7d6', 18, 2.6, 4, -3.5, [0, 1.8, 0], 0.5)
     } else if (name === 'eyes') {
       cast('boss', 'm_idle_neutral_01', 0, 0, 0, { reflect: true, reflection: rearView.texture, speed: 0.6, offset: 0 })
@@ -521,6 +550,12 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       cast('boss', 'm_drink_drinking', 0, 0, 0.12, { speed: 0.75, offset: 0 })
       cast('manB', 'm_idle_neutral_03', -2.7, -1.6, 0.35); cast('manA', 'm_idle_neutral_01', 2.8, -1.7, -0.35)
       vehicle(lorry({ lights: sink, beam: false }), 4.6, -10, -0.2)
+      // the storm has passed: the red lorry rests on the road, the tea cart is open again, and birds cross the pink sky
+      vehicle(lorry({ lights: sink, beam: false, cab: '#d8620f', body: '#8e1620' }), -4.4, -12.5, 0.22)
+      thing('CoffeeCart_01', -5.6, -3.6, Math.PI / 2 + 0.3, 1.3); jobs.push(put(group, 'brass_pot_01', -5.3, 1.02, -3.4, 0, 0.8))
+      glow('#ffb457', 0.9, [-5.4, 2.0, -3.4], group, 0.5); lamp('#ffb457', 2, -5.4, 2, -3.4)
+      post(6.8, -5.5, -Math.PI / 2)
+      birds(9, [-14, 6.5, -24], -0.12)
       const sun = [glow('#ffb070', 26, [-4, 3.2, -40], group, 0.85), glow('#ff7a8a', 46, [-4, 3.4, -42], group, 0.35)] // a low sun behind the hills
       updates.push((_t, _dt, _move, active) => sun.forEach((g) => { g.visible = active })) // 40 m of road ahead is only 6 m in front of the next scene's camera
       for (const [x, z, s] of [[-30, -14, 9], [32, -18, 11], [-44, -24, 13]]) { const hill = new Mesh(new ConeGeometry(s, s * 0.6, 7), new MeshStandardMaterial({ color: '#2a1f26', roughness: 1 })); hill.position.set(x, s * 0.2, z); group.add(hill) }
@@ -545,6 +580,13 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       cast('porter', 'm_idle_neutral_01', -1.1, 0.2, Math.PI / 2, { arms: 'm_hold_bag_idle' }); cast('builder', 'm_idle_neutral_01', 1.1, 0.2, -Math.PI / 2, { arms: 'm_hold_bag_idle' })
       jobs.push(put(group, 'cardboard_box_01', 0, 1.1, 0.2, 0).then(() => {})) // the parcel between their hands
       stack(-4.6, -2.4); thing('Barrel_01', 7.5, -1.2)
+      // the rest of the street wakes: a second stack by the wall, a porter carrying cartons to it, the shop's board, birds overhead
+      stack(-7.4, -5.6); thing('plastic_crate_01', -6.2, -1.2, 0.3, 0.7); thing('wooden_crate_01', -8.4, -2.4, -0.4)
+      pace('manA', [-2.6, -4.6], [-6.4, -4.6], 1, 0.6)
+      const board = canvasPlane(5.2, 0.9, [1300, 225], (c) => { c.fillStyle = '#0f2f3a'; c.fillRect(0, 0, 1300, 225); c.strokeStyle = '#e3a11c'; c.lineWidth = 12; c.strokeRect(6, 6, 1288, 213); c.fillStyle = '#ffce55'; c.textAlign = 'center'; c.font = '800 120px "Arial Narrow", Arial'; c.fillText('DELIVERY POINT · OPEN 5 AM', 650, 156, 1240) })
+      board.position.set(-3.4, 4.5, -7.1); group.add(board); glow('#ffce55', 2.6, [-3.4, 4.5, -7.0], group, 0.18)
+      post(-9.4, -3.2, Math.PI / 2)
+      birds(7, [-16, 7, -18], 0.08)
     } else if (name === 'handover') {
       // the promise kept: the hero gives the parcel to the customer, who has waited for it all night, and she smiles
       let given = 0
@@ -592,6 +634,24 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       // her doorway: a lit door, a step and a lamp
       wall(6, 3.6, 1.2, -1.4); const doorway = new Mesh(unit, new MeshStandardMaterial({ color: '#7a5330', emissive: '#c9822f', emissiveIntensity: 0.35 })); doorway.scale.set(1.1, 2.2, 0.05); doorway.position.set(1.2, 1.1, -1.12); group.add(doorway)
       lamp('#ffd9a0', 2.4, 1.2, 2.4, -0.4)
+      // her home at dawn: lit windows with grilles either side of the door, a nameplate, a pot of tulsi, and the morning's kolam on the ground
+      const pane = new MeshStandardMaterial({ color: '#ffcf8a', emissive: '#ffae4a', emissiveIntensity: 0.9 }), bar = new MeshStandardMaterial({ color: '#1b1d22', metalness: 0.6, roughness: 0.5 })
+      for (const x of [-0.9, 3.3]) {
+        const w = new Mesh(unit, pane); w.scale.set(1.1, 1.0, 0.04); w.position.set(x, 1.85, -1.12); group.add(w)
+        for (let k = -2; k <= 2; k++) { const r = new Mesh(unit, bar); r.scale.set(0.03, 1.0, 0.05); r.position.set(x + k * 0.22, 1.85, -1.08); group.add(r) }
+        glow('#ffb457', 1.4, [x, 1.85, -1.0], group, 0.25)
+      }
+      const plate = canvasPlane(0.55, 0.18, [280, 92], (c) => { c.fillStyle = '#e9dcc0'; c.fillRect(0, 0, 280, 92); c.fillStyle = '#3a2412'; c.textAlign = 'center'; c.font = '700 46px Georgia, serif'; c.fillText('No. 12', 140, 62) })
+      plate.position.set(2.0, 1.85, -1.12); group.add(plate)
+      thing('brass_pot_01', 2.25, -0.75, 0, 0.45)
+      const kolam = canvasPlane(1.6, 1.6, [512, 512], (c) => {
+        c.strokeStyle = '#f4efe6'; c.fillStyle = '#f4efe6'; c.lineWidth = 7; c.lineCap = 'round'
+        for (let gx = 0; gx < 5; gx++) for (let gy = 0; gy < 5; gy++) { c.beginPath(); c.arc(96 + gx * 80, 96 + gy * 80, 6, 0, 7); c.fill() }
+        for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(256, 256, 60 + k * 42, 0, 7); c.stroke() }
+        for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; c.beginPath(); c.ellipse(256 + Math.cos(a) * 140, 256 + Math.sin(a) * 140, 44, 20, a, 0, 7); c.stroke() }
+        c.strokeStyle = '#e3a11c'; c.beginPath(); c.arc(256, 256, 30, 0, 7); c.stroke(); c.strokeStyle = '#c0231c'; c.beginPath(); c.arc(256, 256, 12, 0, 7); c.stroke()
+      })
+      kolam.rotation.x = -Math.PI / 2; kolam.position.set(1.6, 0.014, 1.5); group.add(kolam)
       cast('boss', 'm_wave_01', -2.3, 1.6, 0.6, { smoke: false }, (p) => smile(p, () => 1)) // turning back to wave as he goes
       vehicle(lorry({ lights: sink, beam: false }), -4.6, -2.6, Math.PI / 2)
       cast('elder', 'm_claphands_01', 3.0, -0.8, -0.5); cast('builder', 'm_wave_01', 3.8, 0.6, -0.8)
