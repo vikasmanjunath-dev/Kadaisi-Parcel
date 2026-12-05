@@ -73,3 +73,6 @@ framer-motion now loads through LazyMotion (m components, domMax fetched as its 
 
 ## 2026-12-05 Filling the sparse shots
 flip: two lit sodium lamp posts and sagging street wires frame him against the stars. sunset: the red lorry rests behind him, the tea cart is open again, a lamp post, birds cross the pink sky. sunrise: a second stack by the wall, a porter carrying cartons, a DELIVERY POINT · OPEN 5 AM board, a lamp post, birds. thanks: lit windows with grilles, a No. 12 nameplate, a pot on the step and a kolam on the ground. Overlaps 0. Checked: typecheck, lint, 170 unit tests, 3D road e2e in Firefox and WebKit (8 pass).
+
+## 2026-12-05 Chromium road test: slow software drawing
+Cause: headless Chromium draws in software (about 3 s a frame at 1440x900), and the quality governor ignored frames over 250 ms, so it never lowered the resolution. The test failed with and without the shot fills (5d65796), at different steps. Fix in HomeRoad: a software renderer (SwiftShader, llvmpipe) starts at 0.5 resolution with a 0.4 floor; the governor now judges every 1.5 s (at least 8 frames), counts slow frames as 250 ms, and steps down harder when frames average over 120 ms. Graphics-chip machines keep the 1.5 start and 0.8 floor. Checked: 3D road tests 14 pass, 1 skipped as before (Chromium, Firefox, WebKit); 170 unit tests.
