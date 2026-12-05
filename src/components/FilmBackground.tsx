@@ -21,12 +21,13 @@ const PARTS = ['Start', 'Price', 'Riders', 'Tracking', 'Hand over', 'Questions',
 const STILLS = ['home', 'price', 'rider', 'areas', 'handover', 'questions', 'end']
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
-/** The home page's 3D road: any screen with a graphics chip, phones included. Elsewhere the film itself lies behind the page.
+/** The home page's 3D road: desktop with a graphics chip. Elsewhere the film itself lies behind the page.
  * `kp-road` in storage forces it on or off. */
 const roadAllowed = () => {
   let choice: string | null = null
   try { choice = localStorage.getItem('kp-road') } catch { /* private mode */ }
-  if (choice === 'off' || calm() || !supports3D()) return false
+  // strictly desktop: a tablet held sideways is wide enough but is a touch device, so it gets the stills like a phone
+  if (choice === 'off' || calm() || handheld() || !matchMedia('(min-width: 1024px) and (orientation: landscape)').matches || !supports3D()) return false
   return choice === 'on' || !softwareGraphics()
 }
 const small = () => matchMedia('(max-width: 900px)').matches
@@ -56,8 +57,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
   // The film is needed only on the home page or while it is being watched: other pages lie on their own canvas.
   // On a phone the home page shows stills, so the film is fetched only when the visitor asks to watch it.
   const filmNeeded = watching || (!!pin && !lite)
-  // phones without the road (no graphics chip, reduced motion): each scene's still instead
-  const stills = !!pin && !watching && lite && !roadOK
+  const stills = !!pin && !watching && lite
   const [still, setStill] = useState('home')
   const [roadDrawn, setRoadDrawn] = useState(false)
   useEffect(() => { onRoad?.(road) }, [road, onRoad])

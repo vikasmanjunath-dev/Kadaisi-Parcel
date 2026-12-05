@@ -78,7 +78,6 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   const onRegion = (e: Event) => { region = (e as CustomEvent<Region>).detail; for (const f of regionWatch) f() }
   addEventListener('road:region', onRegion)
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
-  const phone = matchMedia('(pointer: coarse), (max-width: 900px)').matches // a phone's graphics chip: smaller shadows and texture filtering
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.shadowMap.enabled = true
@@ -95,7 +94,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   const surface = (name: string, rx: number, ry: number) => {
     const map = (kind: string, colour = false) => {
       const t = textures.load(`/real/tex/${name}_${kind}.jpg`)
-      t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = Math.min(phone ? 4 : 16, renderer.capabilities.getMaxAnisotropy())
+      t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = renderer.capabilities.getMaxAnisotropy()
       if (colour) t.colorSpace = SRGBColorSpace
       return t
     }
@@ -105,7 +104,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   const sky = new HemisphereLight('#6f86c9', '#241912', 0.5)
   const key = new DirectionalLight('#ffd9ae', 1.6)
   key.castShadow = true
-  key.shadow.mapSize.setScalar(phone ? 1024 : 1536)
+  key.shadow.mapSize.set(1536, 1536)
   Object.assign(key.shadow.camera, { left: -11, right: 11, top: 9, bottom: -5, near: 1, far: 50 })
   key.shadow.bias = -0.0004
   key.shadow.normalBias = 0.02

@@ -312,21 +312,25 @@ test('desktop home shows the whole film frame under the header, with the buttons
   expect(controls.y).toBeGreaterThanOrEqual(box.y + box.height - 1)
 })
 
-test('phones get the 3D road too: the world fills the screen behind the cards, with no stills', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.addInitScript(() => localStorage.setItem('kp-road', 'on'))
-  await page.goto('/')
-  await expect(page.locator('.site[data-road]')).toHaveCount(1)
-  expect(await page.getByTestId('film-stage').boundingBox()).toMatchObject({ y: 0, width: 390, height: 844 })
-  await expect(page.getByTestId('film-still')).toHaveCount(0)
-  expect(await page.locator('.home').evaluate((e) => getComputedStyle(e).paddingTop)).toBe('0px')
-})
-
 test.describe('desktop home: the 3D road', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
   test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('kp-road', 'on')))
 
   test.slow()
+  // strictly desktop (the owner's choice, 2026-12-05): on a phone the 3D world dropped most frames, so phones and tablets get the stills
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1180, height: 820 }]) {
+    test(`never on a phone or tablet, even when switched on, at ${viewport.width}px`, async ({ browser }) => {
+      const page = await browser.newPage({ viewport, hasTouch: true, isMobile: viewport.width < 900 })
+      await page.addInitScript(() => localStorage.setItem('kp-road', 'on'))
+      await page.goto('/')
+      await page.evaluate(() => scrollBy(0, 300)) // the movement that would wake the road
+      await expect(page.getByTestId('film-still')).toBeVisible()
+      await page.waitForTimeout(1500)
+      await expect(page.getByTestId('home-road')).toHaveCount(0)
+      await page.close()
+    })
+  }
+
   test('fills the window, and scrolling moves from one scene of the story to the next', async ({ page, browserName }) => {
     await stubExternal(page)
     const errors: string[] = []
