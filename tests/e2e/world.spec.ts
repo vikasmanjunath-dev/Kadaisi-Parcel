@@ -36,6 +36,7 @@ test('3D world holds still under reduced motion', async ({ page }) => {
 })
 
 test('weather is off until switched on, and the choice is remembered', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const rain = page.getByRole('button', { name: 'Rain and light effects' })
   // phones show scene stills, not the moving film, so there is no weather to switch
