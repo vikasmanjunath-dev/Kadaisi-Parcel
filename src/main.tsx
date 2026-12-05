@@ -25,6 +25,18 @@ const AppShell = lazy(() => import('./pages/AppShell'))
 const Design = lazy(() => import('./pages/Design'))
 const World = lazy(() => import('./pages/World'))
 
+// A new version of the site, once installed, takes over this page too, so no one is left on an older one (whose
+// lazily loaded files no longer exist after a deploy): at once while the page is new or out of sight, otherwise at
+// the visitor's next move to another page, so nothing half-typed is lost. Coming back to the tab checks for one.
+if ('serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker, born = performance.now()
+  let stale = false
+  if (sw.controller) sw.addEventListener('controllerchange', () => { if (document.hidden || performance.now() - born < 20_000) location.reload(); else stale = true }, { once: true })
+  const push = history.pushState.bind(history)
+  history.pushState = (state, title, url) => { if (stale && url) location.assign(url); else push(state, title, url) }
+  addEventListener('visibilitychange', () => { if (!document.hidden) sw.getRegistration().then((r) => r?.update()).catch(() => undefined) })
+}
+
 applyTheme()
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme())
 
