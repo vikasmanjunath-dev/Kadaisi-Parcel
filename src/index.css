@@ -127,6 +127,15 @@
 @media (orientation: landscape) and (min-width: 900px) { .site .film-controls.pinned { left: 20px; right: auto; bottom: 4px; } }
 @media (orientation: landscape) and (min-height: 600px) { .site .film-stage.pinned :is(video, canvas, img) { max-height: calc(100% - 112px); } }
 
+/* portrait with the 3D road: the world fills the screen behind the cards, as on a wide screen */
+@media (orientation: portrait) {
+  .site .film-stage.pinned.road { top: 0; height: 100vh; z-index: -10; }
+  .site[data-road] .home { padding-top: 0; }
+  .site[data-road] .scene-column { min-height: calc(100svh - 60px); }
+  html:has(.film-stage.pinned.road) { scroll-padding: calc(68px + env(safe-area-inset-top)) 0 88px; }
+  .site[data-road] .film-controls.pinned { background: transparent; border-top: 0; }
+}
+
 /* B-007: what the keyboard reaches must never land under the pinned frame or the bar below */
 @media (orientation: portrait) {
   html:has(.film-stage.pinned) { scroll-padding: calc(68px + env(safe-area-inset-top) + 100vw * 804 / 1920) 0 88px; }
