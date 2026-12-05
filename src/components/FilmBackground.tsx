@@ -122,9 +122,12 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
     }
     const ask = () => { if (!frame) frame = requestAnimationFrame(pick) }
     pick()
+    // decode every still once the page is idle, so a fade mid-scroll never waits on decoding a picture
+    const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 600))
+    const ready = idle(() => stage.current?.querySelectorAll('img').forEach((img) => { img.decode().catch(() => undefined) }))
     addEventListener('scroll', ask, { passive: true })
     addEventListener('resize', ask)
-    return () => { cancelAnimationFrame(frame); removeEventListener('scroll', ask); removeEventListener('resize', ask) }
+    return () => { cancelAnimationFrame(frame); (window.cancelIdleCallback ?? clearTimeout)(ready); removeEventListener('scroll', ask); removeEventListener('resize', ask) }
   }, [stills])
 
   // B-009: under the pinned frame of a tall screen the browser sometimes leaves keyboard focus off screen
