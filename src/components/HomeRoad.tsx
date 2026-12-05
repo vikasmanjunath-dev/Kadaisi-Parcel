@@ -20,7 +20,11 @@ export default function HomeRoad(props: Props) {
     const aim = { x: 0, y: 0 }, eye = { x: 0, y: 0 }
     const move = (e: PointerEvent) => { aim.x = e.clientX / innerWidth - 0.5; aim.y = e.clientY / innerHeight - 0.5 }
     // sharp on a retina screen (1.5 pixels per point); slower machines step down below
-    let ratio = Math.min(devicePixelRatio || 1, 1.5), spent = 0, counted = 0, settled = 0
+    // a computer drawing in software (no graphics chip) starts at half resolution and may go lower; others start sharp
+    const gl = c.getContext('webgl2'), info = gl?.getExtension('WEBGL_debug_renderer_info')
+    const software = /swiftshader|llvmpipe|software/i.test(info ? String(gl!.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '')
+    const floor = software ? 0.4 : 0.8
+    let ratio = software ? 0.5 : Math.min(devicePixelRatio || 1, 1.5), spent = 0, counted = 0, since = 0
     const resize = () => road.resize(c.clientWidth || innerWidth, c.clientHeight || innerHeight, ratio)
     const observer = new ResizeObserver(resize)
     observer.observe(c)
@@ -51,7 +55,15 @@ export default function HomeRoad(props: Props) {
       if (!loaded) return
       if (!drawn) { drawn = true; c.dataset.ready = '1'; latest.current.onDrawn() }
       // quality follows the machine: every 40 frames, if they averaged slower than ~50 fps, draw fewer pixels
-      if (++settled > 60 && passed < 250) { spent += passed; if (++counted === 40) { if (spent / counted > 20 && ratio > 0.8) { ratio = Math.max(0.8, ratio * 0.85); c.dataset.ratio = ratio.toFixed(2); resize() } spent = counted = 0 } }
+      // judged over at least 8 frames and 1.5 s, so a slow machine steps down in seconds, not minutes; a very slow frame counts as 250 ms
+      if (!since) since = now + 2000 // first frames compile shaders: not judged
+      if (now > since) {
+        spent += Math.min(passed, 250); counted++
+        if (counted >= 8 && now - since > 1500) {
+          if (spent / counted > 20 && ratio > floor) { ratio = Math.max(floor, ratio * (spent / counted > 120 ? 0.7 : 0.85)); c.dataset.ratio = ratio.toFixed(2); resize() }
+          spent = counted = 0; since = now
+        }
+      }
     }
     addEventListener('pointermove', move, { passive: true })
     frame = requestAnimationFrame(step)
