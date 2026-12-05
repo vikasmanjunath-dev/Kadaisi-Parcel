@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { AnimatePresence, motion, useDragControls, useIsPresent, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, m, useDragControls, useIsPresent, useReducedMotion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { DETENTS, snapDetent } from '../lib/domain'
 
@@ -49,9 +49,9 @@ function Panel({ onClose, label, children, initial }: { onClose: () => void; lab
   const hidden = desktop || reduce ? { opacity: 0, y: desktop ? 0 : y } : { y: '92vh' }
   return (
     <>
-      <motion.div className="fixed inset-0 z-[1000] bg-black/25" style={{ pointerEvents: desktop || detent < 0.6 ? 'none' : 'auto' }}
+      <m.div className="fixed inset-0 z-[1000] bg-black/25" style={{ pointerEvents: desktop || detent < 0.6 ? 'none' : 'auto' }}
         initial={{ opacity: 0 }} animate={{ opacity: !desktop && detent >= 0.6 ? 1 : 0 }} exit={{ opacity: 0 }} onClick={onClose} />
-      <motion.div ref={ref} role="dialog" aria-label={label} tabIndex={-1} data-detent={detent}
+      <m.div ref={ref} role="dialog" aria-label={label} tabIndex={-1} data-detent={detent}
         className={desktop
           ? 'card fixed bottom-24 left-5 top-5 lg:bottom-5 lg:top-20 z-[1001] flex w-[380px] flex-col overflow-hidden shadow-float outline-none'
           : 'fixed inset-x-0 bottom-0 z-[1001] flex h-[92vh] flex-col rounded-t-sheet bg-surface shadow-sheet outline-none'}
@@ -73,7 +73,7 @@ function Panel({ onClose, label, children, initial }: { onClose: () => void; lab
           </button>
         </div>
         <div className="gutter overflow-y-auto pb-[calc(24px+env(safe-area-inset-bottom))]" style={desktop ? undefined : { maxHeight: `calc(${detent * 100}vh - 44px)` }}>{children}</div>
-      </motion.div>
+      </m.div>
     </>
   )
 }

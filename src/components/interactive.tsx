@@ -2,7 +2,7 @@
 // formula as the booking, so nothing shown here can drift from what the product really does.
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
+import { m, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Bike, Boxes, Briefcase, Cake, CarFront, Check, FileText, Gift, Package, Store, Truck, User, Van, type LucideIcon } from 'lucide-react'
 import { Button, Roll, TextField, buttonClass } from './ui'
 import { panel, type } from './site-blocks'
@@ -96,7 +96,7 @@ export function ServiceFinder() {
           </div>
         </fieldset>
       </div>
-      <motion.div key={kind.id + speed} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
+      <m.div key={kind.id + speed} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
         aria-live="polite" className="flex flex-col gap-5 rounded-[20px] bg-fill p-6 lg:p-7">
         <div className="flex items-center gap-3">
           <span className="grid h-12 w-12 place-items-center rounded-[14px] bg-[var(--blue-solid)] text-[var(--on-accent)]"><Icon size={22} strokeWidth={1.75} aria-hidden /></span>
@@ -114,7 +114,7 @@ export function ServiceFinder() {
           <Link to="/pricing#fare-explorer" className={buttonClass()}>Work out the fare</Link>
           <Link to={`/services/${kind.slug}`} className={buttonClass('secondary')}>About {o.name.toLowerCase()}</Link>
         </div>
-      </motion.div>
+      </m.div>
     </div>
   )
 }
@@ -151,7 +151,7 @@ export function FareExplorer() {
                 <span className="mb-2 flex items-baseline justify-between"><span className="text-[15px] font-semibold">{SERVICES[k].label} <span id={`${id}-${k}`} className="font-normal text-label-2">· {SERVICES[k].eta}</span></span><span className="tnum text-[22px] font-semibold">₹<Roll value={fares[i] / 100} /></span></span>
                 <span className="block h-3 overflow-hidden rounded-full bg-fill">
                   {/* revealed by a clip, not resized: the page is not laid out again on every frame of the spring, and the ends stay round */}
-                  <motion.span className="block h-full w-full rounded-full" style={{ background: ['#8E8E93', '#F2AE3D', '#E8590C'][i] }} initial={false}
+                  <m.span className="block h-full w-full rounded-full" style={{ background: ['#8E8E93', '#F2AE3D', '#E8590C'][i] }} initial={false}
                     animate={{ clipPath: `inset(0 ${(100 - (fares[i] / max) * 100).toFixed(2)}% 0 0 round 999px)` }} transition={{ type: 'spring', stiffness: 220, damping: 30 }} />
                 </span>
               </button>
@@ -194,7 +194,7 @@ export function AudiencePicker() {
             className={pill(at === i)}><x.icon size={17} strokeWidth={1.75} aria-hidden />{x.label}</button>
         ))}
       </div>
-      <motion.div key={a.id} id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${at}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
+      <m.div key={a.id} id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${at}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
         className={`${panel} grid gap-8 lg:grid-cols-2 lg:gap-12`}>
         <div className="space-y-5">
           <h3 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] lg:text-[32px]">{a.title}</h3>
@@ -210,7 +210,7 @@ export function AudiencePicker() {
             </Link>
           ) })}
         </div>
-      </motion.div>
+      </m.div>
     </div>
   )
 }
@@ -241,7 +241,7 @@ export function VehiclePicker() {
           <Link to={`/services/${VEHICLE_SERVICE[v]}`} className="mt-3 inline-flex min-h-11 items-center gap-1 text-[15px] font-semibold text-[var(--blue-text)]">What customers book <ArrowRight size={16} aria-hidden /></Link>
         </div>
       </div>
-      <motion.figure key={v} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }} className="rounded-[22px] bg-fill p-5 lg:p-6">
+      <m.figure key={v} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }} className="rounded-[22px] bg-fill p-5 lg:p-6">
         <figcaption className="mb-4 text-[13px] font-semibold uppercase tracking-[.12em] text-label-2">Example request, as you would see it</figcaption>
         <div className="space-y-4 rounded-[18px] bg-[var(--surface)] p-5 shadow-card">
           <div className="flex items-center justify-between">
@@ -256,7 +256,7 @@ export function VehiclePicker() {
           <div className="grid grid-cols-2 gap-2"><span className={`${buttonClass('secondary')} pointer-events-none`} aria-hidden>Decline</span><span className={`${buttonClass()} pointer-events-none`} aria-hidden>Accept</span></div>
         </div>
         <p className="mt-3 text-[12px] text-label-2">Illustration. The fare shown is the customer’s fare from our rate card for this distance and weight.</p>
-      </motion.figure>
+      </m.figure>
     </div>
   )
 }
@@ -286,7 +286,7 @@ export function StatusTimeline() {
     <ol ref={list} className={`${panel} grid gap-2 !p-3 sm:grid-cols-5 lg:!p-4`}>
       {FLOW.map((s, i) => (
         <li key={s} className="relative">
-          {i > 0 && <span aria-hidden className="absolute right-1/2 top-9 hidden h-[3px] w-full -translate-y-1/2 rounded-full bg-fill sm:block"><motion.span className="block h-full w-full origin-left rounded-full bg-[var(--blue-solid)]" initial={false} animate={{ scaleX: i <= at ? 1 : 0 }} transition={{ duration: 0.4 }} /></span>}
+          {i > 0 && <span aria-hidden className="absolute right-1/2 top-9 hidden h-[3px] w-full -translate-y-1/2 rounded-full bg-fill sm:block"><m.span className="block h-full w-full origin-left rounded-full bg-[var(--blue-solid)]" initial={false} animate={{ scaleX: i <= at ? 1 : 0 }} transition={{ duration: 0.4 }} /></span>}
           <div onClick={() => { setAuto(false); setAt(i) }}
             className={`relative grid h-full w-full cursor-pointer grid-cols-[auto_1fr] items-start gap-x-4 gap-y-1 rounded-[18px] p-4 text-left transition-colors sm:flex sm:flex-col sm:items-center sm:gap-3 sm:px-3 sm:pb-5 sm:text-center ${at === i ? 'bg-fill' : 'hover:bg-fill'}`}>
             <button type="button" aria-pressed={at === i} aria-label={`Step ${i + 1}: ${STATUS_LABEL[s]}`} onClick={(e) => { e.stopPropagation(); setAuto(false); setAt(i) }}

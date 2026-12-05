@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { Ban, Flag, Mail, Phone, Radio } from 'lucide-react'
 import { Avatar, Button, Row, Select, Switch, Tag, TextField, buttonClass } from './ui'
 import { Sheet } from './Sheet'
@@ -54,7 +54,7 @@ export function RequestCard({ request }: { request: PickupRequest }) {
   return (
     <div className="space-y-3 p-4">
       <div className="flex items-center gap-3">
-        <motion.div animate={pulse ? { scale: [1, 1.08, 1] } : {}} transition={{ duration: 0.4 }}><Avatar name={who?.full_name ?? '?'} src={who?.photo} /></motion.div>
+        <m.div animate={pulse ? { scale: [1, 1.08, 1] } : {}} transition={{ duration: 0.4 }}><Avatar name={who?.full_name ?? '?'} src={who?.photo} /></m.div>
         <div className="min-w-0">
           <p className="truncate text-headline">{who?.full_name ?? 'Customer'}</p>
           {s && <p className="text-subhead text-label-2">{s.pickup_area} → {s.drop_area} · {Number(s.weight_kg)} kg · {rupees(s.price_paise)}</p>}
@@ -125,10 +125,10 @@ export function DutyCard() {
       <div className="card rows overflow-hidden">
         <Row leading={
           <span className="relative grid h-8 w-8 place-items-center">
-            {duty.on && <motion.span key="ripple" className="absolute inset-0 rounded-full border-2 border-green" initial={{ scale: 1, opacity: 0.8 }} animate={{ scale: 2, opacity: 0 }} transition={{ duration: 1.6 }} />}
+            {duty.on && <m.span key="ripple" className="absolute inset-0 rounded-full border-2 border-green" initial={{ scale: 1, opacity: 0.8 }} animate={{ scale: 2, opacity: 0 }} transition={{ duration: 1.6 }} />}
             <Radio strokeWidth={1.75} className={duty.on ? 'text-[var(--green-text)]' : 'text-label-2'} aria-hidden />
           </span>}
-          title={<motion.span key={String(duty.on)} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{duty.on ? 'On duty' : 'Off duty'}</motion.span>}
+          title={<m.span key={String(duty.on)} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{duty.on ? 'On duty' : 'Off duty'}</m.span>}
           subtitle={duty.on ? (duty.ghost ? 'Hidden from customers' : duty.position ? 'Customers can see you' : 'Finding your location…') : 'Your location is not shared'}
           trailing={<Switch label="Go on duty" checked={duty.on} onChange={toggle} />} />
         <Row title="Ghost mode" subtitle="Browse without appearing on the map" trailing={<Switch label="Ghost mode" checked={duty.ghost} onChange={setGhost} />} />

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
 import { ChevronRight, type LucideIcon } from 'lucide-react'
 import { initials } from '../lib/domain'
 
@@ -29,7 +29,7 @@ export function RequestButton({ requested, onClick, disabled, label = 'Request p
     <Button variant={requested ? 'success' : 'primary'} className="w-full" onClick={onClick} disabled={disabled || requested} style={requested ? { opacity: 1 } : undefined} aria-live="polite">
       {requested && (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
-          <motion.path d="M4 12l5 5L20 6" {...drawCheck} transition={{ duration: 0.3 }} />
+          <m.path d="M4 12l5 5L20 6" {...drawCheck} transition={{ duration: 0.3 }} />
         </svg>
       )}
       {requested ? 'Requested' : label}
@@ -63,7 +63,7 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
     <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
       className="relative h-11 w-[51px] shrink-0 disabled:opacity-40">
       <span className={`absolute left-0 top-[6.5px] h-[31px] w-[51px] rounded-full transition-colors ${checked ? 'bg-green' : 'bg-fill'}`} />
-      <motion.span className="absolute left-[2px] top-[8.5px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,.3)]" initial={false} animate={{ x: checked ? 20 : 0 }} transition={springSnappy} />
+      <m.span className="absolute left-[2px] top-[8.5px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,.3)]" initial={false} animate={{ x: checked ? 20 : 0 }} transition={springSnappy} />
     </button>
   )
 }
@@ -75,7 +75,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
       {options.map((o) => (
         <button key={o.value} type="button" role="radio" aria-checked={o.value === value} onClick={() => onChange(o.value)}
           className="relative h-8 flex-1 px-3 text-footnote font-semibold after:absolute after:-inset-y-1.5 after:inset-x-0">
-          {o.value === value && <motion.span layoutId={id} className="absolute inset-0 rounded-[7px] bg-surface shadow-card dark-thumb" transition={springSnappy} />}
+          {o.value === value && <m.span layoutId={id} className="absolute inset-0 rounded-[7px] bg-surface shadow-card dark-thumb" transition={springSnappy} />}
           <span className="relative">{o.label}</span>
         </button>
       ))}
@@ -152,7 +152,7 @@ export function Empty({ icon: Icon, title, text, action }: { icon: LucideIcon; t
 /** Entrance stagger: 40 ms apart, capped at 8 items. */
 export function Item({ i, children }: { i: number; children: ReactNode }) {
   const reduce = useReducedMotion()
-  return <motion.div initial={{ opacity: 0, y: reduce ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(i, 7) * 0.04 }}>{children}</motion.div>
+  return <m.div initial={{ opacity: 0, y: reduce ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(i, 7) * 0.04 }}>{children}</m.div>
 }
 
 export function Roll({ value }: { value: number }) {
@@ -160,7 +160,7 @@ export function Roll({ value }: { value: number }) {
   return (
     <span className="tnum relative inline-flex overflow-hidden align-bottom">
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={value} initial={{ y: reduce ? 0 : '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: reduce ? 0 : '-100%', opacity: 0 }} transition={{ duration: 0.25 }}>{value}</motion.span>
+        <m.span key={value} initial={{ y: reduce ? 0 : '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: reduce ? 0 : '-100%', opacity: 0 }} transition={{ duration: 0.25 }}>{value}</m.span>
       </AnimatePresence>
     </span>
   )

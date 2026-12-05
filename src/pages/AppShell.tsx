@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { LayoutDashboard, Map as MapIcon, Search, User, WifiOff } from 'lucide-react'
 import { AppProvider, useApp, useAuth } from '../lib/session'
 import { configured, db } from '../lib/api'
@@ -33,7 +33,7 @@ function TabBar() {
           return (
             <li key={to} className="flex-1 lg:flex-none">
               <NavLink to={to} end className={`press relative flex h-[49px] flex-col items-center justify-center gap-0.5 text-tab font-medium lg:h-[60px] lg:flex-row lg:gap-2 lg:px-4 lg:text-subhead ${active ? 'text-[var(--blue-text)]' : 'text-label-2'}`}>
-                {active && <motion.span layoutId="tab" transition={springSnappy} className="absolute top-0 h-0.5 w-8 rounded-full bg-blue lg:bottom-0 lg:top-auto" />}
+                {active && <m.span layoutId="tab" transition={springSnappy} className="absolute top-0 h-0.5 w-8 rounded-full bg-blue lg:bottom-0 lg:top-auto" />}
                 <Icon className="lg:h-[18px] lg:w-[18px]" size={24} strokeWidth={1.75} fill={active ? 'currentColor' : 'none'} fillOpacity={0.25} aria-hidden />
                 {label}
                 {to === '/app' && pending > 0 && (
@@ -56,7 +56,7 @@ function Screens() {
   const tab = TABS.some((t) => t.to === location.pathname.replace(/\/$/, ''))
   return (
     <>
-      <motion.div key={location.pathname} className="lg:pt-[60px]" initial={{ opacity: 0, x: tab ? 0 : type === 'POP' ? -24 : 24 }} animate={{ opacity: 1, x: 0 }}
+      <m.div key={location.pathname} className="lg:pt-[60px]" initial={{ opacity: 0, x: tab ? 0 : type === 'POP' ? -24 : 24 }} animate={{ opacity: 1, x: 0 }}
         transition={tab ? { duration: 0.18 } : { duration: 0.32, ease: [0.32, 0.72, 0, 1] }}>
         <Suspense fallback={<div className="p-5"><Loading /></div>}>
           <Routes location={location}>
@@ -69,7 +69,7 @@ function Screens() {
             <Route path="*" element={<Navigate to="/app" replace />} />
           </Routes>
         </Suspense>
-      </motion.div>
+      </m.div>
       <TabBar />
     </>
   )

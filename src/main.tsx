@@ -1,7 +1,8 @@
 import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import { MotionConfig } from 'framer-motion'
+import { LazyMotion, MotionConfig } from 'framer-motion'
+const motionFeatures = () => import('./lib/motion-features').then((r) => r.default)
 import './index.css'
 import { applyTheme } from './lib/theme'
 import { ToastProvider } from './components/Toast'
@@ -33,6 +34,7 @@ addEventListener('load', () => (window.requestIdleCallback ?? ((f: () => void) =
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <LazyMotion features={motionFeatures} strict>
     <MotionConfig reducedMotion="user">
       <ToastProvider>
         <BrowserRouter>
@@ -59,5 +61,6 @@ createRoot(document.getElementById('root')!).render(
         </BrowserRouter>
       </ToastProvider>
     </MotionConfig>
+    </LazyMotion>
   </StrictMode>,
 )
