@@ -312,6 +312,16 @@ test('desktop home shows the whole film frame under the header, with the buttons
   expect(controls.y).toBeGreaterThanOrEqual(box.y + box.height - 1)
 })
 
+test('phones get the 3D road too: the world fills the screen behind the cards, with no stills', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() => localStorage.setItem('kp-road', 'on'))
+  await page.goto('/')
+  await expect(page.locator('.site[data-road]')).toHaveCount(1)
+  expect(await page.getByTestId('film-stage').boundingBox()).toMatchObject({ y: 0, width: 390, height: 844 })
+  await expect(page.getByTestId('film-still')).toHaveCount(0)
+  expect(await page.locator('.home').evaluate((e) => getComputedStyle(e).paddingTop)).toBe('0px')
+})
+
 test.describe('desktop home: the 3D road', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
   test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('kp-road', 'on')))
