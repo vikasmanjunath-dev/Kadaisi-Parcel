@@ -36,6 +36,11 @@ if ('serviceWorker' in navigator) {
   history.pushState = (state, title, url) => { if (stale && url) location.assign(url); else push(state, title, url) }
   addEventListener('visibilitychange', () => { if (!document.hidden) sw.getRegistration().then((r) => r?.update()).catch(() => undefined) })
 }
+// a file of an older version that a newer deploy no longer has: load the page afresh, once a minute at most
+addEventListener('vite:preloadError', () => {
+  const last = Number(sessionStorage.getItem('kp-fresh') ?? 0)
+  if (Date.now() - last > 60_000) { sessionStorage.setItem('kp-fresh', String(Date.now())); location.reload() }
+})
 
 applyTheme()
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme())
