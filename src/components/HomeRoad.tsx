@@ -19,10 +19,8 @@ export default function HomeRoad(props: Props) {
     road.ready.then(() => { loaded = true }).catch((error) => { if (!gone) fail(error) })
     const aim = { x: 0, y: 0 }, eye = { x: 0, y: 0 }
     const move = (e: PointerEvent) => { aim.x = e.clientX / innerWidth - 0.5; aim.y = e.clientY / innerHeight - 0.5 }
-    // sharp on a retina screen (1.5 pixels per point); phones start lighter. Slower machines step down below
-    const phone = matchMedia('(pointer: coarse), (max-width: 900px)').matches
-    let ratio = Math.min(devicePixelRatio || 1, phone ? 1.25 : 1.5), spent = 0, counted = 0, settled = 0
-    const floor = phone ? 0.6 : 0.8
+    // sharp on a retina screen (1.5 pixels per point); slower machines step down below
+    let ratio = Math.min(devicePixelRatio || 1, 1.5), spent = 0, counted = 0, settled = 0
     const resize = () => road.resize(c.clientWidth || innerWidth, c.clientHeight || innerHeight, ratio)
     const observer = new ResizeObserver(resize)
     observer.observe(c)
@@ -53,7 +51,7 @@ export default function HomeRoad(props: Props) {
       if (!loaded) return
       if (!drawn) { drawn = true; c.dataset.ready = '1'; latest.current.onDrawn() }
       // quality follows the machine: every 40 frames, if they averaged slower than ~50 fps, draw fewer pixels
-      if (++settled > 60 && passed < 250) { spent += passed; if (++counted === 40) { if (spent / counted > 20 && ratio > floor) { ratio = Math.max(floor, ratio * 0.85); c.dataset.ratio = ratio.toFixed(2); resize() } spent = counted = 0 } }
+      if (++settled > 60 && passed < 250) { spent += passed; if (++counted === 40) { if (spent / counted > 20 && ratio > 0.8) { ratio = Math.max(0.8, ratio * 0.85); c.dataset.ratio = ratio.toFixed(2); resize() } spent = counted = 0 } }
     }
     addEventListener('pointermove', move, { passive: true })
     frame = requestAnimationFrame(step)
