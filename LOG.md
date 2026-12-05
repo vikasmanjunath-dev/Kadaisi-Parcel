@@ -70,3 +70,6 @@ Lighthouse (separate build, desktop preset): home 92 performance (one 345 ms sta
 
 ## 2026-12-05 Animation engine loads after first paint
 framer-motion now loads through LazyMotion (m components, domMax fetched as its own chunk). First-load JS 103.7 KB gzip; Lighthouse desktop home 100 performance (was 92), blocking time 0 ms (was 230). Full e2e: 181 passed, 10 failed while another session was testing on the same machine and database; all 10 passed when rerun alone. People files: WebP textures would save only about 22% (34 to 28 MB) since most of the size is geometry; not applied, because the current files may hold another session's rebuilds.
+
+## 2026-12-05 Filling the sparse shots
+flip: two lit sodium lamp posts and sagging street wires frame him against the stars. sunset: the red lorry rests behind him, the tea cart is open again, a lamp post, birds cross the pink sky. sunrise: a second stack by the wall, a porter carrying cartons, a DELIVERY POINT · OPEN 5 AM board, a lamp post, birds. thanks: lit windows with grilles, a No. 12 nameplate, a pot on the step and a kolam on the ground. Overlaps 0. Checked: typecheck, lint, 170 unit tests, 3D road e2e in Firefox and WebKit (8 pass).
