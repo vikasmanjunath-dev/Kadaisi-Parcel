@@ -38,6 +38,11 @@ test('3D world holds still under reduced motion', async ({ page }) => {
 test('weather is off until switched on, and the choice is remembered', async ({ page }) => {
   await page.goto('/')
   const rain = page.getByRole('button', { name: 'Rain and light effects' })
+  // phones show scene stills, not the moving film, so there is no weather to switch
+  await expect(page.getByTestId('film-still')).toBeVisible()
+  await expect(rain).toHaveCount(0)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
   await expect(rain).toHaveAttribute('aria-pressed', 'false')
   await rain.click()
   await page.reload()
