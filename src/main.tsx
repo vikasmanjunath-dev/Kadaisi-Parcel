@@ -46,8 +46,19 @@ applyTheme()
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme())
 
 // the other pages are fetched while the visitor reads, so a click on them feels instant
-const warmPages = () => { for (const load of [() => import('./pages/site/Pages'), () => import('./pages/Auth'), () => import('./pages/Track')]) load().catch(() => undefined) }
+// Log-in and tracking carry the 230 KB database client: a phone fetches them only when a finger or pointer heads for
+// one of their links, so the home page scrolls without that much script being parsed under it
+const account = () => { import('./pages/Auth').catch(() => undefined); import('./pages/Track').catch(() => undefined) }
+const lean = matchMedia('(pointer: coarse)').matches || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
+const warmPages = () => { import('./pages/site/Pages').catch(() => undefined); if (!lean) account() }
 addEventListener('load', () => (window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2500)))(warmPages), { once: true })
+if (lean) {
+  const intent = (e: Event) => {
+    const a = (e.target as Element | null)?.closest?.('a[href]')
+    if (a && /^\/(login|signup|forgot|track|app)\b/.test(a.getAttribute('href') ?? '')) { account(); for (const n of ['touchstart', 'pointerover', 'focusin']) removeEventListener(n, intent) }
+  }
+  for (const n of ['touchstart', 'pointerover', 'focusin']) addEventListener(n, intent, { passive: true })
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
