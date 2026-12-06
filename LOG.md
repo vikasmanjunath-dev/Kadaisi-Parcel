@@ -85,3 +85,8 @@ Tea scene: a man walks the far kerb under a navy umbrella in the rain, a parcel 
 
 ## 2026-12-06 Second fill pass
 Sunset: the two men now stand close enough to be in the frame with him. Thanks: a lit lamp post in the left foreground. End: two lorries with lamps lit stand behind the cast (not on phones). Overlaps 0. 172 unit tests; desktop 3D road tests pass in Chromium, Firefox and WebKit. The WebKit phone-road tests (390 and 1180) are intermittent: the 1180px one failed, passed, failed again with these changes, and failed once with road.ts at HEAD; the 390px one passed on rerun.
+
+## 2026-12-06 fill: the signal shot
+- done: the low-angle sky in `flip` no longer bare: flats with lit windows at both frame edges (one shared texture), finer star layer (fewer on phones), drifting cloud, a blinking plane; moving parts run through `updates`
+- checked: shot captured at both ends, overlaps 0; other 29 stops re-captured warm and already dense
+- next: owner reference sites; phone check of the same shot

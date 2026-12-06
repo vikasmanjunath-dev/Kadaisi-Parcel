@@ -555,6 +555,23 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         group.add(new LineSegments(new BufferGeometry().setFromPoints(curve.getPoints(24).flatMap((v, k, all) => (k ? [all[k - 1], v] : []))), wire))
       }
       spot('#ffb457', 24, -3, 4.5, 3, [0, 1.6, 0], 0.5); spot('#4fc7d6', 18, 2.6, 4, -3.5, [0, 1.8, 0], 0.5)
+      // the sky is not bare: tall flats climb both edges of the frame with a few windows still lit (one texture, shared),
+      // a second layer of fine stars, soft cloud drifting under the moon and a plane blinking across the top
+      const flats = canvasPlane(7, 24, [224, 768], (c) => {
+        c.fillStyle = '#0b0d13'; c.fillRect(0, 0, 224, 768)
+        for (let y = 12; y < 760; y += 24) for (let x = 10; x < 214; x += 28) if (random() < 0.22) { c.globalAlpha = 0.55 + random() * 0.45; c.fillStyle = random() < 0.7 ? '#ffc874' : '#9fd8e6'; c.fillRect(x, y, 14, 12) }
+      })
+      flats.position.set(-11, 12, -18); flats.rotation.y = 0.3; group.add(flats)
+      const flatsRight = flats.clone(); flatsRight.position.set(11.5, 12, -19); flatsRight.rotation.y = -0.3; flatsRight.scale.x = -1; group.add(flatsRight)
+      const fine = new BufferGeometry()
+      fine.setAttribute('position', new BufferAttribute(Float32Array.from({ length: (phone ? 140 : 320) * 3 }, (_, k) => { const a = random() * 6.283, h = 0.2 + random() * 0.75, r = 30; return k % 3 === 0 ? Math.cos(a) * r * (1 - h * 0.4) : k % 3 === 1 ? 5 + h * 24 : Math.sin(a) * r * (1 - h * 0.4) - 6 }), 3))
+      group.add(new Points(fine, new PointsMaterial({ color: '#f3f6ff', size: 0.07, transparent: true, opacity: 0.9, fog: false })))
+      const wisps = ([[-9, 9, -22, 14, 0.9], [8, 12, -24, 18, 1.2], [0, 15, -26, 16, 0.7]] as const).map(([x, y, z, size, drift]) => ({ s: glow('#2c3a66', size, [x, y, z], group, 0.26), x, drift }))
+      const plane = glow('#ff5a44', 0.7, [0, 17, -20], group, 0.9)
+      updates.push((t, _dt, _move, active) => {
+        wisps.forEach(({ s, x, drift }) => { s.position.x = ((x + t * drift * 0.35 + 30) % 60) - 30 })
+        plane.visible = active; plane.position.x = ((t * 1.1) % 50) - 25; plane.material.opacity = Math.sin(t * 6) > 0.4 ? 0.95 : 0.12
+      })
     } else if (name === 'eyes') {
       cast('boss', 'm_idle_neutral_01', 0, 0, 0, { reflect: true, reflection: rearView.texture, speed: 0.6, offset: 0 })
       // the three lorries behind the camera whose lights are in his glasses
