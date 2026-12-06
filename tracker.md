@@ -31,7 +31,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-033 | M2 | content pages as SaaS, how-it-works, sitemap, guides, speed pass (Lighthouse 100, first JS 104.7 KB) | P1 | 20 | ✅ | | e2e pages (7), unit sitemap, budget | KR2.1 KR2.3 |
 | T-034 | M2 | first scene ready sooner: shrink what loads before ready (porter GLBs, night sky, road textures) | P2 | 6 | ⬜ | | bytes before data-ready < 8 MB; look unchanged in screenshots | R-020; measured 2026-12-06: 19 MB, porters' models and motions 7.3 MB (needed by scene 0), sky 1.8 MB (1024x512 hdr), road textures 2.5 MB: at most 2 MB saved without a visible change, so a real cut needs the porters to arrive after the first frame (owner call) |
 | T-035 | M4 | switch email confirmation on after custom SMTP | P1 | 2 | 🟥 | owner: sender, domain | sign-up needs the emailed link | R-019 |
-| T-036 | M4 | deploy latest main to Vercel (pushed is not deployed [A]) | P1 | 1 | ⏸ | owner approval | live site shows commit 79971bf | KR1.1 |
+| T-036 | M4 | deploy latest main to Vercel (pushed is not deployed [A]) | P1 | 1 | ✅ | | 2026-12-06 deployed from c092f0e (git archive); home, /how-it-works, /sitemap.xml 200; new CSS rule live | KR1.1 |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)

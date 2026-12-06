@@ -107,3 +107,4 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - blocked: T-013, T-015, T-009, T-021, T-035 (owner); T-036 deploy waits for approval
 - bugs open: none
 - next: owner answers; T-034 if the owner accepts porters arriving after the first frame
+- 2026-12-06 deployed to production from c092f0e (git archive copy; Vercel READY, aliased kadaisi-parcel.vercel.app); home, how-it-works, sitemap 200
