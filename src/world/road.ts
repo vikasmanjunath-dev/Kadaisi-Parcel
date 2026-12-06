@@ -14,6 +14,7 @@ import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { mergeStill } from './merge'
 import { GAP, SHOTS, flightAt, gateZ, shotPosition } from './flight'
 import { glassesProp, lorry, person, reach, smile, type LightSink, type LightSpec, type Motion, type Person, type Vehicle, type Who } from './cast'
 import { canvasPlane, glow } from './models'
@@ -78,6 +79,15 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   const onRegion = (e: Event) => { region = (e as CustomEvent<Region>).detail; for (const f of regionWatch) f() }
   addEventListener('road:region', onRegion)
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
+  // a phone's graphics chip: fewer lights lent at once, smaller shadows and filtering, shadows redrawn less often,
+  // and scenes fetched just ahead of the visitor rather than all at once
+  const idle: (f: () => void) => void = (f) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300))
+  const phone = matchMedia('(pointer: coarse), (max-width: 900px)').matches
+  // a phone does its heavy one-off work (building a scene, joining its parts) only while the view rests, one job per frame,
+  // so none of it lands in the middle of a scroll
+  const later: (() => void)[] = []
+  const atRest = (f: () => void) => { later.push(f) }
+  let movedAt = 0, lastProgress = -1
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.shadowMap.enabled = true
@@ -87,14 +97,15 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   const scene = new Scene()
   const night = new Color('#070b18')
   scene.background = night.clone()
-  scene.fog = new Fog(night, 22, 105)
-  const camera = new PerspectiveCamera(36, 1, 0.1, 300)
+  // a phone sees less far down the road: the mist closes in sooner, and nothing past it is drawn
+  scene.fog = new Fog(night, 22, phone ? 70 : 105)
+  const camera = new PerspectiveCamera(36, 1, 0.1, phone ? 75 : 300)
 
   const textures = new TextureLoader()
   const surface = (name: string, rx: number, ry: number) => {
     const map = (kind: string, colour = false) => {
       const t = textures.load(`/real/tex/${name}_${kind}.jpg`)
-      t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = renderer.capabilities.getMaxAnisotropy()
+      t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = Math.min(phone ? 4 : 16, renderer.capabilities.getMaxAnisotropy())
       if (colour) t.colorSpace = SRGBColorSpace
       return t
     }
@@ -104,22 +115,23 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   const sky = new HemisphereLight('#6f86c9', '#241912', 0.5)
   const key = new DirectionalLight('#ffd9ae', 1.6)
   key.castShadow = true
-  key.shadow.mapSize.set(1536, 1536)
+  key.shadow.mapSize.setScalar(phone ? 1024 : 1536)
   Object.assign(key.shadow.camera, { left: -11, right: 11, top: 9, bottom: -5, near: 1, far: 50 })
   key.shadow.bias = -0.0004
   key.shadow.normalBias = 0.02
   const rim = new DirectionalLight('#4fc7d6', 1.5) // backlight that separates people from the night
   scene.add(sky, key, key.target, rim, rim.target)
   // the only lights the scenes ever use: lent, each frame, to the nearest requests
-  const pointPool = Array.from({ length: 8 }, () => { const l = new PointLight('#ffffff', 0, 9, 1.8); scene.add(l); return l })
-  const spotPool = Array.from({ length: 5 }, () => { const l = new SpotLight('#ffffff', 0, 20, 0.5, 0.7, 1.5); scene.add(l, l.target); return l })
+  const pointPool = Array.from({ length: phone ? 5 : 8 }, () => { const l = new PointLight('#ffffff', 0, 9, 1.8); scene.add(l); return l })
+  const spotPool = Array.from({ length: phone ? 3 : 5 }, () => { const l = new SpotLight('#ffffff', 0, 20, 0.5, 0.7, 1.5); scene.add(l, l.target); return l })
   const fill = [0, 1, 2].map(() => { const l = new PointLight('#ff9d4a', 0, 24, 1.6); scene.add(l); return l })
 
   // skies: they light every surface and reflect in paint and wet road
   const hdr = new HDRLoader()
   const skies: { night?: Texture; dawn?: Texture } = {}
   const skyReady = hdr.loadAsync('/real/sky/satara_night.hdr').then((t) => { t.mapping = EquirectangularReflectionMapping; skies.night = t })
-  hdr.loadAsync('/real/sky/qwantani_sunrise_puresky.hdr').then((t) => { t.mapping = EquirectangularReflectionMapping; skies.dawn = t }).catch(() => {})
+  const dawnSky = () => hdr.loadAsync('/real/sky/qwantani_sunrise_puresky.hdr').then((t) => { if (alive) { t.mapping = EquirectangularReflectionMapping; skies.dawn = t } }).catch(() => {})
+  if (!phone) dawnSky() // a phone fetches it once the first scene is up
 
   const length = GAP * SHOTS.length + 80, middle = -length / 2 + 40
   const wet = new MeshPhysicalMaterial({ ...surface('asphalt_02', 3, length / 5), color: '#5d626c', roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.25 })
@@ -135,34 +147,61 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   const line = new MeshStandardMaterial({ color: '#c9a45a', roughness: 0.4 })
   for (const x of [-7, 7]) { const m = new Mesh(new BoxGeometry(0.14, 0.03, length), line); m.position.set(x, 0.01, middle); scene.add(m) }
 
-  // the street: brick buildings with shutters and lit windows
+  // the street: brick buildings with shutters and lit windows. On a phone the street is laid out in blocks
+  // (see `lot`), and each block's parts are joined into a few meshes once they have all arrived
+  const blocks = new Map<number, Group>()
+  const lot = (z: number): Object3D => {
+    if (!phone) return scene
+    const n = Math.floor(z / 42)
+    let block = blocks.get(n)
+    if (!block) { blocks.set(n, (block = new Group())); scene.add(block) }
+    return block
+  }
   const brick = new MeshStandardMaterial({ ...surface('brick_wall_09', 3, 3), color: '#8d8178' })
   const shutter = new MeshStandardMaterial({ ...surface('corrugated_iron_02', 2, 1), metalness: 0.65, color: '#8b9096' })
   const unit = new BoxGeometry(1, 1, 1)
-  const panes = Array.from({ length: 5 }, () => {
-    const m = canvasPlane(1, 1, [256, 256], (c) => {
-      for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) {
-        const x = 14 + col * 48, y = 16 + row * 60, on = random() < 0.2
-        c.fillStyle = '#120f10'; c.fillRect(x - 3, y - 3, 36, 44)
-        c.fillStyle = on ? ['#ffb85a', '#ffd9a0', '#7fd7d0'][Math.floor(random() * 3)] : '#1a2130'; c.fillRect(x, y, 30, 38)
-        c.fillStyle = '#120f10'; c.fillRect(x + 14, y, 2, 38)
-      }
-    }).material
-    m.fog = true
-    return m
-  })
+  const lights = (c: CanvasRenderingContext2D) => {
+    for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) {
+      const x = 14 + col * 48, y = 16 + row * 60, on = random() < 0.2
+      c.fillStyle = '#120f10'; c.fillRect(x - 3, y - 3, 36, 44)
+      c.fillStyle = on ? ['#ffb85a', '#ffd9a0', '#7fd7d0'][Math.floor(random() * 3)] : '#1a2130'; c.fillRect(x, y, 30, 38)
+      c.fillStyle = '#120f10'; c.fillRect(x + 14, y, 2, 38)
+    }
+  }
   const front = new PlaneGeometry(1, 1)
   const SHOPS: [string, string, string][] = [['TEA · COFFEE', '#7a1f1f', '#ffe9a8'], ['MEDICALS', '#0e5a4a', '#ffffff'], ['SWEETS · BAKERY', '#8a3a12', '#ffe9a8'], ['TAILORS', '#1d3a6b', '#ffffff'], ['HARDWARE', '#3d3d3d', '#f3d27a'], ['PROVISIONS', '#4a2a6b', '#ffffff'], ['STATIONERY', '#14506b', '#ffffff'], ['CYCLE MART', '#6b1d4a', '#ffe9a8']]
-  const shopMaterials = SHOPS.map(([text, back, ink]) => canvasPlane(1, 1, [512, 128], (c) => { c.fillStyle = back; c.fillRect(0, 0, 512, 128); c.fillStyle = ink; c.textAlign = 'center'; c.font = '800 70px "Arial Narrow", Arial'; c.fillText(text, 256, 92, 480) }).material)
-  const shopSign = (n: number) => new Mesh(front, shopMaterials[n])
+  const board = (c: CanvasRenderingContext2D, [text, back, ink]: [string, string, string]) => { c.fillStyle = back; c.fillRect(0, 0, 512, 128); c.fillStyle = ink; c.textAlign = 'center'; c.font = '800 70px "Arial Narrow", Arial'; c.fillText(text, 256, 92, 480) }
+  /** A phone paints all the windows (or all the shop boards) side by side on one picture, each panel showing its own
+   * part, so a block's panels share one material and join into one mesh. */
+  const sheet = (count: number, [w, h]: [number, number], draw: (c: CanvasRenderingContext2D, k: number) => void) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h * count
+    const x = c.getContext('2d')!
+    for (let k = 0; k < count; k++) { x.save(); x.translate(0, k * h); x.beginPath(); x.rect(0, 0, w, h); x.clip(); draw(x, k); x.restore() }
+    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4
+    const material = new MeshBasicMaterial({ map: t, transparent: true })
+    return Array.from({ length: count }, (_, k) => {
+      const g = new PlaneGeometry(1, 1), uv = g.attributes.uv
+      for (let n = 0; n < uv.count; n++) uv.setY(n, (count - 1 - k + uv.getY(n)) / count)
+      return () => new Mesh(g, material)
+    })
+  }
+  const panes = phone ? sheet(5, [256, 256], (c) => lights(c)) : Array.from({ length: 5 }, () => {
+    const m = canvasPlane(1, 1, [256, 256], lights).material
+    m.fog = true
+    return () => new Mesh(front, m)
+  })
+  const shopSign = (phone ? sheet(SHOPS.length, [512, 128], (c, k) => board(c, SHOPS[k])) : SHOPS.map((shop) => {
+    const m = canvasPlane(1, 1, [512, 128], (c) => board(c, shop)).material
+    return () => new Mesh(front, m)
+  }))
   for (let z = 30; z > middle - length / 2; z -= 8.4) for (const side of [-1, 1]) {
     const h = 5 + random() * 6, w = 7.6, x = side * (15.5 + random() * 2.5)
     const body = new Mesh(unit, brick); body.scale.set(4, h, w); body.position.set(x, h / 2, z); body.receiveShadow = true
     const door = new Mesh(unit, shutter); door.scale.set(0.1, 2.5, w * 0.55); door.position.set(x - side * 2.02, 1.25, z)
-    const shop = shopSign(Math.floor(random() * SHOPS.length)); shop.scale.set(w * 0.8, 0.8, 1); shop.position.set(x - side * 2.06, 2.95, z); shop.rotation.y = -side * Math.PI / 2; scene.add(shop)
-    const windows = new Mesh(front, panes[Math.floor(random() * panes.length)])
+    const shop = shopSign[Math.floor(random() * SHOPS.length)](); shop.scale.set(w * 0.8, 0.8, 1); shop.position.set(x - side * 2.06, 2.95, z); shop.rotation.y = -side * Math.PI / 2; lot(z).add(shop)
+    const windows = panes[Math.floor(random() * panes.length)]()
     windows.scale.set(w * 0.9, h - 3.2, 1); windows.position.set(x - side * 2.03, 3 + (h - 3.2) / 2, z); windows.rotation.y = -side * Math.PI / 2
-    scene.add(body, door, windows)
+    lot(z).add(body, door, windows)
   }
 
   const gltf = new GLTFLoader()
@@ -179,9 +218,10 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       o.position.set(x, y, z); o.rotation.y = turn; o.scale.setScalar(size); parent.add(o)
     })
   }
+  const lamps: Promise<unknown>[] = []
   for (let z = 20, n = 0; z > middle - length / 2; z -= 15, n++) {
     const side = n % 2 ? 1 : -1
-    put(scene, 'street_lamp_01', side * 8.2, 0, z, -side * Math.PI / 2, 1.5)
+    lamps.push(put(lot(z), 'street_lamp_01', side * 8.2, 0, z, -side * Math.PI / 2, 1.5))
     glow('#ffab4a', 1.8, [side * 7.8, 4.6, z], scene, 0.42)
   }
 
@@ -205,7 +245,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     sign.position.set(side * 8.6, 3.6, z)
     sign.rotation.y = side > 0 ? -Math.PI / 2 + 0.3 : Math.PI / 2 - 0.3
     scene.add(sign)
-    for (const dx of [-0.9, 0.9]) { const p = new Mesh(new BoxGeometry(0.08, 3.6, 0.08), boardPost); p.position.set(side * 8.6, 1.8, z + dx * (side > 0 ? 1 : -1) * 0.9); scene.add(p) }
+    for (const dx of [-0.9, 0.9]) { const p = new Mesh(new BoxGeometry(0.08, 3.6, 0.08), boardPost); p.position.set(side * 8.6, 1.8, z + dx * (side > 0 ? 1 : -1) * 0.9); lot(z).add(p) }
     glow('#ffffff', 2.2, [side * 8.3, 3.6, z], scene, 0.12)
   })
   /** The film's coin: gold, a star on both faces. */
@@ -675,7 +715,13 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     updates.push((t, dt) => { for (const p of people) { p.mixer.update(dt); p.tick?.(t) } })
     scene.add(group)
     const problems = () => claims.flatMap((a, k) => claims.slice(k + 1).filter((b) => a.x0 < b.x1 - 0.02 && b.x0 < a.x1 - 0.02 && a.z0 < b.z1 - 0.02 && b.z0 < a.z1 - 0.02).map((b) => `${name}: ${a.id} overlaps ${b.id}`))
-    return { group, ready: Promise.all(jobs), specs, problems, animate: (t, dt, move, active) => { for (const u of updates) u(t, dt, move, active) } }
+    const animate = (t: number, dt: number, move: number, active: boolean) => { for (const u of updates) u(t, dt, move, active) }
+    // a phone joins the parts that never move into a few meshes once everything has arrived (see merge.ts)
+    const ready = Promise.all(jobs).then(() => phone ? new Promise<void>((done) => atRest(() => {
+      if (alive) group.userData.joined = mergeStill(group, animate, new Set(specs.map((s) => s.parent)))
+      done()
+    })) : undefined)
+    return { group, ready, specs, problems, animate }
   }
 
   // a dusk sky: deep indigo overhead, plum, then pink and amber at the horizon
@@ -698,16 +744,23 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     renderer.setRenderTarget(rearView); renderer.render(scene, rearCamera); renderer.setRenderTarget(null)
     ;[lensBlur.enabled, specs.holder.visible, rain.visible, ripples.visible] = keep
     open(1); warm()
+    if (phone) {
+      dawnSky()
+      Promise.all(lamps).then(() => { for (const block of blocks.values()) atRest(() => { if (alive) mergeStill(block, () => {}, new Set(), true) }) })
+    }
   })
   const warmTarget = new WebGLRenderTarget(96, 96), warmCamera = new PerspectiveCamera(80, 1, 0.1, 160)
   // the rest of the story is built in idle moments, one scene at a time, with its textures and shaders prepared,
   // so reaching a scene never makes the page stop
+  let warming = false, ahead = 99 // a phone builds only the scenes up to two ahead of the one in view
+  const keepWarm = () => { if (!warming) warm() }
   function warm() {
+    warming = false
     if (!alive) return
     const next = SHOTS.findIndex((_, n) => !stages[n])
-    if (next < 0) return
-    const idle: (f: () => void) => void = (f) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300))
-    idle(() => {
+    if (next < 0 || (phone && next > ahead)) return
+    warming = true
+    ;(phone ? atRest : idle)(() => {
       if (!alive) return
       const built = open(next)
       built.ready.then(() => {
@@ -715,7 +768,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         built.group.traverse((o) => { const m = (o as Mesh).material as MeshStandardMaterial | undefined; if (m?.map) renderer.initTexture(m.map) })
         // draw the scene once into a tiny target from a camera that sees it: its shaders, textures and geometry are
         // sent to the graphics chip now, not when the visitor arrives
-        built.group.visible = true
+        built.group.visible = true; scene.add(built.group) // (the next frame takes it away again if it is out of reach)
         warmCamera.position.set(0, 3, gateZ(next) + 12); warmCamera.lookAt(0, 1.5, gateZ(next) - 6)
         renderer.setRenderTarget(warmTarget); renderer.render(scene, warmCamera); renderer.setRenderTarget(null)
         built.group.visible = false
@@ -753,10 +806,10 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   ripples.frustumCulled = false; scene.add(ripples)
 
   // what is behind him, drawn live for the glasses
-  const rearView = new WebGLRenderTarget(512, 256, { type: HalfFloatType, samples: 2 })
+  const rearView = new WebGLRenderTarget(phone ? 256 : 512, phone ? 128 : 256, { type: HalfFloatType, samples: 2 })
   const rearCamera = new PerspectiveCamera(58, 2, 0.1, 140)
 
-  const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }) // smooth edges
+  const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: phone ? 2 : 4 }) // smooth edges
   const composer = new EffectComposer(renderer, target)
   composer.addPass(new RenderPass(scene, camera))
   const lensBlur = new BokehPass(scene, camera, { focus: 2, aperture: 0.004, maxblur: 0.009 }) // soft background for the close-up
@@ -822,7 +875,9 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       camera.updateProjectionMatrix()
     },
     render({ progress, time, rain: asked, aim }) {
-      renderer.shadowMap.needsUpdate = (frames++ & 1) === 0
+      if (progress !== lastProgress) { lastProgress = progress; movedAt = time }
+      if (later.length && time - movedAt > 0.6) later.shift()!()
+      renderer.shadowMap.needsUpdate = frames++ % (phone ? 3 : 2) === 0
       const dt = Math.min(0.06, last ? time - last : 0.016)
       last = time
       const q = shotPosition(progress)
@@ -837,10 +892,19 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
 
       const i = f.gate
       for (const k of [i - 1, i, i + 1]) if (k >= 0 && k < SHOTS.length) open(k)
+      if (phone && i + 2 > ahead) { ahead = i + 2; keepWarm() }
       stages.forEach((s, k) => {
         if (!s) return
-        s.group.visible = Math.abs(k - i) <= 1
-        if (s.group.visible) s.animate(time, dt, k === i ? f.move : k < i ? 1 : 0, k === i)
+        const near = Math.abs(k - i) <= 1
+        // scenes out of reach leave the scene graph, so a frame walks only the three that can be seen
+        if (near !== (s.group.parent === scene)) { if (near) scene.add(s.group); else scene.remove(s.group) }
+        s.group.visible = near
+        if (!s.group.visible) return
+        // a phone moves the scenes either side (far off, in the mist) at a third of the rate, catching up in one step
+        const owed = (s.group.userData.owed ?? 0) + dt
+        if (phone && k !== i && frames % 3 !== k % 3) { s.group.userData.owed = owed; return }
+        s.group.userData.owed = 0
+        s.animate(time, phone ? Math.min(owed, 0.2) : dt, k === i ? f.move : k < i ? 1 : 0, k === i)
       })
 
       const n = Math.min(SHOTS.length - 1, Math.floor(q))
@@ -892,19 +956,20 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       if (ripples.visible) {
         for (let k = 0; k < RIPPLES; k++) {
           const base = camera.position.z + 1, z = base - ((((base - rippleSeed[k * 3 + 2] * 34) % 34) + 34) % 34)
-          ripplePos.set([camera.position.x + (rippleSeed[k * 3] - 0.5) * 15, 0.03, z], k * 3)
+          ripplePos[k * 3] = camera.position.x + (rippleSeed[k * 3] - 0.5) * 15; ripplePos[k * 3 + 1] = 0.03; ripplePos[k * 3 + 2] = z
         }
         ;(rippleGeometry.attributes.position as BufferAttribute).needsUpdate = true
         const u = rippleMaterial.uniforms; u.time.value = time; u.k.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360))
       }
       if (rain.visible) {
-        const shown = SHOTS[i].name === 'specs' ? 700 : 1500 // a light rain; lighter still on the highway
+        const shown = (SHOTS[i].name === 'specs' ? 700 : 1500) / (phone ? 2 : 1) // a light rain; lighter still on the highway
         rainGeometry.setDrawRange(0, shown * 2)
         for (let k = 0; k < shown; k++) {
           const x = (seeds[k * 3] - 0.5) * 22 + camera.position.x, dz = camera.position.z - seeds[k * 3 + 2] * 26 + 1
           const y = (((seeds[k * 3 + 1] * 9 - time * 10) % 9) + 9) % 9
           const len = 0.16 + seeds[k * 3 + 1] * 0.34
-          drops.set([x, y, dz, x - 0.025, y - len, dz], k * 6)
+          const at = k * 6 // written in place: no new arrays each frame for the collector to stall on
+          drops[at] = x; drops[at + 1] = y; drops[at + 2] = dz; drops[at + 3] = x - 0.025; drops[at + 4] = y - len; drops[at + 5] = dz
         }
         rainGeometry.attributes.position.needsUpdate = true
       }
@@ -940,7 +1005,8 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       specs.holder.visible = held
       lensBlur.enabled = aperture > 0
       if (aperture > 0) { const uniforms = lensBlur.uniforms as Record<string, { value: number }>; uniforms.focus.value = focus; uniforms.aperture.value = aperture }
-      if (shot === 'eyes' && f.travel < 0.2) { // the glasses mirror the lorries closing behind him
+      // the glasses mirror the lorries closing behind him (a phone refreshes the reflection every fourth frame)
+      if (shot === 'eyes' && f.travel < 0.2 && (!phone || frames % 4 === 0)) {
         rearCamera.position.set(0, 1.69, gateZ(i) + 0.16); rearCamera.lookAt(0, 1.5, gateZ(i) + 30)
         renderer.setRenderTarget(rearView); renderer.render(scene, rearCamera); renderer.setRenderTarget(null)
       }
@@ -952,6 +1018,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     dispose() {
       alive = false
       removeEventListener('road:region', onRegion)
+      for (const st of stages) if (st && !st.group.parent) scene.add(st.group)
       scene.traverse((o) => {
         const m = o as Mesh
         m.geometry?.dispose()
