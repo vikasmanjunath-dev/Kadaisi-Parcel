@@ -36,10 +36,16 @@ if ('serviceWorker' in navigator) {
   history.pushState = (state, title, url) => { if (stale && url) location.assign(url); else push(state, title, url) }
   addEventListener('visibilitychange', () => { if (!document.hidden) sw.getRegistration().then((r) => r?.update()).catch(() => undefined) })
 }
-// a file of an older version that a newer deploy no longer has: load the page afresh, once a minute at most
-addEventListener('vite:preloadError', () => {
+// a file of an older version that a newer deploy no longer has: load the page afresh, once a minute at most, and only
+// when the site really has a newer version (a file that failed because the visitor clicked away must not reload anything)
+addEventListener('vite:preloadError', async () => {
   const last = Number(sessionStorage.getItem('kp-fresh') ?? 0)
-  if (Date.now() - last > 60_000) { sessionStorage.setItem('kp-fresh', String(Date.now())); location.reload() }
+  if (Date.now() - last < 60_000) return
+  try {
+    const mine = [...document.scripts].map((s) => s.src).find((s) => /\/assets\/index-[^/]+\.js$/.test(s))
+    const live = (await (await fetch('/', { cache: 'no-store' })).text()).match(/\/assets\/index-[^"]+\.js/)?.[0]
+    if (mine && live && !mine.endsWith(live)) { sessionStorage.setItem('kp-fresh', String(Date.now())); location.reload() }
+  } catch { /* offline, or the page is being left: nothing to do */ }
 })
 
 applyTheme()
