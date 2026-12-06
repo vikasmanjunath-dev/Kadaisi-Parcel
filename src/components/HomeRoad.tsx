@@ -47,6 +47,7 @@ export default function HomeRoad(props: Props) {
     observer.observe(c)
     resize()
     // where each scene's section starts: measured when the page changes shape, not on every frame
+    let speed = 0, lastGoal = 0, lead = 0
     let tops: number[] = [], measured = -1e9
     const measure = (now: number) => { measured = now; tops = [...document.querySelectorAll<HTMLElement>('main [data-film]')].map((e) => Math.max(0, e.getBoundingClientRect().top + scrollY - 60)) }
     let stale = true
@@ -56,7 +57,7 @@ export default function HomeRoad(props: Props) {
     // `?perf` on the address shows what this device manages: frames drawn a second, the slowest gap between callbacks (a
     // stutter), what a frame costs the page, draws and triangles, and the pixel ratio
     let readout: HTMLPreElement | null = null, drawnCount = 0, worstGap = 0, spentDrawing = 0, shownAt = performance.now(), lastTick = 0
-    if (new URLSearchParams(location.search).has('perf')) {
+    if (new URLSearchParams(location.search).has('perf') || (phone && !new URLSearchParams(location.search).has('noperf'))) { // (on for phones for now: a recording of the screen then carries the numbers)
       readout = document.createElement('pre')
       readout.style.cssText = 'position:fixed;left:6px;top:64px;z-index:99999;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.72);color:#9f9;font:11px/1.35 ui-monospace,monospace;pointer-events:none;white-space:pre'
       document.body.append(readout)
@@ -70,8 +71,10 @@ export default function HomeRoad(props: Props) {
       if (document.hidden) return // nothing to show: no drawing, no heat
       if (stale || now - measured > 2000) { stale = false; measure(now) }
       const goal = progressAt(scrollY, tops, document.documentElement.scrollHeight - innerHeight)
-      shown = shown < 0 ? goal : shown + (goal - shown) * (1 - Math.exp(-passed / (phone ? 150 : 260))) // a heavy, filmic follow (livelier on a phone, where the picture is a frame or two behind anyway)
+      shown = shown < 0 || remote ? goal : shown + (goal - shown) * (1 - Math.exp(-passed / (phone ? 150 : 260))) // a heavy, filmic follow (livelier on a phone, where the picture is a frame or two behind anyway)
       if (Math.abs(goal - shown) < 0.002) shown = goal
+      // a worker's picture is a frame or two old when it arrives, so it is drawn where the scroll is about to be
+      if (remote) { speed = speed * 0.7 + ((goal - lastGoal) / Math.max(1, passed)) * 0.3; lastGoal = goal; lead = Math.min(110, (road as RemoteRoad).info().ms * 1.5 + 25) }
       const follow = 1 - Math.exp(-passed / 350)
       eye.x += (aim.x - eye.x) * follow
       eye.y += (aim.y - eye.y) * follow
@@ -95,12 +98,12 @@ export default function HomeRoad(props: Props) {
       lastDraw = now
       if (now - checked > 1500) { checked = now; if (remote) c.dataset.ratio = (road as RemoteRoad).info().ratio.toFixed(2); const bad = road.problems(); c.dataset.overlaps = String(bad.length); c.dataset.overlapList = bad.join('; ') }
       const began = readout ? performance.now() : 0
-      road.render({ progress: shown, time: now / 1000, light: latest.current.light, rain: latest.current.rain, aim: eye })
+      road.render({ progress: remote ? Math.max(0, shown + speed * lead) : shown, time: now / 1000, light: latest.current.light, rain: latest.current.rain, aim: eye })
       if (readout) {
         drawnCount++; spentDrawing += performance.now() - began
         if (now - shownAt > 1000) {
           const s = road.stats(), seconds = (now - shownAt) / 1000
-          readout.textContent = `drawn ${(drawnCount / seconds).toFixed(0)}/s  page ${remote ? '-' : (spentDrawing / drawnCount).toFixed(1)}ms/frame${remote ? `  worker ${(road as RemoteRoad).info().ms.toFixed(1)}ms/frame  chip wait ${(road as RemoteRoad).info().gpu.toFixed(1)}ms` : ''}\nworst gap ${worstGap.toFixed(0)}ms  ratio ${(remote ? (road as RemoteRoad).info().ratio : ratio).toFixed(2)}${remote ? '  worker' : ''}\ncalls ${s.calls}  tris ${(s.triangles / 1000).toFixed(0)}k\ngeometries ${s.geometries}  textures ${s.textures}`
+          readout.textContent = `sent ${(drawnCount / seconds).toFixed(0)}/s ${remote ? `worker ${(road as RemoteRoad).info().fps.toFixed(0)} fps ` : ''} page ${remote ? '-' : (spentDrawing / drawnCount).toFixed(1)}ms/frame${remote ? `  worker ${(road as RemoteRoad).info().ms.toFixed(1)}ms/frame  chip wait ${(road as RemoteRoad).info().gpu.toFixed(1)}ms` : ''}\nworst gap ${worstGap.toFixed(0)}ms  ratio ${(remote ? (road as RemoteRoad).info().ratio : ratio).toFixed(2)}${remote ? '  worker' : ''}\ncalls ${s.calls}  tris ${(s.triangles / 1000).toFixed(0)}k\ngeometries ${s.geometries}  textures ${s.textures}`
           shownAt = now; drawnCount = 0; spentDrawing = 0; worstGap = 0
         }
       }

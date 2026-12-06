@@ -15,7 +15,7 @@ const scope = self as unknown as Scope
 const FLOOR = 0.6
 let road: Road | undefined, view: RoadView | null = null, pending = false, alive = true
 let width = 1, height = 1, ratio = 1, top = 1
-let gpu = 0
+let gpu = 0, infoAt = 0
 let ready = false, framed = false, framedAt = 0, holdUntil = 0, lastProbe = 0, lastInfo = 0, spent = 0, frames = 0
 const probes: number[] = []
 
@@ -44,8 +44,8 @@ function draw() {
   }
   if (now - lastInfo > 1500) {
     lastInfo = now
-    post({ type: 'info', problems: road.problems(), stats: road.stats(), ratio, gpu, ms: frames ? spent / frames : 0, framedFor: framed ? now - framedAt : 0 })
-    spent = 0; frames = 0
+    post({ type: 'info', problems: road.problems(), stats: road.stats(), ratio, gpu, ms: frames ? spent / frames : 0, fps: infoAt ? frames / ((now - infoAt) / 1000) : 0, framedFor: framed ? now - framedAt : 0 })
+    spent = 0; frames = 0; infoAt = now
   }
   // still building ahead: keep going without waiting for the page to send another view
   if (road.busy()) schedule()
