@@ -3,3 +3,4 @@ Disallow: /app
 Disallow: /reset
 Disallow: /design
 Allow: /
+Sitemap: https://kadaisi-parcel.vercel.app/sitemap.xml

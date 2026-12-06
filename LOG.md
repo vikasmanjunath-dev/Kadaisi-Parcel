@@ -76,3 +76,6 @@ flip: two lit sodium lamp posts and sagging street wires frame him against the s
 
 ## 2026-12-05 Chromium road test: slow software drawing
 Cause: headless Chromium draws in software (about 3 s a frame at 1440x900), and the quality governor ignored frames over 250 ms, so it never lowered the resolution. The test failed with and without the shot fills (5d65796), at different steps. Fix in HomeRoad: a software renderer (SwiftShader, llvmpipe) starts at 0.5 resolution with a 0.4 floor; the governor now judges every 1.5 s (at least 8 frames), counts slow frames as 250 ms, and steps down harder when frames average over 120 ms. Graphics-chip machines keep the 1.5 start and 0.8 floor. Checked: 3D road tests 14 pass, 1 skipped as before (Chromium, Firefox, WebKit); 170 unit tests.
+
+## 2026-12-06 sitemap.xml
+public/sitemap.xml lists every public page, live service, area and guide on https://kadaisi-parcel.vercel.app; robots.txt points to it; tests/unit/sitemap.test.ts fails when the file drifts from the content (fix: UPDATE_SITEMAP=1 npx vitest run tests/unit/sitemap.test.ts).
