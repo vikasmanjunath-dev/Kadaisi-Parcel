@@ -90,3 +90,8 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - done: the low-angle sky in `flip` no longer bare: flats with lit windows at both frame edges (one shared texture), finer star layer (fewer on phones), drifting cloud, a blinking plane; moving parts run through `updates`
 - checked: shot captured at both ends, overlaps 0; other 29 stops re-captured warm and already dense
 - next: owner reference sites; phone check of the same shot
+
+## 2026-12-06 fill: dust in the light
+- done: boss, coin, sunset, sunrise, handover, thanks and end carry floating dust (one cloud a scene, half on phones, moved through `updates`)
+- checked: four shots captured, overlaps 0, road tests passed in Chromium (the one failure was the preview server being down mid-run; passed alone)
+- reference site from the owner (getlayers.ai) studied: its lesson is atmosphere and depth in dark hero shots

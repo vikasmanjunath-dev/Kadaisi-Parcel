@@ -356,6 +356,23 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
     const spot = (colour: string, power: number, x: number, y: number, z: number, aimAt: [number, number, number], angle = 0.5) => sink({ kind: 'spot', colour, power, distance: 18, angle, parent: group, pos: [x, y, z], target: aimAt })
     const lamp = (colour: string, power: number, x: number, y: number, z: number) => sink({ kind: 'point', colour, power, distance: 9, parent: group, pos: [x, y, z] })
     const name = SHOTS[i].name
+    // dry, lit scenes carry floating dust in the light: it gives the empty air depth and life. One point cloud a scene, half as many on phones, moved only through `updates`
+    const dust: Record<string, [[number, number, number], [number, number, number], string]> = {
+      boss: [[0, 1.7, 0.8], [3.2, 2.6, 3], '#ffd9a0'], coin: [[0, 1.8, 1.6], [4, 3, 4], '#ffe3b0'], sunset: [[0, 1.8, 3], [6, 3, 6], '#ffb98a'],
+      sunrise: [[0, 2, 4], [8, 4, 10], '#ffc890'], handover: [[0, 1.6, 5], [5, 3, 8], '#ffd9a0'], thanks: [[0.5, 1.7, 3], [6, 3, 5], '#ffd9a0'], end: [[0, 1.9, 3], [9, 3.6, 7], '#ffd9a0'],
+    }
+    if (dust[name]) {
+      const [at, span, colour] = dust[name], n = phone ? 30 : 64
+      const base = Float32Array.from({ length: n * 3 }, (_, k) => at[k % 3] + (random() - 0.5) * span[k % 3])
+      const pos = new BufferAttribute(base.slice(), 3), motes = new Points(new BufferGeometry().setAttribute('position', pos), new PointsMaterial({ color: colour, size: 0.04, transparent: true, opacity: 0.7, depthWrite: false, blending: AdditiveBlending, fog: false }))
+      motes.frustumCulled = false; group.add(motes)
+      updates.push((t, _dt, _move, active) => {
+        motes.visible = active
+        if (!active) return
+        for (let k = 0; k < n; k++) pos.setXYZ(k, base[k * 3] + Math.sin(t * 0.3 + k) * 0.3, base[k * 3 + 1] + Math.sin(t * 0.4 + k * 1.7) * 0.25, base[k * 3 + 2] + Math.cos(t * 0.25 + k * 0.6) * 0.3)
+        pos.needsUpdate = true
+      })
+    }
 
     if (name === 'depot') {
       // symmetry: the open lorry in the middle with its load facing us, a porter on each side
