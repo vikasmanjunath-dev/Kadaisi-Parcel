@@ -8,13 +8,13 @@
 | ID | Key result (baseline -> target) | Date | Measured by |
 |---|---|---|---|
 | O1 | **Live and lawful** | | |
-| KR1.1 | not deployed -> on a domain with HTTPS and hosted database | owner sets at M3 start | deployment |
+| KR1.1 | not deployed -> on a domain with HTTPS and hosted database: live on kadaisi-parcel.vercel.app (HTTPS, Supabase) 2026-12-03; custom domain open | owner sets at M3 start | deployment |
 | KR1.2 | drafts -> legal pages and goods-carriage rule confirmed | before KR1.1 | lawyer's written answer |
 | KR1.3 | unset -> support phone and email shown | before KR1.1 | Support page |
 | O2 | **Quality** | | |
 | KR2.1 | Lighthouse desktop >=95, mobile >=90 (perf, a11y, best practices): met locally | every release | Lighthouse |
 | KR2.2 | 0 serious or critical axe violations: met | every release | e2e |
-| KR2.3 | initial JS <=250 KB gzip: 126 KB | every release | `npm run budget` |
+| KR2.3 | initial JS <=250 KB gzip: 104.7 KB (2026-12-06) | every release | `npm run budget` |
 | KR2.4 | test engines pass -> real Safari and iPhone pass | before KR1.1 | manual checklist |
 | O3 | **Proof of use** | | |
 | KR3.1 | 0 -> 30 delivered parcels in the first 4 weeks [A, set by owner] | launch + 4 weeks | `shipments` |

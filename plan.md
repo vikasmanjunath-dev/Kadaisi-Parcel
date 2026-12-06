@@ -5,8 +5,8 @@
 | M1 | hardening | headers, error pages, budget, scores | - | done |
 | M2 | v0.2 design and phone | six-scene home, portrait film, B-005..B-008 | - | done |
 | M3 | operable | T-014 admin/runbook, T-015 monitoring, T-016 retention, T-009 limit | 16/28 | next |
-| M4 | lawful and deployable | KR1.2, KR1.3, T-013, CI green remotely | owner + 8/16 | blocked on owner |
-| M5 | trial then launch | KR2.4, 10-parcel trial with 3 riders | 24/48 | - |
+| M4 | lawful and deployable | KR1.2, KR1.3, T-013 (domain, legal, support), CI green remotely | owner + 8/16 | deployed 2026-12-03 on vercel.app; rest blocked on owner |
+| M5 | trial then launch | KR2.4, 10-parcel trial with 3 riders | 24/48 | needs M4 |
 | M6 | after launch | KR3.1, KR3.2 | - | - |
 ```mermaid
 flowchart LR

@@ -72,7 +72,7 @@ Failure B: rider goes silent -> position expires after 3 min; customer can relea
 ## Security and privacy (STRIDE)
 | Threat | Control | Gap |
 |---|---|---|
-| Spoofing | Supabase Auth; email confirm at deploy | no phone verification of riders (R-017) |
+| Spoofing | Supabase Auth; email confirmation OFF since 2026-12-03 (built-in sender reaches team only; R-019) | no phone verification of riders (R-017) |
 | Tampering | writes via definer RPCs with pinned search_path | - |
 | Repudiation | shipment_events | no admin audit trail |
 | Information disclosure | RLS; contacts only after acceptance | tracking shows areas and status to anyone with the number |
@@ -95,7 +95,7 @@ Secrets: `.env.local` only (ignored). PII: name, phone, email, vehicle number, a
 - D-010 (owner, 2026-12-01, after their demo video) home background becomes a 3D night road that the camera flies down, with a screen at each gate playing the film; replaces the pinned whole-frame film on desktop home.
 - D-011 (owner, 2026-12-01) no film clips in the 3D world: the story is acted by realistic 3D people. Free assets downloaded with the owner's approval; look is game-quality, not live action.
 - D-007 enquiries are not deleted automatically (owner, 2026-12-01). Revisit at the legal review.
-- D-006 (proposed) hosting. Scores 1-5 are judgement [A]; weights: reuses config .3, cost .3, latency to India .2, effort .2.
+- D-006 (decided, live 2026-12-03: Vercel + Supabase, Tokyo region, not Mumbai [F]) hosting. Scores 1-5 are judgement [A]; weights: reuses config .3, cost .3, latency to India .2, effort .2.
 
 | Option | Config | Cost | Latency | Effort | Total |
 |---|---|---|---|---|---|
@@ -122,9 +122,11 @@ Close call: verify current pricing, commercial-use terms and bandwidth for a 22 
 | R-016 | no admin screen; operator scripts only | 3x3 | RUNBOOK.md; screen if the trial needs it |
 | R-017 | rider identity and permits unchecked | 4x5 | onboarding checks |
 | R-018 | no error or uptime monitoring | 4x3 | choose service at deploy |
+| R-019 | email confirmation off: fake sign-ups, no verified contact | 3x3 | custom SMTP, then switch on (T-035) |
+| R-020 | about 19 MB fetched before the road's first scene [F, 2026-12-06]: slow links wait on the poster | 3x3 | T-034 trim; the poster and a loading label hold meanwhile |
 
 ## Assumptions (how to falsify)
-- A-001 desktop is the working target (owner, 2026-12-01: "strictly work on the website desktop version"); phone layouts kept as they are. A-002 hosting as D-006 (owner). A-003 no domain: no sitemap/canonical.
+- A-001 desktop first, phone ready (owner, 2026-12-06: the 3D road runs on phones too, drawn in a worker, 20-30 fps tiers; phone tests in site.spec). A-002 hosting as D-006 (owner). A-003 no custom domain yet: sitemap.xml and canonical use kadaisi-parcel.vercel.app.
 - A-004 nothing spent or deployed without the owner. A-005 English UI with the film's Tamil lines (user test).
 - A-006 senders value fixed price and private numbers (5 sender interviews before launch).
 - A-007 riders can legally carry goods (R-011). A-008 riders will keep a web app open for location (trial with 3 riders).

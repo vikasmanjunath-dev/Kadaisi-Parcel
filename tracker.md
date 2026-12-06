@@ -1,5 +1,5 @@
 # Tracker
-Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress: M0-M2 100%; M3 2 of 5 done, rest blocked; M4 0%.
+Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress: M0-M2 100%; M3 3 of 6 done, rest blocked; M4 1 of 3 (hosting live, domain/legal/support blocked); M5 0%. Reconciled 2026-12-06.
 
 | ID | M | Task | Pri | Est h | Status | Deps | Acceptance | Trace |
 |---|---|---|---|---|---|---|---|---|
@@ -14,7 +14,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-009 | M3 | per-source enquiry limit | P2 | 3 | 🟥 | hosting | test | R-003 |
 | T-020 | M3 | double submit books once | P2 | 1 | ✅ | | e2e R-015 (button locks while booking) | R-015 |
 | T-022 | M3 | server-side retry key for bookings | P3 | 3 | ⏸ | trial evidence | repeated request books once | R-015 |
-| T-013 | M4 | legal, domain, hosting, support contacts | P0 | - | 🟥 | owner | values provided | KR1.1-1.3 |
+| T-013 | M4 | legal, domain, support contacts (hosting done 2026-12-03) | P0 | - | 🟥 | owner | values provided | KR1.1-1.3 |
 | T-021 | M4 | update dev-only dependencies | P3 | 2 | 🟥 | download approval | `npm audit` 0 | R-013 |
 
 | T-023 | M2 | desktop home: full-page capture intact, no empty scroll, header aligned, controls clear of panels | P1 | 3 | ✅ | | e2e desktop home | KR2.1 |
@@ -26,6 +26,13 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-029 | M2 | style from owner's references: black acetate glasses, tan cigar, flick shot, darker dawn (STYLE-REFERENCES.md) | P1 | 5 | ✅ | | screenshots; unit; e2e | KR2.1 |
 | T-030 | M2 | trucks only; live truck reflection in the glasses; 3D rain with ripples; highway boards; fixed light pool and prebuild; captions | P1 | 13 | ✅ | | screenshots of all 15 scenes; frame times; unit | KR2.1 |
 
+| T-031 | M2 | home: fill bare shots (signal sky, dust in seven lit scenes); never show a half-built road while loading | P1 | 4 | ✅ | | e2e 'never shown half-built' fails without the fix; screenshots; overlaps 0 | KR2.1 |
+| T-032 | M2 | phone: 3D road drawn in a worker, scenes built ahead, 20-30 fps tiers | P1 | 13 | ✅ | | e2e phone road at 390/768/1180 px | KR2.1 |
+| T-033 | M2 | content pages as SaaS, how-it-works, sitemap, guides, speed pass (Lighthouse 100, first JS 104.7 KB) | P1 | 20 | ✅ | | e2e pages (7), unit sitemap, budget | KR2.1 KR2.3 |
+| T-034 | M2 | first scene ready sooner: shrink what loads before ready (porter GLBs, night sky, road textures) | P2 | 6 | ⬜ | | bytes before data-ready < 8 MB; look unchanged in screenshots | R-020 |
+| T-035 | M4 | switch email confirmation on after custom SMTP | P1 | 2 | 🟥 | owner: sender, domain | sign-up needs the emailed link | R-019 |
+| T-036 | M4 | deploy latest main to Vercel (pushed is not deployed [A]) | P1 | 1 | ⏸ | owner approval | live site shows commit 79971bf | KR1.1 |
+
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
 2. Hosting? (Vercel + Supabase after a pricing check; you create accounts)
@@ -33,7 +40,9 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 4. Monitoring service? (pick with hosting)
 
 ## Next 5
-owner answers 1-4; then T-015, T-009, T-021, T-013.
+1 owner: approve T-036 deploy; 2 owner: domain, sender (T-035, T-013); 3 T-034 (agent, unblocked); 4 owner answers 1-4 then T-015, T-009; 5 T-021 after download approval.
 
 ## Changelog
 - 2026-11-30 git started; hardening. 2026-12-01 v0.2.0; planning files restructured.
+- 2026-12-03 live on Vercel + Supabase (Tokyo); email confirmation off at owner's request (R-019).
+- 2026-12-06 reconciled: phone road (T-032), pages and speed (T-033), fills and no half-built road (T-031) done; first JS 104.7 KB; 172 unit tests, lint, typecheck, audit 0 clean; stale hosting, region, desktop-only and KR lines fixed; T-034..T-036 added.
