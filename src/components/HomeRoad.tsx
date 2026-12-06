@@ -23,13 +23,13 @@ export default function HomeRoad(props: Props) {
     // a computer drawing in software (no graphics chip) starts at half resolution and may go lower; others start sharp
     const gl = c.getContext('webgl2'), info = gl?.getExtension('WEBGL_debug_renderer_info')
     const software = /swiftshader|llvmpipe|software/i.test(info ? String(gl!.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '')
-    // a phone starts at 1 pixel per point and may go down to 0.75
+    // a phone starts at 1 pixel per point and may go down to about half (the page scales it up)
     const phone = matchMedia('(pointer: coarse), (max-width: 900px)').matches
-    const floor = software ? 0.4 : phone ? 0.75 : 0.8
+    const floor = software ? 0.4 : phone ? 0.55 : 0.8
     let ratio = software ? 0.5 : Math.min(devicePixelRatio || 1, phone ? 1 : 1.5), spent = 0, counted = 0, since = 0
     // phone pacing: an even 30 frames a second while the view moves, leaving the other half of the time to the page's
     // own scrolling; while it rests only the ambient life moves (breath, rain, people), so 20 frames a second, then 10
-    const cap = phone ? 33 : 0
+    let cap = phone ? 33 : 0 // a phone that still cannot keep up at its lowest size settles on an even 20 a second
     let lastDraw = 0, drewLast = false, movedAt = 0
     const resize = () => road.resize(c.clientWidth || innerWidth, c.clientHeight || innerHeight, ratio)
     const observer = new ResizeObserver(resize)
@@ -42,8 +42,18 @@ export default function HomeRoad(props: Props) {
     const shape = new ResizeObserver(() => { stale = true })
     shape.observe(document.body)
 
+    // `?perf` on the address shows what this device manages: frames drawn a second, the slowest gap between callbacks (a
+    // stutter), what a frame costs the page, draws and triangles, and the pixel ratio
+    let readout: HTMLPreElement | null = null, drawnCount = 0, worstGap = 0, spentDrawing = 0, shownAt = performance.now(), lastTick = 0
+    if (new URLSearchParams(location.search).has('perf')) {
+      readout = document.createElement('pre')
+      readout.style.cssText = 'position:fixed;left:6px;top:64px;z-index:99999;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.72);color:#9f9;font:11px/1.35 ui-monospace,monospace;pointer-events:none;white-space:pre'
+      document.body.append(readout)
+    }
     const step = (now: number) => {
       frame = requestAnimationFrame(step)
+      if (readout && lastTick) worstGap = Math.max(worstGap, now - lastTick)
+      lastTick = now
       const passed = Math.min(600, now - last) // by real time, so a slow computer arrives just as soon, in fewer steps
       last = now
       if (document.hidden) return // nothing to show: no drawing, no heat
@@ -62,6 +72,7 @@ export default function HomeRoad(props: Props) {
         spent += Math.min(passed, 250); counted++
         if (counted >= 8 && now - since > 1500) {
           const average = spent / counted
+          if (average > 28 && phone && ratio <= floor && cap < 50) cap = 50
           if (average > 20 && ratio > floor) { ratio = Math.max(floor, ratio * (average > 120 ? 0.7 : 0.85)); c.dataset.ratio = ratio.toFixed(2); resize() }
           spent = counted = 0; since = now
         }
@@ -72,7 +83,16 @@ export default function HomeRoad(props: Props) {
       if (!drewLast) return
       lastDraw = now
       if (now - checked > 1500) { checked = now; const bad = road.problems(); c.dataset.overlaps = String(bad.length); c.dataset.overlapList = bad.join('; ') }
+      const began = readout ? performance.now() : 0
       road.render({ progress: shown, time: now / 1000, light: latest.current.light, rain: latest.current.rain, aim: eye })
+      if (readout) {
+        drawnCount++; spentDrawing += performance.now() - began
+        if (now - shownAt > 1000) {
+          const s = road.stats(), seconds = (now - shownAt) / 1000
+          readout.textContent = `drawn ${(drawnCount / seconds).toFixed(0)}/s  page ${(spentDrawing / drawnCount).toFixed(1)}ms/frame\nworst gap ${worstGap.toFixed(0)}ms  ratio ${ratio.toFixed(2)}\ncalls ${s.calls}  tris ${(s.triangles / 1000).toFixed(0)}k\ngeometries ${s.geometries}  textures ${s.textures}`
+          shownAt = now; drawnCount = 0; spentDrawing = 0; worstGap = 0
+        }
+      }
       if (!loaded) return
       if (!drawn) { drawn = true; c.dataset.ready = '1'; latest.current.onDrawn(); since = now + 2000 } // first frames compile shaders: not judged
     }
@@ -84,6 +104,7 @@ export default function HomeRoad(props: Props) {
       observer.disconnect()
       shape.disconnect()
       removeEventListener('pointermove', move)
+      readout?.remove()
       road.dispose()
     }
   }, [])

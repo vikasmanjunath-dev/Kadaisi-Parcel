@@ -25,6 +25,8 @@ export type Road = {
   render: (view: RoadView) => void
   /** Footprints that overlap in the scenes built so far; empty when everything is aligned. */
   problems: () => string[]
+  /** What the last frame cost the graphics chip's queue: draws, triangles, and what is held in memory. */
+  stats: () => { calls: number; triangles: number; geometries: number; textures: number }
   /** Resolves when the first scene's people and sky have arrived. */
   ready: Promise<void>
   resize: (width: number, height: number, ratio: number) => void
@@ -883,6 +885,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   return {
     ready,
     problems: () => stages.flatMap((st) => st?.problems() ?? []),
+    stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
     resize(width, height, ratio) {
       renderer.setPixelRatio(ratio)
       renderer.setSize(width, height, false)
