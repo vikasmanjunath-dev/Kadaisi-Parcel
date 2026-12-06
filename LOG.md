@@ -82,3 +82,6 @@ public/sitemap.xml lists every public page, live service, area and guide on http
 
 ## 2026-12-06 Tea stall filled
 Tea scene: a man walks the far kerb under a navy umbrella in the rain, a parcel stack and a crate wait on the road beside him; overlaps 0. Desktop 3D road tests passed in Chromium, Firefox, WebKit (13 passed, 1 skipped as before). The phone-home test (phones and tablets get it too) failed once in WebKit with this change and passed at 390px without it, but its code was being edited by the 3D session at the time, so it is unproven either way.
+
+## 2026-12-06 Second fill pass
+Sunset: the two men now stand close enough to be in the frame with him. Thanks: a lit lamp post in the left foreground. End: two lorries with lamps lit stand behind the cast (not on phones). Overlaps 0. 172 unit tests; desktop 3D road tests pass in Chromium, Firefox and WebKit. The WebKit phone-road tests (390 and 1180) are intermittent: the 1180px one failed, passed, failed again with these changes, and failed once with road.ts at HEAD; the 390px one passed on rerun.

@@ -599,7 +599,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       cast('builder', 'm_cheer_01', 3.4, -2.6, -0.4); cast('manA', 'm_cheer_01', -3.4, -2.6, 0.4)
     } else if (name === 'sunset') {
       cast('boss', 'm_drink_drinking', 0, 0, 0.12, { speed: 0.75, offset: 0 })
-      cast('manB', 'm_idle_neutral_03', -2.7, -1.6, 0.35); cast('manA', 'm_idle_neutral_01', 2.8, -1.7, -0.35)
+      cast('manB', 'm_idle_neutral_03', -1.9, -0.7, 0.4); cast('manA', 'm_idle_neutral_01', 2.0, -1.0, -0.45) // close enough to stand in the frame with him
       vehicle(lorry({ lights: sink, beam: false }), 4.6, -10, -0.2)
       // the storm has passed: the red lorry rests on the road, the tea cart is open again, and birds cross the pink sky
       vehicle(lorry({ lights: sink, beam: false, cab: '#d8620f', body: '#8e1620' }), -4.4, -12.5, 0.22)
@@ -706,6 +706,8 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       cast('boss', 'm_wave_01', -2.3, 1.6, 0.6, { smoke: false }, (p) => smile(p, () => 1)) // turning back to wave as he goes
       vehicle(lorry({ lights: sink, beam: false }), -4.6, -2.6, Math.PI / 2)
       cast('elder', 'm_claphands_01', 3.0, -0.8, -0.5); cast('builder', 'm_wave_01', 3.8, 0.6, -0.8)
+      // the street she lives on: a lit lamp post in the left foreground
+      post(-3.9, 4.6, Math.PI / 2)
     } else {
       const row: [Who, Motion][] = [['manA', 'm_wave_01'], ['elder', 'm_gestic_laugh_loud'], ['porter', 'm_wave_01'], ['boss', 'm_idle_neutral_01'], ['builder', 'm_cheer_01'], ['mother', 'f_claphands_01'], ['manB', 'm_wave_01']]
       row.forEach(([who, motion], k) => cast(who, motion, (k - 3) * 1.25, -Math.abs(k - 3) * 0.4, -(k - 3) * 0.08))
@@ -715,6 +717,9 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
         c.fillStyle = '#fff3dc'; c.font = '700 74px "Helvetica Neue", sans-serif'; c.fillText('T H E   L A S T   P A R C E L', 1000, 420, 1700)
       })
       words.position.set(0, 3.35, -2.4); group.add(words)
+      if (!phone) { // behind the cast, two lorries with their lamps lit, as the night ends
+        vehicle(lorry({ lights: sink, beam: false, cab: '#2d5fa8', body: '#cfd2d6' }), -7.4, -8.6, 0.12); vehicle(lorry({ lights: sink, beam: false, cab: '#2f7a4c', body: '#a8332c' }), 7.4, -8.8, -0.12)
+      }
       const crown = goldCoin(); crown.scale.setScalar(1.6); crown.position.set(0, 5.15, -2.4); group.add(crown) // the coin over the name
       glow('#ffd27a', 3.2, [0, 5.15, -2.3], group, 0.5)
       updates.push((t) => { crown.rotation.set(Math.PI / 2, t * 0.9, 0); crown.position.y = 5.15 + Math.sin(t * 1.3) * 0.08 })
