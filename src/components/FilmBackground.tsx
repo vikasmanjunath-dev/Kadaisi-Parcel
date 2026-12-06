@@ -230,8 +230,15 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
     const events = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown']
     const wake = () => setAwake(true)
     events.forEach((name) => addEventListener(name, wake, { passive: true }))
-    return () => events.forEach((name) => removeEventListener(name, wake))
-  }, [threeD, awake])
+    // the road starts on its own a moment after the page has loaded, so its scenes are built while the visitor reads
+    // the first screen and not in the middle of the first scroll
+    let timer = 0
+    if (road) {
+      const start = () => { timer = window.setTimeout(wake, 1500) }
+      if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true })
+    }
+    return () => { events.forEach((name) => removeEventListener(name, wake)); clearTimeout(timer) }
+  }, [threeD, awake, road])
 
   // Draw the current frame in 3D, with the viewpoint following the shot, the scroll and the pointer.
   useEffect(() => {

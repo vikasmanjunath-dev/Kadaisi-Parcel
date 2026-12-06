@@ -1,4 +1,5 @@
 // The film's cast and props, rebuilt as 3D models in its flat, rim-lit style.
+import { makeCanvas } from './canvas'
 import {
   AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CapsuleGeometry, CircleGeometry, Color, ConeGeometry, CylinderGeometry,
   DoubleSide, Float32BufferAttribute, Group, Line, LineBasicMaterial, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry,
@@ -178,7 +179,7 @@ const glowTextures = new Map<string, CanvasTexture>()
 function radial(colour: string) {
   let t = glowTextures.get(colour)
   if (!t) {
-    const c = document.createElement('canvas'); c.width = c.height = 128
+    const c = makeCanvas(); c.width = c.height = 128
     const x = c.getContext('2d')!
     const g = x.createRadialGradient(64, 64, 0, 64, 64, 64)
     g.addColorStop(0, colour); g.addColorStop(0.25, `${colour}99`); g.addColorStop(1, `${colour}00`)
@@ -275,7 +276,7 @@ export function truckFront() {
 }
 
 export function canvasPlane(width: number, height: number, pixels: [number, number], draw: (c: CanvasRenderingContext2D) => void, lit = false) {
-  const c = document.createElement('canvas'); [c.width, c.height] = pixels
+  const c = makeCanvas(); [c.width, c.height] = pixels
   draw(c.getContext('2d')!)
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4
   return new Mesh(new PlaneGeometry(width, height), lit ? new MeshStandardMaterial({ map: t, transparent: true }) : new MeshBasicMaterial({ map: t, transparent: true }))

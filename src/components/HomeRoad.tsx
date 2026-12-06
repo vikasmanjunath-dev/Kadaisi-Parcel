@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { SHOTS, flightAt, progressAt, sectionOf, shotPosition } from '../world/flight'
+import { chosen, type Region } from '../content/highway'
 import { createRoad, type Road } from '../world/road'
+import { createRemoteRoad, remoteSupported, type RemoteRoad } from '../world/remote'
 
 type Props = { light: boolean; rain: boolean; onGate: (g: number) => void; onScene: (name: string) => void; onDrawn: () => void; onFail: () => void }
 
@@ -12,21 +14,29 @@ export default function HomeRoad(props: Props) {
 
   useEffect(() => {
     const c = canvas.current!
-    let road: Road
+    let road: Road | RemoteRoad
     const fail = (error: unknown) => { console.warn('3D road unavailable', error); latest.current.onFail() }
-    try { road = createRoad(c) } catch (error) { fail(error); return }
+    // a phone starts at 1 pixel per point; a computer drawing in software (no graphics chip) starts at half resolution
+    // and may go lower. (Asked of a scratch surface: the road's own canvas may be handed to a worker, and then gives no context.)
+    const phone = matchMedia('(pointer: coarse), (max-width: 900px)').matches
+    const scratch = document.createElement('canvas').getContext('webgl2'), info = scratch?.getExtension('WEBGL_debug_renderer_info')
+    const software = /swiftshader|llvmpipe|software/i.test(info ? String(scratch!.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '')
+    scratch?.getExtension('WEBGL_lose_context')?.loseContext()
+    const floor = software ? 0.4 : phone ? 0.55 : 0.8
+    let ratio = software ? 0.5 : Math.min(devicePixelRatio || 1, phone ? 1 : 1.5), spent = 0, counted = 0, since = 0
+    // a phone draws in a worker (the page keeps scrolling whatever a frame costs); where that is not possible the page draws
+    const remote = phone && remoteSupported(c)
+    try {
+      road = remote
+        ? createRemoteRoad(c, { region: chosen.region, width: c.clientWidth || innerWidth, height: c.clientHeight || innerHeight, ratio: software ? 0.6 : 1, top: Math.min(devicePixelRatio || 1, 1.5) }, fail)
+        : createRoad(c, { phone, region: chosen.region })
+    } catch (error) { fail(error); return }
+    const onRegion = (e: Event) => road.setRegion((e as CustomEvent<Region>).detail)
+    addEventListener('road:region', onRegion)
     let frame = 0, shown = -1, gate = -1, drawn = false, loaded = false, checked = 0, gone = false, last = performance.now()
     road.ready.then(() => { loaded = true }).catch((error) => { if (!gone) fail(error) })
     const aim = { x: 0, y: 0 }, eye = { x: 0, y: 0 }
     const move = (e: PointerEvent) => { if (e.pointerType === 'touch') return; aim.x = e.clientX / innerWidth - 0.5; aim.y = e.clientY / innerHeight - 0.5 }
-    // sharp on a retina screen (1.5 pixels per point); slower machines step down below
-    // a computer drawing in software (no graphics chip) starts at half resolution and may go lower; others start sharp
-    const gl = c.getContext('webgl2'), info = gl?.getExtension('WEBGL_debug_renderer_info')
-    const software = /swiftshader|llvmpipe|software/i.test(info ? String(gl!.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '')
-    // a phone starts at 1 pixel per point and may go down to about half (the page scales it up)
-    const phone = matchMedia('(pointer: coarse), (max-width: 900px)').matches
-    const floor = software ? 0.4 : phone ? 0.55 : 0.8
-    let ratio = software ? 0.5 : Math.min(devicePixelRatio || 1, phone ? 1 : 1.5), spent = 0, counted = 0, since = 0
     // phone pacing: an even 30 frames a second while the view moves, leaving the other half of the time to the page's
     // own scrolling; while it rests only the ambient life moves (breath, rain, people), so 20 frames a second, then 10
     let cap = phone ? 33 : 0 // a phone that still cannot keep up at its lowest size settles on an even 20 a second
@@ -68,7 +78,7 @@ export default function HomeRoad(props: Props) {
       if (g !== gate) { gate = g; c.dataset.gate = String(g); c.dataset.scene = SHOTS[g].name; latest.current.onScene(SHOTS[g].name); latest.current.onGate(sectionOf(g)) }
       // quality follows the machine: the time from a drawn frame to the next callback is what that frame cost.
       // Judged over at least 8 frames and 1.5 s, so a slow machine steps down in seconds, not minutes; a very slow frame counts as 250 ms
-      if (drawn && drewLast && now > since) {
+      if (!remote && drawn && drewLast && now > since) {
         spent += Math.min(passed, 250); counted++
         if (counted >= 8 && now - since > 1500) {
           const average = spent / counted
@@ -78,18 +88,18 @@ export default function HomeRoad(props: Props) {
         }
       }
       if (Math.abs(goal - shown) > 0.0005 || Math.abs(aim.x - eye.x) + Math.abs(aim.y - eye.y) > 0.002 || !drawn) movedAt = now
-      const gap = !phone ? 0 : now === movedAt ? cap : now - movedAt < 5000 ? 50 : 100
+      const gap = !phone ? 0 : now === movedAt ? (remote ? 0 : cap) : now - movedAt < 5000 ? 50 : 100
       drewLast = !gap || now - lastDraw >= gap - 4
       if (!drewLast) return
       lastDraw = now
-      if (now - checked > 1500) { checked = now; const bad = road.problems(); c.dataset.overlaps = String(bad.length); c.dataset.overlapList = bad.join('; ') }
+      if (now - checked > 1500) { checked = now; if (remote) c.dataset.ratio = (road as RemoteRoad).info().ratio.toFixed(2); const bad = road.problems(); c.dataset.overlaps = String(bad.length); c.dataset.overlapList = bad.join('; ') }
       const began = readout ? performance.now() : 0
       road.render({ progress: shown, time: now / 1000, light: latest.current.light, rain: latest.current.rain, aim: eye })
       if (readout) {
         drawnCount++; spentDrawing += performance.now() - began
         if (now - shownAt > 1000) {
           const s = road.stats(), seconds = (now - shownAt) / 1000
-          readout.textContent = `drawn ${(drawnCount / seconds).toFixed(0)}/s  page ${(spentDrawing / drawnCount).toFixed(1)}ms/frame\nworst gap ${worstGap.toFixed(0)}ms  ratio ${ratio.toFixed(2)}\ncalls ${s.calls}  tris ${(s.triangles / 1000).toFixed(0)}k\ngeometries ${s.geometries}  textures ${s.textures}`
+          readout.textContent = `drawn ${(drawnCount / seconds).toFixed(0)}/s  page ${remote ? '-' : (spentDrawing / drawnCount).toFixed(1)}ms/frame${remote ? `  worker ${(road as RemoteRoad).info().ms.toFixed(1)}ms/frame  chip wait ${(road as RemoteRoad).info().gpu.toFixed(1)}ms` : ''}\nworst gap ${worstGap.toFixed(0)}ms  ratio ${(remote ? (road as RemoteRoad).info().ratio : ratio).toFixed(2)}${remote ? '  worker' : ''}\ncalls ${s.calls}  tris ${(s.triangles / 1000).toFixed(0)}k\ngeometries ${s.geometries}  textures ${s.textures}`
           shownAt = now; drawnCount = 0; spentDrawing = 0; worstGap = 0
         }
       }
@@ -104,6 +114,7 @@ export default function HomeRoad(props: Props) {
       observer.disconnect()
       shape.disconnect()
       removeEventListener('pointermove', move)
+      removeEventListener('road:region', onRegion)
       readout?.remove()
       road.dispose()
     }

@@ -1,9 +1,10 @@
 // The home page's world: a night road in 3D with the film's story acted along it by people moved by motion
 // capture. Real skies light it, the road is wet asphalt, and the picture is graded like a night film.
+import { loadTexture, makeCanvas } from './canvas'
 import {
   ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, EquirectangularReflectionMapping,
   CapsuleGeometry, CylinderGeometry, ConeGeometry, SphereGeometry, CanvasTexture, MeshBasicMaterial, SpotLight, DoubleSide, Fog, Group, HalfFloatType, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap,
-  PerspectiveCamera, PlaneGeometry, PointLight, CatmullRomCurve3, TubeGeometry, Points, PointsMaterial, RepeatWrapping, Scene, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3,
+  PerspectiveCamera, PlaneGeometry, PointLight, CatmullRomCurve3, TubeGeometry, Points, PointsMaterial, RepeatWrapping, Scene, ShaderMaterial, SRGBColorSpace, Vector2, Vector3,
   WebGLRenderer, WebGLRenderTarget, type Texture,
 } from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
@@ -18,7 +19,7 @@ import { mergeStill } from './merge'
 import { GAP, PORTRAIT_REACH, SHOTS, flightAt, gateZ, shotPosition } from './flight'
 import { glassesProp, lorry, person, reach, smile, type LightSink, type LightSpec, type Motion, type Person, type Vehicle, type Who } from './cast'
 import { canvasPlane, glow } from './models'
-import { boardSequence, chosen, type HighwayBoard, type Region } from '../content/highway'
+import { boardSequence, type HighwayBoard, type Region } from '../content/highway'
 
 export type RoadView = { progress: number; time: number; light: boolean; rain: boolean; aim: { x: number; y: number } }
 export type Road = {
@@ -27,6 +28,12 @@ export type Road = {
   problems: () => string[]
   /** What the last frame cost the graphics chip's queue: draws, triangles, and what is held in memory. */
   stats: () => { calls: number; triangles: number; geometries: number; textures: number }
+  /** The visitor chose another state's districts for the highway boards. */
+  setRegion: (region: Region) => void
+  /** Waits for the graphics chip to finish what it was given and says how long that took (ms): the chip is the limit when it is long. */
+  probe: () => number
+  /** True while there is building-ahead work left to do (a worker keeps drawing until it is done). */
+  busy: () => boolean
   /** Resolves when the first scene's people and sky have arrived. */
   ready: Promise<void>
   resize: (width: number, height: number, ratio: number) => void
@@ -75,22 +82,25 @@ type Stage = { group: Group; ready: Promise<unknown>; specs: LightSpec[]; proble
 /** Props with a lighter copy for phones (`<name>-phone.gltf`, made by scripts/phone-props.mjs): the scans have tens of thousands of triangles each. */
 const PHONE_PROPS = new Set(['cardboard_box_01', 'street_lamp_01', 'plastic_crate_01', 'CoffeeCart_01', 'wooden_crate_01', 'brass_pot_01', 'Barrel_01'])
 
-export function createRoad(canvas: HTMLCanvasElement): Road {
+/** What the page tells the road about the device (a worker has no screen to ask). `worker`: it runs apart from the page, so
+ * building scenes cannot stall scrolling, and it may build ahead at any time. */
+export type RoadEnv = { phone: boolean; region: Region; worker?: boolean }
+
+export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: RoadEnv): Road {
   seed = 5
   let alive = true
   // the visitor picks which state's districts the highway boards name (see RegionPicker)
-  let region: Region = chosen.region
+  let region: Region = env.region
   const regionWatch: (() => void)[] = []
-  const onRegion = (e: Event) => { region = (e as CustomEvent<Region>).detail; for (const f of regionWatch) f() }
-  addEventListener('road:region', onRegion)
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
   // a phone's graphics chip: fewer lights lent at once, smaller shadows and filtering, shadows redrawn less often,
   // and scenes fetched just ahead of the visitor rather than all at once
-  const idle: (f: () => void) => void = (f) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300))
-  const phone = matchMedia('(pointer: coarse), (max-width: 900px)').matches
+  const idle: (f: () => void) => void = (f) => (typeof requestIdleCallback !== 'undefined' ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300))
+  const phone = env.phone
   // a phone does its heavy one-off work (building a scene, joining its parts) only while the view rests, one job per frame,
   // so none of it lands in the middle of a scroll
   const later: (() => void)[] = []
+  const restAfter = env.worker ? 0 : 0.6 // apart from the page, building a scene cannot stall scrolling: it may start at once
   const atRest = (f: () => void) => { later.push(f) }
   let movedAt = 0, lastProgress = -1
   renderer.outputColorSpace = SRGBColorSpace
@@ -106,10 +116,9 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   scene.fog = new Fog(night, 22, phone ? 70 : 105)
   const camera = new PerspectiveCamera(36, 1, 0.1, phone ? 75 : 300)
 
-  const textures = new TextureLoader()
-  const surface = (name: string, rx: number, ry: number) => {
+    const surface = (name: string, rx: number, ry: number) => {
     const map = (kind: string, colour = false) => {
-      const t = textures.load(`/real/tex/${name}_${kind}.jpg`)
+      const t = loadTexture(`/real/tex/${name}_${kind}.jpg`)
       t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = Math.min(phone ? 4 : 16, renderer.capabilities.getMaxAnisotropy())
       if (colour) t.colorSpace = SRGBColorSpace
       return t
@@ -179,7 +188,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   /** A phone paints all the windows (or all the shop boards) side by side on one picture, each panel showing its own
    * part, so a block's panels share one material and join into one mesh. */
   const sheet = (count: number, [w, h]: [number, number], draw: (c: CanvasRenderingContext2D, k: number) => void) => {
-    const c = document.createElement('canvas'); c.width = w; c.height = h * count
+    const c = makeCanvas(); c.width = w; c.height = h * count
     const x = c.getContext('2d')!
     for (let k = 0; k < count; k++) { x.save(); x.translate(0, k * h); x.beginPath(); x.rect(0, 0, w, h); x.clip(); draw(x, k); x.restore() }
     const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4
@@ -433,7 +442,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       cast('manB', 'm_drink_drinking', 3.2, -0.3, Math.PI / 2 - 0.25)
       cast('builder', 'm_gestic_talk_cool', 3.4, 1.1, 2.48)
       // the stall: striped canopy on four poles, a hanging bulb, a steaming kettle, glasses of tea and a sign
-      const stripes = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 32; const x = c.getContext('2d')!; for (let k = 0; k < 8; k++) { x.fillStyle = k % 2 ? '#e9ddc2' : '#b3262c'; x.fillRect(k * 16, 0, 16, 32) } const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t })()
+      const stripes = (() => { const c = makeCanvas(); c.width = 128; c.height = 32; const x = c.getContext('2d')!; for (let k = 0; k < 8; k++) { x.fillStyle = k % 2 ? '#e9ddc2' : '#b3262c'; x.fillRect(k * 16, 0, 16, 32) } const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t })()
       const canopy = new Mesh(new PlaneGeometry(3.4, 2.4), new MeshStandardMaterial({ map: stripes, side: DoubleSide, roughness: 0.9 }))
       canopy.rotation.set(-Math.PI / 2 + 0.18, 0, 0); canopy.position.set(4.7, 2.7, -0.7); group.add(canopy)
       const pole = new MeshStandardMaterial({ color: '#3a2a1e', roughness: 0.8 })
@@ -470,7 +479,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       const SPOTS: [number, number][] = [[-8.8, -2], [8.6, -6], [-8.8, -10], [8.6, -22], [-8.8, -23.5], [8.6, -28], [-8.8, -30], [8.6, -34]] // a long road of boards; none beyond -34, where the men's scene would see them // none further on: the men's scene begins 46 m ahead
       const paints = SPOTS.map(([x, z]) => {
         const side = x > 0 ? 1 : -1
-        const c = document.createElement('canvas'); c.width = 1024; c.height = 640
+        const c = makeCanvas(); c.width = 1024; c.height = 640
         const tex = new CanvasTexture(c); tex.colorSpace = SRGBColorSpace; tex.anisotropy = 4
         const g = new Group(), face = new Mesh(front, new MeshBasicMaterial({ map: tex, color: '#b9c3bb' }))
         face.scale.set(5.6, 3.5, 1); face.position.set(0, 4.1, 0.06) // up on tall posts, above the lorries
@@ -762,7 +771,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
 
   // a dusk sky: deep indigo overhead, plum, then pink and amber at the horizon
   const dusk = (() => {
-    const c = document.createElement('canvas'); c.width = 4; c.height = 256
+    const c = makeCanvas(); c.width = 4; c.height = 256
     const x = c.getContext('2d')!, g = x.createLinearGradient(0, 0, 0, 256)
     for (const [at, colour] of [[0, '#0b0e24'], [0.35, '#2a1a4a'], [0.58, '#7a3a68'], [0.76, '#e0647a'], [0.9, '#ff9a6a'], [1, '#ffc27a']] as const) g.addColorStop(at, colour)
     x.fillStyle = g; x.fillRect(0, 0, 4, 256)
@@ -896,12 +905,20 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   // the glass is not part of the depth the blur reads, or the whole view through it would be blurred as if it were an inch away
   const blurRender = lensBlur.render.bind(lensBlur)
   lensBlur.render = (...args: Parameters<typeof blurRender>) => { for (const p of specs.panes) p.visible = false; blurRender(...args); for (const p of specs.panes) p.visible = true }
+  const probePixel = new Uint8Array(4)
   const eye = new Vector3(), towards = new Vector3(), colour = new Color(), other = new Color(), aimAt = new Vector3()
   const lent: { spec: LightSpec; at: Vector3; far: number }[] = [], spare: Vector3[] = [] // reused every frame: no garbage for the collector to stall on
   let last = 0, frames = 0
   return {
     ready,
     problems: () => stages.flatMap((st) => st?.problems() ?? []),
+    setRegion(next) { region = next; for (const f of regionWatch) f() },
+    probe() {
+      const gl = renderer.getContext(), at = performance.now()
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, probePixel)
+      return performance.now() - at
+    },
+    busy: () => later.length > 0,
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
     resize(width, height, ratio) {
       renderer.setPixelRatio(ratio)
@@ -913,7 +930,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     },
     render({ progress, time, rain: asked, aim }) {
       if (progress !== lastProgress) { lastProgress = progress; movedAt = time }
-      if (later.length && time - movedAt > 0.6) later.shift()!()
+      if (later.length && time - movedAt > restAfter) later.shift()!()
       renderer.shadowMap.needsUpdate = frames++ % (phone ? 3 : 2) === 0
       const dt = Math.min(0.06, last ? time - last : 0.016)
       last = time
@@ -1063,7 +1080,6 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     },
     dispose() {
       alive = false
-      removeEventListener('road:region', onRegion)
       for (const st of stages) if (st && !st.group.parent) scene.add(st.group)
       scene.traverse((o) => {
         const m = o as Mesh
@@ -1075,7 +1091,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       renderer.dispose()
       // visitors come and go from home: release the graphics context, but only once the canvas is gone
       // (in development React sets everything up twice on the same canvas)
-      setTimeout(() => { if (!canvas.isConnected) renderer.forceContextLoss() }, 0)
+      setTimeout(() => { if (!('isConnected' in canvas) || !canvas.isConnected) renderer.forceContextLoss() }, 0)
     },
   }
 }

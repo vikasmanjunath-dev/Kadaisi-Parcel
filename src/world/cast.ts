@@ -1,5 +1,6 @@
 // The people and vehicles of the home page's world. People are Microsoft Rocketbox avatars (MIT) moved by
 // that library's motion capture; vehicles are built here.
+import { makeCanvas } from './canvas'
 import {
   DoubleSide, AnimationClip, AnimationMixer, Color, BoxGeometry, CanvasTexture, CircleGeometry, NormalBlending, RepeatWrapping, SRGBColorSpace, CylinderGeometry, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D,
   SphereGeometry, TorusGeometry, Quaternion, ExtrudeGeometry, ShapeGeometry, Shape, Path, MeshBasicMaterial, CapsuleGeometry, PlaneGeometry, Vector3, type KeyframeTrack, type Texture, type SkinnedMesh,
@@ -55,7 +56,7 @@ let soft: MeshBasicMaterial | undefined
 /** A soft dark patch on the ground under a person, so feet sit on the road. */
 function contactShadow() {
   if (!soft) {
-    const c = document.createElement('canvas'); c.width = c.height = 64
+    const c = makeCanvas(); c.width = c.height = 64
     const x = c.getContext('2d')!, g = x.createRadialGradient(32, 32, 2, 32, 32, 31)
     g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(0.6, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)')
     x.fillStyle = g; x.fillRect(0, 0, 64, 64)
@@ -180,7 +181,7 @@ const lensShape = (w: number, h: number, rt: number, rb: number, dy = 0) => {
 let smoke: CanvasTexture | undefined, water: CanvasTexture | undefined
 const tint = (clear: boolean) => {
   if (clear ? water : smoke) return clear ? water! : smoke!
-  const c = document.createElement('canvas'); c.width = 4; c.height = 128
+  const c = makeCanvas(); c.width = 4; c.height = 128
   const x = c.getContext('2d')!, g = x.createLinearGradient(0, 0, 0, 128)
   // smoked grey-green, darker over the brow and lighter toward the cheek (the film's gradient lens)
   for (const [at, colour] of (clear ? [[0, 'rgba(190,215,228,.16)'], [1, 'rgba(190,215,228,.06)']] : [[0, 'rgba(5,9,10,.82)'], [0.55, 'rgba(10,17,19,.66)'], [1, 'rgba(20,32,34,.48)']]) as [number, string][]) g.addColorStop(at, colour)
@@ -299,7 +300,7 @@ function dress(root: Group, head: Object3D, neck: Object3D | undefined, bare: bo
 
 /** The scarf's teal check. */
 function checks() {
-  const c = document.createElement('canvas'); c.width = c.height = 128
+  const c = makeCanvas(); c.width = c.height = 128
   const x = c.getContext('2d')!
   x.fillStyle = '#0f5f5c'; x.fillRect(0, 0, 128, 128)
   x.fillStyle = 'rgba(210,240,230,.35)'
