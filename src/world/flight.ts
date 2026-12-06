@@ -28,6 +28,9 @@ export const SHOTS: Shot[] = [
   { name: 'end', day: 0, rain: false, from: pose([0, 1.7, 10], [0, 2.3, 0], 40), to: pose([0, 1.25, 6.6], [0, 2.4, 0], 42) },
 ]
 
+/** How much of a desktop shot's width an upright phone still shows (default 0.7): wide staging with people at the sides shows more. */
+export const PORTRAIT_REACH: Record<string, number> = { lorry: 0.85, men: 0.9, sunrise: 1, handover: 1, thanks: 1, end: 0.9 }
+
 /** The film's own captions, in its style, for each scene. */
 export const CAPTIONS: Record<string, string> = {
   depot: '11:57 PM · CITY DEPOT', boss: '11:58 PM · LOADING', lorry: '12:20 AM · ON THE ROAD', tea: '1:40 AM · TEA STALL', specs: '3:10 AM · THROUGH THE SPECS',

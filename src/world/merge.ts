@@ -1,4 +1,7 @@
-import { Matrix4, Mesh, Object3D, type BufferGeometry, type Group, type Material } from 'three'
+import {
+  AdditiveBlending, BufferAttribute, BufferGeometry, Color, Matrix4, Mesh, MeshStandardMaterial, Object3D, ShaderMaterial, Sphere, UniformsLib, UniformsUtils, Vector3,
+  type Group, type Material, type MeshPhysicalMaterial, type Sprite, type Texture,
+} from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 type Animate = (t: number, dt: number, move: number, active: boolean) => void
@@ -16,7 +19,7 @@ export function mergeStill(group: Group, animate: Animate, keep: Set<Object3D>, 
   const snap = () => {
     group.updateMatrixWorld(true)
     const seen = new Map<Object3D, string>()
-    group.traverse((o) => seen.set(o, `${o.visible ? 1 : 0}${o.matrix.elements.join()}`))
+    group.traverse((o) => seen.set(o, `${o.visible ? 1 : 0}${o.matrix.elements.join()}${(o as Mesh).material ? (o as Mesh).material instanceof Array ? '' : ((o as Mesh).material as Material).opacity : ''}`))
     return seen
   }
   const before = snap()
@@ -28,7 +31,7 @@ export function mergeStill(group: Group, animate: Animate, keep: Set<Object3D>, 
   group.updateMatrixWorld(true)
 
   /** what a part rides with: the nearest thing above it that moves (or the scene), or nothing if it must stay itself */
-  const carrier = (m: Mesh) => {
+  const carrier = (m: Object3D) => {
     if (moving.has(m) || keep.has(m)) return undefined
     for (let o: Object3D | null = m; o; o = o.parent) {
       // (the scene itself may be hidden while it waits its turn: that is not a part hiding)
@@ -71,6 +74,7 @@ export function mergeStill(group: Group, animate: Animate, keep: Set<Object3D>, 
     for (const m of parts) m.removeFromParent()
     joined += parts.length
   }
+  batchGlows(group, carrier)
   // the empty frames the parts hung in go too, so each frame walks less
   for (let pruned = 1; pruned;) {
     const empty: Object3D[] = []
@@ -80,4 +84,97 @@ export function mergeStill(group: Group, animate: Animate, keep: Set<Object3D>, 
   }
   group.traverse((o) => { if (!moving.has(o) || o === group) { o.updateMatrix(); o.matrixAutoUpdate = false } })
   return joined
+}
+
+const lighter = new Map<Material, Material>()
+/** A phone gets plain materials: the lacquer and glass layers (and the extra pass that see-through glass needs) cost
+ * every pixel they touch. Colour, texture, roughness, metal and glow are kept. */
+export function lighten(root: Object3D) {
+  root.traverse((o) => {
+    const m = o as Mesh
+    if (!m.isMesh) return
+    const swap = (material: Material) => {
+      const p = material as MeshPhysicalMaterial
+      if (!p.isMeshPhysicalMaterial || p.envMap) return material
+      let plain = lighter.get(material)
+      if (!plain) {
+        const glass = p.transmission > 0
+        plain = new MeshStandardMaterial({
+          color: p.color, map: p.map, normalMap: p.normalMap, roughness: p.roughness, metalness: p.metalness, emissive: p.emissive, emissiveIntensity: p.emissiveIntensity,
+          emissiveMap: p.emissiveMap, envMapIntensity: p.envMapIntensity, side: p.side, alphaTest: p.alphaTest,
+          transparent: p.transparent || glass, opacity: glass ? Math.min(p.opacity, 0.55) : p.opacity, depthWrite: glass ? false : p.depthWrite,
+        })
+        lighter.set(material, plain)
+      }
+      return plain
+    }
+    m.material = Array.isArray(m.material) ? m.material.map(swap) : swap(m.material)
+  })
+}
+
+const glowMaterials = new Map<string, ShaderMaterial>()
+/** A glow as a quad that always faces the camera, like a sprite: one for every glow of a kind in the scene. */
+function glowMaterial(map: Texture, opacity: number, colour: Color) {
+  const key = `${map.uuid}|${opacity}|${colour.getHex()}`
+  let m = glowMaterials.get(key)
+  if (!m) {
+    m = new ShaderMaterial({
+      uniforms: UniformsUtils.merge([UniformsLib.fog, { map: { value: map }, opacity: { value: opacity }, tint: { value: colour } }]),
+      vertexShader: `attribute vec2 corner; attribute float size; varying vec2 vUv;
+        #include <fog_pars_vertex>
+        void main() { vUv = corner * 0.5 + 0.5; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); mvPosition.xy += corner * size * 0.5; gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+        }`,
+      fragmentShader: `uniform sampler2D map; uniform float opacity; uniform vec3 tint; varying vec2 vUv;
+        #include <fog_pars_fragment>
+        void main() { gl_FragColor = texture2D(map, vUv) * vec4(tint, opacity);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+        }`,
+      transparent: true, depthWrite: false, blending: AdditiveBlending, fog: true,
+    })
+    glowMaterials.set(key, m)
+  }
+  return m
+}
+
+/** Glows (additive sprites) that stay put against what carries them join into one draw per kind. */
+function batchGlows(group: Group, carrier: (o: Object3D) => Object3D | undefined) {
+  const kinds = new Map<string, { to: Object3D; list: Sprite[] }>()
+  group.traverse((o) => {
+    const sprite = o as Sprite
+    if (!sprite.isSprite || sprite.material.blending !== AdditiveBlending || !sprite.material.map || sprite.material.rotation) return
+    const to = carrier(sprite)
+    if (!to) return
+    const key = `${to.uuid}|${sprite.material.map.uuid}|${sprite.material.opacity}|${sprite.material.color.getHex()}`
+    let kind = kinds.get(key)
+    if (!kind) kinds.set(key, (kind = { to, list: [] }))
+    kind.list.push(sprite)
+  })
+  const into = new Matrix4(), at = new Vector3(), scale = new Vector3()
+  for (const { to, list } of kinds.values()) {
+    if (list.length < 2) continue
+    into.copy(to.matrixWorld).invert()
+    const n = list.length, position = new Float32Array(n * 12), corner = new Float32Array(n * 8), size = new Float32Array(n * 4), index = new Uint16Array(n * 6)
+    let widest = 0
+    list.forEach((sprite, k) => {
+      at.setFromMatrixPosition(sprite.matrixWorld).applyMatrix4(into)
+      const w = scale.setFromMatrixScale(sprite.matrixWorld).x
+      widest = Math.max(widest, w)
+      ;[[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([cx, cy], v) => {
+        position.set([at.x, at.y, at.z], (k * 4 + v) * 3); corner.set([cx, cy], (k * 4 + v) * 2); size[k * 4 + v] = w
+      })
+      index.set([k * 4, k * 4 + 1, k * 4 + 2, k * 4, k * 4 + 2, k * 4 + 3], k * 6)
+    })
+    const geometry = new BufferGeometry()
+    geometry.setAttribute('position', new BufferAttribute(position, 3)); geometry.setAttribute('corner', new BufferAttribute(corner, 2)); geometry.setAttribute('size', new BufferAttribute(size, 1))
+    geometry.setIndex(new BufferAttribute(index, 1))
+    geometry.computeBoundingSphere()
+    geometry.boundingSphere = new Sphere(geometry.boundingSphere!.center, geometry.boundingSphere!.radius + widest)
+    const first = list[0].material, mesh = new Mesh(geometry, glowMaterial(first.map!, first.opacity, first.color))
+    mesh.renderOrder = list[0].renderOrder
+    to.add(mesh)
+    for (const sprite of list) sprite.removeFromParent()
+  }
 }

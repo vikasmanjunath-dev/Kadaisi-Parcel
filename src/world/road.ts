@@ -15,7 +15,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { mergeStill } from './merge'
-import { GAP, SHOTS, flightAt, gateZ, shotPosition } from './flight'
+import { GAP, PORTRAIT_REACH, SHOTS, flightAt, gateZ, shotPosition } from './flight'
 import { glassesProp, lorry, person, reach, smile, type LightSink, type LightSpec, type Motion, type Person, type Vehicle, type Who } from './cast'
 import { canvasPlane, glow } from './models'
 import { boardSequence, chosen, type HighwayBoard, type Region } from '../content/highway'
@@ -69,6 +69,9 @@ function paintBoard(c: CanvasRenderingContext2D, b: HighwayBoard) {
 }
 
 type Stage = { group: Group; ready: Promise<unknown>; specs: LightSpec[]; problems: () => string[]; animate: (t: number, dt: number, move: number, active: boolean) => void }
+
+/** Props with a lighter copy for phones (`<name>-phone.gltf`, made by scripts/phone-props.mjs): the scans have tens of thousands of triangles each. */
+const PHONE_PROPS = new Set(['cardboard_box_01', 'street_lamp_01', 'plastic_crate_01', 'CoffeeCart_01', 'wooden_crate_01', 'brass_pot_01', 'Barrel_01'])
 
 export function createRoad(canvas: HTMLCanvasElement): Road {
   seed = 5
@@ -208,7 +211,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   const props = new Map<string, Promise<Group>>()
   const put = (parent: Object3D, name: string, x: number, y: number, z: number, turn = 0, size = 1) => {
     let hit = props.get(name)
-    if (!hit) props.set(name, hit = gltf.loadAsync(`/real/props/${name}/${name}.gltf`).then((g) => {
+    if (!hit) props.set(name, hit = gltf.loadAsync(`/real/props/${name}/${name}${phone && PHONE_PROPS.has(name) ? '-phone' : ''}.gltf`).then((g) => {
       g.scene.traverse((o) => { if ((o as Mesh).isMesh) o.castShadow = o.receiveShadow = true })
       return g.scene
     }))
@@ -222,7 +225,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   for (let z = 20, n = 0; z > middle - length / 2; z -= 15, n++) {
     const side = n % 2 ? 1 : -1
     lamps.push(put(lot(z), 'street_lamp_01', side * 8.2, 0, z, -side * Math.PI / 2, 1.5))
-    glow('#ffab4a', 1.8, [side * 7.8, 4.6, z], scene, 0.42)
+    glow('#ffab4a', 1.8, [side * 7.8, 4.6, z], lot(z), 0.42)
   }
 
   // highway boards along the road: districts, states and territories to the south, north and west of Chennai
@@ -246,7 +249,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
     sign.rotation.y = side > 0 ? -Math.PI / 2 + 0.3 : Math.PI / 2 - 0.3
     scene.add(sign)
     for (const dx of [-0.9, 0.9]) { const p = new Mesh(new BoxGeometry(0.08, 3.6, 0.08), boardPost); p.position.set(side * 8.6, 1.8, z + dx * (side > 0 ? 1 : -1) * 0.9); lot(z).add(p) }
-    glow('#ffffff', 2.2, [side * 8.3, 3.6, z], scene, 0.12)
+    glow('#ffffff', 2.2, [side * 8.3, 3.6, z], lot(z), 0.12)
   })
   /** The film's coin: gold, a star on both faces. */
   const goldCoin = () => {
@@ -869,7 +872,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
   // the glass is not part of the depth the blur reads, or the whole view through it would be blurred as if it were an inch away
   const blurRender = lensBlur.render.bind(lensBlur)
   lensBlur.render = (...args: Parameters<typeof blurRender>) => { for (const p of specs.panes) p.visible = false; blurRender(...args); for (const p of specs.panes) p.visible = true }
-  const eye = new Vector3(), colour = new Color(), other = new Color(), aimAt = new Vector3()
+  const eye = new Vector3(), towards = new Vector3(), colour = new Color(), other = new Color(), aimAt = new Vector3()
   const lent: { spec: LightSpec; at: Vector3; far: number }[] = [], spare: Vector3[] = [] // reused every frame: no garbage for the collector to stall on
   let last = 0, frames = 0
   return {
@@ -892,10 +895,18 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       const q = shotPosition(progress)
       const f = flightAt(q)
       eye.set(...f.eye)
+      // narrower windows (a phone held upright) keep the staging in view without bending it: the lens widens a little
+      // and the camera stands back along its line of sight, so the picture is as wide as it was but without the stretch
+      let fov = f.fov
+      if (camera.aspect < 1.7) {
+        const wide = Math.min(f.fov * (1.7 / camera.aspect) ** 0.2, 60)
+        const back = Math.max(0, ((PORTRAIT_REACH[SHOTS[f.gate].name] ?? 0.7) * Math.tan(f.fov * Math.PI / 360) * 1.7) / (Math.tan(wide * Math.PI / 360) * camera.aspect) - 1)
+        const away = Math.min(eye.distanceTo(towards.set(...f.look)), 8) * back
+        eye.add(towards.sub(eye).normalize().multiplyScalar(-away))
+        fov = wide
+      }
       // a hand-held breath, and the mouse leans the camera a little
       camera.position.set(eye.x + Math.sin(time * 0.53) * 0.04 + aim.x * 0.6, eye.y + Math.sin(time * 0.71) * 0.025 - aim.y * 0.3, eye.z)
-      // narrower windows stand wider so the staging still fits
-      const fov = camera.aspect < 1.7 ? f.fov * (1.7 / camera.aspect) ** 0.6 : f.fov
       if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix() }
       camera.lookAt(...f.look)
 
@@ -904,7 +915,8 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       if (phone && i + 2 > ahead) { ahead = i + 2; keepWarm() }
       stages.forEach((s, k) => {
         if (!s) return
-        const near = Math.abs(k - i) <= 1
+        // a phone draws a scene only while the camera is close enough to see it through the mist
+        const near = phone ? Math.abs(camera.position.z - gateZ(k)) < 50 : Math.abs(k - i) <= 1
         // scenes out of reach leave the scene graph, so a frame walks only the three that can be seen
         if (near !== (s.group.parent === scene)) { if (near) scene.add(s.group); else scene.remove(s.group) }
         s.group.visible = near
@@ -932,7 +944,7 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       sky.color.set('#6f86c9').lerp(other.set('#ffd9b5'), day)
 
       const wanted = lent; let used = 0
-      for (let k = i - 1; k <= i + 1; k++) for (const spec of stages[k]?.specs ?? []) {
+      for (let k = i - 1; k <= i + 1; k++) for (const spec of stages[k]?.group.visible ? stages[k]!.specs : []) {
         spec.parent.updateWorldMatrix(true, false)
         const at = (spare[used] ??= new Vector3()).set(spec.pos[0], spec.pos[1], spec.pos[2])
         spec.parent.localToWorld(at)
