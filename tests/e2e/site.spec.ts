@@ -325,8 +325,12 @@ test.describe('desktop home: the 3D road', () => {
       const page = await browser.newPage({ viewport, hasTouch: true, isMobile: viewport.width < 900 })
       await page.addInitScript(() => localStorage.setItem('kp-road', 'on'))
       await page.goto('/')
-      await page.evaluate(() => scrollBy(0, 300)) // the movement that wakes the road
       const road = page.getByTestId('home-road')
+      // the movement that wakes the road: repeated until it lands after the page is listening (a first scroll can come too early)
+      await expect(async () => {
+        await page.evaluate(() => scrollBy(0, 40))
+        await expect(road).toHaveCount(1, { timeout: 1500 })
+      }).toPass({ timeout: 30_000 })
       await expect(road).toHaveAttribute('data-ready', '1', { timeout: 60_000 })
       await expect(page.getByTestId('film-still')).toHaveCount(0)
       // the world fills the screen behind the cards, as on a desktop
