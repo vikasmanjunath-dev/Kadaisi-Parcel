@@ -105,6 +105,7 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
   const atRest = (f: () => void) => { later.push(f) }
   let movedAt = 0, lastProgress = -1
   renderer.outputColorSpace = SRGBColorSpace
+  renderer.info.autoReset = false
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
@@ -961,6 +962,7 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
       camera.updateProjectionMatrix()
     },
     render({ progress, time, rain: asked, aim }) {
+      renderer.info.reset() // (counted over the whole frame, shadows and glow passes included)
       if (progress !== lastProgress) { lastProgress = progress; movedAt = time }
       if (later.length && time - movedAt > restAfter) later.shift()!()
       renderer.shadowMap.needsUpdate = frames++ % (phone ? 3 : 2) === 0
