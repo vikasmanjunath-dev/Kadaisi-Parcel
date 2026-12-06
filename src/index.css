@@ -123,6 +123,27 @@
   .scene-column { min-height: calc(100svh - 60px - 100vw * 804 / 1920); align-items: flex-start; justify-content: center; }
 }
 
+/* portrait with the 3D road (phones): the world fills the screen behind the cards, as on a wide screen */
+@media (orientation: portrait) {
+  .site .film-stage.pinned.road { top: 0; bottom: 0; height: auto; z-index: -10; }
+  .site[data-road] .home { padding-top: 0; }
+  .site[data-road] .scene { min-height: 200svh; }
+  .site[data-road] .scene-column { min-height: calc(100svh - 60px); align-items: center; padding-bottom: 16px; }
+  .site[data-road] .film-controls.pinned { background: transparent; border-top: 0; }
+  html:has(.film-stage.pinned.road) { scroll-padding: calc(68px + env(safe-area-inset-top)) 0 88px; }
+}
+
+/* phones and tablets, home: each scene's still fills the screen behind the cards, as the road does on a desktop.
+   A stretch of scroll per scene shows the picture between cards; the fade between stills is done by the compositor. */
+.site .film-stage.pinned.stills { top: 0; bottom: 0; height: auto; z-index: -10; background: #03060f; }
+.site .film-stage.pinned.stills img { height: 100%; max-height: none; margin: 0; aspect-ratio: auto; object-fit: cover; }
+.site .film-stage.pinned.stills .film-veil { display: block; }
+.site[data-stills] .home { padding-top: 0; }
+.site[data-stills] .scene { min-height: 150svh; }
+.site[data-stills] .scene-column { min-height: calc(100svh - 60px); align-items: center; padding-bottom: 16px; }
+.site[data-stills] .film-controls.pinned { background: transparent; border-top: 0; }
+html:has(.film-stage.pinned.stills) { scroll-padding: calc(68px + env(safe-area-inset-top)) 0 88px; }
+
 /* wide screens keep a bar below the picture for the film buttons, so they never sit on it */
 @media (orientation: landscape) and (min-width: 900px) { .site .film-controls.pinned { left: 20px; right: auto; bottom: 4px; } }
 @media (orientation: landscape) and (min-height: 600px) { .site .film-stage.pinned :is(video, canvas, img) { max-height: calc(100% - 112px); } }

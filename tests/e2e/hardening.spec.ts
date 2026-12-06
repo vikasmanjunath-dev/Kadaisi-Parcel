@@ -110,7 +110,9 @@ test('B-007: keyboard focus is never hidden under the pinned film on a phone', a
       const e = document.activeElement
       if (!e?.closest('main')) return null
       const r = e.getBoundingClientRect()
-      const film = document.querySelector('[data-testid=film-stage]')!.getBoundingClientRect()
+      // the cover above: the film band under the header, or, when the picture lies behind the page (stills, road), the header
+      const stage = document.querySelector('[data-testid=film-stage]')!
+      const film = (+getComputedStyle(stage).zIndex < 0 ? document.querySelector('header')! : stage).getBoundingClientRect()
       const bar = document.querySelector('[data-testid=film-controls]')!.getBoundingClientRect()
       return Math.min(r.top - film.bottom, bar.top - r.bottom)
     })

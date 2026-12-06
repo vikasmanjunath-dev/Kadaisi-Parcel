@@ -17,17 +17,18 @@ function RoadMissing({ onFail }: ComponentProps<typeof import('./HomeRoad').defa
   return <></>
 }
 const PARTS = ['Start', 'Price', 'Riders', 'Tracking', 'Hand over', 'Questions', 'The end']
-/** One still per home scene, in page order (public/media/stills). */
-const STILLS = ['home', 'price', 'rider', 'areas', 'handover', 'questions', 'end']
+/** One still per home scene, in page order (public/media/stills), with the point a tall screen keeps in view:
+ * a phone shows about a fifth of the wide frame, so each is cropped around its subject. The end title is shown whole. */
+const STILLS: [name: string, focus: string][] = [['home', '50% 50%'], ['price', '27% 50%'], ['rider', '50% 50%'], ['areas', '47% 50%'],
+  ['handover', '40% 50%'], ['questions', '30% 50%'], ['end', 'contain']]
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
-/** The home page's 3D road: desktop with a graphics chip. Elsewhere the film itself lies behind the page.
- * `kp-road` in storage forces it on or off. */
+/** The home page's 3D road: any screen with a graphics chip, phones included (a phone draws a lighter version, see
+ * HomeRoad). Elsewhere the film itself lies behind the page. `kp-road` in storage forces it on or off. */
 const roadAllowed = () => {
   let choice: string | null = null
   try { choice = localStorage.getItem('kp-road') } catch { /* private mode */ }
-  // strictly desktop: a tablet held sideways is wide enough but is a touch device, so it gets the stills like a phone
-  if (choice === 'off' || calm() || handheld() || !matchMedia('(min-width: 1024px) and (orientation: landscape)').matches || !supports3D()) return false
+  if (choice === 'off' || calm() || !supports3D()) return false
   return choice === 'on' || !softwareGraphics()
 }
 const small = () => matchMedia('(max-width: 900px)').matches
@@ -57,7 +58,8 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
   // The film is needed only on the home page or while it is being watched: other pages lie on their own canvas.
   // On a phone the home page shows stills, so the film is fetched only when the visitor asks to watch it.
   const filmNeeded = watching || (!!pin && !lite)
-  const stills = !!pin && !watching && lite
+  // phones without the road (no graphics chip, reduced motion, data saver, or the road failed): each scene's still instead
+  const stills = !!pin && !watching && lite && !roadOK
   const [still, setStill] = useState('home')
   const [roadDrawn, setRoadDrawn] = useState(false)
   useEffect(() => { onRoad?.(road) }, [road, onRoad])
@@ -121,13 +123,16 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
       setStill(name)
     }
     const ask = () => { if (!frame) frame = requestAnimationFrame(pick) }
+    // the stills fill the screen behind the cards, as the road does on a desktop (see index.css)
+    const site = stage.current?.closest('.site')
+    site?.setAttribute('data-stills', '')
     pick()
     // decode every still once the page is idle, so a fade mid-scroll never waits on decoding a picture
     const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 600))
     const ready = idle(() => stage.current?.querySelectorAll('img').forEach((img) => { img.decode().catch(() => undefined) }))
     addEventListener('scroll', ask, { passive: true })
     addEventListener('resize', ask)
-    return () => { cancelAnimationFrame(frame); (window.cancelIdleCallback ?? clearTimeout)(ready); removeEventListener('scroll', ask); removeEventListener('resize', ask) }
+    return () => { cancelAnimationFrame(frame); (window.cancelIdleCallback ?? clearTimeout)(ready); site?.removeAttribute('data-stills'); removeEventListener('scroll', ask); removeEventListener('resize', ask) }
   }, [stills])
 
   // B-009: under the pinned frame of a tall screen the browser sometimes leaves keyboard focus off screen
@@ -155,6 +160,23 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
     site?.setAttribute('data-road', '')
     return () => site?.removeAttribute('data-road')
   }, [road])
+
+  // a phone held upright: the scene's words would lie across a card, so they wait until the card has moved on
+  const [clear, setClear] = useState(true)
+  useEffect(() => {
+    if (!road || !upright()) { setClear(true); return }
+    let frame = 0
+    const check = () => {
+      frame = 0
+      const line = innerHeight * 0.5
+      setClear(![...document.querySelectorAll('main .scene-column > div')].some((e) => { const r = e.getBoundingClientRect(); return r.bottom > line && r.top < innerHeight - 40 }))
+    }
+    const ask = () => { if (!frame) frame = requestAnimationFrame(check) }
+    check()
+    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask)
+    return () => { cancelAnimationFrame(frame); removeEventListener('scroll', ask); removeEventListener('resize', ask) }
+  }, [road])
+  const words = `transition-opacity duration-300 ${clear ? '' : 'pointer-events-none opacity-0'}`
 
   useEffect(() => () => { if (src) URL.revokeObjectURL(src) }, [src])
 
@@ -338,15 +360,16 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
   const btn = 'press glass flex h-12 min-w-12 items-center justify-center gap-2 rounded-full px-3 text-subhead font-semibold text-label shadow-float'
   return (
     <>
-      <div ref={stage} data-testid="film-stage" className={`film-stage fixed inset-0 -z-10 overflow-hidden bg-black ${pin && !watching ? 'pinned' : ''} ${road ? 'road' : ''}`} aria-hidden>
+      <div ref={stage} data-testid="film-stage" className={`film-stage fixed inset-0 -z-10 overflow-hidden bg-black ${pin && !watching ? 'pinned' : ''} ${road ? 'road' : ''} ${stills ? 'stills' : ''}`} aria-hidden>
         {/* with 3D the video only feeds the canvas, so it is invisible */}
         <video ref={video} src={src} poster={threeD ? undefined : '/media/poster.webp'} muted playsInline preload="auto" data-testid="film"
           onLoadedData={prime} onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} onSeeked={(e) => setTime(e.currentTarget.currentTime)}
           // edge to edge; on tall screens the end title is fitted so its lettering is not cut off
           className={`absolute inset-0 h-full w-full ${threeD ? 'opacity-0' : watching ? 'object-contain' : 'object-cover'} ${!threeD && time >= TITLE_FROM ? '[@media(max-aspect-ratio:3/2)]:object-contain' : ''}`} />
-        {stills ? STILLS.map((name) => (
+        {stills ? STILLS.map(([name, focus]) => (
           // each still on its own layer: the fade is done by the compositor, with nothing redrawn
           <img key={name} src={`/media/stills/${name}.webp`} alt="" decoding="async" data-testid={name === still ? 'film-still' : undefined}
+            style={focus === 'contain' ? { objectFit: 'contain' } : { objectPosition: focus }}
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-out will-change-[opacity] ${name === still ? 'opacity-100' : 'opacity-0'}`} />
         )) : threeD && !(road ? roadDrawn : drawn) && <img src="/media/poster.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
         {threeD && !stills && <canvas ref={canvas} data-testid="film-3d" className={`absolute inset-0 h-full w-full ${drawn && !road ? '' : 'opacity-0'}`} />}
@@ -360,12 +383,12 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
       </div>
       {road && roadDrawn && scene === 'specs' && <RegionPicker />}
       {road && roadDrawn && DIALOGUE[scene] && (
-        <div data-testid="scene-dialogue" aria-live="polite" className="pointer-events-none fixed bottom-[232px] left-5 z-30 max-w-[46ch] space-y-1.5 text-[15px] leading-snug">
+        <div data-testid="scene-dialogue" aria-live="polite" className={`pointer-events-none fixed bottom-[232px] left-5 z-30 max-w-[46ch] space-y-1.5 text-[15px] leading-snug ${words}`}>
           {DIALOGUE[scene].map(([who, line]) => <p key={line} className="film-caption text-[#fff6dc]"><span className="mr-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#ffd27a]">{who}</span>{line}</p>)}
         </div>
       )}
       {road && roadDrawn && (PURPOSES[scene] || SCENE_SERVICE[scene]) && (
-        <div className="fixed bottom-[100px] left-5 z-30 max-w-[36ch] space-y-1 text-[12px] leading-snug">
+        <div className={`fixed bottom-[100px] left-5 z-30 max-w-[36ch] space-y-1 text-[12px] leading-snug ${words}`}>
           {PURPOSES[scene] && <p data-testid="scene-purpose" className="film-caption pointer-events-none text-[#f1e6c8]/80">{PURPOSES[scene]}</p>}
           {SCENE_SERVICE[scene] && (
             <p data-testid="scene-service" className="film-caption text-[#f1e6c8]/90">
@@ -376,7 +399,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
           )}
         </div>
       )}
-      {road && roadDrawn && CAPTIONS[scene] && <p data-testid="scene-caption" className="film-caption pointer-events-none fixed bottom-[72px] left-5 z-30 text-subhead font-semibold tracking-[.22em] text-[#f1e6c8]">{CAPTIONS[scene]}</p>}
+      {road && roadDrawn && CAPTIONS[scene] && <p data-testid="scene-caption" className={`film-caption pointer-events-none fixed bottom-[72px] left-5 z-30 text-subhead font-semibold tracking-[.22em] text-[#f1e6c8] ${words}`}>{CAPTIONS[scene]}</p>}
       {road && roadDrawn && (
         <nav aria-label="Parts of the page" className="road-dots fixed right-4 top-1/2 z-30 flex -translate-y-1/2 flex-col">
           {PARTS.map((name, i) => (

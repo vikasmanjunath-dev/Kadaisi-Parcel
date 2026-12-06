@@ -78,8 +78,9 @@ test('menu, quote and film persist across pages', async ({ page }) => {
   await expect(film).toHaveAttribute('data-same', '1') // not remounted
 })
 
-// Phones and tablets: the home page shows each scene's still as its card arrives, with no video scrubbed under the
-// finger (that is what made scrolling stutter), and the film is downloaded only when the visitor asks to watch it.
+// Phones and tablets without the 3D road (no graphics chip, as in these tests, reduced motion or data saver): the home
+// page shows each scene's still as its card arrives, with no video scrubbed under the finger (that is what made
+// scrolling stutter), and the film is downloaded only when the visitor asks to watch it.
 for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }]) {
   test(`phone home: each scene's still follows the scroll, the film waits to be asked for, at ${viewport.width}px`, async ({ page }) => {
     const asked: string[] = []
@@ -88,13 +89,14 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 
     await page.goto('/')
     const still = page.getByTestId('film-still')
     await expect(still).toHaveAttribute('src', '/media/stills/home.webp')
-    const box = (await page.getByTestId('film-stage').boundingBox())!
-    expect(box.width / box.height).toBeCloseTo(1920 / 804, 1) // the whole frame, pinned under the header
-    expect(box.y).toBeCloseTo(60, 0)
+    // the still fills the screen behind the cards, as the road does on a desktop; the end title is shown whole
+    expect(await page.getByTestId('film-stage').boundingBox()).toMatchObject({ x: 0, y: 0, width: viewport.width, height: viewport.height })
+    expect(await still.evaluate((e) => getComputedStyle(e).objectFit)).toBe('cover')
     for (const name of ['price', 'rider', 'areas', 'handover', 'questions', 'end']) {
       await page.evaluate((n) => { const el = document.querySelector(`[data-still="${n}"]`)!; scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.4, behavior: 'instant' }) }, name)
       await expect(still, name).toHaveAttribute('src', `/media/stills/${name}.webp`)
     }
+    expect(await still.evaluate((e) => getComputedStyle(e).objectFit)).toBe('contain')
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
     await expect(still).toHaveAttribute('src', '/media/stills/home.webp')
     await expect(page.getByTestId('film-3d')).toHaveCount(0)
@@ -317,16 +319,18 @@ test.describe('desktop home: the 3D road', () => {
   test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('kp-road', 'on')))
 
   test.slow()
-  // strictly desktop (the owner's choice, 2026-12-05): on a phone the 3D world dropped most frames, so phones and tablets get the stills
+  // on phones too (the owner's choice, 2026-12-05): a phone draws a lighter version, see HomeRoad and road.ts
   for (const viewport of [{ width: 390, height: 844 }, { width: 1180, height: 820 }]) {
-    test(`never on a phone or tablet, even when switched on, at ${viewport.width}px`, async ({ browser }) => {
+    test(`phones and tablets get it too, behind the cards, at ${viewport.width}px`, async ({ browser }) => {
       const page = await browser.newPage({ viewport, hasTouch: true, isMobile: viewport.width < 900 })
       await page.addInitScript(() => localStorage.setItem('kp-road', 'on'))
       await page.goto('/')
-      await page.evaluate(() => scrollBy(0, 300)) // the movement that would wake the road
-      await expect(page.getByTestId('film-still')).toBeVisible()
-      await page.waitForTimeout(1500)
-      await expect(page.getByTestId('home-road')).toHaveCount(0)
+      await page.evaluate(() => scrollBy(0, 300)) // the movement that wakes the road
+      const road = page.getByTestId('home-road')
+      await expect(road).toHaveAttribute('data-ready', '1', { timeout: 60_000 })
+      await expect(page.getByTestId('film-still')).toHaveCount(0)
+      // the world fills the screen behind the cards, as on a desktop
+      expect(await page.getByTestId('film-stage').boundingBox()).toMatchObject({ x: 0, y: 0, width: viewport.width, height: viewport.height })
       await page.close()
     })
   }
