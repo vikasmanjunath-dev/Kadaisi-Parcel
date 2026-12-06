@@ -48,8 +48,8 @@ export default function HomeRoad(props: Props) {
     resize()
     // where each scene's section starts: measured when the page changes shape, not on every frame
     let speed = 0, lastGoal = 0, lead = 0
-    let tops: number[] = [], measured = -1e9
-    const measure = (now: number) => { measured = now; tops = [...document.querySelectorAll<HTMLElement>('main [data-film]')].map((e) => Math.max(0, e.getBoundingClientRect().top + scrollY - 60)) }
+    let tops: number[] = [], measured = -1e9, maxScroll = 1
+    const measure = (now: number) => { measured = now; maxScroll = document.documentElement.scrollHeight - innerHeight; tops = [...document.querySelectorAll<HTMLElement>('main [data-film]')].map((e) => Math.max(0, e.getBoundingClientRect().top + scrollY - 60)) }
     let stale = true
     const shape = new ResizeObserver(() => { stale = true })
     shape.observe(document.body)
@@ -70,7 +70,7 @@ export default function HomeRoad(props: Props) {
       last = now
       if (document.hidden) return // nothing to show: no drawing, no heat
       if (stale || now - measured > 2000) { stale = false; measure(now) }
-      const goal = progressAt(scrollY, tops, document.documentElement.scrollHeight - innerHeight)
+      const goal = progressAt(scrollY, tops, maxScroll)
       shown = shown < 0 || remote ? goal : shown + (goal - shown) * (1 - Math.exp(-passed / (phone ? 150 : 260))) // a heavy, filmic follow (livelier on a phone, where the picture is a frame or two behind anyway)
       if (Math.abs(goal - shown) < 0.002) shown = goal
       // a worker's picture is a frame or two old when it arrives, so it is drawn where the scroll is about to be

@@ -12,7 +12,7 @@ type In =
 
 type Scope = { postMessage: (message: unknown) => void; onmessage: ((e: MessageEvent<In>) => void) | null; close: () => void }
 const scope = self as unknown as Scope
-const FLOOR = 0.6
+const FLOOR = 0.75
 let road: Road | undefined, view: RoadView | null = null, pending = false, alive = true
 let width = 1, height = 1, ratio = 1, top = 1
 let gpu = 0, infoAt = 0
@@ -38,8 +38,8 @@ function draw() {
       const average = probes.reduce((a, b) => a + b, 0) / probes.length
       probes.length = 0
       gpu = average
-      if (average > 22 && ratio > FLOOR) { ratio = Math.max(FLOOR, ratio * 0.85); apply(); holdUntil = now + 4000 }
-      else if (average < 6 && ratio < top) { ratio = Math.min(top, ratio * 1.15); apply(); holdUntil = now + 4000 }
+      if (average > 40 && ratio > FLOOR) { ratio = Math.max(FLOOR, ratio * 0.85); apply(); holdUntil = now + 4000 }
+      else if (average < 14 && ratio < top) { ratio = Math.min(top, ratio * 1.15); apply(); holdUntil = now + 4000 }
     }
   }
   if (now - lastInfo > 1500) {

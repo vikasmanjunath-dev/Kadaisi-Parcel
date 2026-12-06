@@ -406,6 +406,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
           )}
         </div>
       )}
+      {road && awake && !roadDrawn && <p data-testid="road-loading" aria-hidden className="film-caption pointer-events-none fixed bottom-[72px] left-5 z-30 animate-pulse text-subhead font-semibold tracking-[.22em] text-[#f1e6c8]">BUILDING THE NIGHT ROAD…</p>}
       {road && roadDrawn && CAPTIONS[scene] && <p data-testid="scene-caption" className={`film-caption pointer-events-none fixed bottom-[72px] left-5 z-30 text-subhead font-semibold tracking-[.22em] text-[#f1e6c8] ${words}`}>{CAPTIONS[scene]}</p>}
       {road && roadDrawn && (
         <nav aria-label="Parts of the page" className="road-dots fixed right-4 top-1/2 z-30 flex -translate-y-1/2 flex-col">

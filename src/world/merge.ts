@@ -89,13 +89,13 @@ export function mergeStill(group: Group, animate: Animate, keep: Set<Object3D>, 
 const lighter = new Map<Material, Material>()
 /** A phone gets plain materials: the lacquer and glass layers (and the extra pass that see-through glass needs) cost
  * every pixel they touch. Colour, texture, roughness, metal and glow are kept. */
-export function lighten(root: Object3D) {
+export function lighten(root: Object3D, glassOnly = false) {
   root.traverse((o) => {
     const m = o as Mesh
     if (!m.isMesh) return
     const swap = (material: Material) => {
       const p = material as MeshPhysicalMaterial
-      if (!p.isMeshPhysicalMaterial || p.envMap) return material
+      if (!p.isMeshPhysicalMaterial || p.envMap || (glassOnly && !(p.transmission > 0))) return material
       let plain = lighter.get(material)
       if (!plain) {
         const glass = p.transmission > 0

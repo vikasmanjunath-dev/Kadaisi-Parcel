@@ -15,7 +15,7 @@ import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { mergeStill } from './merge'
+import { lighten, mergeStill } from './merge'
 import { GAP, PORTRAIT_REACH, SHOTS, flightAt, gateZ, shotPosition, travel } from './flight'
 import { glassesProp, lorry, person, reach, smile, type LightSink, type LightSpec, type Motion, type Person, type Vehicle, type Who } from './cast'
 import { canvasPlane, glow } from './models'
@@ -149,7 +149,11 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
   if (!phone) dawnSky() // a phone fetches it once the first scene is up
 
   const length = GAP * SHOTS.length + 80, middle = -length / 2 + 40
-  const wet = new MeshPhysicalMaterial({ ...surface('asphalt_02', 3, length / 5), color: '#5d626c', roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.25 })
+  // (a phone's road is plain standard material: the lacquer layer costs every pixel of the half of the screen the road covers)
+  const asphalt = surface('asphalt_02', 3, length / 5)
+  const wet = phone
+    ? new MeshStandardMaterial({ map: asphalt.map, normalMap: asphalt.normalMap, color: '#5d626c', roughness: 0.42 })
+    : new MeshPhysicalMaterial({ ...asphalt, color: '#5d626c', roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.25 })
   const flat = (w: number, material: MeshStandardMaterial, x: number, y: number) => {
     const m = new Mesh(new PlaneGeometry(w, length), material)
     m.rotation.x = -Math.PI / 2; m.position.set(x, y, middle); m.receiveShadow = true
@@ -781,7 +785,7 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
     const animate = (t: number, dt: number, move: number, active: boolean) => { for (const u of updates) u(t, dt, move, active) }
     // a phone joins the parts that never move into a few meshes once everything has arrived (see merge.ts)
     const ready = Promise.all(jobs).then(() => phone ? new Promise<void>((done) => atRest(() => {
-      if (alive) group.userData.joined = mergeStill(group, animate, new Set(specs.map((s) => s.parent)))
+      if (alive) { lighten(group, true); group.userData.joined = mergeStill(group, animate, new Set(specs.map((s) => s.parent))) }
       done()
     })) : undefined)
     return { group, ready, specs, problems, animate }
@@ -952,6 +956,7 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
       renderer.setSize(width, height, false)
       composer.setPixelRatio(ratio)
       composer.setSize(width, height)
+      if (phone) bloom.setSize(Math.max(2, Math.round(width * ratio / 2)), Math.max(2, Math.round(height * ratio / 2))) // the glow is blurred anyway: a quarter of the pixels look the same
       camera.aspect = width / height
       camera.updateProjectionMatrix()
     },

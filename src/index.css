@@ -112,6 +112,9 @@
 .film-caption { text-shadow: 0 1px 10px rgba(0,0,0,.85); }
 .road-hint { display: none; }
 .site[data-road] .road-hint { display: flex; }
+/* the 3D road shows only once its first scene is fully built; until then the poster stays, never a half-built set */
+[data-testid='home-road'] { transition: opacity .6s ease-out; }
+[data-testid='home-road']:not([data-ready]) { opacity: 0; }
 /* portrait: the whole, uncropped frame stays at the top and the content passes underneath */
 @media (orientation: portrait) {
   .site .film-stage.pinned { top: calc(60px + env(safe-area-inset-top)); bottom: auto; height: calc(100vw * 804 / 1920); z-index: 20; }
