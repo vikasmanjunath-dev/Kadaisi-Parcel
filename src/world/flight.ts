@@ -97,20 +97,25 @@ export function progressAt(scroll: number, tops: number[], end: number) {
 }
 
 /** Where the camera is. Within a section: the shot's move (to .64), then the journey to the next shot. */
+/** Where in a section the camera stops moving about its shot and sets off for the next one (the rest of the section is the journey).
+ * A phone's sections are two screens tall, so it sets off sooner: the picture then keeps changing with the scroll. */
+export const travel = { from: 0.64 }
+
 export function flightAt(progress: number) {
+  const hold = travel.from
   const last = SHOTS.length - 1
   const p = clamp(progress, 0, last + 0.999)
   const i = Math.min(last, Math.floor(p))
   const u = p - i
   const shot = SHOTS[i]
   const a = place(shot.from, i), b = place(shot.to, i)
-  if (i === last || u <= 0.64) {
-    const t = ease(clamp(u / 0.64))
+  if (i === last || u <= hold) {
+    const t = ease(clamp(u / hold))
     return { eye: blend(a.eye, b.eye, t), look: blend(a.look, b.look, t), fov: mix(a.fov, b.fov, t), gate: i, move: t, travel: 0 }
   }
   const next = place(SHOTS[i + 1].from, i + 1)
-  const t = ease((u - 0.64) / 0.36)
+  const t = ease((u - hold) / (1 - hold))
   const eye = blend(b.eye, next.eye, t)
   eye[1] += Math.sin(Math.PI * t) * 3.2 // lift over the people on the way
-  return { eye, look: blend(b.look, next.look, ease(clamp((u - 0.64) / 0.26))), fov: mix(b.fov, next.fov, t), gate: u < 0.8 ? i : i + 1, move: 1, travel: t }
+  return { eye, look: blend(b.look, next.look, ease(clamp((u - hold) / ((1 - hold) * 0.72)))), fov: mix(b.fov, next.fov, t), gate: u < hold + (1 - hold) * 0.44 ? i : i + 1, move: 1, travel: t }
 }

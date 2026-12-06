@@ -16,7 +16,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { mergeStill } from './merge'
-import { GAP, PORTRAIT_REACH, SHOTS, flightAt, gateZ, shotPosition } from './flight'
+import { GAP, PORTRAIT_REACH, SHOTS, flightAt, gateZ, shotPosition, travel } from './flight'
 import { glassesProp, lorry, person, reach, smile, type LightSink, type LightSpec, type Motion, type Person, type Vehicle, type Who } from './cast'
 import { canvasPlane, glow } from './models'
 import { boardSequence, type HighwayBoard, type Region } from '../content/highway'
@@ -87,6 +87,7 @@ const PHONE_PROPS = new Set(['cardboard_box_01', 'street_lamp_01', 'plastic_crat
 export type RoadEnv = { phone: boolean; region: Region; worker?: boolean }
 
 export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: RoadEnv): Road {
+  if (env.phone) travel.from = 0.4
   seed = 5
   let alive = true
   // the visitor picks which state's districts the highway boards name (see RegionPicker)
@@ -830,11 +831,20 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
         built.group.traverse((o) => { const m = (o as Mesh).material as MeshStandardMaterial | undefined; if (m?.map) renderer.initTexture(m.map) })
         // draw the scene once into a tiny target from a camera that sees it: its shaders, textures and geometry are
         // sent to the graphics chip now, not when the visitor arrives
+        // everything in it is drawn once, including what is out of this camera's view or hidden until its moment, so that
+        // no shader is compiled and no part is sent to the graphics chip when the camera reaches it
+        const parts: { o: Object3D; visible: boolean; culled: boolean }[] = []
+        built.group.traverse((o) => { parts.push({ o, visible: o.visible, culled: o.frustumCulled }); o.visible = true; o.frustumCulled = false })
         built.group.visible = true; scene.add(built.group) // (the next frame takes it away again if it is out of reach)
         warmCamera.position.set(0, 3, gateZ(next) + 12); warmCamera.lookAt(0, 1.5, gateZ(next) - 6)
-        renderer.setRenderTarget(warmTarget); renderer.render(scene, warmCamera); renderer.setRenderTarget(null)
-        built.group.visible = false
-        setTimeout(warm, 400)
+        const finish = () => {
+          try { renderer.setRenderTarget(warmTarget); renderer.render(scene, warmCamera) } finally { renderer.setRenderTarget(null) }
+          for (const { o, visible, culled } of parts) { o.visible = visible; o.frustumCulled = culled }
+          built.group.visible = false
+          setTimeout(warm, env.worker ? 150 : 400)
+        }
+        // (the shaders compile on the graphics driver's own threads where it can, so the frames in between are not held up)
+        if (env.worker) renderer.compileAsync(scene, warmCamera).then(finish, finish); else finish()
       }).catch(() => {})
     })
   }

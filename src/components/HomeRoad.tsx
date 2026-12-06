@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { SHOTS, flightAt, progressAt, sectionOf, shotPosition } from '../world/flight'
+import { SHOTS, flightAt, progressAt, sectionOf, shotPosition, travel } from '../world/flight'
 import { chosen, type Region } from '../content/highway'
 import { createRoad, type Road } from '../world/road'
 import { createRemoteRoad, remoteSupported, type RemoteRoad } from '../world/remote'
@@ -22,6 +22,7 @@ export default function HomeRoad(props: Props) {
     const scratch = document.createElement('canvas').getContext('webgl2'), info = scratch?.getExtension('WEBGL_debug_renderer_info')
     const software = /swiftshader|llvmpipe|software/i.test(info ? String(scratch!.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '')
     scratch?.getExtension('WEBGL_lose_context')?.loseContext()
+    if (phone) travel.from = 0.4 // (the road does the same where it runs: a worker has its own copy)
     const floor = software ? 0.4 : phone ? 0.55 : 0.8
     let ratio = software ? 0.5 : Math.min(devicePixelRatio || 1, phone ? 1 : 1.5), spent = 0, counted = 0, since = 0
     // a phone draws in a worker (the page keeps scrolling whatever a frame costs); where that is not possible the page draws
@@ -69,7 +70,7 @@ export default function HomeRoad(props: Props) {
       if (document.hidden) return // nothing to show: no drawing, no heat
       if (stale || now - measured > 2000) { stale = false; measure(now) }
       const goal = progressAt(scrollY, tops, document.documentElement.scrollHeight - innerHeight)
-      shown = shown < 0 ? goal : shown + (goal - shown) * (1 - Math.exp(-passed / 260)) // a heavy, filmic follow
+      shown = shown < 0 ? goal : shown + (goal - shown) * (1 - Math.exp(-passed / (phone ? 150 : 260))) // a heavy, filmic follow (livelier on a phone, where the picture is a frame or two behind anyway)
       if (Math.abs(goal - shown) < 0.002) shown = goal
       const follow = 1 - Math.exp(-passed / 350)
       eye.x += (aim.x - eye.x) * follow
