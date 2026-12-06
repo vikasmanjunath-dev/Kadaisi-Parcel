@@ -16,7 +16,7 @@ const secondary = (to: string, label: string) => <Link to={to} className={button
 export function HowItWorks() {
   return (
     <>
-      <Hero title="How it works" headline="From booking to the receiver’s door" facts={[['4', 'Steps from booking to delivery'], ['4-digit', 'Code proves the handover'], ['5', 'Wrong tries lock the code'], ['30 kg', 'Maximum per booking']]} lead="From booking to the receiver’s door: what happens, what you see and who can see it.">{primary('/signup', 'Send a parcel')}{secondary('/pricing', 'See pricing')}</Hero>
+      <Hero title="How it works" headline="From booking to the receiver’s door" facts={[['4', 'Steps from booking to delivery'], ['4-digit', 'Code proves the handover'], ['5', 'Wrong tries lock the code'], ['30 kg', 'Maximum per booking']]} lead="What happens at each step, what you see on the tracking page, and who can see what.">{primary('/signup', 'Send a parcel')}{secondary('/pricing', 'See pricing')}</Hero>
       <Block id="send" title="Sending a parcel"><Steps steps={c.SEND_STEPS} /></Block>
       <Block id="status" title="What you see at each step" lead="The same steps appear on the tracking page, which anyone with the tracking number can open.">
         <StatusTimeline />
