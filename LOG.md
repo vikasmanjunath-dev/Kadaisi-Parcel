@@ -100,3 +100,10 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - found: while the road was still building (slow device or network) the canvas showed a half-built depot (no lorry, wall or people) over the poster
 - done: the road canvas is invisible until its first scene is ready, then fades in (index.css); the poster stays meanwhile with a "BUILDING THE NIGHT ROAD…" label; regression test added (fails without the rule: 11 visible frames)
 - checked: slow-device runs (CPU 3-4x, 1.6-20 Mbit) reach every scene fully built; test passes in Chromium, Firefox, WebKit
+
+## 2026-12-06 regression and audit pass
+- done: full e2e 200 passed, 1 skipped, 0 failed (12.8 min, all projects); vitest 172; typecheck, lint, npm audit 0; CSP allows the road worker (worker-src self); no unsafe sinks or secrets in src
+- planning files reconciled (db5fca0); T-034 measured: 19 MB before first scene
+- blocked: T-013, T-015, T-009, T-021, T-035 (owner); T-036 deploy waits for approval
+- bugs open: none
+- next: owner answers; T-034 if the owner accepts porters arriving after the first frame
