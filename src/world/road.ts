@@ -441,6 +441,15 @@ export function createRoad(canvas: HTMLCanvasElement): Road {
       for (let k = 0; k < 5; k++) { const g2 = new Mesh(new CylinderGeometry(0.035, 0.03, 0.08, 14), glassMat); g2.position.set(3.95 + k * 0.1, 1.07, -0.2); group.add(g2) }
       const steam = Array.from({ length: 9 }, () => glow('#e8edf5', 0.2, [0, 0, 0], group, 0.1))
       updates.push((t) => steam.forEach((w, k) => { const u = (t * 0.3 + k / steam.length) % 1; w.position.set(4.2 + Math.sin(u * 6 + k) * 0.06, 1.18 + u * 0.9, -0.5); w.scale.setScalar(0.1 + u * 0.35); w.material.opacity = 0.2 * (1 - u) })) // kettle steam
+      // a late walker crosses the wet road under an umbrella, and crates wait by the kerb on the far side
+      claim('walker lane', 3.7, -9.4, 1.2, 9)
+      cast('porter', 'm_walk_neutral_01', 3.7, -13.4, 0, {}, (p) => {
+        const brolly = new Group(), dome = new Mesh(new ConeGeometry(0.62, 0.26, 18, 1, true), new MeshStandardMaterial({ color: '#1d3a5c', roughness: 0.8, side: DoubleSide }))
+        const stick = new Mesh(new CylinderGeometry(0.012, 0.012, 0.9, 6), new MeshStandardMaterial({ color: '#15110d', metalness: 0.6 }))
+        dome.position.y = 0.45; stick.position.y = 0; brolly.add(dome, stick); brolly.position.set(0.12, 1.62, 0.1); p.root.add(brolly)
+        updates.push((t) => { const along = ((t + 3) * 1.1) % 16, back = along > 8, u = (back ? 16 - along : along) / 8; p.root.position.set(3.7, 0, -13.4 + 8 * u); p.root.rotation.y = back ? 0 : Math.PI })
+      }, false)
+      stack(1.0, -6.4); thing('plastic_crate_01', 2.4, -4.4, 0.4, 0.7)
       const fast = vehicle(lorry({ lights: sink }), -2.6, -40, 0, false) // streaks past the stall
       updates.push((t, dt) => { fast.root.position.z = -45 + ((t * 20) % 70); for (const w of fast.wheels) w.rotation.x += dt * 30 })
     } else if (name === 'specs') {

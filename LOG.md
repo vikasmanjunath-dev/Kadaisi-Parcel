@@ -79,3 +79,6 @@ Cause: headless Chromium draws in software (about 3 s a frame at 1440x900), and 
 
 ## 2026-12-06 sitemap.xml
 public/sitemap.xml lists every public page, live service, area and guide on https://kadaisi-parcel.vercel.app; robots.txt points to it; tests/unit/sitemap.test.ts fails when the file drifts from the content (fix: UPDATE_SITEMAP=1 npx vitest run tests/unit/sitemap.test.ts).
+
+## 2026-12-06 Tea stall filled
+Tea scene: a man walks the far kerb under a navy umbrella in the rain, a parcel stack and a crate wait on the road beside him; overlaps 0. Desktop 3D road tests passed in Chromium, Firefox, WebKit (13 passed, 1 skipped as before). The phone-home test (phones and tablets get it too) failed once in WebKit with this change and passed at 390px without it, but its code was being edited by the 3D session at the time, so it is unproven either way.
