@@ -403,6 +403,24 @@ test.describe('desktop home: the 3D road', () => {
     await expect.poll(() => page.evaluate(() => document.querySelector('[data-testid=home-road]')?.getAttribute('data-overlaps')), { timeout: 20_000 }).toBe('0')
   })
 
+  test('is never shown half-built: invisible until its first scene is ready, then faded in', async ({ page }) => {
+    await page.addInitScript(() => {
+      const seen = { early: 0, frames: 0 }
+      ;(window as unknown as { __road: typeof seen }).__road = seen
+      const tick = () => {
+        const c = document.querySelector<HTMLElement>('[data-testid=home-road]')
+        if (c && !c.dataset.ready) { seen.frames++; if (Number(getComputedStyle(c).opacity) > 0.05) seen.early++ }
+        requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
+    await page.goto('/')
+    await page.mouse.move(300, 300)
+    await expect(page.getByTestId('home-road')).toHaveAttribute('data-ready', '1', { timeout: 60_000 })
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('[data-testid=home-road]')!).opacity)).toBe('1')
+    expect(await page.evaluate(() => (window as unknown as { __road: { early: number } }).__road.early)).toBe(0) // not one frame was visible before it was ready
+  })
+
   test('stays away when the visitor asks for less motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')

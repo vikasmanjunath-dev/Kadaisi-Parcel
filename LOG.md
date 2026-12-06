@@ -95,3 +95,8 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - done: boss, coin, sunset, sunrise, handover, thanks and end carry floating dust (one cloud a scene, half on phones, moved through `updates`)
 - checked: four shots captured, overlaps 0, road tests passed in Chromium (the one failure was the preview server being down mid-run; passed alone)
 - reference site from the owner (getlayers.ai) studied: its lesson is atmosphere and depth in dark hero shots
+
+## 2026-12-06 loading gaps
+- found: while the road was still building (slow device or network) the canvas showed a half-built depot (no lorry, wall or people) over the poster
+- done: the road canvas is invisible until its first scene is ready, then fades in (index.css); the poster stays meanwhile with a "BUILDING THE NIGHT ROAD…" label; regression test added (fails without the rule: 11 visible frames)
+- checked: slow-device runs (CPU 3-4x, 1.6-20 Mbit) reach every scene fully built; test passes in Chromium, Firefox, WebKit
