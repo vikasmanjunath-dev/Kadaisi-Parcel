@@ -1,4 +1,3 @@
-/// <reference lib="webworker" />
 // The 3D road, drawn apart from the page: scrolling, touch and the page's own work never wait for a frame of it, and
 // scenes can be built ahead while the visitor reads. The page sends where the camera is; this draws it and reports back.
 import type { Region } from '../content/highway'
@@ -11,7 +10,8 @@ type In =
   | { type: 'region'; region: Region }
   | { type: 'dispose' }
 
-const scope = self as unknown as DedicatedWorkerGlobalScope
+type Scope = { postMessage: (message: unknown) => void; onmessage: ((e: MessageEvent<In>) => void) | null; close: () => void }
+const scope = self as unknown as Scope
 const FLOOR = 0.6
 let road: Road | undefined, view: RoadView | null = null, pending = false, alive = true
 let width = 1, height = 1, ratio = 1, top = 1
@@ -54,7 +54,7 @@ const post = (message: unknown) => scope.postMessage(message)
 // views that arrived while a frame was being drawn are all handled first, so only the newest is drawn
 const schedule = () => { if (!pending) { pending = true; setTimeout(draw, 0) } }
 
-scope.onmessage = (e: MessageEvent<In>) => {
+scope.onmessage = (e) => {
   const m = e.data
   if (m.type === 'init') {
     ;({ width, height, ratio, top } = m)
@@ -67,5 +67,5 @@ scope.onmessage = (e: MessageEvent<In>) => {
   } else if (m.type === 'view') { view = m.view; schedule() }
   else if (m.type === 'resize') { width = m.width; height = m.height; apply() }
   else if (m.type === 'region') road?.setRegion(m.region)
-  else if (m.type === 'dispose') { alive = false; road?.dispose(); road = undefined; close() }
+  else if (m.type === 'dispose') { alive = false; road?.dispose(); road = undefined; scope.close() }
 }
