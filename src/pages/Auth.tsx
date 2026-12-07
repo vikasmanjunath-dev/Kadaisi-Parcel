@@ -5,7 +5,7 @@ import { useToast } from '../components/Toast'
 import { db } from '../lib/api'
 import { useAuth } from '../lib/session'
 import { AREAS, VEHICLES } from '../lib/config'
-import { normalizeReg, validEmail, validPassword, validPhone, validVehicleReg } from '../lib/domain'
+import { normalizePhone, normalizeReg, validEmail, validPassword, validPhone, validVehicleReg } from '../lib/domain'
 
 export type AuthMode = 'login' | 'signup' | 'forgot' | 'reset'
 const TITLE = { login: 'Log in', signup: 'Sign up', forgot: 'Reset password', reset: 'New password' }
@@ -18,7 +18,7 @@ export function validate(mode: AuthMode, v: SignupValues) {
   if ((mode === 'signup' || mode === 'reset') && !validPassword(v.password)) e.password = 'Use at least 8 characters.'
   if (mode === 'signup') {
     if (v.name.trim().length < 2) e.name = 'Enter your full name.'
-    if (!validPhone(v.phone)) e.phone = 'Enter a 10-digit mobile number.'
+    if (!validPhone(normalizePhone(v.phone))) e.phone = 'Enter a 10-digit mobile number.'
     if (v.role === 'rider' && !validVehicleReg(v.reg)) e.reg = 'Use the format TN07AB1234.'
   }
   return e
@@ -54,7 +54,7 @@ export default function Auth({ mode }: { mode: AuthMode }) {
       } else if (mode === 'signup') {
         const { data, error } = await db.auth.signUp({
           email: v.email, password: v.password,
-          options: { data: { role: v.role, full_name: v.name.trim(), phone: v.phone, area, ...(v.role === 'rider' && { vehicle_type: vehicle, vehicle_reg: normalizeReg(v.reg) }) } },
+          options: { data: { role: v.role, full_name: v.name.trim(), phone: normalizePhone(v.phone), area, ...(v.role === 'rider' && { vehicle_type: vehicle, vehicle_reg: normalizeReg(v.reg) }) } },
         })
         if (error) throw new Error(/database error/i.test(error.message) ? 'That vehicle number is already registered.' : error.message)
         if (data.session) nav('/app'); else { toast('Check your email to confirm your account'); nav('/login') }
