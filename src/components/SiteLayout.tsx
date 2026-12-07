@@ -36,6 +36,12 @@ export default function SiteLayout() {
   const ThemeIcon = { system: Monitor, light: Sun, dark: Moon }[theme]
   const switchTheme = () => { setTheme(NEXT[theme]); choose(NEXT[theme]) }
   const { pathname, hash } = useLocation()
+  useEffect(() => {
+    // one address per page for search engines, whatever query or trailing slash it was reached with
+    const link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]') ?? document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'canonical' }))
+    link.href = `https://kadaisi-parcel.vercel.app${pathname.replace(/(.)\/+$/, '$1')}`
+    return () => link.remove()
+  }, [pathname])
   // before the new page is painted, so it never shows for a moment at the old scroll position
   useLayoutEffect(() => { setMenu(false); window.scrollTo(0, 0) }, [pathname])
   useEffect(() => {
