@@ -115,3 +115,6 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - note: a run killed by another script stopping every vite preview server is not a product failure
 - 2026-12-07 pushed and deployed ca7cf4a (includes the new home cards, addb01c, and the phone no-overprint change, 3587566); live site checked: home 200, fares card seen with the 3D road
 - 2026-12-07 phone visitors no longer see the performance read-out (only with ?perf); test added, passes in Chromium, Firefox, WebKit
+- 2026-12-07 T-038 pushed and deployed (compact phone cards, ?bench); B-015 logged. T-034: 31 textures to WebP (-4.1 MB in repo, PSNR >= 36 dB, side-by-side screenshots same); motions.glb already optimal; under test
+- 2026-12-07 T-034: no mp4 loads with the 3D on a phone; scene-0 files are ~all of the early bytes, so <8 MB needs a visible quality cut: not doing it [owner rule]. Texture slice only
+- 2026-12-07 T-040 Lighthouse live mobile: perf 86, a11y 98, CLS 0.194, SEO 92 (robots.txt "unable to download" though it serves 200: tool artefact [A]); desktop run crashed. Fixed: road layout set before first paint, second-card headings h2; local mobile after: perf 93, a11y 100, CLS 0; site+a11y+responsive 54 passed, 1 skipped. Live re-measure after deploy

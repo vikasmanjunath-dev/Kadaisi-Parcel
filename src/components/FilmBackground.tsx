@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentProps } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from 'react'
 import { ArrowUp, CloudRain, Film, Volume2, VolumeX, X } from 'lucide-react'
 import { SCRUB_END, SCRUB_START, TITLE_FROM, cueAt, scrubLength, timeAt, type Anchor } from '../content/film'
 import { filmCamera } from '../content/camera'
@@ -153,8 +153,9 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
     return () => { clearTimeout(timer); removeEventListener('focusin', keep) }
   }, [pin])
 
-  // the road gives every part of the home page a stretch to fly through
-  useEffect(() => {
+  // the road gives every part of the home page a stretch to fly through. Set before the first paint: set after it,
+  // the cards moved on arrival (a layout shift of 0.19 on phones)
+  useLayoutEffect(() => {
     if (!road) { setRoadDrawn(false); return }
     const site = stage.current?.closest('.site')
     site?.setAttribute('data-road', '')

@@ -15,7 +15,7 @@ function Beat({ side, eyebrow, title, rows, note, to }: { side: 'left' | 'right'
     <div className={`scene-beat scene-beat-${side}`}>
       <div className={`${panel} space-y-3 text-left max-sm:space-y-2 max-sm:p-4`}>
         <p><span className={`${eyebrowClass} inline-block rounded-full bg-fill px-3 py-1`}>{eyebrow}</span></p>
-        <h3 className="text-balance text-title2 max-sm:text-headline">{title}</h3>
+        <h2 className="text-balance text-title2 max-sm:text-headline">{title}</h2>
         <ol className="space-y-3 max-sm:space-y-1.5">
           {rows.map(([head, text], i) => (
             <li key={head} className="flex gap-3 max-sm:gap-2">
