@@ -425,6 +425,25 @@ test.describe('desktop home: the 3D road', () => {
     expect(await page.evaluate(() => (window as unknown as { __road: { early: number } }).__road.early)).toBe(0) // not one frame was visible before it was ready
   })
 
+  test('shows no performance read-out to a phone visitor unless the address asks for it', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
+    const page = await context.newPage()
+    await page.addInitScript(() => localStorage.setItem('kp-road', 'on'))
+    const visit = async (path: string) => {
+      await page.goto(path)
+      await expect(async () => {
+        await page.evaluate(() => scrollBy(0, 40))
+        await expect(page.getByTestId('home-road')).toHaveCount(1, { timeout: 1500 })
+      }).toPass({ timeout: 30_000 })
+      await expect(page.getByTestId('home-road')).toHaveAttribute('data-ready', '1', { timeout: 60_000 })
+    }
+    await visit('/')
+    await expect(page.locator('body > pre')).toHaveCount(0)
+    await visit('/?perf')
+    await expect(page.locator('body > pre')).toHaveCount(1)
+    await context.close()
+  })
+
   test('stays away when the visitor asks for less motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')

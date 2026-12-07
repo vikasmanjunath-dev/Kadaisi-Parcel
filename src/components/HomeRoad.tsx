@@ -57,7 +57,7 @@ export default function HomeRoad(props: Props) {
     // `?perf` on the address shows what this device manages: frames drawn a second, the slowest gap between callbacks (a
     // stutter), what a frame costs the page, draws and triangles, and the pixel ratio
     let readout: HTMLPreElement | null = null, drawnCount = 0, worstGap = 0, spentDrawing = 0, shownAt = performance.now(), lastTick = 0
-    if (new URLSearchParams(location.search).has('perf') || (phone && !new URLSearchParams(location.search).has('noperf'))) { // (on for phones for now: a recording of the screen then carries the numbers)
+    if (new URLSearchParams(location.search).has('perf')) {
       readout = document.createElement('pre')
       readout.style.cssText = 'position:fixed;left:6px;top:64px;z-index:99999;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.72);color:#9f9;font:11px/1.35 ui-monospace,monospace;pointer-events:none;white-space:pre'
       document.body.append(readout)
