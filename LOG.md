@@ -113,3 +113,4 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - done: six scene cards in the bare stretches of road, side-aligned, facts from site content only; shown with the 3D road
 - tests: site, a11y, visual, responsive 54 passed 2 failed (both centring checks now scoped to the first cards, plus a new check for the side cards), then those two pass in Chromium, Firefox, WebKit
 - note: a run killed by another script stopping every vite preview server is not a product failure
+- 2026-12-07 pushed and deployed ca7cf4a (includes the new home cards, addb01c, and the phone no-overprint change, 3587566); live site checked: home 200, fares card seen with the 3D road
