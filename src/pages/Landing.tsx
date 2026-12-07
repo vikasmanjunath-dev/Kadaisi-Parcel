@@ -7,6 +7,7 @@ import { AreasBeat, HomeBeat, PriceBeat, PrivacyBeat, RiderBeat, WhoBeat } from 
 import { FAQ_SEND } from '../content/site'
 import { slugify } from '../content/services'
 import { AREAS } from '../lib/config'
+import { normalizeAwb, validAwb } from '../lib/domain'
 
 /** The scene's own frame, lying behind the film. It shows only where the film layer is not: in full-page
  * captures, printouts, and before the film has arrived. */
@@ -49,8 +50,8 @@ export default function Landing() {
   useTitle('Same-day delivery in Chennai')
   const track = (e: FormEvent) => {
     e.preventDefault()
-    if (!/^KP[0-9]{10}$/i.test(awb.trim())) return setError('A tracking number is KP followed by 10 digits.')
-    nav(`/track/${encodeURIComponent(awb.trim().toUpperCase())}`)
+    if (!validAwb(awb)) return setError('A tracking number is KP followed by 10 digits.')
+    nav(`/track/${normalizeAwb(awb)}`)
   }
   return (
     <div className="home">
