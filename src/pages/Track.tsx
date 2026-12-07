@@ -25,8 +25,11 @@ export default function Track() {
       .catch(() => live && setState((s) => (s.data ? s : { loading: false, data: null, error: 'We could not reach the server.' })))
     setState({ loading: true, data: null, error: '' })
     load()
-    const t = setInterval(load, 10000)
-    return () => { live = false; clearInterval(t) }
+    // refreshed every 10 s while someone is looking, and at once when they come back
+    const t = setInterval(() => { if (!document.hidden) load() }, 10000)
+    const back = () => { if (!document.hidden) load() }
+    document.addEventListener('visibilitychange', back)
+    return () => { live = false; clearInterval(t); document.removeEventListener('visibilitychange', back) }
   }, [awb, tick])
 
   const submit = (e: FormEvent) => {
