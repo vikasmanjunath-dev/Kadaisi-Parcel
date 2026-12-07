@@ -146,29 +146,29 @@
   ],
   "images": [
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "CoffeeCart_01_cart_nor_gl",
-      "uri": "textures/CoffeeCart_01_cart_nor_gl_1k.jpg"
+      "uri": "textures/CoffeeCart_01_cart_nor_gl_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "CoffeeCart_01_cart_diff",
-      "uri": "textures/CoffeeCart_01_cart_diff_1k.jpg"
+      "uri": "textures/CoffeeCart_01_cart_diff_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "CoffeeCart_01_cart_metallic-CoffeeCart_01_cart_roughness",
-      "uri": "textures/CoffeeCart_01_cart_arm_1k.jpg"
+      "uri": "textures/CoffeeCart_01_cart_arm_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "CoffeeCart_01_props_nor_gl",
-      "uri": "textures/CoffeeCart_01_props_nor_gl_1k.jpg"
+      "uri": "textures/CoffeeCart_01_props_nor_gl_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "CoffeeCart_01_props_diff",
-      "uri": "textures/CoffeeCart_01_props_diff_1k.jpg"
+      "uri": "textures/CoffeeCart_01_props_diff_1k.webp"
     },
     {
       "mimeType": "image/jpeg",

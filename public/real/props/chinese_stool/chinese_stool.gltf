@@ -74,19 +74,19 @@
   ],
   "images": [
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "chinese_stool_nor_gl",
-      "uri": "textures/chinese_stool_nor_gl_1k.jpg"
+      "uri": "textures/chinese_stool_nor_gl_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "chinese_stool_diff",
-      "uri": "textures/chinese_stool_diff_1k.jpg"
+      "uri": "textures/chinese_stool_diff_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "chinese_stool_rough",
-      "uri": "textures/chinese_stool_arm_1k.jpg"
+      "uri": "textures/chinese_stool_arm_1k.webp"
     }
   ],
   "accessors": [

@@ -123,7 +123,8 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
 
     const surface = (name: string, rx: number, ry: number) => {
     const map = (kind: string, colour = false) => {
-      const t = loadTexture(`/real/tex/${name}_${kind}.jpg`)
+      // (WebP, identical to the eye; the one grainy road relief that WebP would soften stays as it was)
+      const t = loadTexture(`/real/tex/${name}_${kind}.${name === 'asphalt_02' && kind === 'nor' ? 'jpg' : 'webp'}`)
       t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = Math.min(phone ? 4 : 16, renderer.capabilities.getMaxAnisotropy())
       if (colour) t.colorSpace = SRGBColorSpace
       return t

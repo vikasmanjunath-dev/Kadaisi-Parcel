@@ -140,24 +140,24 @@
   ],
   "images": [
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "street_lamp_01_nor_gl",
-      "uri": "textures/street_lamp_01_nor_gl_1k.jpg"
+      "uri": "textures/street_lamp_01_nor_gl_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "street_lamp_01_diff",
-      "uri": "textures/street_lamp_01_diff_1k.jpg"
+      "uri": "textures/street_lamp_01_diff_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "street_lamp_01_metal-street_lamp_01_rough",
-      "uri": "textures/street_lamp_01_arm_1k.jpg"
+      "uri": "textures/street_lamp_01_arm_1k.webp"
     },
     {
-      "mimeType": "image/jpeg",
+      "mimeType": "image/webp",
       "name": "street_lamp_01_diff-street_lamp_01_opacity",
-      "uri": "textures/street_lamp_01_diff_1k.jpg"
+      "uri": "textures/street_lamp_01_diff_1k.webp"
     }
   ],
   "accessors": [
