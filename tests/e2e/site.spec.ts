@@ -444,6 +444,24 @@ test.describe('desktop home: the 3D road', () => {
     await context.close()
   })
 
+  test('arrives on a phone without moving the cards, and the headings never skip a level', async ({ browser, browserName }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
+    const page = await context.newPage()
+    await page.addInitScript(() => {
+      localStorage.setItem('kp-road', 'on')
+      const seen = window as unknown as { __shift: number }
+      seen.__shift = 0
+      if (PerformanceObserver.supportedEntryTypes.includes('layout-shift')) new PerformanceObserver((list) => { for (const e of list.getEntries()) seen.__shift += (e as unknown as { value: number }).value }).observe({ type: 'layout-shift', buffered: true })
+    })
+    await page.goto('/')
+    await page.getByRole('heading', { level: 1 }).waitFor()
+    await page.waitForTimeout(2500)
+    if (browserName === 'chromium') expect(await page.evaluate(() => (window as unknown as { __shift: number }).__shift)).toBeLessThan(0.05) // only Chromium reports layout shifts
+    const levels = await page.locator('main :is(h1, h2, h3, h4)').evaluateAll((els) => els.map((e) => Number(e.tagName[1])))
+    expect(levels.every((l, i) => i === 0 || l <= levels[i - 1] + 1)).toBe(true)
+    await context.close()
+  })
+
   test('stays away when the visitor asks for less motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
