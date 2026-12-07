@@ -1,5 +1,5 @@
 # Tracker
-Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress: M0-M2 100%; M3 3 of 6 done, rest blocked; M4 1 of 3 (hosting live, domain/legal/support blocked); M5 0%. Reconciled 2026-12-06.
+Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/open rows, parked excluded; recounted 2026-12-07): M1 2/2; M2 16/19; M3 2/4; M4 1/4; M5 0/0.
 
 | ID | M | Task | Pri | Est h | Status | Deps | Acceptance | Trace |
 |---|---|---|---|---|---|---|---|---|
@@ -29,10 +29,13 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-031 | M2 | home: fill bare shots (signal sky, dust in seven lit scenes); never show a half-built road while loading | P1 | 4 | ✅ | | e2e 'never shown half-built' fails without the fix; screenshots; overlaps 0 | KR2.1 |
 | T-032 | M2 | phone: 3D road drawn in a worker, scenes built ahead, 20-30 fps tiers | P1 | 13 | ✅ | | e2e phone road at 390/768/1180 px | KR2.1 |
 | T-033 | M2 | content pages as SaaS, how-it-works, sitemap, guides, speed pass (Lighthouse 100, first JS 104.7 KB) | P1 | 20 | ✅ | | e2e pages (7), unit sitemap, budget | KR2.1 KR2.3 |
-| T-034 | M2 | first scene ready sooner: shrink what loads before ready (porter GLBs, night sky, road textures) | P2 | 6 | ⬜ | | bytes before data-ready < 8 MB; look unchanged in screenshots | R-020; measured 2026-12-06: 19 MB, porters' models and motions 7.3 MB (needed by scene 0), sky 1.8 MB (1024x512 hdr), road textures 2.5 MB: at most 2 MB saved without a visible change, so a real cut needs the porters to arrive after the first frame (owner call) |
+| T-034 | M2 | first scene ready sooner: shrink what loads before ready (porter GLBs, night sky, road textures) | P2 | 6 | 🟦 | | bytes before data-ready < 8 MB; look unchanged in screenshots | R-020; measured 2026-12-06: 19 MB, porters' models and motions 7.3 MB (needed by scene 0), sky 1.8 MB (1024x512 hdr), road textures 2.5 MB: at most 2 MB saved without a visible change, so a real cut needs the porters to arrive after the first frame (owner call) |
 | T-035 | M4 | switch email confirmation on after custom SMTP | P1 | 2 | 🟥 | owner: sender, domain | sign-up needs the emailed link | R-019 |
 | T-036 | M4 | deploy latest main to Vercel (pushed is not deployed [A]) | P1 | 1 | ✅ | | 2026-12-06 deployed from c092f0e (git archive); home, /how-it-works, /sitemap.xml 200; new CSS rule live | KR1.1 |
 | T-037 | M2 | home: a second card in each scene's bare stretch of road (booking steps, fares, vehicles, tracking, safety, who it is for), facts from site content only | P1 | 4 | ✅ | | e2e site/a11y/visual/responsive; screenshots desktop and phone | KR2.1 |
+| T-038 | M2 | phone: `?bench` times each part of the 3D on the phone itself | P1 | 2 | ✅ | | live table seen on emulated phone, 2026-12-07 | KR2.1 |
+| T-039 | M2 | phone lag: cut the costliest part the `?bench` table names, with no visible change | P1 | 6 | 🟥 | owner: screenshot of /?bench from the Android phone | same table, lower ms; screenshots unchanged | KR2.1 |
+| T-040 | M2 | re-measure Lighthouse (desktop, mobile) on the live site since the phone road; record in TEST_REPORT.md | P1 | 2 | ⬜ | T-034 | `npx lighthouse https://kadaisi-parcel.vercel.app` scores written; KR2.1 met or a task per miss | KR2.1 |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
@@ -41,9 +44,10 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 4. Monitoring service? (pick with hosting)
 
 ## Next 5
-1 owner: approve T-036 deploy; 2 owner: domain, sender (T-035, T-013); 3 T-034 (agent, unblocked); 4 owner answers 1-4 then T-015, T-009; 5 T-021 after download approval.
+ 1 T-034 WebP textures: finish tests, commit (3D session); 2 owner: /?bench screenshot from the Android phone (T-039); 3 T-040 Lighthouse on live (agent); 4 owner: domain, legal, support, sender (T-013, T-035); 5 owner: monitoring service (T-015), then T-009.
 
 ## Changelog
 - 2026-11-30 git started; hardening. 2026-12-01 v0.2.0; planning files restructured.
 - 2026-12-03 live on Vercel + Supabase (Tokyo); email confirmation off at owner's request (R-019).
 - 2026-12-06 reconciled: phone road (T-032), pages and speed (T-033), fills and no half-built road (T-031) done; first JS 104.7 KB; 172 unit tests, lint, typecheck, audit 0 clean; stale hosting, region, desktop-only and KR lines fixed; T-034..T-036 added.
+- 2026-12-07 second home cards live (T-037); phone read-out only with ?perf; ?bench shipped (T-038); T-039 waits on the owner's phone; T-040 added (KR2.1 unmeasured since the phone road); R-021 added.
