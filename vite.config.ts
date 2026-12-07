@@ -30,7 +30,7 @@ export default defineConfig({
       // The film is streamed, never precached.
       // the 3D library is large and only the 3D world and the desktop road need it (`scene-*` and `models-*` are the parts
       // they share), so it is not downloaded ahead of time
-      workbox: { globPatterns: ['**/*.{js,css,html,png,svg}'], globIgnores: ['real/**', '**/World-*.js', '**/HomeRoad-*.js', '**/scene-*.js', '**/models-*.js'], navigateFallback: '/index.html' },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,svg}'], globIgnores: ['real/**', '**/World-*.js', '**/HomeRoad-*.js', '**/scene-*.js', '**/models-*.js', '**/road.worker-*.js'], navigateFallback: '/index.html' },
     }),
   ],
   server: { port: 5173, strictPort: true },
