@@ -12,7 +12,7 @@ type In =
   | { type: 'bench' }
   | { type: 'dispose' }
 
-type Scope = { postMessage: (message: unknown) => void; onmessage: ((e: MessageEvent<In>) => void) | null; close: () => void }
+type Scope = { postMessage: (message: unknown) => void; onmessage: ((e: MessageEvent<In>) => void) | null; close: () => void; requestAnimationFrame?: (frame: () => void) => number }
 const scope = self as unknown as Scope
 const FLOOR = 0.75
 let canvas: OffscreenCanvas | undefined
@@ -75,14 +75,16 @@ function draw() {
   // is the limit (so the picture gets fewer pixels), short means there is room (so it gets more, up to the screen's own)
   if (framed && now > holdUntil && now - lastProbe > 1000) {
     lastProbe = now
-    probes.push(road.probe())
-    if (probes.length >= 3) {
+    askChip((wait) => {
+      probes.push(wait)
+      if (probes.length < 3) return
       const average = probes.reduce((a, b) => a + b, 0) / probes.length
       probes.length = 0
       gpu = average
-      if (average > 40 && ratio > FLOOR) { ratio = Math.max(FLOOR, ratio * 0.85); apply(); holdUntil = now + 4000 }
-      else if (average < 14 && ratio < top) { ratio = Math.min(top, ratio * 1.15); apply(); holdUntil = now + 4000 }
-    }
+      const then = performance.now()
+      if (average > 40 && ratio > FLOOR) { ratio = Math.max(FLOOR, ratio * 0.85); apply(); holdUntil = then + 4000; schedule() }
+      else if (average < 14 && ratio < top) { ratio = Math.min(top, ratio * 1.15); apply(); holdUntil = then + 4000; schedule() }
+    })
   }
   if (now - lastInfo > 1500) {
     lastInfo = now
@@ -93,8 +95,31 @@ function draw() {
   if (road.busy()) schedule()
 }
 const post = (message: unknown) => scope.postMessage(message)
-// views that arrived while a frame was being drawn are all handled first, so only the newest is drawn
-const schedule = () => { if (!pending) { pending = true; setTimeout(draw, 0) } }
+/** How long the graphics chip still needs for what it was just handed. A marker is left in its queue and looked at
+ * later, so the drawing never stands still to ask (reading a pixel back did, once a second). */
+function askChip(done: (wait: number) => void) {
+  const gl = canvas?.getContext('webgl2')
+  const mark = gl?.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+  if (!gl || !mark) return
+  gl.flush()
+  const at = performance.now()
+  const look = () => {
+    if (!alive) return
+    const wait = performance.now() - at
+    if (gl.getSyncParameter(mark, gl.SYNC_STATUS) !== gl.SIGNALED && wait < 500) { setTimeout(look, 4); return }
+    gl.deleteSync(mark)
+    done(wait)
+  }
+  setTimeout(look, 0)
+}
+// one frame for each refresh of the screen at most, drawn from the newest view. The browser holds the next one back until
+// the screen has taken the last, so frames arrive evenly and never queue up behind a busy chip (which showed as lag).
+const schedule = () => {
+  if (pending) return
+  pending = true
+  if (scope.requestAnimationFrame) scope.requestAnimationFrame(draw)
+  else setTimeout(draw, 0)
+}
 
 scope.onmessage = (e) => {
   const m = e.data
