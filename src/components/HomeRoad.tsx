@@ -57,6 +57,16 @@ export default function HomeRoad(props: Props) {
     // `?perf` on the address shows what this device manages: frames drawn a second, the slowest gap between callbacks (a
     // stutter), what a frame costs the page, draws and triangles, and the pixel ratio
     let readout: HTMLPreElement | null = null, drawnCount = 0, worstGap = 0, spentDrawing = 0, shownAt = performance.now(), lastTick = 0
+    // `?bench` on a phone: it times what each part of the picture costs it and shows a table to screenshot
+    let table: HTMLPreElement | null = null
+    if (new URLSearchParams(location.search).has('bench')) {
+      table = document.createElement('pre')
+      table.dataset.testid = 'road-bench'
+      table.style.cssText = 'position:fixed;left:6px;right:6px;top:64px;z-index:99999;margin:0;padding:10px;border-radius:8px;background:#000;color:#9f9;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap'
+      table.textContent = remote ? 'Getting ready to measure. Keep the screen on and do not touch (about a minute).' : 'This browser cannot run the measurement. Use Chrome on the Android phone.'
+      document.body.append(table)
+      if (remote) (road as RemoteRoad).bench((text) => { table!.textContent = text })
+    }
     if (new URLSearchParams(location.search).has('perf')) {
       readout = document.createElement('pre')
       readout.style.cssText = 'position:fixed;left:6px;top:64px;z-index:99999;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.72);color:#9f9;font:11px/1.35 ui-monospace,monospace;pointer-events:none;white-space:pre'
@@ -119,7 +129,7 @@ export default function HomeRoad(props: Props) {
       shape.disconnect()
       removeEventListener('pointermove', move)
       removeEventListener('road:region', onRegion)
-      readout?.remove()
+      readout?.remove(); table?.remove()
       road.dispose()
     }
   }, [])

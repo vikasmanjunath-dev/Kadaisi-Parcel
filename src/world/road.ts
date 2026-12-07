@@ -33,6 +33,8 @@ export type Road = {
   setRegion: (region: Region) => void
   /** Waits for the graphics chip to finish what it was given and says how long that took (ms): the chip is the limit when it is long. */
   probe: () => number
+  /** For `?bench` only: draw without one part ('' = everything), so the phone can time what that part costs it. */
+  without?: (part: string) => void
   /** True while there is building-ahead work left to do (a worker keeps drawing until it is done). */
   busy: () => boolean
   /** Resolves when the first scene's people and sky have arrived. */
@@ -892,6 +894,7 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
   composer.addPass(new RenderPass(scene, camera))
   const lensBlur = new BokehPass(scene, camera, { focus: 2, aperture: 0.004, maxblur: 0.009 }) // soft background for the close-up
   lensBlur.enabled = false
+  let blurred = true
   // on a phone the soft-focus depth is drawn from a camera that sees 40 m (past that everything is fully blurred anyway), so the
   // second drawing of the scene skips the distant street
   const depthCamera = new PerspectiveCamera()
@@ -954,6 +957,15 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
       const gl = renderer.getContext(), at = performance.now()
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, probePixel)
       return performance.now() - at
+    },
+    without(part) {
+      key.castShadow = part !== 'shadows'
+      for (const l of [...pointPool, ...spotPool, ...fill]) l.visible = part !== 'lights'
+      bloom.enabled = part !== 'glow'
+      grade.enabled = part !== 'grade'
+      blurred = part !== 'blur'
+      const samples = part === 'smoothing' ? 0 : phone ? 2 : 4
+      for (const t of [composer.renderTarget1, composer.renderTarget2]) if (t.samples !== samples) { t.samples = samples; t.dispose() }
     },
     busy: () => later.length > 0,
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
@@ -1104,7 +1116,7 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
         if (shot === 'specs') aperture = 0 // everything is sharp: the frame, the lorries, the boards (in the lens shot the focus pulls to the road)
       }
       specs.holder.visible = held
-      lensBlur.enabled = aperture > 0
+      lensBlur.enabled = blurred && aperture > 0
       if (aperture > 0) {
         const uniforms = lensBlur.uniforms as Record<string, { value: number }>; uniforms.focus.value = focus; uniforms.aperture.value = aperture
         if (phone) {

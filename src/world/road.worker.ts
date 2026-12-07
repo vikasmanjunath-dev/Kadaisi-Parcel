@@ -1,6 +1,7 @@
 // The 3D road, drawn apart from the page: scrolling, touch and the page's own work never wait for a frame of it, and
 // scenes can be built ahead while the visitor reads. The page sends where the camera is; this draws it and reports back.
 import type { Region } from '../content/highway'
+import { SHOTS, flightAt, shotPosition } from './flight'
 import { createRoad, type Road, type RoadView } from './road'
 
 type In =
@@ -8,11 +9,13 @@ type In =
   | { type: 'view'; view: RoadView }
   | { type: 'resize'; width: number; height: number }
   | { type: 'region'; region: Region }
+  | { type: 'bench' }
   | { type: 'dispose' }
 
 type Scope = { postMessage: (message: unknown) => void; onmessage: ((e: MessageEvent<In>) => void) | null; close: () => void }
 const scope = self as unknown as Scope
 const FLOOR = 0.75
+let canvas: OffscreenCanvas | undefined
 let road: Road | undefined, view: RoadView | null = null, pending = false, alive = true
 let width = 1, height = 1, ratio = 1, top = 1
 let gpu = 0, infoAt = 0
@@ -21,9 +24,48 @@ const probes: number[] = []
 
 const apply = () => road?.resize(width, height, ratio)
 
+let benching = false
+const rest = () => new Promise((resolve) => setTimeout(resolve, 30))
+/** `?bench`: this phone times three scenes with everything on, then with one part left out at a time. Each frame is
+ * waited for to the end, so the figures are what the processor and graphics chip really need together. */
+async function bench(gl: WebGL2RenderingContext | null) {
+  if (!road || benching) return
+  while (!framed || road.busy()) await rest()
+  benching = true
+  const close: number[] = []
+  for (let p = 0; p < 7; p += 0.02) if (SHOTS[flightAt(shotPosition(p)).gate].name === 'specs') close.push(p)
+  const views = [0.2, 2.5, close[close.length >> 1] ?? 3.5]
+  const chip = gl?.getExtension('WEBGL_debug_renderer_info')
+  const lines = [chip ? String(gl!.getParameter(chip.UNMASKED_RENDERER_WEBGL)).slice(0, 44) : 'chip unknown', `${width}x${height} at ${ratio.toFixed(2)}  (ms a frame)`, 'left out     depot street specs']
+  let time = view?.time ?? 10
+  const parts = ['', 'shadows', 'lights', 'glow', 'smoothing', 'grade', 'blur', 'sharpness', ''] // (everything twice: the gap between the two is the noise)
+  for (const [n, part] of parts.entries()) {
+    post({ type: 'bench', text: [...lines, `measuring ${n + 1} of ${parts.length}…`].join('\n') })
+    road.without?.(part)
+    road.resize(width, height, part === 'sharpness' ? ratio * 0.7 : ratio)
+    const row: string[] = []
+    const draw = (progress: number) => { road!.render({ progress, time: (time += 0.033), light: false, rain: true, aim: { x: 0, y: 0 } }); road!.probe() }
+    // all three scenes first, so that anything built for this variant (shaders, buffers) is built before the clock runs
+    for (const progress of views) { for (let k = 0; k < 4; k++) draw(progress); await rest() }
+    for (const progress of views) {
+      for (let k = 0; k < 3; k++) draw(progress)
+      const at = performance.now()
+      for (let k = 0; k < 12; k++) draw(progress)
+      row.push(((performance.now() - at) / 12).toFixed(0).padStart(5))
+      await rest()
+    }
+    lines.push((part || (n ? 'nothing 2' : 'nothing')).padEnd(12) + row.join(' '))
+  }
+  road.without?.('')
+  apply()
+  benching = false
+  post({ type: 'bench', text: [...lines, 'DONE: screenshot this'].join('\n') })
+  schedule()
+}
+
 function draw() {
   pending = false
-  if (!road || !alive) return
+  if (!road || !alive || benching) return
   const began = performance.now()
   try { if (view) road.render(view) } catch (error) { post({ type: 'fail', message: String(error) }); alive = false; return }
   const now = performance.now()
@@ -58,6 +100,7 @@ scope.onmessage = (e) => {
   const m = e.data
   if (m.type === 'init') {
     ;({ width, height, ratio, top } = m)
+    canvas = m.canvas
     try {
       road = createRoad(m.canvas, { phone: true, region: m.region, worker: true })
       apply()
@@ -67,5 +110,6 @@ scope.onmessage = (e) => {
   } else if (m.type === 'view') { view = m.view; schedule() }
   else if (m.type === 'resize') { width = m.width; height = m.height; apply() }
   else if (m.type === 'region') road?.setRegion(m.region)
+  else if (m.type === 'bench') void bench(canvas?.getContext('webgl2') ?? null).catch((error) => post({ type: 'bench', text: 'bench failed: ' + String(error) }))
   else if (m.type === 'dispose') { alive = false; road?.dispose(); road = undefined; scope.close() }
 }
