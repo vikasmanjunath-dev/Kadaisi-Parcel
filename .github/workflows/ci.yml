@@ -2,6 +2,10 @@ name: ci
 on: [push, pull_request]
 permissions:
   contents: read
+# a newer push replaces the run of the one before
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest
