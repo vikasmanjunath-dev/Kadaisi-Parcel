@@ -181,3 +181,11 @@ describe('money, names and distance', () => {
     expect(d.distanceKm(a, b)).toBeCloseTo(d.distanceKm(b, a), 9)
   })
 })
+
+describe('shipment flow', () => {
+  it('moves a rider forward one step at a time, ending at delivered', () => {
+    for (const [from, to] of Object.entries(d.NEXT_STATUS)) expect(d.FLOW.indexOf(to!)).toBe(d.FLOW.indexOf(from as d.ShipmentStatus) + 1)
+    expect(d.NEXT_STATUS.delivered).toBeUndefined()
+  })
+  it('has a label for every step', () => { for (const s of [...d.FLOW, 'cancelled' as const]) expect(d.STATUS_LABEL[s]).toBeTruthy() })
+})
