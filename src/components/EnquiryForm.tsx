@@ -17,14 +17,14 @@ export default function EnquiryForm({ topic, title = 'Send us a message' }: { to
     const x: Record<string, string> = {}
     if (v.name.trim().length < 2) x.name = 'Enter your name.'
     if (!validPhone(normalizePhone(v.phone))) x.phone = 'Enter a 10-digit mobile number.'
-    if (v.email && !validEmail(v.email)) x.email = 'Enter a valid email address, or leave it empty.'
+    if (v.email.trim() && !validEmail(v.email.trim())) x.email = 'Enter a valid email address, or leave it empty.'
     setErrors(x)
     if (Object.keys(x).length) return
     setState({ busy: true })
     try {
       const { configured, rpc } = await import('../lib/api') // loaded only when someone sends
       if (!configured) throw new Error('The server is not configured.')
-      await rpc('submit_enquiry', { ...v, phone: normalizePhone(v.phone) })
+      await rpc('submit_enquiry', { ...v, email: v.email.trim(), phone: normalizePhone(v.phone) })
       setState({ sent: true })
     } catch (err) { setState({ error: (err as Error).message }) }
   }
