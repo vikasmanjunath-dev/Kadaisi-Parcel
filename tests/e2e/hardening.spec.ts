@@ -48,6 +48,10 @@ test('B-004: unusual tracking input stays inside the tracking address', async ({
   await page.goto('/track')
   await page.getByLabel('Tracking number').fill('ab?c#d')
   await page.getByRole('button', { name: 'Track' }).click()
+  await expect(page.getByText('A tracking number is KP followed by 10 digits.')).toBeVisible()
+  expect(new URL(page.url()).pathname).toBe('/track')
+  // the same text arriving in the address is looked up as a number, not read as a query or a fragment
+  await page.goto('/track/AB%3FC%23D')
   await expect(page.getByText('Not found')).toBeVisible()
   const url = new URL(page.url())
   expect([url.pathname, url.search, url.hash]).toEqual(['/track/AB%3FC%23D', '', ''])

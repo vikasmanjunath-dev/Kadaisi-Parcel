@@ -16,17 +16,21 @@ export default defineConfig({
       includeAssets: ['icons/*.png', 'media/poster.webp'],
       manifest: {
         name: 'Kadaisi Parcel', short_name: 'Kadaisi', description: 'Same-day parcel delivery across Chennai.',
-        start_url: '/', display: 'standalone', background_color: '#000000', theme_color: '#000000',
+        id: '/', lang: 'en-IN', categories: ['business', 'productivity'], start_url: '/', display: 'standalone', background_color: '#000000', theme_color: '#000000',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        shortcuts: [
+          { name: 'Track a parcel', url: '/track', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'Send a parcel', url: '/signup', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+        ],
       },
       // The film is streamed, never precached.
       // the 3D library is large and only the 3D world and the desktop road need it (`scene-*` and `models-*` are the parts
       // they share), so it is not downloaded ahead of time
-      workbox: { globPatterns: ['**/*.{js,css,html,png,svg}'], globIgnores: ['real/**', '**/World-*.js', '**/HomeRoad-*.js', '**/scene-*.js', '**/models-*.js'], navigateFallback: '/index.html' },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,svg}'], globIgnores: ['real/**', '**/World-*.js', '**/HomeRoad-*.js', '**/scene-*.js', '**/models-*.js', '**/road.worker-*.js'], navigateFallback: '/index.html' },
     }),
   ],
   server: { port: 5173, strictPort: true },

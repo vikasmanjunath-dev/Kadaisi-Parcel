@@ -4,33 +4,44 @@ import { PackageSearch } from 'lucide-react'
 import { Button, Empty, Loading, Page, TextField, buttonClass } from '../components/ui'
 import Timeline from '../components/Timeline'
 import { rpc, type Tracking } from '../lib/api'
-import { SERVICES, STATUS_LABEL } from '../lib/domain'
+import { SERVICES, STATUS_LABEL, normalizeAwb, validAwb } from '../lib/domain'
 
 export default function Track() {
   const { awb } = useParams()
   const nav = useNavigate()
   const [code, setCode] = useState(awb ?? '')
+  const [invalid, setInvalid] = useState('')
   const [state, setState] = useState<{ loading: boolean; data: Tracking | null; error: string }>({ loading: false, data: null, error: '' })
   const [tick, setTick] = useState(0)
+
+  // back and forward change the number in the address: the box follows it
+  useEffect(() => { setCode(awb ?? ''); setInvalid('') }, [awb])
 
   useEffect(() => {
     if (!awb) return
     let live = true
     const load = () => rpc<Tracking | null>('track', { code: awb })
       .then((data) => live && setState({ loading: false, data, error: '' }))
-      .catch(() => live && setState({ loading: false, data: null, error: 'We could not reach the server.' }))
+      .catch(() => live && setState((s) => (s.data ? s : { loading: false, data: null, error: 'We could not reach the server.' })))
     setState({ loading: true, data: null, error: '' })
     load()
-    const t = setInterval(load, 10000)
-    return () => { live = false; clearInterval(t) }
+    // refreshed every 10 s while someone is looking, and at once when they come back
+    const t = setInterval(() => { if (!document.hidden) load() }, 10000)
+    const back = () => { if (!document.hidden) load() }
+    document.addEventListener('visibilitychange', back)
+    return () => { live = false; clearInterval(t); document.removeEventListener('visibilitychange', back) }
   }, [awb, tick])
 
-  const submit = (e: FormEvent) => { e.preventDefault(); if (code.trim()) nav(`/track/${encodeURIComponent(code.trim().toUpperCase())}`) }
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (!validAwb(code)) return setInvalid('A tracking number is KP followed by 10 digits.')
+    nav(`/track/${normalizeAwb(code)}`)
+  }
   const d = state.data
   return (
     <Page title="Track" gate>
-      <form onSubmit={submit} className="space-y-3">
-        <TextField label="Tracking number" value={code} onChange={(e) => setCode(e.target.value)} placeholder="KP0000000000" />
+      <form onSubmit={submit} noValidate className="space-y-3">
+        <TextField label="Tracking number" value={code} error={invalid} onChange={(e) => { setCode(e.target.value); setInvalid('') }} placeholder="KP0000000000" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} />
         <Button type="submit" className="w-full">Track</Button>
         {!awb && <p className="text-footnote text-label-2">The number is KP followed by 10 digits. Names, phones and addresses are never shown here. <Link className="underline" to="/how-it-works">How tracking works</Link></p>}
       </form>

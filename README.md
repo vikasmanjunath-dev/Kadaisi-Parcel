@@ -137,3 +137,10 @@ Tests create accounts ending `@example.test` and remove them afterwards. They re
 - Address search. Distance, price and map pickup point use the selected area's centre, not the street address.
 - Location sharing while the app is closed or in the background.
 - From the motion spec: pin exit animation; the go-live ripple is on the duty card rather than the map pin; the "layers" map button is a list view; dark map tiles use a colour filter.
+
+## Speed and caching
+
+- `/assets/*` files are named by their content and cached for a year. Pictures, icons and 3D files are cached for a day, then refreshed in the background (`vercel.json`).
+- The offline cache leaves out the 3D engine and models. A newly installed version takes over open pages, so nobody stays on an old build.
+- Phones fetch the log-in and tracking code only when a finger heads for one of those links.
+- Pushing to `main` deploys to production.

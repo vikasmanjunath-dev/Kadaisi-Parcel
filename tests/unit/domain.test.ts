@@ -39,6 +39,8 @@ describe('validators', () => {
   it.each([['9876543210', true], ['5876543210', false], ['98765', false], ['98765432100', false]])('phone %s', (v, ok) => expect(d.validPhone(v)).toBe(ok))
   it.each([['TN07AB1234', true], ['tn 07 ab 1234', true], ['TN-07-A-1234', true], ['TN7AB1234', false], ['1234', false]])('vehicle %s', (v, ok) => expect(d.validVehicleReg(v)).toBe(ok))
   it.each([['a@b.in', true], ['a@b', false], ['a b@c.in', false]])('email %s', (v, ok) => expect(d.validEmail(v)).toBe(ok))
+  it.each([['+91 98765 43210', '9876543210'], ['098765-43210', '9876543210'], ['919876543210', '9876543210'], ['9198765432', '9198765432']])('reads the mobile number typed as %s', (v, out) => expect(d.normalizePhone(v)).toBe(out))
+  it.each([['kp 12345 67890', true], ['KP-1234567890', true], ['KP123', false], ['1234567890', false]])('tracking number %s', (v, ok) => expect(d.validAwb(v)).toBe(ok))
   it('password length', () => { expect(d.validPassword('1234567')).toBe(false); expect(d.validPassword('12345678')).toBe(true) })
 })
 
@@ -168,4 +170,22 @@ describe('farePaise (the fare explorer and the booking share it)', () => {
     const a = { lat: 13.0418, lng: 80.2341 }, b = { lat: 12.9815, lng: 80.218 }
     expect(quotePaise(a, b, 5, 'same_day')).toBe(farePaise(distanceKm(a, b) * 1.3, 5, 'same_day'))
   })
+})
+
+describe('money, names and distance', () => {
+  it('writes paise as rupees with Indian grouping', () => { expect(d.rupees(4900)).toBe('₹49'); expect(d.rupees(12345600)).toBe('₹1,23,456') })
+  it('takes at most two initials', () => { expect(d.initials('  asha  devi kumar ')).toBe('AD'); expect(d.initials('')).toBe('') })
+  it('measures zero for the same point and the same both ways', () => {
+    const a = { lat: 13.04, lng: 80.23 }, b = { lat: 12.98, lng: 80.22 }
+    expect(d.distanceKm(a, a)).toBe(0)
+    expect(d.distanceKm(a, b)).toBeCloseTo(d.distanceKm(b, a), 9)
+  })
+})
+
+describe('shipment flow', () => {
+  it('moves a rider forward one step at a time, ending at delivered', () => {
+    for (const [from, to] of Object.entries(d.NEXT_STATUS)) expect(d.FLOW.indexOf(to!)).toBe(d.FLOW.indexOf(from as d.ShipmentStatus) + 1)
+    expect(d.NEXT_STATUS.delivered).toBeUndefined()
+  })
+  it('has a label for every step', () => { for (const s of [...d.FLOW, 'cancelled' as const]) expect(d.STATUS_LABEL[s]).toBeTruthy() })
 })
