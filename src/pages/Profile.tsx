@@ -6,7 +6,7 @@ import { useToast } from '../components/Toast'
 import { db, getContacts, rpc, updateContacts, updateProfile, type Contacts } from '../lib/api'
 import { useApp } from '../lib/session'
 import { AREAS, TAGS, VEHICLES } from '../lib/config'
-import { validPhone } from '../lib/domain'
+import { normalizePhone, validPhone } from '../lib/domain'
 import { getTheme, setTheme, type Theme } from '../lib/theme'
 
 async function shrink(file: File): Promise<string> {
@@ -39,10 +39,10 @@ export default function Profile() {
   const save = async (e: FormEvent) => {
     e.preventDefault()
     if (form.full_name.trim().length < 2) return toast('Enter your name')
-    if (contacts && !validPhone(contacts.phone)) return toast('Enter a 10-digit mobile number')
+    if (contacts && !validPhone(normalizePhone(contacts.phone))) return toast('Enter a 10-digit mobile number')
     await act(async () => {
       await updateProfile(userId, { ...form, full_name: form.full_name.trim() })
-      if (contacts) await updateContacts(userId, { phone: contacts.phone, share_phone: contacts.share_phone, share_email: contacts.share_email })
+      if (contacts) await updateContacts(userId, { phone: normalizePhone(contacts.phone), share_phone: contacts.share_phone, share_email: contacts.share_email })
       await reloadMe()
     }, 'Profile saved')
   }
@@ -85,7 +85,7 @@ export default function Profile() {
         </div>
         {!contacts ? <Loading rows={2} /> : (
           <Group title="Contact details">
-            <div className="p-4"><TextField label="Mobile number" type="tel" value={contacts.phone} onChange={(e) => setContacts({ ...contacts, phone: e.target.value })} /></div>
+            <div className="p-4"><TextField label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" value={contacts.phone} onChange={(e) => setContacts({ ...contacts, phone: e.target.value })} /></div>
             <Row title="Share phone" subtitle="Only after a request is accepted" trailing={<Switch label="Share phone" checked={contacts.share_phone} onChange={(v) => setContacts({ ...contacts, share_phone: v })} />} />
             <Row title="Share email" subtitle={contacts.email} trailing={<Switch label="Share email" checked={contacts.share_email} onChange={(v) => setContacts({ ...contacts, share_email: v })} />} />
             {contacts.vehicle_reg && <Row title={contacts.vehicle_reg} subtitle="Vehicle number · never shown to others" />}
