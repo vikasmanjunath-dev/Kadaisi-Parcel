@@ -36,6 +36,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-038 | M2 | phone: `?bench` times each part of the 3D on the phone itself | P1 | 2 | ✅ | | live table seen on emulated phone, 2026-12-07 | KR2.1 |
 | T-039 | M2 | phone lag: cut the costliest part the `?bench` table names, with no visible change | P1 | 6 | 🟥 | owner: screenshot of /?bench from the Android phone | same table, lower ms; screenshots unchanged | KR2.1 |
 | T-040 | M2 | re-measure Lighthouse (desktop, mobile) on the live site since the phone road; record in TEST_REPORT.md | P1 | 2 | ⬜ | T-034 | `npx lighthouse https://kadaisi-parcel.vercel.app` scores written; KR2.1 met or a task per miss | KR2.1 |
+| T-041 | M2 | phone: frames paced to the screen (worker rAF), chip probed without stalling | P1 | 2 | 🟦 | | e2e phone road passes; live read-out steady; owner says jitter gone (deployed ed03711, 2026-12-07; owner check open) | KR2.1 |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
