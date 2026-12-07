@@ -16,6 +16,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { lighten, mergeStill } from './merge'
+import { LiteBloomPass } from './bloom'
 import { GAP, PORTRAIT_REACH, SHOTS, flightAt, gateZ, shotPosition, travel } from './flight'
 import { glassesProp, lorry, person, reach, smile, type LightSink, type LightSpec, type Motion, type Person, type Vehicle, type Who } from './cast'
 import { canvasPlane, glow } from './models'
@@ -892,7 +893,8 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
   const lensBlur = new BokehPass(scene, camera, { focus: 2, aperture: 0.004, maxblur: 0.009 }) // soft background for the close-up
   lensBlur.enabled = false
   composer.addPass(lensBlur)
-  const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.28, 0.45, 0.96)
+  // a phone gets the leaner glow (see bloom.ts)
+  const bloom = phone ? new LiteBloomPass(0.28, 0.96) : new UnrealBloomPass(new Vector2(1, 1), 0.28, 0.45, 0.96)
   composer.addPass(bloom)
   composer.addPass(new OutputPass())
   const grade = new ShaderPass(GRADE)
@@ -957,7 +959,6 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
       renderer.setSize(width, height, false)
       composer.setPixelRatio(ratio)
       composer.setSize(width, height)
-      if (phone) bloom.setSize(Math.max(2, Math.round(width * ratio / 2)), Math.max(2, Math.round(height * ratio / 2))) // the glow is blurred anyway: a quarter of the pixels look the same
       camera.aspect = width / height
       camera.updateProjectionMatrix()
     },
