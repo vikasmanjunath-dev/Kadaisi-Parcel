@@ -22,6 +22,10 @@ export default defineConfig({
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        shortcuts: [
+          { name: 'Track a parcel', url: '/track', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'Send a parcel', url: '/signup', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+        ],
       },
       // The film is streamed, never precached.
       // the 3D library is large and only the 3D world and the desktop road need it (`scene-*` and `models-*` are the parts
