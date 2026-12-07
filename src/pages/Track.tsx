@@ -14,6 +14,9 @@ export default function Track() {
   const [state, setState] = useState<{ loading: boolean; data: Tracking | null; error: string }>({ loading: false, data: null, error: '' })
   const [tick, setTick] = useState(0)
 
+  // back and forward change the number in the address: the box follows it
+  useEffect(() => { setCode(awb ?? ''); setInvalid('') }, [awb])
+
   useEffect(() => {
     if (!awb) return
     let live = true
