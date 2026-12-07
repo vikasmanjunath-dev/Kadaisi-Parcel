@@ -163,20 +163,30 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
 
   // a phone held upright: the scene's words would lie across a card, so they wait until the card has moved on
   const [clear, setClear] = useState(true)
+  // the footer has come up: the scene's words and the side dots would print across it
+  const [ended, setEnded] = useState(false)
+  // on a narrow phone the round buttons give way while a card's own button is under them
+  const [crowded, setCrowded] = useState(false)
+  const [topped, setTopped] = useState(false) // the same for the district buttons under the header
   useEffect(() => {
-    if (!road || !upright()) { setClear(true); return }
+    if (!road) { setClear(true); setEnded(false); setCrowded(false); setTopped(false); return }
     let frame = 0
     const check = () => {
       frame = 0
       const line = innerHeight * 0.5
-      setClear(![...document.querySelectorAll('main .scene-column > div')].some((e) => { const r = e.getBoundingClientRect(); return r.bottom > line && r.top < innerHeight - 40 }))
+      const foot = document.querySelector('footer')?.getBoundingClientRect().top ?? Infinity
+      setEnded(foot < innerHeight - 90)
+      const cards = [...document.querySelectorAll('main .scene-column > div, main .scene-beat > div')]
+      setClear(!upright() || !cards.some((e) => { const r = e.getBoundingClientRect(); return r.bottom > line && r.top < innerHeight - 40 }))
+      setCrowded(cards.some((e) => { const r = e.getBoundingClientRect(); return r.bottom > innerHeight - 64 && r.top < innerHeight - 16 }))
+      setTopped(cards.some((e) => { const r = e.getBoundingClientRect(); return r.bottom > 68 && r.top < 116 }))
     }
     const ask = () => { if (!frame) frame = requestAnimationFrame(check) }
     check()
     addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask)
     return () => { cancelAnimationFrame(frame); removeEventListener('scroll', ask); removeEventListener('resize', ask) }
   }, [road])
-  const words = `transition-opacity duration-300 ${clear ? '' : 'pointer-events-none opacity-0'}`
+  const words = `transition-opacity duration-300 ${clear && !ended ? '' : 'pointer-events-none invisible opacity-0'}`
 
   useEffect(() => () => { if (src) URL.revokeObjectURL(src) }, [src])
 
@@ -388,7 +398,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
         <div className={`film-vignette absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_60%,rgba(0,0,0,.3))] ${watching ? 'opacity-40' : ''}`} />
         <div className={`film-veil absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/60 transition-opacity duration-300 ${watching ? 'opacity-0' : 'opacity-100'}`} />
       </div>
-      {road && roadDrawn && scene === 'specs' && <RegionPicker />}
+      {road && roadDrawn && scene === 'specs' && !ended && <RegionPicker under={topped} />}
       {road && roadDrawn && DIALOGUE[scene] && (
         <div data-testid="scene-dialogue" aria-live="polite" className={`pointer-events-none fixed bottom-[232px] left-5 z-30 max-w-[46ch] space-y-1.5 text-[15px] leading-snug ${words}`}>
           {DIALOGUE[scene].map(([who, line]) => <p key={line} className="film-caption text-[#fff6dc]"><span className="mr-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#ffd27a]">{who}</span>{line}</p>)}
@@ -409,9 +419,9 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
       {road && awake && !roadDrawn && <p data-testid="road-loading" aria-hidden className="film-caption pointer-events-none fixed bottom-[72px] left-5 z-30 animate-pulse text-subhead font-semibold tracking-[.22em] text-[#f1e6c8]">BUILDING THE NIGHT ROAD…</p>}
       {road && roadDrawn && CAPTIONS[scene] && <p data-testid="scene-caption" className={`film-caption pointer-events-none fixed bottom-[72px] left-5 z-30 text-subhead font-semibold tracking-[.22em] text-[#f1e6c8] ${words}`}>{CAPTIONS[scene]}</p>}
       {road && roadDrawn && (
-        <nav aria-label="Parts of the page" className="road-dots fixed right-4 top-1/2 z-30 flex -translate-y-1/2 flex-col">
+        <nav aria-label="Parts of the page" className={`road-dots fixed right-4 top-1/2 z-30 flex -translate-y-1/2 flex-col max-sm:right-0 ${ended ? 'invisible' : ''}`}>
           {PARTS.map((name, i) => (
-            <button key={name} type="button" aria-label={`Go to: ${name}`} aria-current={i === part ? 'step' : undefined} title={name} className="grid h-7 w-7 place-items-center"
+            <button key={name} type="button" aria-label={`Go to: ${name}`} aria-current={i === part ? 'step' : undefined} title={name} className="grid h-7 w-7 place-items-center max-sm:w-4"
               onClick={() => { const to = document.querySelectorAll('main [data-film]')[i]; if (to) scrollTo({ top: to.getBoundingClientRect().top + scrollY - 60, behavior: 'smooth' }) }}>
               <span className={`block rounded-full shadow-float ${i === part ? 'h-2.5 w-2.5 bg-blue' : 'h-2 w-2 bg-white/60'}`} />
             </button>
@@ -425,7 +435,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
           <span lang="en" className="block text-body italic text-white">{cue.en}</span>
         </p>
       )}
-      <div data-testid="film-controls" className={`film-controls ${pin && !watching ? 'pinned' : ''} fixed bottom-[calc(16px+env(safe-area-inset-bottom))] right-4 z-40 flex items-center gap-2`}>
+      <div data-testid="film-controls" className={`film-controls ${pin && !watching ? 'pinned' : ''} fixed bottom-[calc(16px+env(safe-area-inset-bottom))] right-4 z-40 flex items-center gap-2 ${crowded && !watching ? 'max-sm:invisible' : ''}`}>
         {far && !watching && (
           <button type="button" className={`${btn} ${pin ? 'portrait:hidden' : ''}`} aria-label="Back to top" onClick={() => scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' })}>
             <ArrowUp size={20} strokeWidth={1.75} aria-hidden />
