@@ -22,7 +22,7 @@ export default function Track() {
     let live = true
     const load = () => rpc<Tracking | null>('track', { code: awb })
       .then((data) => live && setState({ loading: false, data, error: '' }))
-      .catch(() => live && setState({ loading: false, data: null, error: 'We could not reach the server.' }))
+      .catch(() => live && setState((s) => (s.data ? s : { loading: false, data: null, error: 'We could not reach the server.' })))
     setState({ loading: true, data: null, error: '' })
     load()
     const t = setInterval(load, 10000)
