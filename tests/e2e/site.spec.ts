@@ -294,7 +294,7 @@ test('desktop home: cards and header centred, no empty stretches, and a full-pag
   })
   expect(bare).toEqual([])
   // the header's content and every card sit in the middle of the page
-  const off = await page.locator('header > div, main section.scene .glass').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - document.documentElement.clientWidth / 2) }))
+  const off = await page.locator('header > div, main section.scene .scene-column .glass').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - document.documentElement.clientWidth / 2) }))
   expect(off).toHaveLength(7)
   expect(Math.max(...off)).toBeLessThan(2)
   // the film layer never grows past one screen, even unpinned as capture tools do
@@ -359,10 +359,14 @@ test.describe('desktop home: the 3D road', () => {
     await expect(road).toHaveAttribute('data-scene', 'depot')
     await page.evaluate(() => window.scrollTo({ top: document.getElementById('price')!.getBoundingClientRect().top + scrollY - 60, behavior: 'instant' }))
     await expect(road).toHaveAttribute('data-scene', 'boss', { timeout: 30_000 })
-    // every card stays centred over the road, except the delivery-code card: it steps right so the held-up specs stay clear
-    const off = await page.locator('main section.scene:not(#handover) .glass').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - document.documentElement.clientWidth / 2) }))
+    // each scene's second card stands to one side of the picture, whole inside the window
+    const beats = await page.locator('main .scene-beat > div').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(), w = document.documentElement.clientWidth; return { inside: r.left >= 0 && r.right <= w, off: Math.abs((r.left + r.right) / 2 - w / 2), shown: r.width > 0 } }))
+    expect(beats).toHaveLength(6)
+    expect(beats.every((b) => b.shown && b.inside && b.off > 200)).toBe(true)
+    // every scene's first card stays centred over the road, except the delivery-code card: it steps right so the held-up specs stay clear
+    const off = await page.locator('main section.scene:not(#handover) .scene-column .glass').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - document.documentElement.clientWidth / 2) }))
     expect(Math.max(...off)).toBeLessThan(2)
-    const stepped = await page.locator('#handover .glass').evaluate((e) => (e.getBoundingClientRect().left + e.getBoundingClientRect().right) / 2 - document.documentElement.clientWidth / 2)
+    const stepped = await page.locator('#handover .scene-column .glass').evaluate((e) => (e.getBoundingClientRect().left + e.getBoundingClientRect().right) / 2 - document.documentElement.clientWidth / 2)
     expect(stepped).toBeGreaterThan(100)
     await page.getByRole('button', { name: 'Go to: Tracking' }).click()
     await expect(road).toHaveAttribute('data-scene', 'men', { timeout: 60_000 })

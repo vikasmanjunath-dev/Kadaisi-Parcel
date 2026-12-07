@@ -112,6 +112,14 @@
 .film-caption { text-shadow: 0 1px 10px rgba(0,0,0,.85); }
 .road-hint { display: none; }
 .site[data-road] .road-hint { display: flex; }
+/* a scene's second card: it fills the long stretch of road after the first, to one side of the picture's subject */
+.scene-beat { display: none; }
+.site[data-road] .scene { display: flex; flex-direction: column; }
+.site[data-road] .scene-beat { display: flex; flex: 1 1 auto; align-items: center; padding: 16px 5vw; }
+.site[data-road] .scene-beat-left { justify-content: flex-start; }
+.site[data-road] .scene-beat-right { justify-content: flex-end; }
+.site[data-road] .scene-beat > div { width: min(100%, 420px); }
+@media (max-width: 899px), (orientation: portrait) { .site[data-road] .scene-beat { justify-content: center; } .site[data-road] .scene-beat > div { width: min(100%, 520px); } }
 /* the 3D road shows only once its first scene is fully built; until then the poster stays, never a half-built set */
 [data-testid='home-road'] { transition: opacity .6s ease-out; }
 [data-testid='home-road']:not([data-ready]) { opacity: 0; }

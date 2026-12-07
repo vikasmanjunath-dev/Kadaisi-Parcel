@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Button, TextField, buttonClass } from '../components/ui'
 import { FaqList, Quote, eyebrowClass, panel, useTitle } from '../components/site-blocks'
 import { CodePanel, TrackingPanel, VehiclePanel } from '../components/scene-panels'
+import { AreasBeat, HomeBeat, PriceBeat, PrivacyBeat, RiderBeat, WhoBeat } from '../components/scene-beats'
 import { FAQ_SEND } from '../content/site'
 import { slugify } from '../content/services'
 import { AREAS } from '../lib/config'
@@ -17,8 +18,8 @@ const link = 'inline-flex min-h-11 items-center font-semibold text-[var(--blue-t
  * One moment of the film, one idea, one main button, centred over the picture. Nothing on the card
  * moves by itself: only the film does.
  */
-function Scene({ id, film, eyebrow, title, text, action, top, children }: {
-  id: string; film: number; eyebrow: string; title: string; text: string; action: [string, string]; top?: boolean; children?: ReactNode
+function Scene({ id, film, eyebrow, title, text, action, top, beat, children }: {
+  id: string; film: number; eyebrow: string; title: string; text: string; action: [string, string]; top?: boolean; beat?: ReactNode; children?: ReactNode
 }) {
   // shown only with the 3D road (see index.css)
   const hint = top && <p className="road-hint justify-center text-footnote text-label-2">Scroll to step into the night ↓</p>
@@ -36,6 +37,7 @@ function Scene({ id, film, eyebrow, title, text, action, top, children }: {
           {hint}
         </div>
       </div>
+      {beat}
     </section>
   )
 }
@@ -53,22 +55,22 @@ export default function Landing() {
   return (
     <div className="home">
       <Scene id="home" film={0.75} top eyebrow="Chennai · Parcel delivery" title="Every parcel arrives. Even the last one."
-        text="Same-day delivery with a fixed price, a 4-digit code at the door and private phone numbers." action={['/signup', 'Send a parcel']}>
+        text="Same-day delivery with a fixed price, a 4-digit code at the door and private phone numbers." action={['/signup', 'Send a parcel']} beat={<HomeBeat />}>
         <form onSubmit={track} noValidate aria-label="Track a parcel" className="mx-auto flex max-w-[440px] items-start gap-2 text-left">
           <div className="min-w-0 flex-1"><TextField label="Tracking number" placeholder="KP0000000000" value={awb} error={error} autoCapitalize="characters" onChange={(e) => { setAwb(e.target.value); setError('') }} /></div>
           <Button type="submit" variant="secondary" className="mt-[21px] shrink-0">Track parcel</Button>
         </form>
       </Scene>
 
-      <Scene id="price" film={4} eyebrow="Price" title="Tell us where it is going." text="The fare is fixed before you confirm." action={['/pricing', 'Get price']}>
+      <Scene id="price" film={4} eyebrow="Price" title="Tell us where it is going." text="The fare is fixed before you confirm." action={['/pricing', 'Get price']} beat={<PriceBeat />}>
         <Quote compact />
       </Scene>
 
-      <Scene id="rider" film={10} eyebrow="Choose a rider" title="Pick who carries it." text="Riders on duty appear on a live map." action={['/signup', 'Choose rider']}>
+      <Scene id="rider" film={10} eyebrow="Choose a rider" title="Pick who carries it." text="Riders on duty appear on a live map." action={['/signup', 'Choose rider']} beat={<RiderBeat />}>
         <VehiclePanel />
       </Scene>
 
-      <Scene id="areas" film={20} eyebrow="Areas and tracking" title="Follow every turn of the night." text="Anyone with the tracking number can follow along. Names, phones and addresses stay hidden." action={['/track', 'Track']}>
+      <Scene id="areas" film={20} eyebrow="Areas and tracking" title="Follow every turn of the night." text="Anyone with the tracking number can follow along. Names, phones and addresses stay hidden." action={['/track', 'Track']} beat={<AreasBeat />}>
         <TrackingPanel />
         <ul className="flex flex-wrap justify-center gap-2" aria-label="Areas we serve">
           {Object.keys(AREAS).map((a) => <li key={a}><Link to={`/areas/${slugify(a)}`} className="inline-flex min-h-11 items-center rounded-full bg-fill px-3 text-footnote">{a}</Link></li>)}
@@ -76,11 +78,11 @@ export default function Landing() {
       </Scene>
 
       <Scene id="handover" film={43.4} eyebrow="Hand over and privacy" title="Four digits close the delivery."
-        text="Your number is shared only after a rider accepts, and only if you allow it. It is hidden again after delivery." action={['/safety', 'How it works']}>
+        text="Your number is shared only after a rider accepts, and only if you allow it. It is hidden again after delivery." action={['/safety', 'How it works']} beat={<PrivacyBeat />}>
         <CodePanel />
       </Scene>
 
-      <Scene id="questions" film={49} eyebrow="Questions" title="Right on time, every last parcel." text="The five things people ask first." action={['/contact', 'Contact us']}>
+      <Scene id="questions" film={49} eyebrow="Questions" title="Right on time, every last parcel." text="The five things people ask first." action={['/contact', 'Contact us']} beat={<WhoBeat />}>
         <div className="text-left"><FaqList bare items={FAQ_SEND.slice(0, 5)} /></div>
         <p className="flex flex-wrap justify-center gap-x-6">
           <Link to="/riders" className={link}>Ride with us →</Link>

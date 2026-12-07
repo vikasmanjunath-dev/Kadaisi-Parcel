@@ -108,3 +108,8 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - bugs open: none
 - next: owner answers; T-034 if the owner accepts porters arriving after the first frame
 - 2026-12-06 deployed to production from c092f0e (git archive copy; Vercel READY, aliased kadaisi-parcel.vercel.app); home, how-it-works, sitemap 200
+
+## 2026-12-07 second card per home scene (T-037)
+- done: six scene cards in the bare stretches of road, side-aligned, facts from site content only; shown with the 3D road
+- tests: site, a11y, visual, responsive 54 passed 2 failed (both centring checks now scoped to the first cards, plus a new check for the side cards), then those two pass in Chromium, Firefox, WebKit
+- note: a run killed by another script stopping every vite preview server is not a product failure
