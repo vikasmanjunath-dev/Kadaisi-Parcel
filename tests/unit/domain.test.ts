@@ -171,3 +171,13 @@ describe('farePaise (the fare explorer and the booking share it)', () => {
     expect(quotePaise(a, b, 5, 'same_day')).toBe(farePaise(distanceKm(a, b) * 1.3, 5, 'same_day'))
   })
 })
+
+describe('money, names and distance', () => {
+  it('writes paise as rupees with Indian grouping', () => { expect(d.rupees(4900)).toBe('₹49'); expect(d.rupees(12345600)).toBe('₹1,23,456') })
+  it('takes at most two initials', () => { expect(d.initials('  asha  devi kumar ')).toBe('AD'); expect(d.initials('')).toBe('') })
+  it('measures zero for the same point and the same both ways', () => {
+    const a = { lat: 13.04, lng: 80.23 }, b = { lat: 12.98, lng: 80.22 }
+    expect(d.distanceKm(a, a)).toBe(0)
+    expect(d.distanceKm(a, b)).toBeCloseTo(d.distanceKm(b, a), 9)
+  })
+})
