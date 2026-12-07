@@ -36,6 +36,8 @@ export const isActive = (heartbeat: string | number, now = Date.now()) => now - 
 export const roundCoord = (n: number) => Math.round(n * 1e4) / 1e4
 export const inArea = (lat: number, lng: number, b = BOUNDS) => lat >= b.minLat && lat <= b.maxLat && lng >= b.minLng && lng <= b.maxLng
 
+/** A mobile number as people type it (spaces, dashes, +91 or a leading 0) as the ten digits the database keeps. */
+export const normalizePhone = (s: string) => s.replace(/[\s()-]/g, '').replace(/^(\+?91|0)(?=[0-9]{10}$)/, '')
 export const validPhone = (s: string) => /^[6-9][0-9]{9}$/.test(s)
 export const normalizeReg = (s: string) => s.replace(/[\s-]/g, '').toUpperCase()
 export const validVehicleReg = (s: string) => /^[A-Z]{2}[0-9]{2}[A-Z]{1,3}[0-9]{4}$/.test(normalizeReg(s))

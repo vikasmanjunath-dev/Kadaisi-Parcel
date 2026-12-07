@@ -39,6 +39,7 @@ describe('validators', () => {
   it.each([['9876543210', true], ['5876543210', false], ['98765', false], ['98765432100', false]])('phone %s', (v, ok) => expect(d.validPhone(v)).toBe(ok))
   it.each([['TN07AB1234', true], ['tn 07 ab 1234', true], ['TN-07-A-1234', true], ['TN7AB1234', false], ['1234', false]])('vehicle %s', (v, ok) => expect(d.validVehicleReg(v)).toBe(ok))
   it.each([['a@b.in', true], ['a@b', false], ['a b@c.in', false]])('email %s', (v, ok) => expect(d.validEmail(v)).toBe(ok))
+  it.each([['+91 98765 43210', '9876543210'], ['098765-43210', '9876543210'], ['919876543210', '9876543210'], ['9198765432', '9198765432']])('reads the mobile number typed as %s', (v, out) => expect(d.normalizePhone(v)).toBe(out))
   it('password length', () => { expect(d.validPassword('1234567')).toBe(false); expect(d.validPassword('12345678')).toBe(true) })
 })
 
