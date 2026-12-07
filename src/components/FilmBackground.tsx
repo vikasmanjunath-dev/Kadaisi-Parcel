@@ -176,10 +176,12 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
       const line = innerHeight * 0.5
       const foot = document.querySelector('footer')?.getBoundingClientRect().top ?? Infinity
       setEnded(foot < innerHeight - 90)
-      const cards = [...document.querySelectorAll('main .scene-column > div, main .scene-beat > div')]
-      setClear(!upright() || !cards.some((e) => { const r = e.getBoundingClientRect(); return r.bottom > line && r.top < innerHeight - 40 }))
-      setCrowded(cards.some((e) => { const r = e.getBoundingClientRect(); return r.bottom > innerHeight - 64 && r.top < innerHeight - 16 }))
-      setTopped(cards.some((e) => { const r = e.getBoundingClientRect(); return r.bottom > 68 && r.top < 116 }))
+      // each card is measured once a frame, then asked three questions
+      const cards = Array.from(document.querySelectorAll('main .scene-column > div, main .scene-beat > div'), (e) => e.getBoundingClientRect())
+      const across = (from: number, to: number) => cards.some((r) => r.bottom > from && r.top < to)
+      setClear(!upright() || !across(line, innerHeight - 40))
+      setCrowded(across(innerHeight - 64, innerHeight - 16))
+      setTopped(across(68, 116))
     }
     const ask = () => { if (!frame) frame = requestAnimationFrame(check) }
     check()

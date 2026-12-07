@@ -13,14 +13,14 @@ const more = 'inline-flex min-h-11 items-center font-semibold text-[var(--blue-t
 function Beat({ side, eyebrow, title, rows, note, to }: { side: 'left' | 'right'; eyebrow: string; title: string; rows: readonly Row[]; note?: string; to: [string, string] }) {
   return (
     <div className={`scene-beat scene-beat-${side}`}>
-      <div className={`${panel} space-y-3 text-left`}>
+      <div className={`${panel} space-y-3 text-left max-sm:space-y-2 max-sm:p-4`}>
         <p><span className={`${eyebrowClass} inline-block rounded-full bg-fill px-3 py-1`}>{eyebrow}</span></p>
-        <h3 className="text-balance text-title2">{title}</h3>
-        <ol className="space-y-3">
+        <h3 className="text-balance text-title2 max-sm:text-headline">{title}</h3>
+        <ol className="space-y-3 max-sm:space-y-1.5">
           {rows.map(([head, text], i) => (
-            <li key={head} className="flex gap-3">
+            <li key={head} className="flex gap-3 max-sm:gap-2">
               <span aria-hidden className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-fill text-footnote font-semibold">{i + 1}</span>
-              <div><p className="text-callout font-semibold">{head}</p><p className="text-subhead text-label-2">{text}</p></div>
+              <div><p className="text-callout font-semibold max-sm:text-subhead max-sm:font-semibold">{head}</p><p className="text-subhead text-label-2 max-sm:text-footnote">{text}</p></div>
             </li>
           ))}
         </ol>
