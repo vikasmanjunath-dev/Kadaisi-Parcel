@@ -4,12 +4,13 @@ import { PackageSearch } from 'lucide-react'
 import { Button, Empty, Loading, Page, TextField, buttonClass } from '../components/ui'
 import Timeline from '../components/Timeline'
 import { rpc, type Tracking } from '../lib/api'
-import { SERVICES, STATUS_LABEL } from '../lib/domain'
+import { SERVICES, STATUS_LABEL, normalizeAwb, validAwb } from '../lib/domain'
 
 export default function Track() {
   const { awb } = useParams()
   const nav = useNavigate()
   const [code, setCode] = useState(awb ?? '')
+  const [invalid, setInvalid] = useState('')
   const [state, setState] = useState<{ loading: boolean; data: Tracking | null; error: string }>({ loading: false, data: null, error: '' })
   const [tick, setTick] = useState(0)
 
@@ -25,12 +26,16 @@ export default function Track() {
     return () => { live = false; clearInterval(t) }
   }, [awb, tick])
 
-  const submit = (e: FormEvent) => { e.preventDefault(); if (code.trim()) nav(`/track/${encodeURIComponent(code.trim().toUpperCase())}`) }
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (!validAwb(code)) return setInvalid('A tracking number is KP followed by 10 digits.')
+    nav(`/track/${normalizeAwb(code)}`)
+  }
   const d = state.data
   return (
     <Page title="Track" gate>
-      <form onSubmit={submit} className="space-y-3">
-        <TextField label="Tracking number" value={code} onChange={(e) => setCode(e.target.value)} placeholder="KP0000000000" />
+      <form onSubmit={submit} noValidate className="space-y-3">
+        <TextField label="Tracking number" value={code} error={invalid} onChange={(e) => { setCode(e.target.value); setInvalid('') }} placeholder="KP0000000000" />
         <Button type="submit" className="w-full">Track</Button>
         {!awb && <p className="text-footnote text-label-2">The number is KP followed by 10 digits. Names, phones and addresses are never shown here. <Link className="underline" to="/how-it-works">How tracking works</Link></p>}
       </form>
