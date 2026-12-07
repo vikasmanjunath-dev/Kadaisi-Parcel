@@ -41,6 +41,8 @@ export const normalizePhone = (s: string) => s.replace(/[\s()-]/g, '').replace(/
 export const validPhone = (s: string) => /^[6-9][0-9]{9}$/.test(s)
 export const normalizeReg = (s: string) => s.replace(/[\s-]/g, '').toUpperCase()
 export const validVehicleReg = (s: string) => /^[A-Z]{2}[0-9]{2}[A-Z]{1,3}[0-9]{4}$/.test(normalizeReg(s))
+export const normalizeAwb = (s: string) => s.replace(/[\s-]/g, '').toUpperCase()
+export const validAwb = (s: string) => /^KP[0-9]{10}$/.test(normalizeAwb(s))
 export const validEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)
 export const validPassword = (s: string) => s.length >= 8
 
