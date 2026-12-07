@@ -41,7 +41,7 @@ export default function Track() {
   return (
     <Page title="Track" gate>
       <form onSubmit={submit} noValidate className="space-y-3">
-        <TextField label="Tracking number" value={code} error={invalid} onChange={(e) => { setCode(e.target.value); setInvalid('') }} placeholder="KP0000000000" />
+        <TextField label="Tracking number" value={code} error={invalid} onChange={(e) => { setCode(e.target.value); setInvalid('') }} placeholder="KP0000000000" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} />
         <Button type="submit" className="w-full">Track</Button>
         {!awb && <p className="text-footnote text-label-2">The number is KP followed by 10 digits. Names, phones and addresses are never shown here. <Link className="underline" to="/how-it-works">How tracking works</Link></p>}
       </form>
