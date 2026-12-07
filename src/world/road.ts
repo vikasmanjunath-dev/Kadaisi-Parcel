@@ -892,6 +892,9 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
   composer.addPass(new RenderPass(scene, camera))
   const lensBlur = new BokehPass(scene, camera, { focus: 2, aperture: 0.004, maxblur: 0.009 }) // soft background for the close-up
   lensBlur.enabled = false
+  // on a phone the soft-focus depth is drawn from a camera that sees 40 m (past that everything is fully blurred anyway), so the
+  // second drawing of the scene skips the distant street
+  const depthCamera = new PerspectiveCamera()
   composer.addPass(lensBlur)
   // a phone gets the leaner glow (see bloom.ts)
   const bloom = phone ? new LiteBloomPass(0.28, 0.96) : new UnrealBloomPass(new Vector2(1, 1), 0.28, 0.45, 0.96)
@@ -1102,7 +1105,15 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
       }
       specs.holder.visible = held
       lensBlur.enabled = aperture > 0
-      if (aperture > 0) { const uniforms = lensBlur.uniforms as Record<string, { value: number }>; uniforms.focus.value = focus; uniforms.aperture.value = aperture }
+      if (aperture > 0) {
+        const uniforms = lensBlur.uniforms as Record<string, { value: number }>; uniforms.focus.value = focus; uniforms.aperture.value = aperture
+        if (phone) {
+          depthCamera.position.copy(camera.position); depthCamera.quaternion.copy(camera.quaternion)
+          depthCamera.fov = camera.fov; depthCamera.aspect = camera.aspect; depthCamera.near = camera.near; depthCamera.far = 40
+          depthCamera.updateProjectionMatrix(); depthCamera.updateMatrixWorld()
+          lensBlur.camera = depthCamera; uniforms.farClip.value = 40
+        }
+      }
       // the glasses mirror the lorries closing behind him (a phone refreshes the reflection every fourth frame)
       if (shot === 'eyes' && f.travel < 0.2 && (!phone || frames % 4 === 0)) {
         rearCamera.position.set(0, 1.69, gateZ(i) + 0.16); rearCamera.lookAt(0, 1.5, gateZ(i) + 30)
