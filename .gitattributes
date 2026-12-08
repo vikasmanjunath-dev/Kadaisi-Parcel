@@ -1,0 +1,2 @@
+# git archive writes the commit hash into this file, so the deployed site can say what it runs.
+public/version.txt export-subst
