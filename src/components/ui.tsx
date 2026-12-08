@@ -152,7 +152,7 @@ export function Empty({ icon: Icon, title, text, action }: { icon: LucideIcon; t
 /** Entrance stagger: 40 ms apart, capped at 8 items. */
 export function Item({ i, children }: { i: number; children: ReactNode }) {
   const reduce = useReducedMotion()
-  return <m.div initial={{ opacity: 0, y: reduce ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(i, 7) * 0.04 }}>{children}</m.div>
+  return <m.div data-appear initial={{ opacity: 0, y: reduce ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(i, 7) * 0.04 }}>{children}</m.div>
 }
 
 export function Roll({ value }: { value: number }) {
@@ -160,7 +160,7 @@ export function Roll({ value }: { value: number }) {
   return (
     <span className="tnum relative inline-flex overflow-hidden align-bottom">
       <AnimatePresence mode="popLayout" initial={false}>
-        <m.span key={value} initial={{ y: reduce ? 0 : '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: reduce ? 0 : '-100%', opacity: 0 }} transition={{ duration: 0.25 }}>{value}</m.span>
+        <m.span data-appear key={value} initial={{ y: reduce ? 0 : '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: reduce ? 0 : '-100%', opacity: 0 }} transition={{ duration: 0.25 }}>{value}</m.span>
       </AnimatePresence>
     </span>
   )

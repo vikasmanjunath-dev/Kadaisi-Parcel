@@ -96,7 +96,7 @@ export function ServiceFinder() {
           </div>
         </fieldset>
       </div>
-      <m.div key={kind.id + speed} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
+      <m.div data-appear key={kind.id + speed} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
         aria-live="polite" className="flex flex-col gap-5 rounded-[20px] bg-fill p-6 lg:p-7">
         <div className="flex items-center gap-3">
           <span className="grid h-12 w-12 place-items-center rounded-[14px] bg-[var(--blue-solid)] text-[var(--on-accent)]"><Icon size={22} strokeWidth={1.75} aria-hidden /></span>
@@ -194,7 +194,7 @@ export function AudiencePicker() {
             className={pill(at === i)}><x.icon size={17} strokeWidth={1.75} aria-hidden />{x.label}</button>
         ))}
       </div>
-      <m.div key={a.id} id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${at}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
+      <m.div data-appear key={a.id} id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${at}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
         className={`${panel} grid gap-8 lg:grid-cols-2 lg:gap-12`}>
         <div className="space-y-5">
           <h3 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] lg:text-[32px]">{a.title}</h3>
@@ -241,7 +241,7 @@ export function VehiclePicker() {
           <Link to={`/services/${VEHICLE_SERVICE[v]}`} className="mt-3 inline-flex min-h-11 items-center gap-1 text-[15px] font-semibold text-[var(--blue-text)]">What customers book <ArrowRight size={16} aria-hidden /></Link>
         </div>
       </div>
-      <m.figure key={v} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }} className="rounded-[22px] bg-fill p-5 lg:p-6">
+      <m.figure data-appear key={v} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }} className="rounded-[22px] bg-fill p-5 lg:p-6">
         <figcaption className="mb-4 text-[13px] font-semibold uppercase tracking-[.12em] text-label-2">Example request, as you would see it</figcaption>
         <div className="space-y-4 rounded-[18px] bg-[var(--surface)] p-5 shadow-card">
           <div className="flex items-center justify-between">

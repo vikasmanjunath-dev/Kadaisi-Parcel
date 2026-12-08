@@ -55,7 +55,7 @@ function Panel({ onClose, label, children, initial }: { onClose: () => void; lab
         className={desktop
           ? 'card fixed bottom-24 left-5 top-5 lg:bottom-5 lg:top-20 z-[1001] flex w-[380px] flex-col overflow-hidden shadow-float outline-none'
           : 'fixed inset-x-0 bottom-0 z-[1001] flex h-[92vh] flex-col rounded-t-sheet bg-surface shadow-sheet outline-none'}
-        initial={hidden} animate={desktop ? { opacity: 1, y: 0 } : { opacity: 1, y }} exit={hidden} transition={reduce ? { duration: 0.15 } : spring}
+        data-appear initial={hidden} animate={desktop ? { opacity: 1, y: 0 } : { opacity: 1, y }} exit={hidden} transition={reduce ? { duration: 0.15 } : spring}
         drag={desktop || reduce ? false : 'y'} dragControls={drag} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0.1, bottom: 0.9 }}
         onDragEnd={(_, info) => {
           const next = snapDetent(detent - info.offset.y / innerHeight, -info.velocity.y / innerHeight)

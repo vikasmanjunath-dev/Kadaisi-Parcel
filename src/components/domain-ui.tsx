@@ -128,7 +128,7 @@ export function DutyCard() {
             {duty.on && <m.span key="ripple" className="absolute inset-0 rounded-full border-2 border-green" initial={{ scale: 1, opacity: 0.8 }} animate={{ scale: 2, opacity: 0 }} transition={{ duration: 1.6 }} />}
             <Radio strokeWidth={1.75} className={duty.on ? 'text-[var(--green-text)]' : 'text-label-2'} aria-hidden />
           </span>}
-          title={<m.span key={String(duty.on)} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{duty.on ? 'On duty' : 'Off duty'}</m.span>}
+          title={<m.span data-appear key={String(duty.on)} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{duty.on ? 'On duty' : 'Off duty'}</m.span>}
           subtitle={duty.on ? (duty.ghost ? 'Hidden from customers' : duty.position ? 'Customers can see you' : 'Finding your location…') : 'Your location is not shared'}
           trailing={<Switch label="Go on duty" checked={duty.on} onChange={toggle} />} />
         <Row title="Ghost mode" subtitle="Browse without appearing on the map" trailing={<Switch label="Ghost mode" checked={duty.ghost} onChange={setGhost} />} />

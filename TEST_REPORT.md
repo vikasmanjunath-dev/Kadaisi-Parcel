@@ -147,6 +147,10 @@ Full browser run 149 of 150; the one failure was the known WebKit parallax flake
 
 Live Lighthouse, mobile (2026-12-07): performance 93, accessibility 100, layout shift 0. Desktop: no score (Lighthouse NO_FCP on this Mac).
 
+## Content stays visible without the animation file (2026-12-08)
+
+New test passes in Chromium, Firefox and WebKit; build and lint pass; reduced-motion screens pass on re-run. The browser runs crossed many Mac sleeps: three WebKit tests (two in `pages.spec.ts`, public links at 390 px) failed on the 60 s timeout, and the road fade-in test failed again waiting for the road. None of those four is verified. Not deployed.
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.

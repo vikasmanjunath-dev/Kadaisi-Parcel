@@ -19,7 +19,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         <AnimatePresence>
           {toast && (
             <m.div key={toast.id} drag="y" dragConstraints={{ top: 0, bottom: 0 }} onDragEnd={(_, i) => i.offset.y < -20 && setToast(null)}
-              initial={{ opacity: 0, y: -24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -24 }}
+              data-appear initial={{ opacity: 0, y: -24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -24 }}
               className="glass pointer-events-auto rounded-full px-4 py-3 text-subhead font-semibold text-label shadow-float">
               {toast.msg}
             </m.div>

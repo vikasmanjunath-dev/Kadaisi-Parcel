@@ -2,7 +2,10 @@ import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { LazyMotion, MotionConfig } from 'framer-motion'
+// If that file does not arrive (weak signal, or the page is being left), data-still shows everything that would have
+// faded in: without the engine it would otherwise stay invisible (see [data-appear] in index.css)
 const motionFeatures = () => import('./lib/motion-features').then((r) => r.default)
+  .catch(() => { document.documentElement.dataset.still = ''; return new Promise<never>(() => {}) })
 import './index.css'
 import { applyTheme } from './lib/theme'
 import { ToastProvider } from './components/Toast'

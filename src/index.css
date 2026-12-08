@@ -276,3 +276,6 @@ a, button, .field, summary { transition: background-color .15s, color .15s, bord
   .glass { background: none !important; box-shadow: none !important; backdrop-filter: none !important; border: 0 !important; }
   a[href^='/']::after { content: none; }
 }
+
+/* the animation file failed to load (main.tsx): show what would have faded in */
+:root[data-still] [data-appear] { opacity: 1 !important; transform: none !important; }

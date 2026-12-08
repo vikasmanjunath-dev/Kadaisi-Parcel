@@ -58,3 +58,14 @@ test('the late or damaged guide is honest about cover, and areas explain the rul
   await page.goto('/areas')
   await expect(page.getByRole('heading', { name: 'How the service area works' })).toBeVisible()
 })
+
+test('content still shows when the animation file fails to load', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.route('**/assets/motion-features-*.js', (r) => r.abort())
+  await page.goto('/services')
+  const panel = page.locator('main [data-appear]').first()
+  await expect(panel).toContainText('We suggest')
+  await expect.poll(() => panel.evaluate((e) => getComputedStyle(e).opacity)).toBe('1')
+  expect(errors).toEqual([])
+})
