@@ -37,7 +37,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-039 | M2 | phone lag: cut the costliest part the `?bench` table names, with no visible change | P1 | 6 | 🟥 | owner: screenshot of /?bench from the Android phone | same table, lower ms; screenshots unchanged | KR2.1 |
 | T-040 | M2 | re-measure Lighthouse (desktop, mobile) on the live site since the phone road; record in TEST_REPORT.md | P1 | 2 | 🟦 | desktop: a normal network | `npx lighthouse https://kadaisi-parcel.vercel.app` scores written; KR2.1 met or a task per miss | KR2.1 | mobile met on live 2026-12-07 (93/100, CLS 0); desktop open |
 | T-041 | M2 | phone: frames paced to the screen (worker rAF), chip probed without stalling | P1 | 2 | 🟦 | | e2e phone road passes; live read-out steady; owner says jitter gone (deployed ed03711, 2026-12-07; owner check open) | KR2.1 |
-| T-042 | M3 | the live site names its commit: write `/version.txt` at deploy (R-022) | P2 | 1 | ⬜ | | `curl https://kadaisi-parcel.vercel.app/version.txt` equals the deployed hash | R-022 |
+| T-042 | M3 | the live site names its commit: write `/version.txt` at deploy (R-022) | P2 | 1 | 🟦 | owner: yes to deploy | `curl https://kadaisi-parcel.vercel.app/version.txt` equals the deployed hash | R-022 |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
@@ -54,3 +54,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-06 reconciled: phone road (T-032), pages and speed (T-033), fills and no half-built road (T-031) done; first JS 104.7 KB; 172 unit tests, lint, typecheck, audit 0 clean; stale hosting, region, desktop-only and KR lines fixed; T-034..T-036 added.
 - 2026-12-07 second home cards live (T-037); phone read-out only with ?perf; ?bench shipped (T-038); T-039 waits on the owner's phone; T-040 added (KR2.1 unmeasured since the phone road); R-021 added.
 - 2026-12-08 live now sends COOP, so main's newer commits were deployed by another session [F header; exact hash A]; KR2.1 mobile met; T-040 desktop open; T-042, R-022 added; T-034 target flagged unreachable as written.
+- 2026-12-08 T-042 built (5d304fe, git archive stamps the hash), waiting for a deploy; 186 unit tests pass; browser run 204/2 failed while the Mac slept, 2 tests still to re-verify.

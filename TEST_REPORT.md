@@ -141,6 +141,12 @@ Full browser run 149 of 150; the one failure was the known WebKit parallax flake
 
 163 unit tests pass. Full browser run 151 of 152; the one failure was the final return-to-home step in headless Chromium (software drawing, minutes to rebuild), which now runs in Firefox and WebKit only; the world tests then passed in all three (Chromium skips the alignment walk and the return step). Frame times on this Mac's graphics scrolling the whole page at 1512x830 at 2x: median 16.7 ms, 95th percentile 33 ms, worst hitch about 67 ms once scenes are prepared (before: 33 ms median, a 5 s stall). Not measured: older graphics chips, battery use, slow downloads of the 3D files, real Safari.
 
+## Version file and re-run of main (2026-12-08)
+
+186 unit and security tests pass (local database). Full browser run on `main`: 204 passed, 1 skipped, 2 failed. The Mac was sleeping on battery during the runs (`pmset -g log`), so 60 s timeouts took 10 minutes or more. Re-run of the failures: light and dark screens passed; the road fade-in test (`site.spec.ts:410`) timed out again and the reduced-motion screens then timed out, both across sleeps, so neither is verified yet. The live main script matches a local build of `main` apart from an unset variable whose default is the same value.
+
+Live Lighthouse, mobile (2026-12-07): performance 93, accessibility 100, layout shift 0. Desktop: no score (Lighthouse NO_FCP on this Mac).
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.
