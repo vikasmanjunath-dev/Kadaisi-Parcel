@@ -125,6 +125,7 @@ Close call: verify current pricing, commercial-use terms and bandwidth for a 22 
 | R-019 | email confirmation off: fake sign-ups, no verified contact | 3x3 | custom SMTP, then switch on (T-035) |
 | R-020 | about 19 MB fetched before the road's first scene [F, 2026-12-06]: slow links wait on the poster | 3x3 | T-034 trim; the poster and a loading label hold meanwhile |
 | R-021 | two agent sessions share one working tree: an uncommitted edit was overwritten and a test server killed [F, 2026-12-06/07] | 4x3 | split file areas; commit by path at once; own ports and build folders; no kill-by-name | agent | a lost edit or refused connection |
+| R-022 | live build cannot be identified: several sessions deploy by CLI | 3x3 | version file at deploy (T-042) | agent | log and live disagree |
 
 ## Assumptions (how to falsify)
 - A-001 desktop first, phone ready (owner, 2026-12-06: the 3D road runs on phones too, drawn in a worker, 20-30 fps tiers; phone tests in site.spec). A-002 hosting as D-006 (owner). A-003 no custom domain yet: sitemap.xml and canonical use kadaisi-parcel.vercel.app.

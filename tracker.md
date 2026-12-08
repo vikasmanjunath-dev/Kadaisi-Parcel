@@ -1,5 +1,5 @@
 # Tracker
-Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/open rows, parked excluded; recounted 2026-12-07): M1 2/2; M2 16/19; M3 2/4; M4 1/4; M5 0/0.
+Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/open rows, parked excluded; recounted 2026-12-08): M1 2/2; M2 16/20; M3 2/5; M4 1/4; M5 0/0.
 
 | ID | M | Task | Pri | Est h | Status | Deps | Acceptance | Trace |
 |---|---|---|---|---|---|---|---|---|
@@ -35,8 +35,9 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-037 | M2 | home: a second card in each scene's bare stretch of road (booking steps, fares, vehicles, tracking, safety, who it is for), facts from site content only | P1 | 4 | ✅ | | e2e site/a11y/visual/responsive; screenshots desktop and phone | KR2.1 |
 | T-038 | M2 | phone: `?bench` times each part of the 3D on the phone itself | P1 | 2 | ✅ | | live table seen on emulated phone, 2026-12-07 | KR2.1 |
 | T-039 | M2 | phone lag: cut the costliest part the `?bench` table names, with no visible change | P1 | 6 | 🟥 | owner: screenshot of /?bench from the Android phone | same table, lower ms; screenshots unchanged | KR2.1 |
-| T-040 | M2 | re-measure Lighthouse (desktop, mobile) on the live site since the phone road; record in TEST_REPORT.md | P1 | 2 | ⬜ | T-034 | `npx lighthouse https://kadaisi-parcel.vercel.app` scores written; KR2.1 met or a task per miss | KR2.1 |
+| T-040 | M2 | re-measure Lighthouse (desktop, mobile) on the live site since the phone road; record in TEST_REPORT.md | P1 | 2 | 🟦 | desktop: a normal network | `npx lighthouse https://kadaisi-parcel.vercel.app` scores written; KR2.1 met or a task per miss | KR2.1 | mobile met on live 2026-12-07 (93/100, CLS 0); desktop open |
 | T-041 | M2 | phone: frames paced to the screen (worker rAF), chip probed without stalling | P1 | 2 | 🟦 | | e2e phone road passes; live read-out steady; owner says jitter gone (deployed ed03711, 2026-12-07; owner check open) | KR2.1 |
+| T-042 | M3 | the live site names its commit: write `/version.txt` at deploy (R-022) | P2 | 1 | ⬜ | | `curl https://kadaisi-parcel.vercel.app/version.txt` equals the deployed hash | R-022 |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
@@ -45,10 +46,11 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 4. Monitoring service? (pick with hosting)
 
 ## Next 5
- 1 T-034 WebP textures: finish tests, commit (3D session); 2 owner: /?bench screenshot from the Android phone (T-039); 3 T-040 Lighthouse on live (agent); 4 owner: domain, legal, support, sender (T-013, T-035); 5 owner: monitoring service (T-015), then T-009.
+ 1 owner: /?bench screenshot (T-039) and say whether jitter is gone (T-041); 2 owner: may porters load after the first frame? default yes, else T-034 closes at 4 MB saved (< 8 MB not reachable); 3 T-042 version file (agent); 4 T-040 desktop on a normal network; 5 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015).
 
 ## Changelog
 - 2026-11-30 git started; hardening. 2026-12-01 v0.2.0; planning files restructured.
 - 2026-12-03 live on Vercel + Supabase (Tokyo); email confirmation off at owner's request (R-019).
 - 2026-12-06 reconciled: phone road (T-032), pages and speed (T-033), fills and no half-built road (T-031) done; first JS 104.7 KB; 172 unit tests, lint, typecheck, audit 0 clean; stale hosting, region, desktop-only and KR lines fixed; T-034..T-036 added.
 - 2026-12-07 second home cards live (T-037); phone read-out only with ?perf; ?bench shipped (T-038); T-039 waits on the owner's phone; T-040 added (KR2.1 unmeasured since the phone road); R-021 added.
+- 2026-12-08 live now sends COOP, so main's newer commits were deployed by another session [F header; exact hash A]; KR2.1 mobile met; T-040 desktop open; T-042, R-022 added; T-034 target flagged unreachable as written.
