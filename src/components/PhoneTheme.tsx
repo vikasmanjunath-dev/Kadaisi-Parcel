@@ -210,6 +210,7 @@ export default function PhoneTheme({ scene }: { scene: string }) {
 
       <div className="phone-hud phone-mono" aria-hidden>
         <div className="phone-hud-top"><b /><span>ROUTE PREVIEW</span><em>SAMPLE · KP0000000042</em></div>
+        <div className="phone-note">ILLUSTRATION · WE DELIVER IN CHENNAI ONLY</div>
         <ol className="phone-steps">{STEPS.map((s, i) => <li key={s} className={i < step ? 'done' : i === step ? 'now' : ''}><i />{s}</li>)}</ol>
         <div className="phone-hud-row"><span ref={odo}>0000</span> KM<i>·</i><span ref={next}>—</span><i>·</i>ETA <span ref={etaEl}>00H 00M</span></div>
       </div>
