@@ -5,7 +5,7 @@ import { SHOTS, flightAt, shotPosition } from './flight'
 import { createRoad, type Road, type RoadView } from './road'
 
 type In =
-  | { type: 'init'; canvas: OffscreenCanvas; region: Region; width: number; height: number; ratio: number; top: number }
+  | { type: 'init'; canvas: OffscreenCanvas; phone: boolean; region: Region; width: number; height: number; ratio: number; floor: number; top: number }
   | { type: 'view'; view: RoadView }
   | { type: 'resize'; width: number; height: number }
   | { type: 'region'; region: Region }
@@ -14,13 +14,13 @@ type In =
 
 type Scope = { postMessage: (message: unknown) => void; onmessage: ((e: MessageEvent<In>) => void) | null; close: () => void; requestAnimationFrame?: (frame: () => void) => number }
 const scope = self as unknown as Scope
-const FLOOR = 0.75
 let canvas: OffscreenCanvas | undefined
 let road: Road | undefined, view: RoadView | null = null, pending = false, alive = true
-let width = 1, height = 1, ratio = 1, top = 1
+let width = 1, height = 1, ratio = 1, floor = 0.75, top = 1, phone = true
 let gpu = 0, infoAt = 0
 let ready = false, framed = false, framedAt = 0, holdUntil = 0, lastProbe = 0, lastInfo = 0, spent = 0, frames = 0
 const probes: number[] = []
+let drewAt = 0, between = 0, gaps = 0, since = 0
 
 const apply = () => road?.resize(width, height, ratio)
 
@@ -70,10 +70,21 @@ function draw() {
   try { if (view) road.render(view) } catch (error) { post({ type: 'fail', message: String(error) }); alive = false; return }
   const now = performance.now()
   spent += now - began; frames++
-  if (ready && !framed) { framed = true; framedAt = now; holdUntil = now + 3000; post({ type: 'drawn' }) }
+  if (ready && !framed) { framed = true; framedAt = now; holdUntil = now + (phone ? 3000 : 2000); post({ type: 'drawn' }) } // first frames compile shaders: not judged
+  // a computer is judged by the time from one frame to the next, as when the page draws (see HomeRoad): over at least 8
+  // frames and 1.5 s, so a slow machine steps down in seconds. A long pause (a hidden tab) is not counted
+  if (!phone && framed && now > holdUntil) {
+    if (drewAt && began - drewAt < 2000) { between += Math.min(began - drewAt, 250); gaps++ }
+    since ||= now
+    if (gaps >= 8 && now - since > 1500) {
+      if (between / gaps > 20 && ratio > floor) { ratio = Math.max(floor, ratio * (between / gaps > 120 ? 0.7 : 0.85)); apply() }
+      between = gaps = 0; since = now
+    }
+  }
+  drewAt = began
   // the graphics chip is asked once a second how long it still needed after the picture was handed over: long means it
   // is the limit (so the picture gets fewer pixels), short means there is room (so it gets more, up to the screen's own)
-  if (framed && now > holdUntil && now - lastProbe > 1000) {
+  if (phone && framed && now > holdUntil && now - lastProbe > 1000) {
     lastProbe = now
     askChip((wait) => {
       probes.push(wait)
@@ -82,7 +93,7 @@ function draw() {
       probes.length = 0
       gpu = average
       const then = performance.now()
-      if (average > 40 && ratio > FLOOR) { ratio = Math.max(FLOOR, ratio * 0.85); apply(); holdUntil = then + 4000; schedule() }
+      if (average > 40 && ratio > floor) { ratio = Math.max(floor, ratio * 0.85); apply(); holdUntil = then + 4000; schedule() }
       else if (average < 14 && ratio < top) { ratio = Math.min(top, ratio * 1.15); apply(); holdUntil = then + 4000; schedule() }
     })
   }
@@ -124,10 +135,10 @@ const schedule = () => {
 scope.onmessage = (e) => {
   const m = e.data
   if (m.type === 'init') {
-    ;({ width, height, ratio, top } = m)
+    ;({ width, height, ratio, floor, top, phone } = m)
     canvas = m.canvas
     try {
-      road = createRoad(m.canvas, { phone: true, region: m.region, worker: true })
+      road = createRoad(m.canvas, { phone, region: m.region, worker: true })
       apply()
       road.ready.then(() => { ready = true; schedule() }).catch((error) => post({ type: 'fail', message: String(error) }))
       post({ type: 'ready-soon' })

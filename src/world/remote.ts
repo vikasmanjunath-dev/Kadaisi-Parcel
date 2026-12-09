@@ -13,7 +13,7 @@ export function remoteSupported(canvas: HTMLCanvasElement) {
   } catch { return false }
 }
 
-export function createRemoteRoad(canvas: HTMLCanvasElement, env: { region: Region; width: number; height: number; ratio: number; top: number }, onFail: (e: unknown) => void): RemoteRoad {
+export function createRemoteRoad(canvas: HTMLCanvasElement, env: { phone: boolean; region: Region; width: number; height: number; ratio: number; floor: number; top: number }, onFail: (e: unknown) => void): RemoteRoad {
   const worker = new Worker(new URL('./road.worker.ts', import.meta.url), { type: 'module' })
   const offscreen = canvas.transferControlToOffscreen()
   let problems: string[] = [], stats = { calls: 0, triangles: 0, geometries: 0, textures: 0 }, drawn = false, ratio = env.ratio, ms = 0, gpu = 0, fps = 0

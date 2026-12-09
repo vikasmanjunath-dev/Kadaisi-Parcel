@@ -407,6 +407,13 @@ test.describe('desktop home: the 3D road', () => {
     await expect.poll(() => page.evaluate(() => document.querySelector('[data-testid=home-road]')?.getAttribute('data-overlaps')), { timeout: 20_000 }).toBe('0')
   })
 
+  test('is built and drawn apart from the page where the browser allows (the Chrome family), so loading never freezes it', async ({ page, browserName }) => {
+    await page.goto('/')
+    await page.mouse.move(300, 300)
+    await expect(page.getByTestId('home-road')).toHaveAttribute('data-ready', '1', { timeout: 60_000 })
+    expect(page.workers().some((w) => /road\.worker/.test(w.url()))).toBe(browserName === 'chromium')
+  })
+
   test('is never shown half-built: invisible until its first scene is ready, then faded in', async ({ page }) => {
     await page.addInitScript(() => {
       const seen = { early: 0, frames: 0 }

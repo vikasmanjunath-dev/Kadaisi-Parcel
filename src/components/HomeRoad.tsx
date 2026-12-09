@@ -8,12 +8,16 @@ type Props = { light: boolean; rain: boolean; onGate: (g: number) => void; onSce
 
 /** The home page's 3D world. Scrolling moves the camera from one staged shot of the story to the next. */
 export default function HomeRoad(props: Props) {
-  const canvas = useRef<HTMLCanvasElement>(null)
+  const host = useRef<HTMLDivElement>(null)
   const latest = useRef(props)
   latest.current = props
 
   useEffect(() => {
-    const c = canvas.current!
+    // made here, not in the markup: a canvas handed to a worker can never be handed over again (development mounts twice)
+    const c = document.createElement('canvas')
+    c.dataset.testid = 'home-road'
+    c.className = 'absolute inset-0 h-full w-full'
+    host.current!.append(c)
     let road: Road | RemoteRoad
     const fail = (error: unknown) => { console.warn('3D road unavailable', error); latest.current.onFail() }
     // a phone starts at 1 pixel per point; a computer drawing in software (no graphics chip) starts at half resolution
@@ -25,13 +29,16 @@ export default function HomeRoad(props: Props) {
     if (phone) travel.from = 0.4 // (the road does the same where it runs: a worker has its own copy)
     const floor = software ? 0.4 : phone ? 0.55 : 0.8
     let ratio = software ? 0.5 : Math.min(devicePixelRatio || 1, phone ? 1 : 1.5), spent = 0, counted = 0, since = 0
-    // a phone draws in a worker (the page keeps scrolling whatever a frame costs); where that is not possible the page draws
-    const remote = phone && remoteSupported(c)
+    // the road is built and drawn in a worker (the page stays free to scroll and click, whatever it costs); where that is
+    // not possible the page draws it
+    const remote = remoteSupported(c)
+    // a phone's picture follows the scroll as it is, drawn a little ahead; a computer's has a heavy, filmic follow
+    const direct = remote && phone
     try {
       road = remote
-        ? createRemoteRoad(c, { region: chosen.region, width: c.clientWidth || innerWidth, height: c.clientHeight || innerHeight, ratio: software ? 0.6 : 1, top: Math.min(devicePixelRatio || 1, 1.5) }, fail)
+        ? createRemoteRoad(c, { phone, region: chosen.region, width: c.clientWidth || innerWidth, height: c.clientHeight || innerHeight, ratio: phone ? (software ? 0.6 : 1) : ratio, floor: phone ? 0.75 : floor, top: phone ? Math.min(devicePixelRatio || 1, 1.5) : ratio }, fail)
         : createRoad(c, { phone, region: chosen.region })
-    } catch (error) { fail(error); return }
+    } catch (error) { c.remove(); fail(error); return }
     const onRegion = (e: Event) => road.setRegion((e as CustomEvent<Region>).detail)
     addEventListener('road:region', onRegion)
     let frame = 0, shown = -1, gate = -1, drawn = false, loaded = false, checked = 0, gone = false, last = performance.now()
@@ -81,10 +88,10 @@ export default function HomeRoad(props: Props) {
       if (document.hidden) return // nothing to show: no drawing, no heat
       if (stale || now - measured > 2000) { stale = false; measure(now) }
       const goal = progressAt(scrollY, tops, maxScroll)
-      shown = shown < 0 || remote ? goal : shown + (goal - shown) * (1 - Math.exp(-passed / (phone ? 150 : 260))) // a heavy, filmic follow (livelier on a phone, where the picture is a frame or two behind anyway)
+      shown = shown < 0 || direct ? goal : shown + (goal - shown) * (1 - Math.exp(-passed / (phone ? 150 : 260))) // (livelier on a phone the page draws)
       if (Math.abs(goal - shown) < 0.002) shown = goal
       // a worker's picture is a frame or two old when it arrives, so it is drawn where the scroll is about to be
-      if (remote) { speed = speed * 0.7 + ((goal - lastGoal) / Math.max(1, passed)) * 0.3; lastGoal = goal; lead = Math.min(110, (road as RemoteRoad).info().ms * 1.5 + 25) }
+      if (direct) { speed = speed * 0.7 + ((goal - lastGoal) / Math.max(1, passed)) * 0.3; lastGoal = goal; lead = Math.min(110, (road as RemoteRoad).info().ms * 1.5 + 25) }
       const follow = 1 - Math.exp(-passed / 350)
       eye.x += (aim.x - eye.x) * follow
       eye.y += (aim.y - eye.y) * follow
@@ -108,7 +115,7 @@ export default function HomeRoad(props: Props) {
       lastDraw = now
       if (now - checked > 1500) { checked = now; if (remote) c.dataset.ratio = (road as RemoteRoad).info().ratio.toFixed(2); const bad = road.problems(); c.dataset.overlaps = String(bad.length); c.dataset.overlapList = bad.join('; ') }
       const began = readout ? performance.now() : 0
-      road.render({ progress: remote ? Math.max(0, shown + speed * lead) : shown, time: now / 1000, light: latest.current.light, rain: latest.current.rain, aim: eye })
+      road.render({ progress: direct ? Math.max(0, shown + speed * lead) : shown, time: now / 1000, light: latest.current.light, rain: latest.current.rain, aim: eye })
       if (readout) {
         drawnCount++; spentDrawing += performance.now() - began
         if (now - shownAt > 1000) {
@@ -131,8 +138,9 @@ export default function HomeRoad(props: Props) {
       removeEventListener('road:region', onRegion)
       readout?.remove(); table?.remove()
       road.dispose()
+      c.remove()
     }
   }, [])
 
-  return <canvas ref={canvas} data-testid="home-road" className="absolute inset-0 h-full w-full" />
+  return <div ref={host} className="contents" />
 }
