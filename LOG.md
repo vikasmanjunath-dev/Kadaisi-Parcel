@@ -123,3 +123,4 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - 2026-12-08 T-040 desktop: Lighthouse fails here (NO_FCP, known on this Mac); Playwright on live: CLS 0.000, blocking 0-34 ms; paint 29-54 s is NOT valid as a score (this network: HTML first byte 8 s, another CDN 180 KB/s). Re-time paint on a normal connection
 - 2026-12-09 T-034 on branch t-034 (not merged): road shows before the porters; emulated 1 MB/s phone 17.8 s/13.3 MB -> 13.8 s/6.8 MB; 186 unit, 194 e2e + 2 reruns passed. Needs owner yes
 - 2026-12-09 owner yes: T-034 and T-044 live (4a4a0ce); phone road visible after 8.9 MB (was 15.6); desktop blocking 0 ms
+- 2026-12-09 T-045: road finishes while the view keeps moving (390x844, scrollBy 1px/250 ms: not ready in 60 s -> 1.1 s); 186 e2e + 7 rerun (DB was down) passed; merged to main by owner's blanket approval (via Campus session)
