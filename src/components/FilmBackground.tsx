@@ -8,7 +8,6 @@ import { createFilm3D, supports3D, type View, softwareGraphics } from '../lib/fi
 
 // three.js: fetched only where the road is drawn. If it cannot be fetched, the film backdrop takes over.
 import RegionPicker from './RegionPicker'
-import PhoneTheme from './PhoneTheme'
 import { Link } from 'react-router-dom'
 import { SCENE_SERVICE } from '../content/scenes'
 import { DIALOGUE, PURPOSES } from '../world/flight'
@@ -47,6 +46,9 @@ const file = (threeD: boolean) => `/media/${threeD ? 'film3d-layers' : 'film'}-$
  * "Watch the film" plays it normally with sound. Under reduced motion or data saver
  * only the poster shows until the visitor asks to watch.
  */
+// the phone's background is its own chunk: computers never fetch it
+const PhoneTheme = lazy(() => import('./PhoneTheme'))
+
 export default function FilmBackground({ watching, setWatching, pin, light, onRoad }: { watching: boolean; setWatching: (v: boolean) => void ; pin?: boolean; light?: boolean; onRoad?: (on: boolean) => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -404,7 +406,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
           onLoadedData={prime} onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} onSeeked={(e) => setTime(e.currentTarget.currentTime)}
           // edge to edge; on tall screens the end title is fitted so its lettering is not cut off
           className={`absolute inset-0 h-full w-full ${threeD ? 'opacity-0' : watching ? 'object-contain' : 'object-cover'} ${!threeD && time >= TITLE_FROM ? '[@media(max-aspect-ratio:3/2)]:object-contain' : ''}`} />
-        {stills ? <PhoneTheme scene={still} /> : threeD && !(road ? roadDrawn : drawn) && <img src="/media/poster.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
+        {stills ? <Suspense fallback={null}><PhoneTheme scene={still} /></Suspense> : threeD && !(road ? roadDrawn : drawn) && <img src="/media/poster.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
         {threeD && !stills && <canvas ref={canvas} data-testid="film-3d" className={`absolute inset-0 h-full w-full ${drawn && !road ? '' : 'opacity-0'}`} />}
         {road && awake && (
           <Suspense fallback={null}>
