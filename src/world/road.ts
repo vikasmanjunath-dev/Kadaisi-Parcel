@@ -106,7 +106,7 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
   const later: (() => void)[] = []
   const restAfter = env.worker ? 0 : 0.6 // apart from the page, building a scene cannot stall scrolling: it may start at once
   const atRest = (f: () => void) => { later.push(f) }
-  let movedAt = 0, lastProgress = -1
+  let movedAt = 0, lastProgress = -1, up = false, lastJob = 0 // (up: the first scene is shown)
   renderer.outputColorSpace = SRGBColorSpace
   renderer.info.autoReset = false
   renderer.toneMapping = ACESFilmicToneMapping
@@ -815,6 +815,7 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
   const open = (i: number) => stages[i] ??= stage(i)
   const ready = Promise.all([skyReady, open(0).ready]).then(() => {
     if (!alive) return
+    up = true
     // draw one frame with every effect on, so none of them compiles in the middle of a scroll
     const keep = [lensBlur.enabled, specs.holder.visible, rain.visible, ripples.visible]
     lensBlur.enabled = specs.holder.visible = rain.visible = ripples.visible = true
@@ -987,7 +988,10 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
     render({ progress, time, rain: asked, aim }) {
       renderer.info.reset() // (counted over the whole frame, shadows and glow passes included)
       if (progress !== lastProgress) { lastProgress = progress; movedAt = time }
-      if (later.length && time - movedAt > restAfter) later.shift()!()
+      // Queued work runs on frames where the view rests. Apart from the page (a worker) it may also run while the view moves:
+      // at once while nothing is shown yet (else a visitor who scrolls from the start waits for ever), and afterwards
+      // one job at most every quarter second, so scenes are still built ahead without long stalls in the picture.
+      if (later.length && (time - movedAt > restAfter || (env.worker && (!up || time - lastJob > 0.25)))) { later.shift()!(); lastJob = time }
       renderer.shadowMap.needsUpdate = frames++ % (phone ? 3 : 2) === 0
       const dt = Math.min(0.06, last ? time - last : 0.016)
       last = time
