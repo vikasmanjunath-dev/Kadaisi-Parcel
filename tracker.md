@@ -1,5 +1,5 @@
 # Tracker
-Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/open rows, parked excluded; recounted 2026-12-09): M1 2/2; M2 19/23; M3 2/5; M4 2/4; M5 0/0.
+Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/open rows, parked excluded; recounted 2026-12-09): M1 2/2; M2 20/23; M3 3/5; M4 2/4; M5 0/0.
 
 | ID | M | Task | Pri | Est h | Status | Deps | Acceptance | Trace |
 |---|---|---|---|---|---|---|---|---|
@@ -37,10 +37,10 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-039 | M2 | phone lag: cut the costliest part the `?bench` table names, with no visible change | P1 | 6 | 🟥 | owner: screenshot of /?bench from the Android phone | same table, lower ms; screenshots unchanged | KR2.1 |
 | T-040 | M2 | re-measure Lighthouse (desktop, mobile) on the live site since the phone road; record in TEST_REPORT.md | P1 | 2 | ✅ | | `npx lighthouse https://kadaisi-parcel.vercel.app` scores written; KR2.1 met or a task per miss | KR2.1 | mobile met 2026-12-07; desktop measured 2026-12-09, miss → T-044 |
 | T-041 | M2 | phone: frames paced to the screen (worker rAF), chip probed without stalling | P1 | 2 | 🟦 | | e2e phone road passes; live read-out steady; owner says jitter gone (deployed ed03711, 2026-12-07; owner check open) | KR2.1 |
-| T-042 | M3 | the live site names its commit: write `/version.txt` at deploy (R-022) | P2 | 1 | 🟦 | next deploy | `curl https://kadaisi-parcel.vercel.app/version.txt` equals the deployed hash | R-022; live showed the raw placeholder after a non-archive deploy, so eaba0a5 also stamps checkout builds (verify after next deploy) |
+| T-042 | M3 | the live site names its commit: write `/version.txt` at deploy (R-022) | P2 | 1 | ✅ | | `curl https://kadaisi-parcel.vercel.app/version.txt` equals the deployed hash | live /version.txt = deployed hash (ef45e7d) after an archive deploy; checkout builds also stamp (eaba0a5) |
 | T-043 | M2 | content stays visible when the animation file fails to load (B-016) | P1 | 2 | ✅ | | `npx playwright test pages.spec.ts -g "animation file"` passes in 3 engines (f926d26; live 2026-12-09) | KR2.1 |
 | T-044 | M2 | desktop home: take the road build off the main thread (worker as on phones, or slices) in `src/world/**`, `HomeRoad.tsx` | P1 | 8 | ✅ | | `npx lighthouse <live> --preset=desktop` perf >=95, blocking <200 ms; road screenshots unchanged | live 2026-12-09 (4a4a0ce): home desktop perf 100, a11y 100, bp 100, blocking 0-20 ms; mobile perf 99 |
-| T-045 | M2 | phone: road never becomes ready while the view keeps moving (queued build jobs run only on a still frame) in `src/world/road.ts` (3D session) | P2 | 3 | 🟦 | owner: yes to merge and deploy | 390x844 touch, `scrollBy(0,1)` each second: `data-ready` within 10 s (now 90 s+); unscrolled stays 2-3 s | fixed on branch t-045 by the 3D session (scrolling every 250 ms: not ready in 60 s → 1.1 s); suites running, not merged |
+| T-045 | M2 | phone: road never becomes ready while the view keeps moving (queued build jobs run only on a still frame) in `src/world/road.ts` (3D session) | P2 | 3 | ✅ | | 390x844 touch, `scrollBy(0,1)` each second: `data-ready` within 10 s (now 90 s+); unscrolled stays 2-3 s | live 2026-12-09 (ef45e7d): phone scrolling from the first frame, road ready 3.4 s (was never in 60 s) |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
@@ -49,7 +49,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 4. Monitoring service? (pick with hosting)
 
 ## Next 5
-1 owner: yes to merge and deploy T-045 (3D session); 2 owner: /?bench screenshot, jitter check (T-039, T-041); 3 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015).
+1 owner: /?bench screenshot, jitter check (T-039, T-041); 2 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015); 3 T-034 phone first-scene bytes: re-measure on live (agent); 4 SEO 92 on home: Lighthouse robots.txt audit, tool quirk [A] (agent, low).
 
 ## Changelog
 - 2026-11-30 git started; hardening. 2026-12-01 v0.2.0; planning files restructured.
@@ -65,3 +65,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-09 live 4a4a0ce (T-044 + T-034, owner yes in the 3D session); other pages and home meet KR2.1; home SEO 92 is Lighthouse's robots.txt audit, which fetches fine by hand [A: tool quirk]; T-045 found.
 - 2026-12-09 KR2.1 met on desktop and mobile (home, five inner pages); KR2.3 106.0 KB gzip of 250.
 - 2026-12-09 T-021 done: dev tools updated in a scratch copy first (shared node_modules untouched; run `npm ci` in the repo when no test run is active).
+- 2026-12-09 live ef45e7d (T-045 + dev tools + version stamp): home ready on phone 3.4-7.7 s, desktop Chromium 8.0 s, WebKit 5.2 s, Firefox 7.4 s (this Mac's network), 0 overlaps, 0 errors; T-042, T-045, T-021 done.
