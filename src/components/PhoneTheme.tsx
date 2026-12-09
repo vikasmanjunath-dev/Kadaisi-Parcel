@@ -1,57 +1,67 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
+import { CITIES, COASTS, EAST_SEA, GHATS, H, LATS, LONS, N, OTHER_ROADS, PINS, RIVERS, ROUTE_D, STATES, TABLE, TOWNS, W, WEST_SEA } from './phoneMapData'
 
 /**
- * The phone's home-page background: a fleet control-tower view of Chennai. A quiet vector map (survey grid, road
- * hierarchy with casings, rail, river, coast contours, district names, ruler ticks, scale bar) with the route of one
- * consignment across it. One van follows the route as the visitor scrolls, heading and all, with a geofence ring and a
- * status tag; the route is traced up to the stop of the scene in view, and each stop is a depot, a hub or the door.
- * Other vans and riders move quietly along the streets. One restrained accent (the brand amber) marks what is yours.
- * Nothing downloads: the map is one static SVG (rastered once), everything that moves is a transform or an opacity, and
- * the van is a single transform per scroll frame.
+ * The phone's home-page background: a live-tracking map of one consignment on the road from Bengaluru to Ahmedabad,
+ * through Chennai, Andhra Pradesh, Hyderabad, Mumbai and Surat, drawn from real coordinates (coasts, rivers, highways,
+ * towns). The camera follows the truck as the visitor scrolls: the truck stands at the stop of the scene in view when
+ * that scene's card arrives, and the road behind it is traced. One quiet colour on a dark slate; the brand amber marks
+ * what is the visitor's own. A drawing, not a service map: it names places and highways and promises nothing.
+ * Nothing downloads. The map is one static SVG, rastered once; the camera and the truck are one transform each per
+ * scroll frame, and the other trucks are four tiny transforms, so scrolling is never held up.
  */
 export const SCENES = ['home', 'price', 'rider', 'areas', 'handover', 'questions', 'end']
-const STOPS = ['Depot · T. Nagar', 'Fare fixed', 'Rider assigned', 'Across Chennai', 'Code at the door', 'Closed with code', 'Delivered']
-const ROUTE = 'M 64 118 C 64 210 214 196 250 290 C 286 384 120 392 112 492 C 104 592 300 580 292 676 C 288 740 200 748 168 790'
-const SAMPLES = 240
-// [street, axis, seconds, delay, fleet]: quiet traffic on the drawn streets; a few are the company's own (amber)
-const ROADS_X = [150, 392, 610, 734], ROADS_Y = [82, 208, 336]
-const TRAFFIC = [[150, 'x', 34, 0, 0], [392, 'x', 46, -19, 1], [610, 'x', 40, -7, 0], [734, 'x', 52, -31, 0], [82, 'y', 44, -12, 0], [208, 'y', 38, -22, 1], [336, 'y', 50, -3, 0], [392, 'x', 58, -40, 0]] as const
-const DISTRICTS: [string, number, number][] = [['ANNA NAGAR', 30, 62], ['MYLAPORE', 214, 392], ['ADYAR', 40, 598], ['GUINDY', 36, 300], ['VELACHERY', 120, 826], ['BESANT NAGAR', 232, 760]]
+// where a label sits against its dot: [dx, dy, anchor]
+const SIDE: Record<string, [number, number, 'start' | 'end']> = {
+  Bengaluru: [-13, -9, 'end'], Hosur: [7, 12, 'start'], Krishnagiri: [7, 11, 'start'], Chennai: [-14, 4, 'end'], Guntur: [-7, 10, 'end'], Vijayawada: [-14, 4, 'end'],
+  Hyderabad: [-14, 14, 'end'], Mumbai: [14, 4, 'start'], Pune: [8, 12, 'start'], Surat: [13, 4, 'start'], Solapur: [7, 12, 'start'], Suryapet: [7, 11, 'start'],
+  Kanchipuram: [-6, 10, 'end'], Mangaluru: [7, 3, 'start'], Panaji: [7, 3, 'start'], Rajamahendravaram: [-8, 12, 'end'],
+}
+const SHIELDS: [string, string][] = [['Vellore', 'NH 48'], ['Ongole', 'NH 16'], ['Suryapet', 'NH 65'], ['Solapur', 'NH 65'], ['Vapi', 'NH 48'], ['Vadodara', 'NH 48']]
+const RIGS = [[96, 0, 0], [118, -37, 1], [84, -58, 0], [132, -81, 1]] as const // [seconds, delay, 1 = against the way]
+const mono = 'phone-mono'
+const nf = (n: number, d = 2) => n.toFixed(d)
 
 export default function PhoneTheme({ scene }: { scene: string }) {
   const root = useRef<HTMLDivElement>(null)
-  const route = useRef<SVGPathElement>(null)
-  const van = useRef<HTMLDivElement>(null)
-  const cab = useRef<HTMLDivElement>(null)
+  const map = useRef<HTMLDivElement>(null)
+  const truck = useRef<HTMLDivElement>(null)
+  const nose = useRef<HTMLDivElement>(null)
   const at = Math.max(0, SCENES.indexOf(scene))
-  const [pins, setPins] = useState<{ x: number; y: number }[]>([])
+  const here = PINS[at]
 
   useEffect(() => {
-    const path = route.current, mover = van.current, nose = cab.current, box = root.current?.firstElementChild as HTMLElement | null
-    if (!path || !mover || !nose || !box) return
-    const total = path.getTotalLength(), pts = Array.from({ length: SAMPLES + 1 }, (_, i) => path.getPointAtLength((total * i) / SAMPLES))
-    // the way the van faces at each sample, unwrapped so it never spins the long way round
-    const face: number[] = []
-    pts.forEach((_, i) => {
-      const a = pts[Math.min(SAMPLES, i + 3)], b = pts[Math.max(0, i - 3)]
-      let deg = (Math.atan2(a.y - b.y, a.x - b.x) * 180) / Math.PI + 90
-      if (i) while (deg - face[i - 1] > 180) deg -= 360
-      if (i) while (deg - face[i - 1] < -180) deg += 360
-      face.push(deg)
-    })
-    // one stop per scene, evenly along the route, the last at the door
-    setPins(SCENES.map((_, i) => path.getPointAtLength((total * i) / (SCENES.length - 1))))
-    let frame = 0, k = 1
+    const stage = root.current, sheet = map.current, mover = truck.current, heading = nose.current
+    if (!stage || !sheet || !mover || !heading) return
+    let frame = 0, k = 1, vw = innerWidth, vh = innerHeight
+    const marks = SCENES.map((id) => document.querySelector<HTMLElement>(`main [data-still="${id}"]`))
     const place = () => {
       frame = 0
-      const max = Math.max(1, document.documentElement.scrollHeight - innerHeight)
-      const p = Math.min(1, Math.max(0, scrollY / max)) * SAMPLES, i = Math.min(SAMPLES - 1, Math.floor(p)), f = p - i
-      const x = pts[i].x + (pts[i + 1].x - pts[i].x) * f, y = pts[i].y + (pts[i + 1].y - pts[i].y) * f
-      mover.classList.toggle('flip', x > 200)
-      mover.style.transform = `translate3d(${(x * k).toFixed(1)}px,${(y * k).toFixed(1)}px,0)`
-      nose.style.transform = `rotate(${(face[i] + (face[i + 1] - face[i]) * f).toFixed(1)}deg)`
+      // how far along the road: each scene's card brings the truck to that scene's stop (the same line the scene is chosen by)
+      const line = vh * 0.55, tops = marks.map((m) => (m?.isConnected ? m.getBoundingClientRect().top : NaN))
+      let s = 0
+      if (tops.some(Number.isNaN)) s = Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - vh))
+      else {
+        let i = -1
+        for (let j = 0; j < tops.length; j++) if (tops[j] <= line) i = j
+        if (i >= PINS.length - 1) s = 1
+        else if (i >= 0) {
+          // the first stretch starts at the top of the page (the first card is already past the line there)
+          const f = i === 0 ? scrollY / Math.max(1, scrollY + tops[1] - line) : (line - tops[i]) / Math.max(1, tops[i + 1] - tops[i])
+          s = PINS[i].s + (PINS[i + 1].s - PINS[i].s) * Math.min(1, Math.max(0, f))
+        }
+      }
+      const p = s * N, i = Math.min(N - 1, Math.floor(p)), f = p - i
+      const x = TABLE.xs[i] + (TABLE.xs[i + 1] - TABLE.xs[i]) * f, y = TABLE.ys[i] + (TABLE.ys[i + 1] - TABLE.ys[i]) * f
+      mover.classList.toggle('flip', x * k + (parseFloat(sheet.dataset.tx ?? '0')) > vw * 0.55)
+      mover.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`
+      heading.style.transform = `rotate(${(TABLE.face[i] + (TABLE.face[i + 1] - TABLE.face[i]) * f).toFixed(1)}deg)`
+      // the camera keeps the truck in the lower middle of the screen and never shows beyond the map
+      const tx = Math.min(0, Math.max(vw - W * k, vw * 0.5 - x * k)), ty = Math.min(0, Math.max(vh - H * k, vh * (0.86 - 0.2 * Math.min(1, s / 0.07)) - y * k))
+      sheet.dataset.tx = String(tx)
+      sheet.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${k})`
     }
-    const size = () => { k = box.offsetWidth / 390; place() }
+    const size = () => { vw = innerWidth; vh = innerHeight; k = Math.max(1, vh / H, vw / W); stage.style.setProperty('--k', String(k)); place() }
     const ask = () => { if (!frame) frame = requestAnimationFrame(place) }
     size()
     addEventListener('scroll', ask, { passive: true }); addEventListener('resize', size)
@@ -60,97 +70,84 @@ export default function PhoneTheme({ scene }: { scene: string }) {
 
   return (
     <div ref={root} data-testid="phone-theme" data-scene={scene} className="phone-theme absolute inset-0 overflow-hidden">
-      <div className="phone-map">
-        <svg viewBox="0 0 390 844" preserveAspectRatio="none" className="phone-svg" aria-hidden>
+      <div ref={map} className="phone-map" style={{ ['--route' as string]: `path('${ROUTE_D}')` }}>
+        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="phone-svg" aria-hidden>
           <defs>
-            <pattern id="pt-minor" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#16213a" strokeWidth=".6" /></pattern>
-            <pattern id="pt-major" width="96" height="96" patternUnits="userSpaceOnUse"><path d="M96 0H0V96" fill="none" stroke="#1e2d4b" strokeWidth=".8" /></pattern>
-            <pattern id="pt-water" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V7" stroke="#17406a" strokeWidth=".8" strokeOpacity=".55" /></pattern>
-            <linearGradient id="pt-sea" x1="0" x2="1"><stop offset="0" stopColor="#0a2745" stopOpacity="0" /><stop offset="1" stopColor="#0c3258" stopOpacity=".6" /></linearGradient>
-            <radialGradient id="pt-fade" cx=".5" cy=".5" r=".75"><stop offset=".55" stopColor="#04070d" stopOpacity="0" /><stop offset="1" stopColor="#04070d" stopOpacity=".85" /></radialGradient>
-            <path id="pt-shore" d="M292 0C318 120 276 250 318 380S300 600 340 700 330 800 350 844" />
+            <pattern id="pt-water" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V8" stroke="#1a4a78" strokeWidth=".7" strokeOpacity=".5" /></pattern>
+            <pattern id="pt-land" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".45" fill="#1d2b49" fillOpacity=".55" /></pattern>
+            <linearGradient id="pt-deep" x1="0" x2="1"><stop offset="0" stopColor="#0b2c52" stopOpacity=".7" /><stop offset="1" stopColor="#081a30" stopOpacity=".2" /></linearGradient>
           </defs>
-          <rect width="390" height="844" fill="url(#pt-minor)" /><rect width="390" height="844" fill="url(#pt-major)" />
-          {/* sea, with the coast drawn as a hairline and two depth contours */}
-          <path d="M292 0C318 120 276 250 318 380S300 600 340 700 330 800 350 844H390V0Z" fill="url(#pt-sea)" />
-          <path d="M292 0C318 120 276 250 318 380S300 600 340 700 330 800 350 844H390V0Z" fill="url(#pt-water)" />
-          <use href="#pt-shore" fill="none" stroke="#4a86bd" strokeOpacity=".55" strokeWidth="1.2" />
-          <use href="#pt-shore" x="26" fill="none" stroke="#4a86bd" strokeOpacity=".22" strokeWidth=".8" strokeDasharray="3 4" />
-          <use href="#pt-shore" x="54" fill="none" stroke="#4a86bd" strokeOpacity=".14" strokeWidth=".8" strokeDasharray="3 4" />
-          {/* the river */}
-          <path d="M-10 560C80 520 150 600 230 548S300 470 318 480" fill="none" stroke="#0e2b47" strokeWidth="11" strokeLinecap="round" />
-          <path d="M-10 560C80 520 150 600 230 548S300 470 318 480" fill="none" stroke="#2a6a9c" strokeOpacity=".6" strokeWidth="5" strokeLinecap="round" />
-          {/* parks and blocks */}
-          <g fill="#0b1426" stroke="#22324f" strokeWidth=".8">
-            <rect x="22" y="236" width="64" height="46" rx="4" /><rect x="214" y="500" width="54" height="40" rx="4" /><rect x="40" y="700" width="70" height="44" rx="4" /><rect x="236" y="104" width="48" height="52" rx="4" />
+          <rect width={W} height={H} fill="#070c17" /><rect width={W} height={H} fill="url(#pt-land)" />
+          {/* graticule */}
+          <g stroke="#1b2a47" strokeWidth=".7" fill="none">{LATS.map(([, y]) => <path key={y} d={`M0 ${y}H${W}`} />)}{LONS.map(([, x]) => <path key={x} d={`M${x} 0V${H}`} />)}</g>
+          <g className={mono} fontSize="8" fill="#51668f" fillOpacity=".8" letterSpacing="1">
+            {LATS.map(([l, y]) => [10, 270, 530, 745].map((x) => <text key={`${l}${x}`} x={x} y={y - 3}>{l}°N</text>))}
+            {LONS.map(([l, x]) => [24, 300, 580, 850, 1120].map((y) => <text key={`${l}${y}`} x={x + 3} y={Math.min(H - 6, y)}>{l}°E</text>))}
           </g>
-          <g fill="#0d2230" stroke="#1d4a52" strokeWidth=".8" strokeOpacity=".8"><rect x="236" y="104" width="48" height="52" rx="4" /><rect x="22" y="236" width="64" height="46" rx="4" /></g>
-          {/* streets: casing, then fill, then a centre line */}
-          <g fill="none" strokeLinecap="round">
-            {ROADS_X.map((y) => <path key={`h${y}`} d={`M-10 ${y}H400`} stroke="#0a1120" strokeWidth="8" />)}
-            {ROADS_Y.map((x) => <path key={`v${x}`} d={`M${x} -10V854`} stroke="#0a1120" strokeWidth="8" />)}
-            {ROADS_X.map((y) => <path key={`hf${y}`} d={`M-10 ${y}H400`} stroke="#18253f" strokeWidth="6" />)}
-            {ROADS_Y.map((x) => <path key={`vf${x}`} d={`M${x} -10V854`} stroke="#18253f" strokeWidth="6" />)}
-            {ROADS_X.map((y) => <path key={`hc${y}`} d={`M-10 ${y}H400`} stroke="#2f4268" strokeWidth=".8" strokeDasharray="5 6" />)}
-            {ROADS_Y.map((x) => <path key={`vc${x}`} d={`M${x} -10V854`} stroke="#2f4268" strokeWidth=".8" strokeDasharray="5 6" />)}
-            {/* arterials and the ring road */}
-            {['M-10 90C110 150 200 240 400 330', 'M20 844C90 640 190 520 300 400', 'M-10 700C120 690 230 780 400 760'].map((d) => (
-              <g key={d}><path d={d} stroke="#0a1120" strokeWidth="10" /><path d={d} stroke="#1f2f50" strokeWidth="7.5" /><path d={d} stroke="#3b5283" strokeWidth=".9" strokeDasharray="6 6" /></g>
-            ))}
-            <path d="M200 -10C190 120 220 200 160 330S190 560 140 700" stroke="#0a1120" strokeWidth="11" /><path d="M200 -10C190 120 220 200 160 330S190 560 140 700" stroke="#243760" strokeWidth="8.5" />
-            <path d="M200 -10C190 120 220 200 160 330S190 560 140 700" stroke="#f2b04055" strokeWidth=".9" strokeDasharray="7 5" />
-            {/* the suburban railway: a track with sleepers */}
-            <path d="M-10 250C60 300 120 440 70 520S60 700 -10 760" stroke="#2c3d60" strokeWidth="2.4" />
-            <path d="M-10 250C60 300 120 440 70 520S60 700 -10 760" stroke="#0a1120" strokeWidth="1" strokeDasharray="1 5" />
+          {/* sea, shore, contours */}
+          <path d={WEST_SEA} fill="url(#pt-deep)" /><path d={WEST_SEA} fill="url(#pt-water)" /><path d={EAST_SEA} fill="url(#pt-deep)" /><path d={EAST_SEA} fill="url(#pt-water)" />
+          {COASTS.map((d, i) => <path key={i} d={d} fill="none" stroke="#5b97cf" strokeOpacity=".7" strokeWidth="1.2" strokeLinejoin="round" />)}
+          {COASTS.map((d, i) => <path key={`c${i}`} d={d} fill="none" stroke="#5b97cf" strokeOpacity=".2" strokeWidth="7" strokeLinejoin="round" />)}
+          <g className={mono} fontSize="10" letterSpacing="6" fill="#3a6a9c" fillOpacity=".75"><text x="24" y="640" transform="rotate(-90 24 640)">ARABIAN SEA</text><text x="722" y="960" transform="rotate(-90 722 960)">BAY OF BENGAL</text></g>
+          {/* hills, rivers, other highways */}
+          <path d={GHATS} fill="none" stroke="#2c4268" strokeWidth="5" strokeOpacity=".5" strokeDasharray="1 5" strokeLinecap="round" />
+          <g fill="none" stroke="#1f5b86" strokeOpacity=".85" strokeWidth="1.6" strokeLinecap="round">{RIVERS.map((d, i) => <path key={i} d={d} />)}</g>
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round">{OTHER_ROADS.map((d, i) => <g key={i}><path d={d} stroke="#0a111f" strokeWidth="4" /><path d={d} stroke="#26385e" strokeWidth="2.2" /></g>)}</g>
+          <g className={mono} fontSize="12" letterSpacing="5" fill="#3a4f7c" fillOpacity=".7">{STATES.map(([n, x, y]) => <text key={n} x={x} y={y} textAnchor="middle">{n}</text>)}</g>
+          {/* other cities */}
+          <g className={mono} fontSize="8.5" letterSpacing=".6" fill="#6b7ea6">
+            {CITIES.map(([n, x, y]) => { const [dx, dy, a] = SIDE[n] ?? [7, 3, 'start']; return <g key={n}><circle cx={x} cy={y} r="2.2" fill="#3a4f7c" /><text x={x + dx} y={y + dy} textAnchor={a}>{n.toUpperCase()}</text></g> })}
           </g>
-          {/* the way of the consignment: the plan, then the part already driven (traced stop by stop) */}
-          <path ref={route} d={ROUTE} fill="none" stroke="#f2b040" strokeOpacity=".28" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 7" />
-          <path d={ROUTE} pathLength="1" fill="none" stroke="#f2b040" strokeWidth="2.6" strokeLinecap="round" strokeDasharray="1" className="phone-driven" style={{ strokeDashoffset: 1 - at / (SCENES.length - 1) }} />
-          {/* stops: the depot, hubs along the way, the door */}
-          {pins.map((p, i) => {
-            const done = i <= at, left = p.x > 210
+          {/* the road: casing, surface, the plan, then the part driven so far, traced scene by scene */}
+          <path d={ROUTE_D} fill="none" stroke="#050912" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d={ROUTE_D} fill="none" stroke="#2a3f6b" strokeWidth="5.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d={ROUTE_D} fill="none" stroke="#f2b040" strokeOpacity=".42" strokeWidth="1" strokeDasharray="5 5" strokeLinejoin="round" />
+          <path d={ROUTE_D} pathLength="1" fill="none" stroke="#f2b040" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1" className="phone-driven" style={{ strokeDashoffset: 1 - here.s }} />
+          {SHIELDS.map(([town, nh]) => { const t = TOWNS.find((x) => x.name === town)!; return (
+            <g key={town + nh} transform={`translate(${t.x - 36} ${t.y - 6})`}><rect width="27" height="12" rx="3" fill="#0e1a30" stroke="#41609a" strokeWidth=".9" /><text x="13.5" y="8.6" textAnchor="middle" fontSize="7.2" fontWeight="700" fill="#b7c8ee" className={mono}>{nh}</text></g>
+          ) })}
+          {/* towns on the road */}
+          <g className={mono} fontSize="9" fontWeight="600" letterSpacing=".7" fill="#9fb2db">
+            {TOWNS.map((t) => { const [dx, dy, a] = SIDE[t.name] ?? [8, 3, 'start']; const done = t.s <= here.s; return <g key={t.name}><circle cx={t.x} cy={t.y} r="3" fill="#0a1220" stroke={done ? '#f2b040' : '#7f93bd'} strokeWidth="1.2" /><text x={t.x + dx} y={t.y + dy} textAnchor={a}>{t.name.toUpperCase()}</text></g> })}
+          </g>
+          {/* the stops: Bengaluru the depot, the door at Ahmedabad, a hub between */}
+          {PINS.map((p, i) => {
+            const done = i <= at, [dx, dy, a] = SIDE[p.name] ?? [14, 4, 'start']
             return (
-              <g key={STOPS[i]} transform={`translate(${p.x} ${p.y})`}>
-                <circle r="9" fill="#08101e" stroke={done ? '#f2b040' : '#34476f'} strokeWidth="1.2" />
-                {i === 0 ? <path d="M-4.5 2.5V-1.5L0-4.5 4.5-1.5V2.5ZM-1.6 2.5V.2H1.6V2.5" fill="none" stroke="#f2b040" strokeWidth="1" strokeLinejoin="round" />
-                  : i === SCENES.length - 1 ? <path d="M-4 1.5 0-3 4 1.5M-2.6 .4V3.4H2.6V.4" fill="none" stroke="#f2b040" strokeWidth="1" strokeLinejoin="round" />
-                    : <rect x="-3" y="-3" width="6" height="6" rx="1" fill={done ? '#f2b040' : '#34476f'} />}
-                <text x={left ? -15 : 15} y="3" textAnchor={left ? 'end' : 'start'} fontSize="8.5" fontWeight="600" letterSpacing=".6" fill={done ? '#cdd8f0' : '#6f82a8'} className="phone-mono">{STOPS[i].toUpperCase()}</text>
+              <g key={p.name} transform={`translate(${p.x} ${p.y})`}>
+                <circle r="13" fill="#080f1d" fillOpacity=".92" stroke={done ? '#f2b040' : '#3d5282'} strokeWidth="1.5" />
+                {i === 0 ? <path d="M-6 3.5V-2L0-6 6-2V3.5ZM-2.2 3.5V.4H2.2V3.5" fill="none" stroke="#f2b040" strokeWidth="1.3" strokeLinejoin="round" />
+                  : i === PINS.length - 1 ? <path d="M-5.6 2 0-4 5.6 2M-3.6.6V5H3.6V.6" fill="none" stroke="#f2b040" strokeWidth="1.3" strokeLinejoin="round" />
+                    : <><rect x="-4.2" y="-4.2" width="8.4" height="8.4" rx="1.6" fill={done ? '#f2b040' : '#3d5282'} /><path d="M-4.2 0H4.2M0 -4.2V4.2" stroke="#080f1d" strokeWidth="1" /></>}
+                <text x={dx} y={dy} textAnchor={a} fontSize="11.5" fontWeight="700" letterSpacing="1" fill={done ? '#e7eeff' : '#8d9fc9'} className={mono}>{p.name.toUpperCase()}</text>
               </g>
             )
           })}
-          {/* district names, ruler ticks, coordinates, scale bar, north */}
-          <g className="phone-mono" fontSize="7.5" letterSpacing="2" fill="#4c6089" fillOpacity=".85">
-            {DISTRICTS.map(([name, x, y]) => <text key={name} x={x} y={y}>{name}</text>)}
-            <text x="14" y="80" letterSpacing="1" fill="#6f82a8">13.0827° N  80.2707° E</text>
-            <text x="14" y="830" letterSpacing="1" fill="#6f82a8">1 KM</text>
-          </g>
-          <path d="M14 818H62M14 814V822M62 814V822M38 816V820" stroke="#6f82a8" strokeWidth="1" fill="none" />
-          <g stroke="#34476f" fill="none"><path d="M5 0V844" strokeWidth="6" strokeDasharray="1 23" strokeOpacity=".8" /><path d="M2 0V844" strokeWidth="10" strokeDasharray="1 95" strokeOpacity=".9" /><path d="M0 4H390" strokeWidth="6" strokeDasharray="1 23" strokeOpacity=".8" /></g>
-          <g stroke="#6f82a8" strokeWidth="1" fill="none"><path d="M356 70V92M356 70l-4 8M356 70l4 8" /></g>
-          <text x="352.5" y="104" fontSize="8" fill="#6f82a8" className="phone-mono">N</text>
-          <rect width="390" height="844" fill="url(#pt-fade)" />
+          <g stroke="#6f82a8" strokeWidth="1.2" fill="none"><path d="M752 40V70M752 40l-5 10M752 40l5 10" /></g><text x="748" y="82" fontSize="10" fill="#8ea0c8" className={mono}>N</text>
         </svg>
-        {TRAFFIC.map(([line, axis, secs, delay, fleet]) => (
-          <i key={`${axis}${line}${secs}`} className={`phone-car ${axis === 'x' ? 'phone-car-x' : 'phone-car-y'} ${fleet ? 'phone-car-fleet' : ''}`}
-            style={{ [axis === 'x' ? 'top' : 'left']: `${((line + (secs % 2 ? 1.6 : -2.4)) / (axis === 'x' ? 844 : 390)) * 100}%`, animationDuration: `${secs}s`, animationDelay: `${delay}s` }} />
-        ))}
+        {RIGS.map(([secs, delay, back], i) => <i key={i} className={`phone-rig ${i % 2 ? 'phone-rig-fleet' : ''}`} style={{ animationDuration: `${secs}s`, animationDelay: `${delay}s`, offsetRotate: back ? 'auto 270deg' : 'auto 90deg', animationDirection: back ? 'reverse' : 'normal' }} />)}
         <div className="phone-parcel-track">
-          <div ref={van} className="phone-van">
+          <div ref={truck} className="phone-van">
             <span className="phone-geofence" />
-            <div ref={cab} className="phone-heading">
-              <svg viewBox="-12 -62 24 100" width="30" height="125" className="phone-truck" aria-hidden>
-                <defs><linearGradient id="pt-beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#ffe9b0" stopOpacity=".32" /><stop offset="1" stopColor="#ffe9b0" stopOpacity="0" /></linearGradient></defs>
+            <div ref={nose} className="phone-heading">
+              <svg viewBox="-12 -62 24 100" width="24" height="100" className="phone-truck" aria-hidden>
+                <defs><linearGradient id="pt-beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#ffe9b0" stopOpacity=".34" /><stop offset="1" stopColor="#ffe9b0" stopOpacity="0" /></linearGradient></defs>
                 <path d="M-5 -6 -11 -58H11L5 -6Z" fill="url(#pt-beam)" />
                 <rect x="-6" y="2" width="12" height="30" rx="1.6" fill="#dbe3f2" /><path d="M-6 10H6M-6 18H6M-6 26H6" stroke="#9aa9c6" strokeWidth=".6" />
                 <rect x="-6" y="-8" width="12" height="9" rx="2" fill="#f2b040" /><rect x="-4.6" y="-6.4" width="9.2" height="3.4" rx="1" fill="#1a2438" />
                 <rect x="-5.4" y="-9" width="2" height="1.4" rx=".6" fill="#fff3d0" /><rect x="3.4" y="-9" width="2" height="1.4" rx=".6" fill="#fff3d0" />
               </svg>
             </div>
-            <span className="phone-tag phone-mono"><b />VAN 12 · ON ROUTE</span>
+            <span className="phone-tag phone-mono"><b />IN TRANSIT</span>
           </div>
         </div>
       </div>
+      <div className="phone-hud phone-mono" aria-hidden>
+        <span>BENGALURU → AHMEDABAD</span>
+        <span className="phone-hud-now"><b />{here.name.toUpperCase()} · {nf(here.lat)}°N {nf(here.lon)}°E</span>
+      </div>
+      <div className="phone-scale phone-mono" aria-hidden><i />100 KM</div>
+      <div className="phone-vignette" />
     </div>
   )
 }
