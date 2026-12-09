@@ -119,6 +119,10 @@
 .site[data-road] .scene-beat-left { justify-content: flex-start; }
 .site[data-road] .scene-beat-right { justify-content: flex-end; }
 .site[data-road] .scene-beat > div { width: min(100%, 420px); }
+/* the captions are fixed to the screen and the cards scroll past them: a card is always on top, and a caption it covers steps aside */
+[data-caption] { transition: opacity .25s ease-out; }
+[data-caption][data-covered] { opacity: 0; transition-duration: .1s; }
+.site[data-road] .scene-column > div, .site[data-road] .scene-beat > div { position: relative; z-index: 2; }
 @media (max-width: 899px), (orientation: portrait) { .site[data-road] .scene-beat { justify-content: center; } .site[data-road] .scene-beat > div { width: min(100%, 520px); } }
 /* the 3D road shows only once its first scene is fully built; until then the poster stays, never a half-built set */
 [data-testid='home-road'] { transition: opacity .6s ease-out; }

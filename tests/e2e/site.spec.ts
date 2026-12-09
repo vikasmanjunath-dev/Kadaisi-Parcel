@@ -414,6 +414,44 @@ test.describe('desktop home: the 3D road', () => {
     expect(page.workers().some((w) => /road\.worker/.test(w.url()))).toBe(browserName === 'chromium')
   })
 
+  for (const size of [{ width: 1000, height: 570 }, { width: 1280, height: 720 }]) {
+    test(`a card passing the captions covers them, never the other way round, at ${size.width}x${size.height}`, async ({ page }) => {
+      await page.setViewportSize(size)
+      await stubExternal(page)
+      await page.goto('/')
+      let nudge = 0
+      await expect.poll(async () => { await page.mouse.move(100 + (nudge++ % 7), 100); return page.evaluate(() => document.querySelector('[data-testid=home-road]')?.getAttribute('data-ready') ?? null) }, { timeout: 60_000 }).toBe('1')
+      // scrolled through the whole page: wherever a caption (fixed to the screen) and a card (scrolling) share pixels, the card is on top and the caption has faded away
+      const covered = await page.evaluate(async () => {
+        const bad = new Set<string>()
+        const end = document.documentElement.scrollHeight - innerHeight
+        for (let y = 0; y < end; y += 100) {
+          scrollTo({ top: y, behavior: 'instant' })
+          await new Promise((done) => setTimeout(done, 120))
+          const captions = [...document.querySelectorAll('[data-testid=scene-dialogue] p, [data-testid=scene-purpose], [data-testid=scene-service], [data-testid=scene-caption]')]
+          for (const c of captions) {
+            const a = c.getBoundingClientRect()
+            for (const k of document.querySelectorAll('main .scene-column > div, main .scene-beat > div')) {
+              const b = k.getBoundingClientRect()
+              const x0 = Math.max(a.left, b.left), x1 = Math.min(a.right, b.right), y0 = Math.max(a.top, b.top), y1 = Math.min(a.bottom, b.bottom)
+              if (a.width && x1 - x0 > 4 && y1 - y0 > 4) {
+                const name = (c as HTMLElement).dataset.testid ?? 'dialogue', top = document.elementFromPoint((x0 + x1) / 2, (y0 + y1) / 2)
+                if (top && !k.contains(top)) { bad.add(`${name} over a card at ${y}`); continue }
+                // the caption steps aside: flagged, then faded out (waited for, so a slow machine is not misjudged)
+                const box = c.closest('[data-caption]') as HTMLElement
+                for (let i = 0; i < 40 && !box.hasAttribute('data-covered'); i++) await new Promise((done) => setTimeout(done, 50))
+                await Promise.all(box.getAnimations().map((x) => x.finished.catch(() => undefined)))
+                if (Number(getComputedStyle(box).opacity) > 0.05) bad.add(`${name} shows through a card at ${y}`)
+              }
+            }
+          }
+        }
+        return [...bad]
+      })
+      expect(covered).toEqual([])
+    })
+  }
+
   test('is never shown half-built: invisible until its first scene is ready, then faded in', async ({ page }) => {
     await page.addInitScript(() => {
       const seen = { early: 0, frames: 0 }

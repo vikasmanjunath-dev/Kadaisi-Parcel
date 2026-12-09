@@ -65,6 +65,25 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
   useEffect(() => { onRoad?.(road) }, [road, onRoad])
   const [part, setPart] = useState(0)
   const [scene, setScene] = useState('')
+  // the captions are fixed to the screen and the cards scroll past: while a card is over a caption, the caption steps aside
+  useEffect(() => {
+    if (!road || !roadDrawn) return
+    let frame = 0
+    const check = () => {
+      frame = 0
+      const cards = [...document.querySelectorAll('main .scene-column > div, main .scene-beat > div')].map((e) => e.getBoundingClientRect())
+      for (const el of document.querySelectorAll<HTMLElement>('[data-caption]')) {
+        const a = el.getBoundingClientRect()
+        el.toggleAttribute('data-covered', cards.some((b) => b.right > a.left + 4 && b.left < a.right - 4 && b.bottom > a.top + 4 && b.top < a.bottom - 4))
+      }
+    }
+    const queue = () => { frame ||= requestAnimationFrame(check) }
+    addEventListener('scroll', queue, { passive: true })
+    addEventListener('resize', queue)
+    const again = setInterval(check, 400) // a new scene swaps its captions without any scroll; a timer, not a frame, so a busy screen cannot starve it
+    queue()
+    return () => { removeEventListener('scroll', queue); removeEventListener('resize', queue); clearInterval(again); cancelAnimationFrame(frame) }
+  }, [road, roadDrawn, scene])
   const [drawn, setDrawn] = useState(false)
   const [awake, setAwake] = useState(false)
   const [calmPage] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -403,12 +422,12 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
       </div>
       {road && roadDrawn && scene === 'specs' && !ended && <RegionPicker under={topped} />}
       {road && roadDrawn && DIALOGUE[scene] && (
-        <div data-testid="scene-dialogue" aria-live="polite" className={`pointer-events-none fixed bottom-[232px] left-5 z-30 max-w-[46ch] space-y-1.5 text-[15px] leading-snug ${words}`}>
+        <div data-caption data-testid="scene-dialogue" aria-live="polite" className={`pointer-events-none fixed bottom-[232px] left-5 z-[1] max-w-[46ch] space-y-1.5 text-[15px] leading-snug ${words}`}>
           {DIALOGUE[scene].map(([who, line]) => <p key={line} className="film-caption text-[#fff6dc]"><span className="mr-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#ffd27a]">{who}</span>{line}</p>)}
         </div>
       )}
       {road && roadDrawn && (PURPOSES[scene] || SCENE_SERVICE[scene]) && (
-        <div className={`fixed bottom-[100px] left-5 z-30 max-w-[36ch] space-y-1 text-[12px] leading-snug ${words}`}>
+        <div data-caption className={`fixed bottom-[100px] left-5 z-[1] max-w-[36ch] space-y-1 text-[12px] leading-snug ${words}`}>
           {PURPOSES[scene] && <p data-testid="scene-purpose" className="film-caption pointer-events-none text-[#f1e6c8]/80">{PURPOSES[scene]}</p>}
           {SCENE_SERVICE[scene] && (
             <p data-testid="scene-service" className="film-caption text-[#f1e6c8]/90">
@@ -419,8 +438,8 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
           )}
         </div>
       )}
-      {road && awake && !roadDrawn && <p data-testid="road-loading" aria-hidden className="film-caption pointer-events-none fixed bottom-[72px] left-5 z-30 animate-pulse text-subhead font-semibold tracking-[.22em] text-[#f1e6c8]">BUILDING THE NIGHT ROAD…</p>}
-      {road && roadDrawn && CAPTIONS[scene] && <p data-testid="scene-caption" className={`film-caption pointer-events-none fixed bottom-[72px] left-5 z-30 text-subhead font-semibold tracking-[.22em] text-[#f1e6c8] ${words}`}>{CAPTIONS[scene]}</p>}
+      {road && awake && !roadDrawn && <p data-testid="road-loading" aria-hidden className="film-caption pointer-events-none fixed bottom-[72px] left-5 z-[1] animate-pulse text-subhead font-semibold tracking-[.22em] text-[#f1e6c8]">BUILDING THE NIGHT ROAD…</p>}
+      {road && roadDrawn && CAPTIONS[scene] && <p data-caption data-testid="scene-caption" className={`film-caption pointer-events-none fixed bottom-[72px] left-5 z-[1] text-subhead font-semibold tracking-[.22em] text-[#f1e6c8] ${words}`}>{CAPTIONS[scene]}</p>}
       {road && roadDrawn && (
         <nav aria-label="Parts of the page" className={`road-dots fixed right-4 top-1/2 z-30 flex -translate-y-1/2 flex-col max-sm:right-0 ${ended ? 'invisible' : ''}`}>
           {PARTS.map((name, i) => (
