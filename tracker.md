@@ -67,3 +67,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-09 T-021 done: dev tools updated in a scratch copy first (shared node_modules untouched; run `npm ci` in the repo when no test run is active).
 - 2026-12-09 live ef45e7d (T-045 + dev tools + version stamp): home ready on phone 3.4-7.7 s, desktop Chromium 8.0 s, WebKit 5.2 s, Firefox 7.4 s (this Mac's network), 0 overlaps, 0 errors; T-042, T-045, T-021 done.
 - 2026-12-09 B-017 (owner screenshot): cards covered by fixed captions fixed; test at 2 window sizes fails without the fix; 134 site, page, a11y, visual tests pass.
+- 2026-12-09 B-017 live (501ab8f): live probe at 1000x570, 1280x720, 1440x810 scrolled end to end: 0 captions over cards (before: 2 at 1000x570).
