@@ -90,3 +90,20 @@ export const CITIES: [name: string, lon: number, lat: number][] = [['Mysuru', 76
 export const STATES: [string, number, number][] = [['KARNATAKA', 75.5, 14.1], ['TAMIL NADU', 78.5, 12.15], ['ANDHRA PRADESH', 78.6, 15.1], ['TELANGANA', 78.0, 18.55], ['MAHARASHTRA', 75.2, 19.5], ['GUJARAT', 71.2, 22.5]]
   .map(([n, lon, lat]) => [n as string, X(lon as number), Y(lat as number)] as [string, number, number])
 export const LATS = [10, 11, 12, 14, 16, 18, 20, 22, 24].map((l) => [l, Y(l)] as [number, number]), LONS = [71, 73, 75, 77, 79, 81].map((l) => [l, X(l)] as [number, number])
+
+// ---- more of the real world: kilometres, railways, the overview
+export const KM_PER_PX = 111.2 / 72
+/** A railway beside the road between two points of the route (0 to 1), a few px to one side. */
+const rail = (a: number, b: number, off: number) => {
+  const pts: [number, number][] = []
+  for (let i = Math.round(a * N); i <= Math.round(b * N); i += 5) {
+    const p = Math.max(0, i - 3), q = Math.min(N, i + 3), dx = TABLE.xs[q] - TABLE.xs[p], dy = TABLE.ys[q] - TABLE.ys[p], d = Math.hypot(dx, dy) || 1
+    pts.push([TABLE.xs[i] - (dy / d) * off, TABLE.ys[i] + (dx / d) * off])
+  }
+  return line(pts)
+}
+export const RAILS = [rail(WAYPOINT_S[0], WAYPOINT_S[5], 7), rail(WAYPOINT_S[5], WAYPOINT_S[10], -7), rail(WAYPOINT_S[10], WAYPOINT_S[12], 7), rail(WAYPOINT_S[14], WAYPOINT_S[16], -7), rail(WAYPOINT_S[18], WAYPOINT_S[25], 7)]
+/** The overview map: the part of the drawing that holds the route. */
+export const MINI = { x: 90, y: 150, w: 640, h: 960 }
+/** The towns the map shows a street pattern around: the five scene hubs and the big cities beside the road. */
+export const URBAN = [...PINS.map((p) => [p.x, p.y, 20] as const), ...CITIES.filter(([n]) => ['Mysuru', 'Nashik', 'Warangal', 'Kurnool', 'Tirupati'].includes(n)).map(([, x, y]) => [x, y, 11] as const)]

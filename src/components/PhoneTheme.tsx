@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { CITIES, COASTS, EAST_SEA, GHATS, H, LATS, LONS, N, OTHER_ROADS, PINS, RIVERS, ROUTE_D, STATES, TABLE, TOWNS, W, WEST_SEA } from './phoneMapData'
+import { CITIES, COASTS, EAST_SEA, GHATS, H, KM_PER_PX, LATS, LONS, MINI, N, OTHER_ROADS, PINS, RAILS, RIVERS, ROUTE_D, STATES, TABLE, TOTAL, TOWNS, URBAN, W, WEST_SEA } from './phoneMapData'
 
 /**
  * The phone's home-page background: a live-tracking map of one consignment on the road from Bengaluru to Ahmedabad,
@@ -20,20 +20,27 @@ const SIDE: Record<string, [number, number, 'start' | 'end']> = {
 const SHIELDS: [string, string][] = [['Vellore', 'NH 48'], ['Ongole', 'NH 16'], ['Suryapet', 'NH 65'], ['Solapur', 'NH 65'], ['Vapi', 'NH 48'], ['Vadodara', 'NH 48']]
 const RIGS = [[96, 0, 0], [118, -37, 1], [84, -58, 0], [132, -81, 1]] as const // [seconds, delay, 1 = against the way]
 const mono = 'phone-mono'
-const nf = (n: number, d = 2) => n.toFixed(d)
+const STATUS = ['BOOKED', 'RIDER ASSIGNED', 'PICKED UP', 'ON THE WAY', 'CODE AT THE DOOR', 'CODE CHECKED', 'DELIVERED']
+const pad = (n: number) => String(Math.max(0, Math.round(n))).padStart(4, '0')
 
 export default function PhoneTheme({ scene }: { scene: string }) {
   const root = useRef<HTMLDivElement>(null)
   const map = useRef<HTMLDivElement>(null)
   const truck = useRef<HTMLDivElement>(null)
   const nose = useRef<HTMLDivElement>(null)
+  const odo = useRef<HTMLSpanElement>(null)
+  const next = useRef<HTMLSpanElement>(null)
+  const hdg = useRef<HTMLSpanElement>(null)
+  const spd = useRef<HTMLSpanElement>(null)
+  const dot = useRef<HTMLElement>(null)
   const at = Math.max(0, SCENES.indexOf(scene))
   const here = PINS[at]
 
   useEffect(() => {
-    const stage = root.current, sheet = map.current, mover = truck.current, heading = nose.current
-    if (!stage || !sheet || !mover || !heading) return
-    let frame = 0, k = 1, vw = innerWidth, vh = innerHeight
+    const stage = root.current, sheet = map.current, mover = truck.current, heading = nose.current, pin = dot.current
+    if (!stage || !sheet || !mover || !heading || !pin) return
+    let frame = 0, k = 1.5, vw = innerWidth, vh = innerHeight, lastY = scrollY, speed = 0
+    const text = (el: HTMLElement | null, v: string) => { if (el && el.textContent !== v) el.textContent = v }
     const marks = SCENES.map((id) => document.querySelector<HTMLElement>(`main [data-still="${id}"]`))
     const place = () => {
       frame = 0
@@ -55,13 +62,21 @@ export default function PhoneTheme({ scene }: { scene: string }) {
       const x = TABLE.xs[i] + (TABLE.xs[i + 1] - TABLE.xs[i]) * f, y = TABLE.ys[i] + (TABLE.ys[i + 1] - TABLE.ys[i]) * f
       mover.classList.toggle('flip', x * k + (parseFloat(sheet.dataset.tx ?? '0')) > vw * 0.55)
       mover.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`
-      heading.style.transform = `rotate(${(TABLE.face[i] + (TABLE.face[i + 1] - TABLE.face[i]) * f).toFixed(1)}deg)`
+      const face = TABLE.face[i] + (TABLE.face[i + 1] - TABLE.face[i]) * f
+      heading.style.transform = `rotate(${face.toFixed(1)}deg)`
+      // the read-outs: distance along the drawn road, to the next stop, the bearing, and a speed that follows the visitor's scrolling
+      const km = s * TOTAL * KM_PER_PX, nextPin = PINS.find((q) => q.s > s + 1e-4)
+      text(odo.current, pad(km)); text(next.current, nextPin ? `${nextPin.name.toUpperCase()} ${pad((nextPin.s - s) * TOTAL * KM_PER_PX)} KM` : 'ARRIVED')
+      text(hdg.current, `${String(Math.round(((face % 360) + 360) % 360)).padStart(3, '0')}°`)
+      speed += (Math.min(1, Math.abs(scrollY - lastY) / 60) * 82 - speed) * 0.25; lastY = scrollY
+      text(spd.current, String(Math.round(speed)).padStart(3, '0'))
+      pin.style.transform = `translate3d(${(((x - MINI.x) / MINI.w) * 64).toFixed(1)}px,${(((y - MINI.y) / MINI.h) * 96).toFixed(1)}px,0)`
       // the camera keeps the truck in the lower middle of the screen and never shows beyond the map
       const tx = Math.min(0, Math.max(vw - W * k, vw * 0.5 - x * k)), ty = Math.min(0, Math.max(vh - H * k, vh * (0.86 - 0.2 * Math.min(1, s / 0.07)) - y * k))
       sheet.dataset.tx = String(tx)
       sheet.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${k})`
     }
-    const size = () => { vw = innerWidth; vh = innerHeight; k = Math.max(1, vh / H, vw / W); stage.style.setProperty('--k', String(k)); place() }
+    const size = () => { vw = innerWidth; vh = innerHeight; k = Math.max(1.5, vh / H, vw / W); stage.style.setProperty('--k', String(k)); place() }
     const ask = () => { if (!frame) frame = requestAnimationFrame(place) }
     size()
     addEventListener('scroll', ask, { passive: true }); addEventListener('resize', size)
@@ -75,6 +90,8 @@ export default function PhoneTheme({ scene }: { scene: string }) {
           <defs>
             <pattern id="pt-water" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V8" stroke="#1a4a78" strokeWidth=".7" strokeOpacity=".5" /></pattern>
             <pattern id="pt-land" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".45" fill="#1d2b49" fillOpacity=".55" /></pattern>
+            <pattern id="pt-urban" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><path d="M5 0H0V5" fill="none" stroke="#33497a" strokeWidth=".7" /></pattern>
+            <radialGradient id="pt-ring"><stop offset=".5" stopColor="#f2b040" stopOpacity="0" /><stop offset="1" stopColor="#f2b040" stopOpacity=".16" /></radialGradient>
             <linearGradient id="pt-deep" x1="0" x2="1"><stop offset="0" stopColor="#0b2c52" stopOpacity=".7" /><stop offset="1" stopColor="#081a30" stopOpacity=".2" /></linearGradient>
           </defs>
           <rect width={W} height={H} fill="#070c17" /><rect width={W} height={H} fill="url(#pt-land)" />
@@ -89,10 +106,12 @@ export default function PhoneTheme({ scene }: { scene: string }) {
           {COASTS.map((d, i) => <path key={i} d={d} fill="none" stroke="#5b97cf" strokeOpacity=".7" strokeWidth="1.2" strokeLinejoin="round" />)}
           {COASTS.map((d, i) => <path key={`c${i}`} d={d} fill="none" stroke="#5b97cf" strokeOpacity=".2" strokeWidth="7" strokeLinejoin="round" />)}
           <g className={mono} fontSize="10" letterSpacing="6" fill="#3a6a9c" fillOpacity=".75"><text x="24" y="640" transform="rotate(-90 24 640)">ARABIAN SEA</text><text x="722" y="960" transform="rotate(-90 722 960)">BAY OF BENGAL</text></g>
-          {/* hills, rivers, other highways */}
+          {URBAN.map(([x, y, r]) => <circle key={`${x}${y}`} cx={x} cy={y} r={r} fill="url(#pt-urban)" stroke="#2c4170" strokeWidth=".8" strokeDasharray="2 3" />)}
+          {/* hills, rivers, other highways, the railways */}
           <path d={GHATS} fill="none" stroke="#2c4268" strokeWidth="5" strokeOpacity=".5" strokeDasharray="1 5" strokeLinecap="round" />
           <g fill="none" stroke="#1f5b86" strokeOpacity=".85" strokeWidth="1.6" strokeLinecap="round">{RIVERS.map((d, i) => <path key={i} d={d} />)}</g>
           <g fill="none" strokeLinecap="round" strokeLinejoin="round">{OTHER_ROADS.map((d, i) => <g key={i}><path d={d} stroke="#0a111f" strokeWidth="4" /><path d={d} stroke="#26385e" strokeWidth="2.2" /></g>)}</g>
+          <g fill="none" strokeLinecap="round">{RAILS.map((d, i) => <g key={i}><path d={d} stroke="#5d7199" strokeWidth="2" /><path d={d} stroke="#070c17" strokeWidth="1.1" strokeDasharray="2.5 3.5" /></g>)}</g>
           <g className={mono} fontSize="12" letterSpacing="5" fill="#3a4f7c" fillOpacity=".7">{STATES.map(([n, x, y]) => <text key={n} x={x} y={y} textAnchor="middle">{n}</text>)}</g>
           {/* other cities */}
           <g className={mono} fontSize="8.5" letterSpacing=".6" fill="#6b7ea6">
@@ -123,11 +142,12 @@ export default function PhoneTheme({ scene }: { scene: string }) {
               </g>
             )
           })}
-          <g stroke="#6f82a8" strokeWidth="1.2" fill="none"><path d="M752 40V70M752 40l-5 10M752 40l5 10" /></g><text x="748" y="82" fontSize="10" fill="#8ea0c8" className={mono}>N</text>
         </svg>
         {RIGS.map(([secs, delay, back], i) => <i key={i} className={`phone-rig ${i % 2 ? 'phone-rig-fleet' : ''}`} style={{ animationDuration: `${secs}s`, animationDelay: `${delay}s`, offsetRotate: back ? 'auto 270deg' : 'auto 90deg', animationDirection: back ? 'reverse' : 'normal' }} />)}
         <div className="phone-parcel-track">
           <div ref={truck} className="phone-van">
+            <span className="phone-range"><i /><i /><b>100 KM</b></span>
+            <span className="phone-sweep" />
             <span className="phone-geofence" />
             <div ref={nose} className="phone-heading">
               <svg viewBox="-12 -62 24 100" width="24" height="100" className="phone-truck" aria-hidden>
@@ -143,8 +163,24 @@ export default function PhoneTheme({ scene }: { scene: string }) {
         </div>
       </div>
       <div className="phone-hud phone-mono" aria-hidden>
-        <span>BENGALURU → AHMEDABAD</span>
-        <span className="phone-hud-now"><b />{here.name.toUpperCase()} · {nf(here.lat)}°N {nf(here.lon)}°E</span>
+        <div className="phone-hud-top"><span><b />ROUTE PREVIEW</span><span>BENGALURU → AHMEDABAD</span></div>
+        <div key={at} className="phone-status">{STATUS[at]}</div>
+        <dl>
+          <div><dt>TRAVELLED</dt><dd><span ref={odo}>0000</span> KM</dd></div>
+          <div><dt>NEXT STOP</dt><dd ref={next}>—</dd></div>
+          <div><dt>HEADING</dt><dd ref={hdg}>000°</dd></div>
+          <div><dt>SPEED</dt><dd><span ref={spd}>000</span> KM/H</dd></div>
+        </dl>
+      </div>
+      <div key={`t${at}`} className="phone-toast phone-mono" aria-hidden>{at === 0 ? 'DISPATCHED' : at === PINS.length - 1 ? 'DELIVERED' : 'ARRIVED'} · {here.name.toUpperCase()}</div>
+      <div className="phone-mini" aria-hidden>
+        <svg viewBox={`${MINI.x} ${MINI.y} ${MINI.w} ${MINI.h}`} width="64" height="96">
+          {COASTS.map((d, i) => <path key={i} d={d} fill="none" stroke="#4b7fb2" strokeOpacity=".7" strokeWidth="6" />)}
+          <path d={ROUTE_D} fill="none" stroke="#3a4f7c" strokeWidth="9" strokeLinejoin="round" />
+          <path d={ROUTE_D} pathLength="1" fill="none" stroke="#f2b040" strokeWidth="9" strokeLinejoin="round" strokeDasharray="1" className="phone-driven" style={{ strokeDashoffset: 1 - here.s }} />
+          {PINS.map((p) => <circle key={p.name} cx={p.x} cy={p.y} r="12" fill="#0a1220" stroke="#8ea0c8" strokeWidth="5" />)}
+        </svg>
+        <i ref={dot} />
       </div>
       <div className="phone-scale phone-mono" aria-hidden><i />100 KM</div>
       <div className="phone-vignette" />
