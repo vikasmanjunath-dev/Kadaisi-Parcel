@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
 
 test('how it works explains every step and the code', async ({ page }) => {
   await page.goto('/how-it-works')
@@ -76,6 +77,9 @@ test('search opens from the header and Ctrl K, takes a page name or a tracking n
   const box = page.getByRole('dialog', { name: 'Search the site' })
   await expect(box.getByRole('combobox')).toBeFocused()
   await box.getByRole('combobox').fill('price')
+  await box.evaluate((e) => Promise.all(e.getAnimations().map((x) => x.finished))) // axe misreads colours mid-fade
+  const serious = (await new AxeBuilder({ page }).analyze()).violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))
+  expect(serious.map((v) => v.id)).toEqual([]) // the open palette is readable and labelled
   await expect(box.getByRole('option').first()).toContainText('Pricing')
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/pricing$/)
