@@ -1,12 +1,14 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Menu, Monitor, Moon, ShieldAlert, Sun, X } from 'lucide-react'
+import { Menu, Monitor, Moon, Search, ShieldAlert, Sun, X } from 'lucide-react'
 import FilmBackground from './FilmBackground'
 import { buttonClass } from './ui'
 import { Block, Cards } from './site-blocks'
 import { ALERT, FOOTER, NAV } from '../content/site'
 import { APP_NAME } from '../lib/config'
 import { applyTheme, getTheme, setTheme, type Theme } from '../lib/theme'
+
+const SearchPalette = lazy(() => import('./SearchPalette'))
 
 const EXPLORE = [
   ['/services', 'Services', 'Everything available now and what is planned.'],
@@ -20,6 +22,15 @@ const EXPLORE = [
 export default function SiteLayout() {
   const [watching, setWatching] = useState(() => new URLSearchParams(window.location.search).has('watch'))
   const [menu, setMenu] = useState(false)
+  const [finding, setFinding] = useState(false)
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable]')
+      if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey)) { e.preventDefault(); setFinding(true) }
+    }
+    addEventListener('keydown', key)
+    return () => removeEventListener('keydown', key)
+  }, [])
   // System, Light or Dark; the choice is shared with the app
   const [theme, choose] = useState<Theme>(getTheme)
   const [systemDark, setSystemDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
@@ -71,6 +82,7 @@ export default function SiteLayout() {
           <div className="gutter mx-auto flex h-[60px] max-w-[1180px] items-center gap-2">
             <Link to="/" className="mr-auto inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-headline text-label"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg ring-1 ring-white/15" />{APP_NAME}</Link>
             <nav aria-label="Site" className="hidden lg:flex">{NAV.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}</nav>
+            <button type="button" className="press grid h-11 w-11 place-items-center rounded-full text-label hover:bg-fill" onClick={() => setFinding(true)} aria-label="Search the site" aria-haspopup="dialog" title="Search (Ctrl K or /)"><Search size={20} strokeWidth={1.75} aria-hidden /></button>
             <button type="button" className="press grid h-11 w-11 place-items-center rounded-full text-label hover:bg-fill" onClick={switchTheme} aria-label={`Theme: ${NAMES[theme]}`} title={`Theme: ${NAMES[theme]}. Change to ${NAMES[NEXT[theme]]}`}>
               <ThemeIcon size={20} strokeWidth={1.75} aria-hidden />
             </button>
@@ -87,6 +99,7 @@ export default function SiteLayout() {
             </nav>
           )}
         </header>
+        {finding && <Suspense fallback={null}><SearchPalette onClose={() => setFinding(false)} /></Suspense>}
 
         <main id="content" key={pathname} className={`gutter mx-auto min-h-screen ${pathname === '/' ? '' : 'page-in'} ${pathname === '/' ? '' : 'max-w-[1180px] space-y-16 pb-16 lg:space-y-28 lg:pb-28'}`}>
           <Outlet />

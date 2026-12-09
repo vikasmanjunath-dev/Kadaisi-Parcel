@@ -69,3 +69,23 @@ test('content still shows when the animation file fails to load', async ({ page 
   await expect.poll(() => panel.evaluate((e) => getComputedStyle(e).opacity)).toBe('1')
   expect(errors).toEqual([])
 })
+
+test('search opens from the header and Ctrl K, takes a page name or a tracking number, and closes with Esc', async ({ page }) => {
+  await page.goto('/about')
+  await page.getByRole('button', { name: 'Search the site' }).click()
+  const box = page.getByRole('dialog', { name: 'Search the site' })
+  await expect(box.getByRole('combobox')).toBeFocused()
+  await box.getByRole('combobox').fill('price')
+  await expect(box.getByRole('option').first()).toContainText('Pricing')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/pricing$/)
+  await expect(box).toBeHidden()
+  await page.keyboard.press('Control+k')
+  await box.getByRole('combobox').fill('KP0000000001')
+  await expect(box.getByRole('option').first()).toHaveText(/Track KP0000000001/)
+  await page.keyboard.press('Escape')
+  await expect(box).toBeHidden()
+  await expect(page.locator('dialog')).toHaveCount(0) // unmounted, so the next key starts a fresh search
+  await page.keyboard.press('/')
+  await expect(box).toBeVisible()
+})

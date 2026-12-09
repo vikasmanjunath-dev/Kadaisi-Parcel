@@ -283,3 +283,18 @@ a, button, .field, summary { transition: background-color .15s, color .15s, bord
 
 /* the animation file failed to load (main.tsx): show what would have faded in */
 :root[data-still] [data-appear] { opacity: 1 !important; transform: none !important; }
+
+/* search palette (the native dialog gives the focus trap, Esc and the backdrop) */
+.palette { margin: 12vh auto auto; width: min(640px, calc(100vw - 24px)); padding: 0; border: .5px solid var(--separator); border-radius: 20px; background: var(--surface); color: var(--label); box-shadow: 0 30px 80px rgba(0,0,0,.45); overflow: hidden; }
+.palette::backdrop { background: rgba(0,0,0,.5); backdrop-filter: blur(6px); }
+.palette[open] { animation: palette-in .16s ease-out; }
+@keyframes palette-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .palette[open] { animation: none; } }
+
+/* FAQ rows open and close smoothly where the browser can animate to auto height; elsewhere they just snap */
+:root { interpolate-size: allow-keywords; }
+details::details-content { block-size: 0; overflow: hidden; transition: block-size .25s var(--ease-standard, ease), content-visibility .25s allow-discrete; }
+details[open]::details-content { block-size: auto; }
+details > summary svg { transition: transform .25s var(--ease-standard, ease); }
+@media (prefers-reduced-motion: reduce) { details::details-content, details > summary svg { transition: none; } }
+.palette input:focus-visible { outline: none; } /* the highlighted result is the focus cue here; a ring around the whole field looks like a box in a box */
