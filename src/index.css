@@ -151,7 +151,7 @@
 /* phones and tablets, home: each scene's still fills the screen behind the cards, as the road does on a desktop.
    A stretch of scroll per scene shows the picture between cards; the fade between stills is done by the compositor. */
 .site .film-stage.pinned.stills { top: 0; bottom: 0; height: auto; z-index: -10; background: #03060f; }
-.site .film-stage.pinned.stills img { height: 100%; max-height: none; margin: 0; aspect-ratio: auto; object-fit: cover; }
+
 .site .film-stage.pinned.stills .film-veil { display: block; }
 .site[data-stills] .home { padding-top: 0; }
 .site[data-stills] .scene { min-height: 150svh; }
@@ -301,3 +301,20 @@ details > summary svg { transition: transform .25s var(--ease-standard, ease); }
 
 .progress-fill { transition: transform .7s var(--ease-standard, ease-out); }
 @media (prefers-reduced-motion: reduce) { .progress-fill { transition: none; } }
+
+/* The phone's background (PhoneTheme): the parcel's journey over a night map. Only transforms and opacity move. */
+.phone-theme { background: radial-gradient(120% 80% at 50% 0%, #0d1530, #04070f 72%); contain: strict; }
+.phone-map { position: absolute; left: 50%; top: 50%; width: max(100vw, calc(100svh * 390 / 844)); height: max(100svh, calc(100vw * 844 / 390)); transform: translate(-50%, -50%); }
+.phone-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.phone-tint { position: absolute; inset: 0; transition: opacity .8s ease-out; will-change: opacity; }
+.phone-car { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #ffe2a0; box-shadow: 0 0 8px 2px #ffb43a99; will-change: transform; animation: linear infinite; }
+.phone-car-x { left: -2%; animation-name: phone-x; } .phone-car-y { top: -2%; animation-name: phone-y; }
+.phone-parcel-track { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.phone-parcel { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: transform .45s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+.phone-halo { position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle, #ffb43a88, #ffb43a22 45%, transparent 70%); animation: phone-pulse 2.4s ease-out infinite; }
+.phone-box { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 5px; background: linear-gradient(135deg, #ffd27a, #ff9d1c); box-shadow: 0 0 14px 3px #ffb43acc, inset 0 0 0 1.5px #fff3d0aa; transform: rotate(45deg); }
+.phone-box::after { content: ''; position: absolute; inset: 7px -1px; background: #fff3d0cc; opacity: .8; }
+@keyframes phone-x { from { transform: translate3d(0,0,0); } to { transform: translate3d(104vw,0,0); } }
+@keyframes phone-y { from { transform: translate3d(0,0,0); } to { transform: translate3d(0,104svh,0); } }
+@keyframes phone-pulse { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .phone-car, .phone-halo { animation: none; } .phone-parcel { transition: none; } }

@@ -39,10 +39,9 @@ test('weather is off until switched on, and the choice is remembered', async ({ 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const rain = page.getByRole('button', { name: 'Rain and light effects' })
-  // a phone with a graphics chip shows the 3D road, weather switch included; without one it shows scene stills,
-  // with no weather to switch
+  // a phone shows its light theme: no weather to switch
   await page.getByRole('heading', { level: 1 }).waitFor()
-  if (await page.getByTestId('film-still').count()) await expect(rain).toHaveCount(0)
+  if (await page.getByTestId('phone-theme').count()) await expect(rain).toHaveCount(0)
   else await expect(rain).toHaveAttribute('aria-pressed', 'false')
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')

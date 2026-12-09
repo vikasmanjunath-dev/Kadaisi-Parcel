@@ -8,6 +8,7 @@ import { createFilm3D, supports3D, type View, softwareGraphics } from '../lib/fi
 
 // three.js: fetched only where the road is drawn. If it cannot be fetched, the film backdrop takes over.
 import RegionPicker from './RegionPicker'
+import PhoneTheme from './PhoneTheme'
 import { Link } from 'react-router-dom'
 import { SCENE_SERVICE } from '../content/scenes'
 import { DIALOGUE, PURPOSES } from '../world/flight'
@@ -17,10 +18,6 @@ function RoadMissing({ onFail }: ComponentProps<typeof import('./HomeRoad').defa
   return <></>
 }
 const PARTS = ['Start', 'Price', 'Riders', 'Tracking', 'Hand over', 'Questions', 'The end']
-/** One still per home scene, in page order (public/media/stills), with the point a tall screen keeps in view:
- * a phone shows about a fifth of the wide frame, so each is cropped around its subject. The end title is shown whole. */
-const STILLS: [name: string, focus: string][] = [['home', '50% 50%'], ['price', '27% 50%'], ['rider', '50% 50%'], ['areas', '47% 50%'],
-  ['handover', '40% 50%'], ['questions', '30% 50%'], ['end', 'contain']]
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
 /** The home page's 3D road: any screen with a graphics chip, phones included (a phone draws a lighter version, see
@@ -34,6 +31,8 @@ const roadAllowed = () => {
 const small = () => matchMedia('(max-width: 900px)').matches
 /** Phones and tablets: scrubbing a video while a finger scrolls makes the page stutter there (every seek decodes
  * frames), so the home page shows each scene's still instead, faded in as its card arrives. */
+/** A phone: a touch screen under 600 px wide. Only phones get PhoneTheme; tablets and narrow desktop windows keep the road. */
+const isPhone = () => matchMedia('(pointer: coarse) and (max-width: 600px)').matches
 const handheld = () => matchMedia('(pointer: coarse), (max-width: 900px)').matches
 // the 3D files carry depth and a background layer under the picture; the plain ones are for browsers without WebGL
 // the full picture is about 22 MB: on a slow connection (where the browser says) send the 9 MB one
@@ -53,13 +52,15 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
   const canvas = useRef<HTMLCanvasElement>(null)
   const [threeD] = useState(supports3D)
   const [roadOK, setRoadOK] = useState(roadAllowed)
-  const road = !!pin && !watching && roadOK
   const [lite] = useState(handheld)
+  // phones get their own light background (PhoneTheme, the parcel's journey); the 3D road is for every larger screen
+  const [phone] = useState(isPhone)
+  const road = !!pin && !watching && roadOK && !phone
   // The film is needed only on the home page or while it is being watched: other pages lie on their own canvas.
   // On a phone the home page shows stills, so the film is fetched only when the visitor asks to watch it.
   const filmNeeded = watching || (!!pin && !lite)
   // phones without the road (no graphics chip, reduced motion, data saver, or the road failed): each scene's still instead
-  const stills = !!pin && !watching && lite && !roadOK
+  const stills = !!pin && !watching && lite && (phone || !roadOK)
   const [still, setStill] = useState('home')
   const [roadDrawn, setRoadDrawn] = useState(false)
   useEffect(() => { onRoad?.(road) }, [road, onRoad])
@@ -130,8 +131,9 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
     return () => { removeEventListener('load', start); clearTimeout(t) }
   }, [load, road, filmNeeded])
 
-  // Phones, home page: the still of the scene whose card is in view. Measured once a frame at most, while scrolling.
-  useEffect(() => {
+  // Phones, home page: the theme tint of the scene whose card is in view. Measured once a frame at most, while scrolling.
+  // A layout effect, so the page has its phone layout before the first paint (no cards jumping when it arrives).
+  useLayoutEffect(() => {
     if (!stills) return
     let frame = 0
     const pick = () => {
@@ -146,12 +148,9 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
     const site = stage.current?.closest('.site')
     site?.setAttribute('data-stills', '')
     pick()
-    // decode every still once the page is idle, so a fade mid-scroll never waits on decoding a picture
-    const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 600))
-    const ready = idle(() => stage.current?.querySelectorAll('img').forEach((img) => { img.decode().catch(() => undefined) }))
     addEventListener('scroll', ask, { passive: true })
     addEventListener('resize', ask)
-    return () => { cancelAnimationFrame(frame); (window.cancelIdleCallback ?? clearTimeout)(ready); site?.removeAttribute('data-stills'); removeEventListener('scroll', ask); removeEventListener('resize', ask) }
+    return () => { cancelAnimationFrame(frame); site?.removeAttribute('data-stills'); removeEventListener('scroll', ask); removeEventListener('resize', ask) }
   }, [stills])
 
   // B-009: under the pinned frame of a tall screen the browser sometimes leaves keyboard focus off screen
@@ -405,12 +404,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
           onLoadedData={prime} onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} onSeeked={(e) => setTime(e.currentTarget.currentTime)}
           // edge to edge; on tall screens the end title is fitted so its lettering is not cut off
           className={`absolute inset-0 h-full w-full ${threeD ? 'opacity-0' : watching ? 'object-contain' : 'object-cover'} ${!threeD && time >= TITLE_FROM ? '[@media(max-aspect-ratio:3/2)]:object-contain' : ''}`} />
-        {stills ? STILLS.map(([name, focus]) => (
-          // each still on its own layer: the fade is done by the compositor, with nothing redrawn
-          <img key={name} src={`/media/stills/${name}.webp`} alt="" decoding="async" data-testid={name === still ? 'film-still' : undefined}
-            style={focus === 'contain' ? { objectFit: 'contain' } : { objectPosition: focus }}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-out will-change-[opacity] ${name === still ? 'opacity-100' : 'opacity-0'}`} />
-        )) : threeD && !(road ? roadDrawn : drawn) && <img src="/media/poster.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
+        {stills ? <PhoneTheme scene={still} /> : threeD && !(road ? roadDrawn : drawn) && <img src="/media/poster.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
         {threeD && !stills && <canvas ref={canvas} data-testid="film-3d" className={`absolute inset-0 h-full w-full ${drawn && !road ? '' : 'opacity-0'}`} />}
         {road && awake && (
           <Suspense fallback={null}>
