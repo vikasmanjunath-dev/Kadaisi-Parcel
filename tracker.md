@@ -63,3 +63,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-09 T-044 built: desktop road in the worker (Chrome family), local blocking 816 → 0 ms; waiting for deploy and live score. Local db start fails in this folder: supabase/.temp pins postgrest v17.1, not on this Mac.
 - 2026-12-09 full suite on fe457bd: all pass (2 re-run alone, shared-database cross-talk); five inner pages meet KR2.1.
 - 2026-12-09 live 4a4a0ce (T-044 + T-034, owner yes in the 3D session); other pages and home meet KR2.1; home SEO 92 is Lighthouse's robots.txt audit, which fetches fine by hand [A: tool quirk]; T-045 found.
+- 2026-12-09 KR2.1 met on desktop and mobile (home, five inner pages); KR2.3 106.0 KB gzip of 250.

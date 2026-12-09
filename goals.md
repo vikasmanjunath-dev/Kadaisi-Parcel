@@ -12,9 +12,9 @@
 | KR1.2 | drafts -> legal pages and goods-carriage rule confirmed | before KR1.1 | lawyer's written answer |
 | KR1.3 | unset -> support phone and email shown | before KR1.1 | Support page |
 | O2 | **Quality** | | |
-| KR2.1 | Lighthouse desktop >=95, mobile >=90 (perf, a11y, best practices): mobile met on live 2026-12-07 (perf 93, a11y 100); desktop missed on live 2026-12-09 (perf 65, blocking 730 ms; a11y, best practices 100) (T-044) | every release | Lighthouse |
+| KR2.1 | Lighthouse desktop >=95, mobile >=90 (perf, a11y, best practices): mobile met on live 2026-12-07 (perf 93, a11y 100); desktop met on live 2026-12-09 after T-044 (perf 100, a11y 100, best practices 100); five inner pages also meet it | every release | Lighthouse |
 | KR2.2 | 0 serious or critical axe violations: met | every release | e2e |
-| KR2.3 | initial JS <=250 KB gzip: 104.7 KB (2026-12-06) | every release | `npm run budget` |
+| KR2.3 | initial JS <=250 KB gzip: 106.0 KB (2026-12-09) | every release | `npm run budget` |
 | KR2.4 | test engines pass -> real Safari and iPhone pass | before KR1.1 | manual checklist |
 | O3 | **Proof of use** | | |
 | KR3.1 | 0 -> 30 delivered parcels in the first 4 weeks [A, set by owner] | launch + 4 weeks | `shipments` |
