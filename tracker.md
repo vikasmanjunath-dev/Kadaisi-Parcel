@@ -1,5 +1,5 @@
 # Tracker
-Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/open rows, parked excluded; recounted 2026-12-09): M1 2/2; M2 18/22; M3 3/5; M4 1/4; M5 0/0.
+Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/open rows, parked excluded; recounted 2026-12-09): M1 2/2; M2 19/23; M3 2/5; M4 1/4; M5 0/0.
 
 | ID | M | Task | Pri | Est h | Status | Deps | Acceptance | Trace |
 |---|---|---|---|---|---|---|---|---|
@@ -37,9 +37,10 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-039 | M2 | phone lag: cut the costliest part the `?bench` table names, with no visible change | P1 | 6 | 🟥 | owner: screenshot of /?bench from the Android phone | same table, lower ms; screenshots unchanged | KR2.1 |
 | T-040 | M2 | re-measure Lighthouse (desktop, mobile) on the live site since the phone road; record in TEST_REPORT.md | P1 | 2 | ✅ | | `npx lighthouse https://kadaisi-parcel.vercel.app` scores written; KR2.1 met or a task per miss | KR2.1 | mobile met 2026-12-07; desktop measured 2026-12-09, miss → T-044 |
 | T-041 | M2 | phone: frames paced to the screen (worker rAF), chip probed without stalling | P1 | 2 | 🟦 | | e2e phone road passes; live read-out steady; owner says jitter gone (deployed ed03711, 2026-12-07; owner check open) | KR2.1 |
-| T-042 | M3 | the live site names its commit: write `/version.txt` at deploy (R-022) | P2 | 1 | ✅ | | `curl https://kadaisi-parcel.vercel.app/version.txt` equals the deployed hash | R-022 |
+| T-042 | M3 | the live site names its commit: write `/version.txt` at deploy (R-022) | P2 | 1 | 🟦 | next deploy | `curl https://kadaisi-parcel.vercel.app/version.txt` equals the deployed hash | R-022; live showed the raw placeholder after a non-archive deploy, so eaba0a5 also stamps checkout builds (verify after next deploy) |
 | T-043 | M2 | content stays visible when the animation file fails to load (B-016) | P1 | 2 | ✅ | | `npx playwright test pages.spec.ts -g "animation file"` passes in 3 engines (f926d26; live 2026-12-09) | KR2.1 |
-| T-044 | M2 | desktop home: take the road build off the main thread (worker as on phones, or slices) in `src/world/**`, `HomeRoad.tsx` | P1 | 8 | 🟦 | owner: yes to deploy | `npx lighthouse <live> --preset=desktop` perf >=95, blocking <200 ms; road screenshots unchanged | KR2.1 |
+| T-044 | M2 | desktop home: take the road build off the main thread (worker as on phones, or slices) in `src/world/**`, `HomeRoad.tsx` | P1 | 8 | ✅ | | `npx lighthouse <live> --preset=desktop` perf >=95, blocking <200 ms; road screenshots unchanged | live 2026-12-09 (4a4a0ce): home desktop perf 100, a11y 100, bp 100, blocking 0-20 ms; mobile perf 99 |
+| T-045 | M2 | phone: road never becomes ready while the view keeps moving (queued build jobs run only on a still frame) in `src/world/road.ts` (3D session) | P2 | 3 | ⬜ | | 390x844 touch, `scrollBy(0,1)` each second: `data-ready` within 10 s (now 90 s+); unscrolled stays 2-3 s | KR2.1 |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
@@ -48,7 +49,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 4. Monitoring service? (pick with hosting)
 
 ## Next 5
-1 owner: yes to deploy, then re-score desktop (T-044); 2 owner: /?bench screenshot, jitter check (T-039, T-041); 3 owner: may porters load after the first frame? default yes (T-034); 4 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015).
+1 T-045 phone road while scrolling (3D session); 2 owner: /?bench screenshot, jitter check (T-039, T-041); 3 owner: update dev tools? 2 critical, 11 high advisories, none shipped (T-021); 4 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015).
 
 ## Changelog
 - 2026-11-30 git started; hardening. 2026-12-01 v0.2.0; planning files restructured.
@@ -61,3 +62,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-09 deployed 03ad726; live /version.txt matches, /services stays visible with the animation file blocked (Chromium, WebKit); T-042 done. Rollback: promote the previous Vercel deployment.
 - 2026-12-09 T-044 built: desktop road in the worker (Chrome family), local blocking 816 → 0 ms; waiting for deploy and live score. Local db start fails in this folder: supabase/.temp pins postgrest v17.1, not on this Mac.
 - 2026-12-09 full suite on fe457bd: all pass (2 re-run alone, shared-database cross-talk); five inner pages meet KR2.1.
+- 2026-12-09 live 4a4a0ce (T-044 + T-034, owner yes in the 3D session); other pages and home meet KR2.1; home SEO 92 is Lighthouse's robots.txt audit, which fetches fine by hand [A: tool quirk]; T-045 found.
