@@ -1,5 +1,5 @@
 # Tracker
-Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/open rows, parked excluded; recounted 2026-12-09): M1 2/2; M2 18/22; M3 2/5; M4 1/4; M5 0/0.
+Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/open rows, parked excluded; recounted 2026-12-09): M1 2/2; M2 18/22; M3 3/5; M4 1/4; M5 0/0.
 
 | ID | M | Task | Pri | Est h | Status | Deps | Acceptance | Trace |
 |---|---|---|---|---|---|---|---|---|
@@ -37,8 +37,8 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-039 | M2 | phone lag: cut the costliest part the `?bench` table names, with no visible change | P1 | 6 | 🟥 | owner: screenshot of /?bench from the Android phone | same table, lower ms; screenshots unchanged | KR2.1 |
 | T-040 | M2 | re-measure Lighthouse (desktop, mobile) on the live site since the phone road; record in TEST_REPORT.md | P1 | 2 | ✅ | | `npx lighthouse https://kadaisi-parcel.vercel.app` scores written; KR2.1 met or a task per miss | KR2.1 | mobile met 2026-12-07; desktop measured 2026-12-09, miss → T-044 |
 | T-041 | M2 | phone: frames paced to the screen (worker rAF), chip probed without stalling | P1 | 2 | 🟦 | | e2e phone road passes; live read-out steady; owner says jitter gone (deployed ed03711, 2026-12-07; owner check open) | KR2.1 |
-| T-042 | M3 | the live site names its commit: write `/version.txt` at deploy (R-022) | P2 | 1 | 🟦 | owner: yes to deploy | `curl https://kadaisi-parcel.vercel.app/version.txt` equals the deployed hash | R-022 |
-| T-043 | M2 | content stays visible when the animation file fails to load (B-016) | P1 | 2 | ✅ | | `npx playwright test pages.spec.ts -g "animation file"` passes in 3 engines (f926d26; live after deploy) | KR2.1 |
+| T-042 | M3 | the live site names its commit: write `/version.txt` at deploy (R-022) | P2 | 1 | ✅ | | `curl https://kadaisi-parcel.vercel.app/version.txt` equals the deployed hash | R-022 |
+| T-043 | M2 | content stays visible when the animation file fails to load (B-016) | P1 | 2 | ✅ | | `npx playwright test pages.spec.ts -g "animation file"` passes in 3 engines (f926d26; live 2026-12-09) | KR2.1 |
 | T-044 | M2 | desktop home: take the road build off the main thread (worker as on phones, or slices) in `src/world/**`, `HomeRoad.tsx` | P1 | 8 | ⬜ | | `npx lighthouse <live> --preset=desktop` perf >=95, blocking <200 ms; road screenshots unchanged | KR2.1 |
 
 ## Questions for the owner (default)
@@ -48,7 +48,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 4. Monitoring service? (pick with hosting)
 
 ## Next 5
-1 owner: yes to push and deploy (closes T-042, ships T-043); 2 T-044 desktop blocking time (agent); 3 owner: /?bench screenshot, jitter check (T-039, T-041); 4 owner: may porters load after the first frame? default yes (T-034); 5 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015).
+1 T-044 desktop blocking time (agent); 2 owner: /?bench screenshot, jitter check (T-039, T-041); 3 owner: may porters load after the first frame? default yes (T-034); 4 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015).
 
 ## Changelog
 - 2026-11-30 git started; hardening. 2026-12-01 v0.2.0; planning files restructured.
@@ -58,3 +58,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-08 live now sends COOP, so main's newer commits were deployed by another session [F header; exact hash A]; KR2.1 mobile met; T-040 desktop open; T-042, R-022 added; T-034 target flagged unreachable as written.
 - 2026-12-08 T-042 built (5d304fe, git archive stamps the hash), waiting for a deploy; 186 unit tests pass; browser run 204/2 failed while the Mac slept, 2 tests still to re-verify.
 - 2026-12-09 four unverified tests pass awake; T-040 done (desktop perf 65, KR2.1 missed); T-043 done, T-044 added. Mac sleeping on battery stalls long runs: keep it powered for full runs.
+- 2026-12-09 deployed 03ad726; live /version.txt matches, /services stays visible with the animation file blocked (Chromium, WebKit); T-042 done. Rollback: promote the previous Vercel deployment.

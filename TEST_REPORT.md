@@ -149,7 +149,7 @@ Live Lighthouse, mobile (2026-12-07): performance 93, accessibility 100, layout 
 
 ## Content stays visible without the animation file (2026-12-08)
 
-New test passes in Chromium, Firefox and WebKit; build and lint pass; reduced-motion screens pass on re-run. The browser runs crossed many Mac sleeps: three WebKit tests (two in `pages.spec.ts`, public links at 390 px) failed on the 60 s timeout, and the road fade-in test failed again waiting for the road. Re-run on 2026-12-09 with the Mac awake: all four pass (road fade-in 56 s). So every test on this code has passed, across more than one run, not in one clean run. Not deployed.
+New test passes in Chromium, Firefox and WebKit; build and lint pass; reduced-motion screens pass on re-run. The browser runs crossed many Mac sleeps: three WebKit tests (two in `pages.spec.ts`, public links at 390 px) failed on the 60 s timeout, and the road fade-in test failed again waiting for the road. Re-run on 2026-12-09 with the Mac awake: all four pass (road fade-in 56 s). So every test on this code has passed, across more than one run, not in one clean run. Deployed 2026-12-09 (03ad726): live checks pass in Chromium and WebKit; desktop road ready after 6.2 s.
 
 Live Lighthouse, desktop (2026-12-09, one run each, real graphics chip): performance 65, accessibility 100, best practices 100, first paint 0.9 s, largest 1.0 s, blocking 730 ms, layout shift 0. With software graphics: performance 59, blocking 3.4 s. The road script is the main cost.
 
