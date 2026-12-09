@@ -40,7 +40,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-042 | M3 | the live site names its commit: write `/version.txt` at deploy (R-022) | P2 | 1 | 🟦 | next deploy | `curl https://kadaisi-parcel.vercel.app/version.txt` equals the deployed hash | R-022; live showed the raw placeholder after a non-archive deploy, so eaba0a5 also stamps checkout builds (verify after next deploy) |
 | T-043 | M2 | content stays visible when the animation file fails to load (B-016) | P1 | 2 | ✅ | | `npx playwright test pages.spec.ts -g "animation file"` passes in 3 engines (f926d26; live 2026-12-09) | KR2.1 |
 | T-044 | M2 | desktop home: take the road build off the main thread (worker as on phones, or slices) in `src/world/**`, `HomeRoad.tsx` | P1 | 8 | ✅ | | `npx lighthouse <live> --preset=desktop` perf >=95, blocking <200 ms; road screenshots unchanged | live 2026-12-09 (4a4a0ce): home desktop perf 100, a11y 100, bp 100, blocking 0-20 ms; mobile perf 99 |
-| T-045 | M2 | phone: road never becomes ready while the view keeps moving (queued build jobs run only on a still frame) in `src/world/road.ts` (3D session) | P2 | 3 | ⬜ | | 390x844 touch, `scrollBy(0,1)` each second: `data-ready` within 10 s (now 90 s+); unscrolled stays 2-3 s | KR2.1 |
+| T-045 | M2 | phone: road never becomes ready while the view keeps moving (queued build jobs run only on a still frame) in `src/world/road.ts` (3D session) | P2 | 3 | 🟦 | owner: yes to merge and deploy | 390x844 touch, `scrollBy(0,1)` each second: `data-ready` within 10 s (now 90 s+); unscrolled stays 2-3 s | fixed on branch t-045 by the 3D session (scrolling every 250 ms: not ready in 60 s → 1.1 s); suites running, not merged |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
@@ -49,7 +49,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 4. Monitoring service? (pick with hosting)
 
 ## Next 5
-1 T-045 phone road while scrolling (3D session); 2 owner: /?bench screenshot, jitter check (T-039, T-041); 3 owner: update dev tools? 2 critical, 11 high advisories, none shipped (T-021); 4 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015).
+1 owner: yes to merge and deploy T-045 (3D session); 2 owner: /?bench screenshot, jitter check (T-039, T-041); 3 owner: update dev tools? 2 critical, 11 high advisories, none shipped (T-021); 4 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015).
 
 ## Changelog
 - 2026-11-30 git started; hardening. 2026-12-01 v0.2.0; planning files restructured.
