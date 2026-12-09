@@ -153,6 +153,10 @@ New test passes in Chromium, Firefox and WebKit; build and lint pass; reduced-mo
 
 Live Lighthouse, desktop (2026-12-09, one run each, real graphics chip): performance 65, accessibility 100, best practices 100, first paint 0.9 s, largest 1.0 s, blocking 730 ms, layout shift 0. With software graphics: performance 59, blocking 3.4 s. The road script is the main cost.
 
+## Desktop road off the main thread (2026-12-09, local, not deployed)
+
+Production build, real graphics chip, 1440x810: long-task blocking while loading 816 ms (longest 380) → 0; road ready 2.9 s → 3.0 s; screenshots of six sections look the same. Lighthouse desktop on the local build: performance 100, blocking 0 to 10 ms (two runs; no network delay, so the live score will be lower). 1512x860 at 2x: 55 to 60 frames a second (old: about 60) at pixel ratio 1.08 (old: 0.92). Tests: 137 unit and 119 of 119 site and page tests (1 skipped), Chromium, Firefox, WebKit; development server loads the road with no console errors. Not covered: Windows or older graphics chips; Firefox and Safari still draw on the page.
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.

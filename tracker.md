@@ -39,7 +39,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-041 | M2 | phone: frames paced to the screen (worker rAF), chip probed without stalling | P1 | 2 | 🟦 | | e2e phone road passes; live read-out steady; owner says jitter gone (deployed ed03711, 2026-12-07; owner check open) | KR2.1 |
 | T-042 | M3 | the live site names its commit: write `/version.txt` at deploy (R-022) | P2 | 1 | ✅ | | `curl https://kadaisi-parcel.vercel.app/version.txt` equals the deployed hash | R-022 |
 | T-043 | M2 | content stays visible when the animation file fails to load (B-016) | P1 | 2 | ✅ | | `npx playwright test pages.spec.ts -g "animation file"` passes in 3 engines (f926d26; live 2026-12-09) | KR2.1 |
-| T-044 | M2 | desktop home: take the road build off the main thread (worker as on phones, or slices) in `src/world/**`, `HomeRoad.tsx` | P1 | 8 | ⬜ | | `npx lighthouse <live> --preset=desktop` perf >=95, blocking <200 ms; road screenshots unchanged | KR2.1 |
+| T-044 | M2 | desktop home: take the road build off the main thread (worker as on phones, or slices) in `src/world/**`, `HomeRoad.tsx` | P1 | 8 | 🟦 | owner: yes to deploy | `npx lighthouse <live> --preset=desktop` perf >=95, blocking <200 ms; road screenshots unchanged | KR2.1 |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
@@ -48,7 +48,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 4. Monitoring service? (pick with hosting)
 
 ## Next 5
-1 T-044 desktop blocking time (agent); 2 owner: /?bench screenshot, jitter check (T-039, T-041); 3 owner: may porters load after the first frame? default yes (T-034); 4 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015).
+1 owner: yes to deploy, then re-score desktop (T-044); 2 owner: /?bench screenshot, jitter check (T-039, T-041); 3 owner: may porters load after the first frame? default yes (T-034); 4 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015).
 
 ## Changelog
 - 2026-11-30 git started; hardening. 2026-12-01 v0.2.0; planning files restructured.
@@ -59,3 +59,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-08 T-042 built (5d304fe, git archive stamps the hash), waiting for a deploy; 186 unit tests pass; browser run 204/2 failed while the Mac slept, 2 tests still to re-verify.
 - 2026-12-09 four unverified tests pass awake; T-040 done (desktop perf 65, KR2.1 missed); T-043 done, T-044 added. Mac sleeping on battery stalls long runs: keep it powered for full runs.
 - 2026-12-09 deployed 03ad726; live /version.txt matches, /services stays visible with the animation file blocked (Chromium, WebKit); T-042 done. Rollback: promote the previous Vercel deployment.
+- 2026-12-09 T-044 built: desktop road in the worker (Chrome family), local blocking 816 → 0 ms; waiting for deploy and live score. Local db start fails in this folder: supabase/.temp pins postgrest v17.1, not on this Mac.
