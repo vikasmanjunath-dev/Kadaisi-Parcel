@@ -1,5 +1,8 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite'
+import { execSync } from 'node:child_process'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import hosting from './vercel.json'
@@ -8,9 +11,24 @@ import hosting from './vercel.json'
 const headers = Object.fromEntries(hosting.headers[0].headers.map(({ key, value }) =>
   [key, value.replace("connect-src 'self'", "connect-src 'self' http://127.0.0.1:54321 ws://127.0.0.1:54321")]))
 
+// /version.txt names the commit that is live. `git archive` stamps public/version.txt (see .gitattributes); a build made in
+// a checkout, which a deploy from a working copy is, stamps it here. With neither, the placeholder stays.
+const versionStamp = (): Plugin => {
+  let out = 'dist'
+  return {
+    name: 'version-stamp', apply: 'build',
+    configResolved: (config) => { out = resolve(config.root, config.build.outDir) },
+    closeBundle() {
+      const file = resolve(out, 'version.txt')
+      try { if (readFileSync(file, 'utf8').startsWith('$Format')) writeFileSync(file, execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString()) } catch { /* no git here */ }
+    },
+  }
+}
+
 export default defineConfig({
   plugins: [
     react(),
+    versionStamp(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.png', 'media/poster.webp'],
