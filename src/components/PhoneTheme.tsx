@@ -163,14 +163,8 @@ export default function PhoneTheme({ scene }: { scene: string }) {
         </div>
       </div>
       <div className="phone-hud phone-mono" aria-hidden>
-        <div className="phone-hud-top"><span><b />ROUTE PREVIEW</span><span>BENGALURU → AHMEDABAD</span></div>
-        <div key={at} className="phone-status">{STATUS[at]}</div>
-        <dl>
-          <div><dt>TRAVELLED</dt><dd><span ref={odo}>0000</span> KM</dd></div>
-          <div><dt>NEXT STOP</dt><dd ref={next}>—</dd></div>
-          <div><dt>HEADING</dt><dd ref={hdg}>000°</dd></div>
-          <div><dt>SPEED</dt><dd><span ref={spd}>000</span> KM/H</dd></div>
-        </dl>
+        <div className="phone-hud-top"><b /><span>ROUTE PREVIEW</span><em key={at} className="phone-status">{STATUS[at]}</em></div>
+        <div className="phone-hud-row"><span ref={odo}>0000</span> KM<i>·</i><span>NEXT</span> <span ref={next}>—</span><i>·</i><span ref={hdg}>000°</span><i>·</i><span ref={spd}>000</span> KM/H</div>
       </div>
       <div key={`t${at}`} className="phone-toast phone-mono" aria-hidden>{at === 0 ? 'DISPATCHED' : at === PINS.length - 1 ? 'DELIVERED' : 'ARRIVED'} · {here.name.toUpperCase()}</div>
       <div className="phone-mini" aria-hidden>
