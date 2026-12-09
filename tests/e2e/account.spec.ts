@@ -4,7 +4,7 @@ import { book, signUp, stubExternal, twoUsers } from './util'
 
 test.afterAll(cleanup)
 
-test('deliver with code, track publicly, block, stay signed in, delete account', async ({ browser, baseURL, page: visitor }) => {
+test('deliver with code, track publicly, block, stay signed in, delete account', async ({ browser, baseURL, browserName, page: visitor }) => {
   const [customer, rider] = await twoUsers(browser, { viewport: { width: 390, height: 844 }, baseURL })
   const riderName = `Del${unique()} Rider`
   await signUp(rider, 'rider', riderName)
@@ -36,6 +36,11 @@ test('deliver with code, track publicly, block, stay signed in, delete account',
   await visitor.getByLabel('Tracking number').fill(awb)
   await visitor.getByRole('button', { name: 'Track' }).click()
   await expect(visitor.getByRole('heading', { name: 'Delivered' })).toBeVisible()
+  // the tracking number copies in one tap, and the page says so
+  if (browserName === 'chromium') await visitor.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await visitor.getByRole('button', { name: 'Copy tracking number' }).click()
+  await expect(visitor.getByRole('button', { name: 'Tracking number copied' })).toBeVisible()
+  if (browserName === 'chromium') expect(await visitor.evaluate(() => navigator.clipboard.readText())).toBe(awb)
 
   await rider.getByRole('button', { name: 'Block' }).click()
   await rider.getByRole('button', { name: 'Confirm block' }).click()

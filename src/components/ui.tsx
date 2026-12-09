@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
-import { ChevronRight, type LucideIcon } from 'lucide-react'
+import { Check, ChevronRight, Copy, type LucideIcon } from 'lucide-react'
 import { initials } from '../lib/domain'
+import { useToast } from './Toast'
 
 export const springSnappy = { type: 'spring', stiffness: 500, damping: 35 } as const
 
@@ -206,5 +207,20 @@ export function Page({ title, action, gate, children }: { title: string; action?
         {children}
       </main>
     </div>
+  )
+}
+
+/** Copies a value (a tracking number) and says so, in the button and in a toast. */
+export function CopyButton({ value, what }: { value: string; what: string }) {
+  const [done, setDone] = useState(false)
+  const toast = useToast()
+  useEffect(() => { if (!done) return; const t = setTimeout(() => setDone(false), 2000); return () => clearTimeout(t) }, [done])
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(value); setDone(true); toast(`${what} copied`) } catch { toast(`Could not copy. ${what}: ${value}`) }
+  }
+  return (
+    <button type="button" onClick={copy} className="press -my-3 inline-grid h-11 w-11 place-items-center rounded-full text-label-2 hover:bg-fill" aria-label={done ? `${what} copied` : `Copy ${what.toLowerCase()}`}>
+      {done ? <Check size={16} strokeWidth={2} aria-hidden /> : <Copy size={16} strokeWidth={1.75} aria-hidden />}
+    </button>
   )
 }

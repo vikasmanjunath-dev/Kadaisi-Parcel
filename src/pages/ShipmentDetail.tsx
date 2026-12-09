@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PackageX } from 'lucide-react'
-import { Avatar, Button, Empty, Group, Loading, Page, Row, TextField, buttonClass } from '../components/ui'
+import { Avatar, Button, CopyButton, Empty, Group, Loading, Page, Row, TextField, buttonClass } from '../components/ui'
 import { Contact, RequestCard, Safety, useAct } from '../components/domain-ui'
 import Timeline from '../components/Timeline'
 import { useToast } from '../components/Toast'
@@ -49,7 +49,7 @@ export default function ShipmentDetail() {
     <Page title="Parcel" action={back}>
       <section className="card space-y-4 p-4">
         <div>
-          <p className="tnum text-footnote text-label-2">{s.awb}</p>
+          <p className="tnum flex items-center gap-1 text-footnote text-label-2"><span>{s.awb}</span><CopyButton value={s.awb} what="Tracking number" /></p>
           <h2 className="text-title2" aria-live="polite">{STATUS_LABEL[s.status]}</h2>
           <p className="text-subhead text-label-2">{SERVICES[s.service].label} · {Number(s.weight_kg)} kg · {rupees(s.price_paise)}</p>
         </div>

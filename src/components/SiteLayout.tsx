@@ -82,7 +82,7 @@ export default function SiteLayout() {
           <div className="gutter mx-auto flex h-[60px] max-w-[1180px] items-center gap-2">
             <Link to="/" className="mr-auto inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-headline text-label"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg ring-1 ring-white/15" />{APP_NAME}</Link>
             <nav aria-label="Site" className="hidden lg:flex">{NAV.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}</nav>
-            <button type="button" className="press grid h-11 w-11 place-items-center rounded-full text-label hover:bg-fill" onClick={() => setFinding(true)} aria-label="Search the site" aria-haspopup="dialog" title="Search (Ctrl K or /)"><Search size={20} strokeWidth={1.75} aria-hidden /></button>
+            <button type="button" className="press grid h-11 w-11 place-items-center rounded-full text-label hover:bg-fill max-[379px]:hidden" onClick={() => setFinding(true)} aria-label="Search the site" aria-haspopup="dialog" title="Search (Ctrl K or /)"><Search size={20} strokeWidth={1.75} aria-hidden /></button>
             <button type="button" className="press grid h-11 w-11 place-items-center rounded-full text-label hover:bg-fill" onClick={switchTheme} aria-label={`Theme: ${NAMES[theme]}`} title={`Theme: ${NAMES[theme]}. Change to ${NAMES[NEXT[theme]]}`}>
               <ThemeIcon size={20} strokeWidth={1.75} aria-hidden />
             </button>
@@ -96,6 +96,7 @@ export default function SiteLayout() {
             <nav id="menu" aria-label="Site menu" className="gutter flex flex-col bg-surface pb-3 lg:hidden">
               {NAV.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}
               <NavLink to="/signup" className={(s) => `${link(s)} min-[440px]:hidden`}>Sign up</NavLink>
+              <button type="button" className={`${link({ isActive: false })} min-[380px]:hidden`} aria-haspopup="dialog" onClick={() => { setMenu(false); setFinding(true) }}>Search the site</button>
             </nav>
           )}
         </header>
