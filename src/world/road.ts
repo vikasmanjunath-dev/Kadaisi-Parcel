@@ -291,7 +291,7 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
   function stage(i: number): Stage {
     const group = new Group()
     group.position.z = gateZ(i)
-    const jobs: Promise<unknown>[] = []
+    const jobs: Promise<unknown>[] = [], casting: (() => Promise<unknown>)[] = []
     const people: Person[] = []
     const claims: Claim[] = []
     const updates: ((t: number, dt: number, move: number, active: boolean) => void)[] = []
@@ -307,7 +307,8 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
     }
     const cast = (who: Who, motion: Motion, x: number, z: number, turn = 0, opts: Parameters<typeof person>[2] = {}, then?: (p: Person) => void, solid = true) => {
       if (solid) claim(`${who} ${claims.length}`, x, z, 0.8, 0.8)
-      jobs.push(person(who, motion, { offset: random() * 3, lights: sink, ...opts }).then((p) => {
+      const offset = random() * 3 // (drawn now, so the scene comes out the same whenever the person arrives)
+      casting.push(() => person(who, motion, { offset, lights: sink, ...opts }).then((p) => {
         if (!alive) return
         p.root.position.set(x, 0, z); p.root.rotation.y = turn
         group.add(p.root); people.push(p); then?.(p)
@@ -789,7 +790,12 @@ export function createRoad(canvas: HTMLCanvasElement | OffscreenCanvas, env: Roa
     const problems = () => claims.flatMap((a, k) => claims.slice(k + 1).filter((b) => a.x0 < b.x1 - 0.02 && b.x0 < a.x1 - 0.02 && a.z0 < b.z1 - 0.02 && b.z0 < a.z1 - 0.02).map((b) => `${name}: ${a.id} overlaps ${b.id}`))
     const animate = (t: number, dt: number, move: number, active: boolean) => { for (const u of updates) u(t, dt, move, active) }
     // a phone joins the parts that never move into a few meshes once everything has arrived (see merge.ts)
-    const ready = Promise.all(jobs).then(() => phone ? new Promise<void>((done) => atRest(() => {
+    // the first scene does not wait for its people (their models are half of what had to be downloaded): the road appears
+    // with the set, then they are fetched and step in, so they take no bandwidth from it. Later scenes are built ahead,
+    // so they wait for everything.
+    const arrive = () => Promise.all(casting.map((call) => call()))
+    if (i === 0) void Promise.all([skyReady, ...jobs]).then(() => (alive ? arrive() : undefined)).catch((error) => console.warn('a person did not arrive', error))
+    const ready = Promise.all(i === 0 ? jobs : [...jobs, arrive()]).then(() => phone ? new Promise<void>((done) => atRest(() => {
       if (alive) { lighten(group, true); group.userData.joined = mergeStill(group, animate, new Set(specs.map((s) => s.parent))) }
       done()
     })) : undefined)
