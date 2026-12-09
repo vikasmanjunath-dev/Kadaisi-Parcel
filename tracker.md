@@ -15,7 +15,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-020 | M3 | double submit books once | P2 | 1 | ✅ | | e2e R-015 (button locks while booking) | R-015 |
 | T-022 | M3 | server-side retry key for bookings | P3 | 3 | ⏸ | trial evidence | repeated request books once | R-015 |
 | T-013 | M4 | legal, domain, support contacts (hosting done 2026-12-03) | P0 | - | 🟥 | owner | values provided | KR1.1-1.3 |
-| T-021 | M4 | update dev-only dependencies | P3 | 2 | 🟥 | download approval | `npm audit` 0 | R-013 |
+| T-021 | M4 | update dev-only dependencies | P3 | 2 | 🟥 | download approval | `npm audit` 0 | R-013; 2026-12-09: 37 dev advisories (vitest critical), shipped 0 |
 
 | T-023 | M2 | desktop home: full-page capture intact, no empty scroll, header aligned, controls clear of panels | P1 | 3 | ✅ | | e2e desktop home | KR2.1 |
 | T-024 | M2 | desktop: whole film on home, branded sign-in and tracking, top bar in the app | P1 | 8 | ✅ | | e2e whole frame; screenshots at 6 sizes | KR2.1 |
@@ -60,3 +60,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-09 four unverified tests pass awake; T-040 done (desktop perf 65, KR2.1 missed); T-043 done, T-044 added. Mac sleeping on battery stalls long runs: keep it powered for full runs.
 - 2026-12-09 deployed 03ad726; live /version.txt matches, /services stays visible with the animation file blocked (Chromium, WebKit); T-042 done. Rollback: promote the previous Vercel deployment.
 - 2026-12-09 T-044 built: desktop road in the worker (Chrome family), local blocking 816 → 0 ms; waiting for deploy and live score. Local db start fails in this folder: supabase/.temp pins postgrest v17.1, not on this Mac.
+- 2026-12-09 full suite on fe457bd: all pass (2 re-run alone, shared-database cross-talk); five inner pages meet KR2.1.

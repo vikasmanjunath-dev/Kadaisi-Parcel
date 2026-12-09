@@ -78,7 +78,7 @@ The two credit lines on the end card are removed from the site's videos. Before 
 
 ## Tests
 
-The local database must be running.
+The local database must be running. If `db:start` fails on a missing image, `supabase/.temp` is asking for the hosted project's versions: start it from a copy of the repository without that folder.
 
 ```bash
 npm run lint && npm run typecheck && npm test

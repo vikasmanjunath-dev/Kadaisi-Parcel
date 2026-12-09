@@ -76,7 +76,9 @@ test('forgot password: emailed link sets a new password', async ({ page, request
 test('R-015: pressing Confirm twice books once', async ({ page }) => {
   await signUp(page, 'customer', 'Dana Double')
   await page.goto('/app/book')
-  await page.getByLabel('Pickup address').fill('12 Twice Street')
+  // an address of this run's own: another run against the same database must not be counted here
+  const street = `${Date.now()} Twice Street`
+  await page.getByLabel('Pickup address').fill(street)
   await page.getByLabel('Drop address').fill('34 Once Road')
   await page.getByLabel('Receiver name').fill('Receiver')
   await page.getByLabel('Receiver mobile').fill('9000000001')
@@ -86,5 +88,5 @@ test('R-015: pressing Confirm twice books once', async ({ page }) => {
   await button.click({ force: true })
   await page.getByLabel('Receiver mobile').press('Enter')
   await expect(page.getByTestId('otp')).toBeVisible()
-  expect(sql("select count(*) from shipment_contacts where pickup_address = '12 Twice Street' and shipment_id in (select id from shipments where created_at > now() - interval '1 minute')")).toBe('1')
+  expect(sql(`select count(*) from shipment_contacts where pickup_address = '${street}'`)).toBe('1')
 })

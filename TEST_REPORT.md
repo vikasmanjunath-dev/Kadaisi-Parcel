@@ -157,6 +157,12 @@ Live Lighthouse, desktop (2026-12-09, one run each, real graphics chip): perform
 
 Production build, real graphics chip, 1440x810: long-task blocking while loading 816 ms (longest 380) → 0; road ready 2.9 s → 3.0 s; screenshots of six sections look the same. Lighthouse desktop on the local build: performance 100, blocking 0 to 10 ms (two runs; no network delay, so the live score will be lower). 1512x860 at 2x: 55 to 60 frames a second (old: about 60) at pixel ratio 1.08 (old: 0.92). Tests: 137 unit and 119 of 119 site and page tests (1 skipped), Chromium, Firefox, WebKit; development server loads the road with no console errors. Not covered: Windows or older graphics chips; Firefox and Safari still draw on the page.
 
+## Whole suite before the next release (2026-12-09, fe457bd)
+
+186 unit and security tests. Browser suite: 210 passed, 1 skipped, 2 failed in the account tests while a second session ran tests against the same database; those account tests passed 6 of 6 alone, and the double-booking test now uses an address of its own. `npm audit`: shipped dependencies 0; developer tools 37 (2 critical, 11 high).
+
+Live Lighthouse, other pages (performance, mobile / desktop): services 98 / 100, pricing 98 / 100, track 97 / 99, contact 97 / 99, log-in 93 / 96-97 (one desktop run gave 85 and did not repeat). Accessibility, best practices and SEO 100 on each.
+
 ## Not covered
 
 - Signed-in screens were not run through Lighthouse.
