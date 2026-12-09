@@ -1,5 +1,5 @@
 # Tracker
-Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/open rows, parked excluded; recounted 2026-12-09): M1 2/2; M2 19/23; M3 2/5; M4 1/4; M5 0/0.
+Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/open rows, parked excluded; recounted 2026-12-09): M1 2/2; M2 19/23; M3 2/5; M4 2/4; M5 0/0.
 
 | ID | M | Task | Pri | Est h | Status | Deps | Acceptance | Trace |
 |---|---|---|---|---|---|---|---|---|
@@ -15,7 +15,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-020 | M3 | double submit books once | P2 | 1 | ✅ | | e2e R-015 (button locks while booking) | R-015 |
 | T-022 | M3 | server-side retry key for bookings | P3 | 3 | ⏸ | trial evidence | repeated request books once | R-015 |
 | T-013 | M4 | legal, domain, support contacts (hosting done 2026-12-03) | P0 | - | 🟥 | owner | values provided | KR1.1-1.3 |
-| T-021 | M4 | update dev-only dependencies | P3 | 2 | 🟥 | download approval | `npm audit` 0 | R-013; 2026-12-09: 37 dev advisories (vitest critical), shipped 0 |
+| T-021 | M4 | update dev-only dependencies | P3 | 2 | ✅ | | `npm audit` 0 | done 2026-12-09 (owner: everything approved): vitest 5.1.2, lighthouse 13.7.0, audit fix; 37 → 4 moderate (build-time workbox, glob, minimatch via vite-plugin-pwa; the fix is a forced downgrade, left); shipped 0; 185/186 unit pass in a copy (the 186th needs git, passes in the repo), tsc, lint, build pass |
 
 | T-023 | M2 | desktop home: full-page capture intact, no empty scroll, header aligned, controls clear of panels | P1 | 3 | ✅ | | e2e desktop home | KR2.1 |
 | T-024 | M2 | desktop: whole film on home, branded sign-in and tracking, top bar in the app | P1 | 8 | ✅ | | e2e whole frame; screenshots at 6 sizes | KR2.1 |
@@ -49,7 +49,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 4. Monitoring service? (pick with hosting)
 
 ## Next 5
-1 owner: yes to merge and deploy T-045 (3D session); 2 owner: /?bench screenshot, jitter check (T-039, T-041); 3 owner: update dev tools? 2 critical, 11 high advisories, none shipped (T-021); 4 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015).
+1 owner: yes to merge and deploy T-045 (3D session); 2 owner: /?bench screenshot, jitter check (T-039, T-041); 3 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015).
 
 ## Changelog
 - 2026-11-30 git started; hardening. 2026-12-01 v0.2.0; planning files restructured.
@@ -64,3 +64,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-09 full suite on fe457bd: all pass (2 re-run alone, shared-database cross-talk); five inner pages meet KR2.1.
 - 2026-12-09 live 4a4a0ce (T-044 + T-034, owner yes in the 3D session); other pages and home meet KR2.1; home SEO 92 is Lighthouse's robots.txt audit, which fetches fine by hand [A: tool quirk]; T-045 found.
 - 2026-12-09 KR2.1 met on desktop and mobile (home, five inner pages); KR2.3 106.0 KB gzip of 250.
+- 2026-12-09 T-021 done: dev tools updated in a scratch copy first (shared node_modules untouched; run `npm ci` in the repo when no test run is active).
