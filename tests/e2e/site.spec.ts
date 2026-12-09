@@ -67,7 +67,7 @@ test('menu, quote and film persist across pages', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const film = page.getByTestId('film')
-  await expect(page.getByTestId('film-still')).toBeVisible()
+  await expect(page.getByTestId('phone-theme')).toBeVisible()
   await film.evaluate((v: HTMLVideoElement) => { v.dataset.same = '1' })
   const before = await page.getByTestId('quote').textContent()
   await page.getByLabel('Weight (kg, up to 30)').fill('10')
@@ -82,23 +82,22 @@ test('menu, quote and film persist across pages', async ({ page }) => {
 // page shows each scene's still as its card arrives, with no video scrubbed under the finger (that is what made
 // scrolling stutter), and the film is downloaded only when the visitor asks to watch it.
 for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }]) {
-  test(`phone home: each scene's still follows the scroll, the film waits to be asked for, at ${viewport.width}px`, async ({ page }) => {
+  test(`phone home: each scene's tint follows the scroll, the film waits to be asked for, at ${viewport.width}px`, async ({ page }) => {
     const asked: string[] = []
     page.on('request', (r) => r.url().endsWith('.mp4') && asked.push(r.url().split('/').pop()!))
     await page.setViewportSize(viewport)
     await page.goto('/')
-    const still = page.getByTestId('film-still')
-    await expect(still).toHaveAttribute('src', '/media/stills/home.webp')
-    // the still fills the screen behind the cards, as the road does on a desktop; the end title is shown whole
+    const still = page.getByTestId('phone-theme')
+    await expect(still).toHaveAttribute('data-scene', 'home')
+    // the phone theme fills the screen behind the cards, as the road does on a desktop; no 3D, no pictures
     expect(await page.getByTestId('film-stage').boundingBox()).toMatchObject({ x: 0, y: 0, width: viewport.width, height: viewport.height })
-    expect(await still.evaluate((e) => getComputedStyle(e).objectFit)).toBe('cover')
+    await expect(page.getByTestId('home-road')).toHaveCount(0)
     for (const name of ['price', 'rider', 'areas', 'handover', 'questions', 'end']) {
       await page.evaluate((n) => { const el = document.querySelector(`[data-still="${n}"]`)!; scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.4, behavior: 'instant' }) }, name)
-      await expect(still, name).toHaveAttribute('src', `/media/stills/${name}.webp`)
+      await expect(still, name).toHaveAttribute('data-scene', name)
     }
-    expect(await still.evaluate((e) => getComputedStyle(e).objectFit)).toBe('contain')
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
-    await expect(still).toHaveAttribute('src', '/media/stills/home.webp')
+    await expect(still).toHaveAttribute('data-scene', 'home')
     await expect(page.getByTestId('film-3d')).toHaveCount(0)
     await page.waitForTimeout(1500)
     expect(asked, 'no film downloaded just for scrolling').toEqual([])
@@ -319,21 +318,19 @@ test.describe('desktop home: the 3D road', () => {
   test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('kp-road', 'on')))
 
   test.slow()
-  // on phones too (the owner's choice, 2026-12-05): a phone draws a lighter version, see HomeRoad and road.ts
+  // phones and tablets (2026-12-09, owner): their own light background, no road to build; computers keep the 3D road
   for (const viewport of [{ width: 390, height: 844 }, { width: 1180, height: 820 }]) {
-    test(`phones and tablets get it too, behind the cards, at ${viewport.width}px`, async ({ browser }) => {
+    test(`phones and tablets get the light theme instead, at ${viewport.width}px`, async ({ browser }) => {
       const page = await browser.newPage({ viewport, hasTouch: true, isMobile: viewport.width < 900 })
       await page.addInitScript(() => localStorage.setItem('kp-road', 'on'))
-      await page.goto('/')
-      const road = page.getByTestId('home-road')
-      // the movement that wakes the road: repeated until it lands after the page is listening (a first scroll can come too early)
-      await expect(async () => {
-        await page.evaluate(() => scrollBy(0, 40))
-        await expect(road).toHaveCount(1, { timeout: 1500 })
-      }).toPass({ timeout: 30_000 })
-      await expect(road).toHaveAttribute('data-ready', '1', { timeout: 60_000 })
-      await expect(page.getByTestId('film-still')).toHaveCount(0)
-      // the world fills the screen behind the cards, as on a desktop
+      let bytes = 0
+      page.on('response', async (r) => { try { bytes += (await r.body()).length } catch { /* gone */ } })
+      await page.goto('/', { waitUntil: 'networkidle' })
+      await expect(page.getByTestId('phone-theme')).toBeVisible()
+      await page.evaluate(() => scrollBy(0, 400))
+      await page.waitForTimeout(800)
+      await expect(page.getByTestId('home-road')).toHaveCount(0)
+      expect(bytes, 'the home page costs a phone under 2 MB').toBeLessThan(2_000_000)
       expect(await page.getByTestId('film-stage').boundingBox()).toMatchObject({ x: 0, y: 0, width: viewport.width, height: viewport.height })
       await page.close()
     })
@@ -468,25 +465,6 @@ test.describe('desktop home: the 3D road', () => {
     await expect(page.getByTestId('home-road')).toHaveAttribute('data-ready', '1', { timeout: 60_000 })
     await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('[data-testid=home-road]')!).opacity)).toBe('1')
     expect(await page.evaluate(() => (window as unknown as { __road: { early: number } }).__road.early)).toBe(0) // not one frame was visible before it was ready
-  })
-
-  test('shows no performance read-out to a phone visitor unless the address asks for it', async ({ browser }) => {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
-    const page = await context.newPage()
-    await page.addInitScript(() => localStorage.setItem('kp-road', 'on'))
-    const visit = async (path: string) => {
-      await page.goto(path)
-      await expect(async () => {
-        await page.evaluate(() => scrollBy(0, 40))
-        await expect(page.getByTestId('home-road')).toHaveCount(1, { timeout: 1500 })
-      }).toPass({ timeout: 30_000 })
-      await expect(page.getByTestId('home-road')).toHaveAttribute('data-ready', '1', { timeout: 60_000 })
-    }
-    await visit('/')
-    await expect(page.locator('body > pre')).toHaveCount(0)
-    await visit('/?perf')
-    await expect(page.locator('body > pre')).toHaveCount(1)
-    await context.close()
   })
 
   test('arrives on a phone without moving the cards, and the headings never skip a level', async ({ browser, browserName }) => {

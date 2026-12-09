@@ -128,8 +128,9 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
     return () => { removeEventListener('load', start); clearTimeout(t) }
   }, [load, road, filmNeeded])
 
-  // Phones, home page: the still of the scene whose card is in view. Measured once a frame at most, while scrolling.
-  useEffect(() => {
+  // Phones, home page: the theme tint of the scene whose card is in view. Measured once a frame at most, while scrolling.
+  // A layout effect, so the page has its phone layout before the first paint (no cards jumping when it arrives).
+  useLayoutEffect(() => {
     if (!stills) return
     let frame = 0
     const pick = () => {
