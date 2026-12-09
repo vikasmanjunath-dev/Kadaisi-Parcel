@@ -36,6 +36,7 @@ test('deliver with code, track publicly, block, stay signed in, delete account',
   await visitor.getByLabel('Tracking number').fill(awb)
   await visitor.getByRole('button', { name: 'Track' }).click()
   await expect(visitor.getByRole('heading', { name: 'Delivered' })).toBeVisible()
+  await expect(visitor.getByTestId('track-progress')).toHaveAttribute('data-done', await visitor.getByTestId('track-progress').getAttribute('data-total') ?? '')
   // the tracking number copies in one tap, and the page says so
   if (browserName === 'chromium') await visitor.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await visitor.getByRole('button', { name: 'Copy tracking number' }).click()

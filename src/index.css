@@ -298,3 +298,6 @@ details[open]::details-content { block-size: auto; }
 details > summary svg { transition: transform .25s var(--ease-standard, ease); }
 @media (prefers-reduced-motion: reduce) { details::details-content, details > summary svg { transition: none; } }
 .palette input:focus-visible { outline: none; } /* the highlighted result is the focus cue here; a ring around the whole field looks like a box in a box */
+
+.progress-fill { transition: transform .7s var(--ease-standard, ease-out); }
+@media (prefers-reduced-motion: reduce) { .progress-fill { transition: none; } }
