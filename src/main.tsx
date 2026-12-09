@@ -45,6 +45,8 @@ addEventListener('vite:preloadError', async () => {
   const last = Number(sessionStorage.getItem('kp-fresh') ?? 0)
   if (Date.now() - last < 60_000) return
   try {
+    // a page being left aborts its preloads and never gets past this wait; a really stale deploy still reloads, 1 s later
+    await new Promise((r) => setTimeout(r, 1000))
     const mine = [...document.scripts].map((s) => s.src).find((s) => /\/assets\/index-[^/]+\.js$/.test(s))
     const live = (await (await fetch('/', { cache: 'no-store' })).text()).match(/\/assets\/index-[^"]+\.js/)?.[0]
     if (mine && live && !mine.endsWith(live)) { sessionStorage.setItem('kp-fresh', String(Date.now())); location.reload() }

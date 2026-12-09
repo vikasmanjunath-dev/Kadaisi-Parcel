@@ -80,7 +80,7 @@ export default function SiteLayout() {
       <div className={`transition-opacity duration-300 ${watching ? 'invisible opacity-0' : 'opacity-100'}`}>
         <header className="glass sticky top-0 z-30 border-b-[.5px] border-separator pt-[env(safe-area-inset-top)]">
           <div className="gutter mx-auto flex h-[60px] max-w-[1180px] items-center gap-2">
-            <Link to="/" className="mr-auto inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-headline text-label"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg ring-1 ring-white/15" />{APP_NAME}</Link>
+            <Link to="/" className="mr-auto inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-headline text-label max-[359px]:!text-[15px]"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg max-[359px]:hidden ring-1 ring-white/15" />{APP_NAME}</Link>
             <nav aria-label="Site" className="hidden lg:flex">{NAV.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}</nav>
             <button type="button" className="press grid h-11 w-11 place-items-center rounded-full text-label hover:bg-fill max-[379px]:hidden" onClick={() => setFinding(true)} aria-label="Search the site" aria-haspopup="dialog" title="Search (Ctrl K or /)"><Search size={20} strokeWidth={1.75} aria-hidden /></button>
             <button type="button" className="press grid h-11 w-11 place-items-center rounded-full text-label hover:bg-fill" onClick={switchTheme} aria-label={`Theme: ${NAMES[theme]}`} title={`Theme: ${NAMES[theme]}. Change to ${NAMES[NEXT[theme]]}`}>

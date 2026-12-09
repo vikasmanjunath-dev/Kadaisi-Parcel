@@ -93,3 +93,14 @@ test('search opens from the header and Ctrl K, takes a page name or a tracking n
   await page.keyboard.press('/')
   await expect(box).toBeVisible()
 })
+
+test('at 320 px the header title stays clear of the buttons beside it', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/about')
+  const title = page.getByRole('banner').getByRole('link', { name: 'Kadaisi Parcel' })
+  const theme = page.getByRole('banner').getByRole('button', { name: /^Theme/ })
+  const [a, b] = [await title.boundingBox(), await theme.boundingBox()]
+  expect(a && b && a.x + a.width <= b.x).toBe(true)
+  expect(await title.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true)
+  expect((b?.width ?? 0) >= 36).toBe(true)
+})
