@@ -31,6 +31,8 @@ const roadAllowed = () => {
 const small = () => matchMedia('(max-width: 900px)').matches
 /** Phones and tablets: scrubbing a video while a finger scrolls makes the page stutter there (every seek decodes
  * frames), so the home page shows each scene's still instead, faded in as its card arrives. */
+/** A phone: a touch screen under 600 px wide. Only phones get PhoneTheme; tablets and narrow desktop windows keep the road. */
+const isPhone = () => matchMedia('(pointer: coarse) and (max-width: 600px)').matches
 const handheld = () => matchMedia('(pointer: coarse), (max-width: 900px)').matches
 // the 3D files carry depth and a background layer under the picture; the plain ones are for browsers without WebGL
 // the full picture is about 22 MB: on a slow connection (where the browser says) send the 9 MB one
@@ -51,13 +53,14 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
   const [threeD] = useState(supports3D)
   const [roadOK, setRoadOK] = useState(roadAllowed)
   const [lite] = useState(handheld)
-  // phones and tablets get their own light background (PhoneTheme): the 3D road is for screens with a mouse and room
-  const road = !!pin && !watching && roadOK && !lite
+  // phones get their own light background (PhoneTheme, the parcel's journey); the 3D road is for every larger screen
+  const [phone] = useState(isPhone)
+  const road = !!pin && !watching && roadOK && !phone
   // The film is needed only on the home page or while it is being watched: other pages lie on their own canvas.
   // On a phone the home page shows stills, so the film is fetched only when the visitor asks to watch it.
   const filmNeeded = watching || (!!pin && !lite)
   // phones without the road (no graphics chip, reduced motion, data saver, or the road failed): each scene's still instead
-  const stills = !!pin && !watching && lite
+  const stills = !!pin && !watching && lite && (phone || !roadOK)
   const [still, setStill] = useState('home')
   const [roadDrawn, setRoadDrawn] = useState(false)
   useEffect(() => { onRoad?.(road) }, [road, onRoad])

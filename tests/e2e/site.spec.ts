@@ -63,8 +63,8 @@ test('planned services take enquiries and cannot be booked', async ({ page }) =>
   await expect(page.getByRole('link', { name: 'Book now' })).toBeVisible()
 })
 
-test('menu, quote and film persist across pages', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
+test('menu, quote and film persist across pages', async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage()
   await page.goto('/')
   const film = page.getByTestId('film')
   await expect(page.getByTestId('phone-theme')).toBeVisible()
@@ -81,11 +81,11 @@ test('menu, quote and film persist across pages', async ({ page }) => {
 // Phones and tablets without the 3D road (no graphics chip, as in these tests, reduced motion or data saver): the home
 // page shows each scene's still as its card arrives, with no video scrubbed under the finger (that is what made
 // scrolling stutter), and the film is downloaded only when the visitor asks to watch it.
-for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }]) {
-  test(`phone home: each scene's tint follows the scroll, the film waits to be asked for, at ${viewport.width}px`, async ({ page }) => {
+for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+  test(`phone home: each scene's tint follows the scroll, the film waits to be asked for, at ${viewport.width}px`, async ({ browser }) => {
+    const page = await (await browser.newContext({ viewport, hasTouch: true, isMobile: true })).newPage()
     const asked: string[] = []
     page.on('request', (r) => r.url().endsWith('.mp4') && asked.push(r.url().split('/').pop()!))
-    await page.setViewportSize(viewport)
     await page.goto('/')
     const still = page.getByTestId('phone-theme')
     await expect(still).toHaveAttribute('data-scene', 'home')
@@ -318,10 +318,18 @@ test.describe('desktop home: the 3D road', () => {
   test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('kp-road', 'on')))
 
   test.slow()
-  // phones and tablets (2026-12-09, owner): their own light background, no road to build; computers keep the 3D road
-  for (const viewport of [{ width: 390, height: 844 }, { width: 1180, height: 820 }]) {
-    test(`phones and tablets get the light theme instead, at ${viewport.width}px`, async ({ browser }) => {
-      const page = await browser.newPage({ viewport, hasTouch: true, isMobile: viewport.width < 900 })
+  // phones only (2026-12-09, owner): their own light background, no road to build; tablets and computers keep the 3D road
+  test('a narrow desktop window or a tablet keeps the road, not the phone theme', async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+    await page.addInitScript(() => localStorage.setItem('kp-road', 'on'))
+    await page.goto('/')
+    await expect(async () => { await page.mouse.move(120 + Math.random() * 50, 200); await expect(page.getByTestId('home-road')).toHaveCount(1, { timeout: 1500 }) }).toPass({ timeout: 30_000 })
+    await expect(page.getByTestId('phone-theme')).toHaveCount(0)
+    await page.close()
+  })
+  for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 780 }]) {
+    test(`phones get the parcel's journey instead, at ${viewport.width}px`, async ({ browser }) => {
+      const page = await browser.newPage({ viewport, hasTouch: true, isMobile: true })
       await page.addInitScript(() => localStorage.setItem('kp-road', 'on'))
       let bytes = 0
       page.on('response', async (r) => { try { bytes += (await r.body()).length } catch { /* gone */ } })

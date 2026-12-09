@@ -299,15 +299,19 @@ details > summary svg { transition: transform .25s var(--ease-standard, ease); }
 @media (prefers-reduced-motion: reduce) { details::details-content, details > summary svg { transition: none; } }
 .palette input:focus-visible { outline: none; } /* the highlighted result is the focus cue here; a ring around the whole field looks like a box in a box */
 
-/* The phone's background (PhoneTheme): a night route in CSS. Only transforms and opacity move; reduced motion stills it. */
-.phone-theme { background: radial-gradient(120% 80% at 50% 0%, #0d1530, #04070f 70%); contain: strict; }
-.phone-tint { will-change: opacity; }
-.phone-stars { background-image: radial-gradient(1.5px 1.5px at 20px 30px, #ffffffcc, transparent), radial-gradient(1px 1px at 90px 80px, #ffffff99, transparent), radial-gradient(1.5px 1.5px at 150px 20px, #ffd27acc, transparent), radial-gradient(1px 1px at 60px 140px, #ffffff80, transparent); background-size: 180px 170px; animation: phone-drift 90s linear infinite; will-change: transform; }
-.phone-road { perspective: 380px; perspective-origin: 50% 0%; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 38%); mask-image: linear-gradient(to bottom, transparent, #000 38%); }
-.phone-lane { position: absolute; left: -60%; right: -60%; top: 0; height: 260%; overflow: hidden; transform-origin: 50% 0%; transform: rotateX(72deg); background: linear-gradient(90deg, transparent 33%, #ffd27a 33% 34%, #1b2236 34% 66%, #ffd27a 66% 67%, transparent 67%); }
-.phone-dashes { position: absolute; left: 49.7%; width: 0.6%; top: -140px; bottom: 0; background: repeating-linear-gradient(to bottom, #ffe9b0 0 70px, transparent 70px 140px); animation: phone-dash 0.9s linear infinite; will-change: transform; }
-.phone-city { clip-path: polygon(0 100%,0 62%,6% 62%,6% 38%,13% 38%,13% 55%,19% 55%,19% 20%,26% 20%,26% 48%,33% 48%,33% 66%,40% 66%,40% 30%,46% 30%,46% 58%,54% 58%,54% 42%,61% 42%,61% 16%,68% 16%,68% 52%,75% 52%,75% 34%,83% 34%,83% 60%,90% 60%,90% 28%,96% 28%,96% 56%,100% 56%,100% 100%); background: radial-gradient(2px 3px at 6px 8px, #ffd27acc, transparent) 0 0/14px 18px, linear-gradient(#0a1020, #05070d); opacity: .9; }
-.phone-glow { background: radial-gradient(50% 60% at 50% 100%, #ffd27a40, transparent 70%); }
-@keyframes phone-dash { to { transform: translateY(140px); } }
-@keyframes phone-drift { to { transform: translateY(-170px); } }
-@media (prefers-reduced-motion: reduce) { .phone-stars, .phone-dashes { animation: none; } }
+/* The phone's background (PhoneTheme): the parcel's journey over a night map. Only transforms and opacity move. */
+.phone-theme { background: radial-gradient(120% 80% at 50% 0%, #0d1530, #04070f 72%); contain: strict; }
+.phone-map { position: absolute; left: 50%; top: 50%; width: max(100vw, calc(100svh * 390 / 844)); height: max(100svh, calc(100vw * 844 / 390)); transform: translate(-50%, -50%); }
+.phone-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.phone-tint { position: absolute; inset: 0; transition: opacity .8s ease-out; will-change: opacity; }
+.phone-car { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #ffe2a0; box-shadow: 0 0 8px 2px #ffb43a99; will-change: transform; animation: linear infinite; }
+.phone-car-x { left: -2%; animation-name: phone-x; } .phone-car-y { top: -2%; animation-name: phone-y; }
+.phone-parcel-track { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.phone-parcel { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: transform .45s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+.phone-halo { position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle, #ffb43a88, #ffb43a22 45%, transparent 70%); animation: phone-pulse 2.4s ease-out infinite; }
+.phone-box { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 5px; background: linear-gradient(135deg, #ffd27a, #ff9d1c); box-shadow: 0 0 14px 3px #ffb43acc, inset 0 0 0 1.5px #fff3d0aa; transform: rotate(45deg); }
+.phone-box::after { content: ''; position: absolute; inset: 7px -1px; background: #fff3d0cc; opacity: .8; }
+@keyframes phone-x { from { transform: translate3d(0,0,0); } to { transform: translate3d(104vw,0,0); } }
+@keyframes phone-y { from { transform: translate3d(0,0,0); } to { transform: translate3d(0,104svh,0); } }
+@keyframes phone-pulse { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .phone-car, .phone-halo { animation: none; } .phone-parcel { transition: none; } }
