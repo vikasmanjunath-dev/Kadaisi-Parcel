@@ -42,7 +42,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-044 | M2 | desktop home: take the road build off the main thread (worker as on phones, or slices) in `src/world/**`, `HomeRoad.tsx` | P1 | 8 | ✅ | | `npx lighthouse <live> --preset=desktop` perf >=95, blocking <200 ms; road screenshots unchanged | live 2026-12-09 (4a4a0ce): home desktop perf 100, a11y 100, bp 100, blocking 0-20 ms; mobile perf 99 |
 | T-045 | M2 | phone: road never becomes ready while the view keeps moving (queued build jobs run only on a still frame) in `src/world/road.ts` (3D session) | P2 | 3 | ✅ | | 390x844 touch, `scrollBy(0,1)` each second: `data-ready` within 10 s (now 90 s+); unscrolled stays 2-3 s | live 2026-12-09 (ef45e7d): phone scrolling from the first frame, road ready 3.4 s (was never in 60 s) |
 | T-046 | M2 | site search (header button, Ctrl/⌘ K, `/`) and smoothly opening FAQ rows, from the reference libraries (Vengeance UI search, Animate UI accordion): `SearchPalette.tsx`, `SiteLayout.tsx`, `index.css` | P2 | 4 | ✅ | | `npx vitest run tests/unit/search.test.ts`; `npx playwright test pages.spec.ts -g "search opens"` (3 engines, includes axe with the palette open) | live 0268369: adyar -> /areas/adyar, tracking number -> Track; axe 0 serious; KR2.2, KR2.3 (bundle unchanged: palette lazy) |
-| T-047 | M2 | copy button on tracking numbers (Track page, shipment detail) with a toast | P2 | 2 | ✅ built, not live | T-046 | e2e: click copies the number, button label changes, axe clean | KR2.2 |
+| T-047 | M2 | copy button on tracking numbers (Track page, shipment detail) with a toast | P2 | 2 | ✅ | T-046 | e2e: click copies the number, button label changes, axe clean | KR2.2 |
 | T-048 | M2 | tracking progress bar that fills per status step (CSS, reduced-motion safe) | P3 | 3 | ⬜ | | e2e: bar width matches the status step; axe clean | KR2.2 |
 | T-049 | M2 | card hover/press polish on Tiles, Cards, Steps (CSS only, hover devices only) | P3 | 2 | ⬜ | | visual snapshots unchanged on touch projects; no layout shift | KR2.1 |
 
@@ -53,7 +53,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 4. Monitoring service? (pick with hosting)
 
 ## Next 5
-1 owner: /?bench screenshot, jitter check (T-039, T-041); 2 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015); 3 T-034 phone first-scene bytes: re-measure on live (agent); 4 SEO 92 on home: Lighthouse robots.txt audit, tool quirk [A] (agent, low).
+1 owner: /?bench screenshot on the Android phone, then reload, scroll at once and say if the road shows sooner (T-039, T-041, T-045); 2 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015); 3 T-034: 8.9 MB measured on live, target <8 MB not met; softer-then-sharp textures would cut it but lower first-look quality (owner call, default no); 4 SEO 92 on home: Lighthouse robots.txt audit, tool quirk [A] (agent, low).
 
 ## Changelog
 - 2026-11-30 git started; hardening. 2026-12-01 v0.2.0; planning files restructured.
@@ -76,3 +76,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-09 live crawl (501ab8f): 63 URLs x desktop+phone, 126 loads: 0 console/page errors, 0 failed requests, 0 serious/critical axe, 0 horizontal overflow, 0 broken images, one h1 each, titles+descriptions present; 23 further internal links all <400; /app* gate to /login; unknown paths show noindex Page-not-found but answer HTTP 200 (SPA) [R: low]; CSP, HSTS, nosniff, DENY frame, referrer and permissions headers present; /world linked in footer but not in sitemap [A: fine].
 - 2026-12-09 reference libraries (Vengeance UI, Animate UI, Uiverse, ForgeUI; UI Lora not found) reviewed: copied ideas not code (they target Next.js/shadcn; we keep the 250 KB budget); T-046 live 0268369 (search + smooth FAQ; contrast flaw found live, fixed, test now checks it); T-047..T-049 queued. Full suite on fe65104: 218 passed, 1 skipped; one webkit 3D test flaked once under load [R: low].
 - 2026-12-09 T-047 built (copy button; account e2e on 3 engines + mobile, 86 browser tests, 190 unit, JS 106.0 KB); B-018: live search button too narrow at 320 px, fixed locally, needs a deploy. Run the responsive suite before every header change.
+- 2026-12-09 live b8d994f = origin/main (version.txt matches): T-047 and B-018 live. Android emulator (Chrome 133, Mac GPU) ran the road in the worker, page thread ~90% idle while touch-scrolling, no Android-only fault; it cannot show a phone chip's cost, so T-039 still waits on the owner's /?bench table.
