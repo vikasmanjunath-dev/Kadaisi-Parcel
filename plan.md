@@ -16,4 +16,5 @@ flowchart LR
 Critical path: legal -> hosting -> devices -> trial. Parallel: M3. Buffer: 20% on P90.
 Release: site tests, then deploy `git archive HEAD` to Vercel on the owner's yes; check live desktop and phone sizes; rollback: promote the previous Vercel deployment [A]. Drift: no tag since v0.1.0. Ready: acceptance written. Done: tests pass and seen working. Re-plan if a milestone slips >20%.
 Budget: spend nothing until the owner sets N9. Comms: owner only.
+Next (buildable without the owner, 2026-12-10): T-049, T-052..T-054 front end only; T-055, T-056 need two migrations (`supabase db push` on the owner's yes, before or with the deploy); T-057 after. M3 then waits only on T-009 (needs a per-source key from the edge) and T-015 uptime check.
 Current approach (T-014): start with a written runbook (SQL for unlock, reassign, view reports); a screen only if the trial needs it.

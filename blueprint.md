@@ -96,6 +96,7 @@ Secrets: `.env.local` only (ignored). PII: name, phone, email, vehicle number, a
 - D-011 (owner, 2026-12-01) no film clips in the 3D world: the story is acted by realistic 3D people. Free assets downloaded with the owner's approval; look is game-quality, not live action.
 - D-007 enquiries are not deleted automatically (owner, 2026-12-01). Revisit at the legal review.
 - D-006 (decided, live 2026-12-03: Vercel + Supabase, Tokyo region, not Mumbai [F]) hosting. Scores 1-5 are judgement [A]; weights: reuses config .3, cost .3, latency to India .2, effort .2.
+- D-012 (2026-12-10, reversible) browser errors go to our own `client_errors` table, not a service (options: own table = no cost, no new processor, no SDK, read by review.sql; hosted error service = alerts and stack traces but a third party, consent text and ~30 KB; nothing = R-018 stays). Revisit when alerts are needed (T-015).
 
 | Option | Config | Cost | Latency | Effort | Total |
 |---|---|---|---|---|---|
@@ -118,10 +119,10 @@ Close call: verify current pricing, commercial-use terms and bandwidth for a 22 
 | R-011 | Tamil Nadu goods-carriage order (MARKET.md), status unknown | 4x5 | lawyer; gate on KR1.1 |
 | R-013 | dev-only dependency advisories (moderate; Lighthouse tooling) | 2x1 | update with approval; app deps 0 |
 | R-014 | enquiries kept with no expiry; privacy policy and law may require a limit | 4x3 | accepted by owner (D-007); confirm in the legal review |
-| R-015 | double submit can book twice | 2x3 | idempotency key |
+| R-015 | double submit can book twice | 2x3 | `request_key` per booking form (T-056) |
 | R-016 | no admin screen; operator scripts only | 3x3 | RUNBOOK.md; screen if the trial needs it |
 | R-017 | rider identity and permits unchecked | 4x5 | onboarding checks |
-| R-018 | no error or uptime monitoring | 4x3 | choose service at deploy |
+| R-018 | no error or uptime monitoring | 4x3 | browser errors in `client_errors` (D-012, T-055); uptime check still to choose |
 | R-019 | email confirmation off: fake sign-ups, no verified contact | 3x3 | custom SMTP, then switch on (T-035) |
 | R-020 | about 19 MB fetched before the road's first scene [F, 2026-12-06]: slow links wait on the poster | 3x3 | T-034 trim; the poster and a loading label hold meanwhile |
 | R-021 | two agent sessions share one working tree: an uncommitted edit was overwritten and a test server killed [F, 2026-12-06/07] | 4x3 | split file areas; commit by path at once; own ports and build folders; no kill-by-name | agent | a lost edit or refused connection |
