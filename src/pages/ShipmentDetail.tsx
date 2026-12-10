@@ -4,6 +4,7 @@ import { PackageX } from 'lucide-react'
 import { Avatar, Button, CopyButton, Empty, Group, Loading, Page, Row, TextField, buttonClass } from '../components/ui'
 import { Contact, RequestCard, Safety, useAct } from '../components/domain-ui'
 import Timeline from '../components/Timeline'
+import { BookAgain, ParcelLabel, ShareTracking } from '../components/shipment-actions'
 import { useToast } from '../components/Toast'
 import { rpc, shipmentExtras } from '../lib/api'
 import { useApp } from '../lib/session'
@@ -62,6 +63,14 @@ export default function ShipmentDetail() {
           <p className="tnum text-large" data-testid="otp">{extra.otp}</p>
           <p className="text-footnote text-label-2">Give this to the receiver. The rider needs it to finish the delivery.</p>
         </section>
+      )}
+
+      {customer && (
+        <div className="space-y-2">
+          {!['delivered', 'cancelled'].includes(s.status) && <ShareTracking awb={s.awb} />}
+          {extra?.contacts && !['delivered', 'cancelled'].includes(s.status) && <ParcelLabel label={{ awb: s.awb, service: s.service, weight: Number(s.weight_kg), from: s.pickup_area, to: s.drop_area, address: extra.contacts.drop_address, receiver: extra.contacts.receiver_name }} />}
+          {['delivered', 'cancelled'].includes(s.status) && <BookAgain again={{ from: s.pickup_area, to: s.drop_area, weight: String(Number(s.weight_kg)), service: s.service, pickup: extra?.contacts?.pickup_address, drop: extra?.contacts?.drop_address, name: extra?.contacts?.receiver_name, phone: extra?.contacts?.receiver_phone }} />}
+        </div>
       )}
 
       <Group title="Route">

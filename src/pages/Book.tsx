@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Button, Group, Page, Roll, Segmented, Select, TextField } from '../components/ui'
 import { useAct } from '../components/domain-ui'
 import { rpc } from '../lib/api'
+import type { Again } from '../components/shipment-actions'
 import { useApp } from '../lib/session'
 import { AREAS } from '../lib/config'
 import { SERVICES, quotePaise, validPhone, type Service } from '../lib/domain'
@@ -11,8 +12,10 @@ export default function Book() {
   const { me } = useApp()
   const nav = useNavigate()
   const { act, busy } = useAct()
-  const [v, setV] = useState({ from: 'Adyar', pickup: '', to: 'Anna Nagar', drop: '', name: '', phone: '', weight: '1' })
-  const [service, setService] = useState<Service>('express')
+  const again = useLocation().state as Again | null // "Book again" from an earlier parcel; the sender still confirms
+  const [v, setV] = useState(() => ({ from: again?.from && AREAS[again.from] ? again.from : 'Adyar', pickup: again?.pickup ?? '', to: again?.to && AREAS[again.to] ? again.to : 'Anna Nagar', drop: again?.drop ?? '', name: again?.name ?? '', phone: again?.phone ?? '', weight: again?.weight ?? '1' }))
+  const [service, setService] = useState<Service>(again?.service ?? 'express')
+  const [requestKey] = useState(() => crypto.randomUUID()) // R-015: a retried request books once
   const [errors, setErrors] = useState<Record<string, string>>({})
   if (me.role !== 'customer') return <Navigate to="/app" replace />
   const weight = Number(v.weight)
@@ -31,10 +34,15 @@ export default function Book() {
     let id = ''
     await act(async () => {
       const a = AREAS[v.from], b = AREAS[v.to]
-      id = await rpc<string>('create_shipment', {
+      const parcel = {
         pickup_area: v.from, pickup_address: v.pickup.trim(), pickup_lat: a.lat, pickup_lng: a.lng,
         drop_area: v.to, drop_address: v.drop.trim(), drop_lat: b.lat, drop_lng: b.lng,
         receiver_name: v.name.trim(), receiver_phone: v.phone, weight_kg: weight, service,
+      }
+      // a database that does not know the key yet (not migrated) still takes the booking
+      id = await rpc<string>('create_shipment', { ...parcel, request_key: requestKey }).catch((e: Error) => {
+        if (!/could not find the function/i.test(e.message)) throw e
+        return rpc<string>('create_shipment', parcel)
       })
     }, 'Parcel booked')
     if (id) nav(`/app/shipment/${id}`, { replace: true })

@@ -1,0 +1,46 @@
+import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
+import { Printer, RotateCcw, Share2 } from 'lucide-react'
+import { Button, buttonClass } from './ui'
+import { useToast } from './Toast'
+import { APP_NAME } from '../lib/config'
+import { SERVICES, type Service } from '../lib/domain'
+
+/** Sends the public tracking link: the phone's share sheet where there is one, the clipboard elsewhere. */
+export function ShareTracking({ awb }: { awb: string }) {
+  const toast = useToast()
+  const share = async () => {
+    const url = `${window.location.origin}/track/${awb}`
+    try {
+      if (navigator.share) await navigator.share({ title: `${APP_NAME} parcel ${awb}`, url })
+      else { await navigator.clipboard.writeText(url); toast('Tracking link copied') }
+    } catch (e) { if ((e as Error).name !== 'AbortError') toast(`Could not share. Link: ${url}`) } // closing the share sheet is not an error
+  }
+  return <Button variant="secondary" className="w-full" onClick={share}><Share2 size={17} aria-hidden /> Share tracking link</Button>
+}
+
+export type Again = { from: string; to: string; weight: string; service: Service; pickup?: string; drop?: string; name?: string; phone?: string }
+
+/** Opens the booking form filled in with what this parcel had. Nothing is booked until the sender confirms. */
+export function BookAgain({ again }: { again: Again }) {
+  return <Link to="/app/book" state={again} className={`${buttonClass('secondary')} w-full`}><RotateCcw size={17} aria-hidden /> Book again</Link>
+}
+
+export type Label = { awb: string; service: Service; weight: number; from: string; to: string; address: string; receiver: string }
+
+/** A label to stick on the box. It sits outside the app and is the only thing the printer gets. */
+export function ParcelLabel({ label }: { label: Label }) {
+  return (
+    <>
+      <Button variant="secondary" className="w-full" onClick={() => window.print()}><Printer size={17} aria-hidden /> Print parcel label</Button>
+      {createPortal(
+        <div className="parcel-label" data-testid="parcel-label">
+          <p><b>{APP_NAME}</b> · {SERVICES[label.service].label} · {label.weight} kg</p>
+          <p className="parcel-awb">{label.awb}</p>
+          <p>To: <b>{label.receiver}</b></p>
+          <p>{label.address}, {label.to}, Chennai</p>
+          <p>From: {label.from}</p>
+        </div>, document.body)}
+    </>
+  )
+}

@@ -351,3 +351,16 @@ details > summary svg { transition: transform .25s var(--ease-standard, ease); }
 @keyframes phone-pop { from { transform: translateY(5px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes phone-toast { 0% { opacity: 0; transform: translate(-50%, -6px); } 12%, 70% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
 @media (prefers-reduced-motion: reduce) { .phone-rig, .phone-geofence, .phone-sweep, .phone-steps .now i, .phone-toast, .phone-code, .phone-legend { animation: none; } .phone-toast { opacity: 1; } .phone-code i { opacity: 1; } .phone-van, .phone-heading, .phone-driven, .phone-map, .phone-city, .phone-mini i { transition: none; } }
+
+/* the parcel label: never on screen, and the only thing on paper when it is on the page */
+.parcel-label { display: none; }
+@media print {
+  body:has(> .parcel-label) > :not(.parcel-label) { display: none !important; }
+  body > .parcel-label { display: block; max-width: 9.5cm; padding: 6mm; border: 2px solid #000; color: #000; background: #fff; font: 14px/1.5 system-ui, sans-serif; }
+  .parcel-label .parcel-awb { font-size: 26px; font-weight: 700; letter-spacing: 2px; margin: 4mm 0; }
+}
+/* hover polish for the information cards, only where there is a pointer */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cards > li { transition: transform .2s, box-shadow .2s; }
+  .cards > li:hover { transform: translateY(-2px); box-shadow: var(--shadow-float); }
+}

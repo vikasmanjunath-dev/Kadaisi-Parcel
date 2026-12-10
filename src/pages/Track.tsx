@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PackageSearch } from 'lucide-react'
 import { Button, CopyButton, Empty, Loading, Page, TextField, buttonClass } from '../components/ui'
 import Timeline from '../components/Timeline'
+import { ShareTracking } from '../components/shipment-actions'
 import { rpc, type Tracking } from '../lib/api'
 import { SERVICES, STATUS_LABEL, normalizeAwb, validAwb } from '../lib/domain'
 
@@ -56,6 +57,7 @@ export default function Track() {
             <p className="text-subhead text-label-2">{d.pickup_area} → {d.drop_area}</p>
           </div>
           <Timeline events={d.events} status={d.status} />
+          <ShareTracking awb={d.awb} />
         </section>
       )}
     </Page>

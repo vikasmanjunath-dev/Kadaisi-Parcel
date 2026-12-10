@@ -14,7 +14,18 @@ test('deliver with code, track publicly, block, stay signed in, delete account',
   const email = await signUp(customer, 'customer', 'Dee Customer')
   await book(customer)
   const otp = (await customer.getByTestId('otp').textContent())!
-  const awb = (await customer.getByText(/^KP\d{10}$/).textContent())!
+  const awb = (await customer.locator('#root').getByText(/^KP\d{10}$/).textContent())! // the print label, outside the app, carries it too
+
+  // the sender can share the tracking link and print a label that is the only thing on paper
+  await customer.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (x: string) => { (window as unknown as { copied: string }).copied = x } }, configurable: true }) })
+  await customer.getByRole('button', { name: 'Share tracking link' }).click()
+  await expect.poll(() => customer.evaluate(() => (window as unknown as { copied?: string }).copied)).toContain(`/track/${awb}`)
+  await customer.emulateMedia({ media: 'print' })
+  await expect(customer.getByTestId('parcel-label')).toBeVisible()
+  await expect(customer.getByTestId('parcel-label')).toContainText(awb)
+  await expect(customer.getByRole('button', { name: 'Print parcel label' })).toBeHidden()
+  await customer.emulateMedia({ media: 'screen' })
+  await expect(customer.getByTestId('parcel-label')).toBeHidden()
 
   await customer.getByRole('link', { name: 'Find', exact: true }).click()
   await customer.getByRole('button', { name: `Connect: ${riderName}` }).click()
@@ -42,6 +53,14 @@ test('deliver with code, track publicly, block, stay signed in, delete account',
   await visitor.getByRole('button', { name: 'Copy tracking number' }).click()
   await expect(visitor.getByRole('button', { name: 'Tracking number copied' })).toBeVisible()
   if (browserName === 'chromium') expect(await visitor.evaluate(() => navigator.clipboard.readText())).toBe(awb)
+
+  // the delivered parcel can be booked again, filled in but not sent
+  await customer.goto('/app')
+  await customer.getByRole('link', { name: /Adyar → Anna Nagar/ }).first().click()
+  await customer.getByRole('link', { name: 'Book again' }).click()
+  await expect(customer.getByRole('heading', { level: 1, name: 'Book a parcel' })).toBeVisible()
+  await expect(customer.getByLabel('Pickup area')).toHaveValue('Adyar')
+  await expect(customer.getByLabel('Drop area')).toHaveValue('Anna Nagar')
 
   await rider.getByRole('button', { name: 'Block' }).click()
   await rider.getByRole('button', { name: 'Confirm block' }).click()
