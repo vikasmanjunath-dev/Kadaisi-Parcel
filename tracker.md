@@ -50,13 +50,21 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-054 | M5 | printable parcel label (tracking number, receiver, drop address); only the label prints | P2 | 2 | ✅ built, not live | | e2e account: print media shows label with awb, button hidden | KR3.1 |
 | T-055 | M3 | browser errors stored in our own database: `client_errors`, `log_client_error` (100/h, no ids or query strings, 30 days), review.sql, privacy text (ADR D-012) | P1 | 4 | ✅ built, not live | | security test + e2e report once | R-018 |
 | T-056 | M5 | a retried booking books once: `request_key` per form, unique per sender; client falls back if the database is not migrated | P2 | 3 | ✅ built, not live | | security test: same key, same parcel | R-015 |
-| T-057 | M5 | rider sees today's and this week's delivered count and fare total on the dashboard (from their own shipments; no payout claims) | P3 | 3 | ⬜ | | component test of the sums | KR3.2 |
+| T-057 | M5 | rider sees today's and this week's delivered count and fare total on the dashboard (from their own shipments; no payout claims) | P3 | 3 | ✅ built, not live | | unit test of the sums; e2e account: card shows 1 parcel | KR3.2 |
+| T-058 | M5 | sender texts the receiver the delivery code and tracking link from their own phone (`sms:` link, copy button) | P2 | 2 | ✅ built, not live | | e2e account: link carries code and `/track/<awb>` | KR3.1 |
+| T-059 | M5 | 'Use my last pickup' on the booking form (from the last parcel; nothing new stored) | P3 | 1 | ✅ built, not live | | e2e account: pickup address filled | KR3.1 |
+| T-060 | M5 | find a parcel on the dashboard; sender downloads their parcel list (CSV, built on the device) | P3 | 2 | ✅ built, not live | | unit test of the file; e2e account: download name | KR3.1 |
+| T-061 | M4 | CI has never run on GitHub (0 runs, workflow active, Actions enabled); find out why before relying on it for checks or an uptime job | P1 | 1 | 🟥 | owner: open the repo's Actions tab | one green run | M4 exit |
+| T-062 | M5 | cancel parcel and release job ask before acting | P1 | 1 | ✅ built, not live | | e2e account: keep leaves it booked, confirm cancels | KR3.1 |
+| T-063 | M5 | rider copies pickup and drop address in one tap; tracking page reminds a receiver about the code while the parcel is moving | P3 | 1 | ✅ built, not live | | e2e account: copy button visible | KR3.1 |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
 2. Hosting? (Vercel + Supabase after a pricing check; you create accounts)
 3. Support phone and email? (stay hidden)
 4. Monitoring service? (pick with hosting)
+5. GitHub Actions shows no runs at all: is it disabled for your account? (open the Actions tab; default: leave CI local)
+6. 'Open in maps' for riders sends the address to a map company on tap; add it? (default: no, copy button only)
 
 ## Next 5
 1 owner: /?bench screenshot on the Android phone, then reload, scroll at once and say if the road shows sooner (T-039, T-041, T-045); 2 owner: domain, legal, support, sender, monitoring (T-013, T-035, T-015); 3 T-034: 8.9 MB measured on live, target <8 MB not met; softer-then-sharp textures would cut it but lower first-look quality (owner call, default no); 4 SEO 92 on home: Lighthouse robots.txt audit, tool quirk [A] (agent, low).
@@ -90,3 +98,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-10 live fa2d4ac (owner yes): phone map v2 with Chennai-only line; live 390 px 3 of 3 loads, 320 px checked, no errors. NOT verified: account, flow, signed-in a11y, enquiries, screenshots past sign-up, rls/ops: local Supabase down (Colima VM I/O errors; Data volume 98% full, 10 GB free). B-019, B-020 open.
 - 2026-12-10 live 9f1d0b0 (owner: push and deploy): B-019 (320 px header, title ends 116, button starts 133) and B-020 (webkit 768, 32 footer links walked, 0 errors) fixed live. Open: local Supabase down (Colima I/O errors), DB-backed tests unverified since 13a6469.
 - 2026-12-10 T-049, T-052..T-056 built: full suite 221 passed, 3 failed on one stale test locator (the print label repeats the tracking number), fixed and rerun 50/50; 193 unit and database tests; JS 106.6 KB. Local test database migrated; production needs `npx supabase db push` (two migrations) on the owner's yes.
+- 2026-12-10 T-057..T-060, T-062, T-063 built: full suite 224 passed, 3 public-page tests failed on timeouts under load and passed 12/12 alone; account flow 9/9 on 3 engines; 195 unit and database tests; JS 106.6 KB. Not deployed (batch 1 and 2).

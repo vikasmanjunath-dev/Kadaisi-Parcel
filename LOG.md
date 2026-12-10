@@ -126,3 +126,4 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - 2026-12-09 T-045: road finishes while the view keeps moving (390x844, scrollBy 1px/250 ms: not ready in 60 s -> 1.1 s); 186 e2e + 7 rerun (DB was down) passed; merged to main by owner's blanket approval (via Campus session)
 - 2026-12-09 T-046 live 0268369: unit 4 + e2e search on 3 engines pass, axe with palette open clean (red before the label-colour fix); live probe desktop+phone: no errors, no overflow
 - 2026-12-10 T-052..T-056 + T-049 committed, not deployed; unit+db 193, e2e 221 + 50 rerun pass; migrations 20261210000000/100 applied locally only
+- 2026-12-10 T-057..T-060, T-062, T-063 committed, not deployed; unit+db 195; e2e 224 + 12 rerun pass
