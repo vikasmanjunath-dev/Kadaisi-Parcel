@@ -24,4 +24,9 @@ describe('T-060 parcel list file', () => {
     expect(line).toContain('"198"')
     expect(line).toContain('"Anna Nagar"')
   })
+  it('writes a would-be formula as text', () => {
+    const csv = parcelsCsv([{ awb: 'KP0000000002', created_at: '2026-12-10T10:00:00+05:30', pickup_area: '=HYPERLINK("x")', drop_area: '@SUM(1)', service: 'express', weight_kg: 1, price_paise: 100, status: 'booked' }])
+    expect(csv).toContain('"\'=HYPERLINK(""x"")"')
+    expect(csv).toContain('"\'@SUM(1)"')
+  })
 })

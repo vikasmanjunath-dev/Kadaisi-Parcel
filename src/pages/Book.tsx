@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Button, Group, Page, Roll, Segmented, Select, TextField } from '../components/ui'
 import { useAct } from '../components/domain-ui'
@@ -17,7 +17,8 @@ export default function Book() {
   const again = useLocation().state as Again | null // "Book again" from an earlier parcel; the sender still confirms
   const [v, setV] = useState(() => ({ from: again?.from && AREAS[again.from] ? again.from : 'Adyar', pickup: again?.pickup ?? '', to: again?.to && AREAS[again.to] ? again.to : 'Anna Nagar', drop: again?.drop ?? '', name: again?.name ?? '', phone: again?.phone ?? '', weight: again?.weight ?? '1' }))
   const [service, setService] = useState<Service>(again?.service ?? 'express')
-  const [requestKey] = useState(() => crypto.randomUUID()) // R-015: a retried request books once
+  // R-015: the same details sent again book once; changed details are a new booking, with a new key
+  const sent = useRef({ key: '', body: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
   if (me.role !== 'customer') return <Navigate to="/app" replace />
   // a shop sends from the same counter every time: take the pickup from the last booking, no new storage
@@ -46,8 +47,10 @@ export default function Book() {
         drop_area: v.to, drop_address: v.drop.trim(), drop_lat: b.lat, drop_lng: b.lng,
         receiver_name: v.name.trim(), receiver_phone: v.phone, weight_kg: weight, service,
       }
+      const body = JSON.stringify(parcel)
+      if (sent.current.body !== body) sent.current = { key: crypto.randomUUID?.() ?? '', body }
       // a database that does not know the key yet (not migrated) still takes the booking
-      id = await rpc<string>('create_shipment', { ...parcel, request_key: requestKey }).catch((e: Error) => {
+      id = await rpc<string>('create_shipment', { ...parcel, ...(sent.current.key && { request_key: sent.current.key }) }).catch((e: Error) => {
         if (!/could not find the function/i.test(e.message)) throw e
         return rpc<string>('create_shipment', parcel)
       })

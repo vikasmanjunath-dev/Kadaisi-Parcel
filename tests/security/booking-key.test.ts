@@ -28,6 +28,11 @@ describe('R-015: a retried booking', () => {
 })
 
 describe('R-018: browser error reports', () => {
+  it('drop emails, tokens and link parameters from the message itself', async () => {
+    const tag = `T-${unique()}`
+    await anon().rpc('log_client_error', { message: `${tag} a@b.example eyJhbGci.eyJzdWIi.sig https://x.example/p?token=secret#frag end`, path: '/', version: 'v' })
+    expect(sql(`select message from client_errors where message like '${tag}%'`)).toBe(`${tag} # # https://x.example/p end`)
+  })
   it('are stored without numbers or query strings and cannot be read back', async () => {
     const tag = `T-${unique()}`
     expect((await anon().rpc('log_client_error', { message: `${tag} failed for 9000000001`, path: '/track/KP0000000001?x=secret#y', version: 'v' })).error).toBeNull()

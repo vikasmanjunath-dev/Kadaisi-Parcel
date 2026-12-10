@@ -127,3 +127,4 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - 2026-12-09 T-046 live 0268369: unit 4 + e2e search on 3 engines pass, axe with palette open clean (red before the label-colour fix); live probe desktop+phone: no errors, no overflow
 - 2026-12-10 T-052..T-056 + T-049 committed, not deployed; unit+db 193, e2e 221 + 50 rerun pass; migrations 20261210000000/100 applied locally only
 - 2026-12-10 T-057..T-060, T-062, T-063 committed, not deployed; unit+db 195; e2e 224 + 12 rerun pass
+- 2026-12-10 self red-team of the new code, fixed before release: error reports also drop emails, sign-in tokens and link parameters; an edited booking gets a new retry key; the parcel list file guards spreadsheet formulas; unit+db 197, e2e 50/50 (account, flow, pages)
