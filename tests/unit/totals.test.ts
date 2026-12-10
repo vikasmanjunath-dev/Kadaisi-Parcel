@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest'
+import { parcelsCsv, riderTotals } from '../../src/lib/domain'
+
+const now = new Date('2026-12-10T10:00:00+05:30')
+describe('T-057 rider totals', () => {
+  it('counts only the rider’s own parcels, by Chennai date and the last seven days', () => {
+    const at = (iso: string, id: string) => ({ shipment_id: id, at: iso })
+    const fares = new Map([['a', 10000], ['b', 20000], ['c', 40000], ['d', 80000]])
+    const t = riderTotals([
+      at('2026-12-10T00:30:00+05:30', 'a'), // today in Chennai, still yesterday in UTC
+      at('2026-12-09T23:30:00+05:30', 'b'), // yesterday
+      at('2026-12-02T10:00:00+05:30', 'c'), // eight days ago
+      at('2026-12-10T09:00:00+05:30', 'zz'), // someone else's parcel
+    ], fares, now)
+    expect(t).toEqual({ today: { count: 1, paise: 10000 }, week: { count: 2, paise: 30000 } })
+  })
+})
+describe('T-060 parcel list file', () => {
+  it('has a header, one quoted line per parcel and rupees, not paise', () => {
+    const csv = parcelsCsv([{ awb: 'KP0000000001', created_at: '2026-12-10T10:00:00+05:30', pickup_area: 'Adyar', drop_area: 'Anna Nagar', service: 'express', weight_kg: 2, price_paise: 19800, status: 'delivered' }])
+    const [head, line] = csv.split('\r\n')
+    expect(head).toContain('"Tracking number"')
+    expect(line).toContain('"KP0000000001"')
+    expect(line).toContain('"198"')
+    expect(line).toContain('"Anna Nagar"')
+  })
+})

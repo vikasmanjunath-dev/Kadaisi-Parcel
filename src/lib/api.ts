@@ -33,6 +33,8 @@ export const updateContacts = async (id: string, patch: Partial<Contacts>) => un
 export const listShipments = async () => unwrap<Shipment[]>(await db.from('shipments').select('*').order('created_at', { ascending: false }).limit(200))
 export const listRequests = async () => unwrap<PickupRequest[]>(await db.from('pickup_requests').select('*').order('created_at', { ascending: false }).limit(200))
 
+export const deliveredSince = async (iso: string) => unwrap<{ shipment_id: string; at: string }[]>(
+  await db.from('shipment_events').select('shipment_id,at').eq('status', 'delivered').gte('at', iso).limit(1000))
 export async function shipmentExtras(id: string) {
   const [c, s, e] = await Promise.all([
     db.from('shipment_contacts').select('*').eq('shipment_id', id).maybeSingle(),

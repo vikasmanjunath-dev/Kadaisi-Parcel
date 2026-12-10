@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PackageX } from 'lucide-react'
-import { Avatar, Button, CopyButton, Empty, Group, Loading, Page, Row, TextField, buttonClass } from '../components/ui'
+import { Avatar, Button, ConfirmButton, CopyButton, Empty, Group, Loading, Page, Row, TextField, buttonClass } from '../components/ui'
 import { Contact, RequestCard, Safety, useAct } from '../components/domain-ui'
 import Timeline from '../components/Timeline'
-import { BookAgain, ParcelLabel, ShareTracking } from '../components/shipment-actions'
+import { BookAgain, ParcelLabel, SendCode, ShareTracking } from '../components/shipment-actions'
 import { useToast } from '../components/Toast'
 import { rpc, shipmentExtras } from '../lib/api'
 import { useApp } from '../lib/session'
@@ -62,6 +62,7 @@ export default function ShipmentDetail() {
           <h2 className="text-headline">Delivery code</h2>
           <p className="tnum text-large" data-testid="otp">{extra.otp}</p>
           <p className="text-footnote text-label-2">Give this to the receiver. The rider needs it to finish the delivery.</p>
+          {extra.contacts && <SendCode awb={s.awb} otp={extra.otp} phone={extra.contacts.receiver_phone} receiver={extra.contacts.receiver_name} />}
         </section>
       )}
 
@@ -74,8 +75,8 @@ export default function ShipmentDetail() {
       )}
 
       <Group title="Route">
-        <Row title={s.pickup_area} subtitle={extra?.contacts?.pickup_address ?? 'Address shown after you accept'} />
-        <Row title={s.drop_area} subtitle={extra?.contacts?.drop_address ?? 'Address shown after you accept'} />
+        <Row title={s.pickup_area} subtitle={extra?.contacts?.pickup_address ?? 'Address shown after you accept'} trailing={mine && extra?.contacts && <CopyButton value={`${extra.contacts.pickup_address}, ${s.pickup_area}, Chennai`} what="Pickup address" />} />
+        <Row title={s.drop_area} subtitle={extra?.contacts?.drop_address ?? 'Address shown after you accept'} trailing={mine && extra?.contacts && <CopyButton value={`${extra.contacts.drop_address}, ${s.drop_area}, Chennai`} what="Drop address" />} />
         {extra?.contacts && <Row title={extra.contacts.receiver_name} subtitle={`Receiver · ${extra.contacts.receiver_phone}`} />}
       </Group>
 
@@ -88,7 +89,7 @@ export default function ShipmentDetail() {
             <div><p className="text-headline">{other.full_name}</p><p className={`text-subhead ${connected ? 'text-[var(--green-text)]' : 'text-label-2'}`}>{connected ? 'Connected' : 'Delivery complete'}</p></div>
           </div>
           {connected && <Contact userId={other.id} />}
-          {s.status === 'accepted' && <Button variant="destructive" className="w-full" disabled={busy} onClick={() => act(() => rpc('cancel_request', { request: accepted.id }), customer ? 'Rider released' : 'Job released')}>{customer ? 'Release rider' : 'Release job'}</Button>}
+          {s.status === 'accepted' && <ConfirmButton label={customer ? 'Release rider' : 'Release job'} question={customer ? `Release ${other.full_name} from this parcel? You can then ask another rider.` : 'Release this job? The sender will have to find another rider.'} yes="Yes, release" disabled={busy} onConfirm={() => act(() => rpc('cancel_request', { request: accepted.id }), customer ? 'Rider released' : 'Job released')} />}
           <Safety user={other} onBlocked={() => nav('/app')} />
         </section>
       )}
@@ -107,7 +108,7 @@ export default function ShipmentDetail() {
       )}
 
       {customer && s.status === 'booked' && <Link to="/app/map" className={`${buttonClass()} w-full`}>Find a rider on the map</Link>}
-      {customer && ['booked', 'accepted'].includes(s.status) && <Button variant="destructive" className="w-full" disabled={busy} onClick={() => act(() => rpc('cancel_shipment', { shipment: s.id }), 'Parcel cancelled')}>Cancel parcel</Button>}
+      {customer && ['booked', 'accepted'].includes(s.status) && <ConfirmButton label="Cancel parcel" question={`Cancel parcel ${s.awb}? This cannot be undone.`} yes="Yes, cancel it" disabled={busy} onConfirm={() => act(() => rpc('cancel_shipment', { shipment: s.id }), 'Parcel cancelled')} />}
     </Page>
   )
 }

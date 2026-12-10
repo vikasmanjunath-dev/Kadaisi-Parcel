@@ -57,6 +57,7 @@ export default function Track() {
             <p className="text-subhead text-label-2">{d.pickup_area} → {d.drop_area}</p>
           </div>
           <Timeline events={d.events} status={d.status} />
+          {['picked_up', 'in_transit'].includes(d.status) && <p className="rounded-[14px] bg-fill p-3 text-subhead">Receiving this parcel? Keep the 4-digit code from the sender ready, and give it to the rider only when the parcel is in your hands.</p>}
           <ShareTracking awb={d.awb} />
         </section>
       )}

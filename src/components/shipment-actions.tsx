@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { Printer, RotateCcw, Share2 } from 'lucide-react'
-import { Button, buttonClass } from './ui'
+import { MessageSquare, Printer, RotateCcw, Share2 } from 'lucide-react'
+import { Button, CopyButton, buttonClass } from './ui'
 import { useToast } from './Toast'
 import { APP_NAME } from '../lib/config'
 import { SERVICES, type Service } from '../lib/domain'
@@ -42,5 +42,16 @@ export function ParcelLabel({ label }: { label: Label }) {
           <p>From: {label.from}</p>
         </div>, document.body)}
     </>
+  )
+}
+
+/** The receiver has no account: the sender texts them the code and the tracking link from their own phone. */
+export function SendCode({ awb, otp, phone, receiver }: { awb: string; otp: string; phone: string; receiver: string }) {
+  const text = `${APP_NAME}: a parcel is coming to you (${awb}). Delivery code ${otp}. Give it to the rider only when the parcel is in your hands. Track it: ${window.location.origin}/track/${awb}`
+  return (
+    <div className="flex items-center gap-2 pt-1">
+      <a href={`sms:+91${phone}?&body=${encodeURIComponent(text)}`} className={`${buttonClass('secondary')} min-w-0 flex-1`}><MessageSquare size={17} aria-hidden /> <span className="truncate">Text the code to {receiver}</span></a>
+      <CopyButton value={text} what="Message" />
+    </div>
   )
 }

@@ -2,14 +2,16 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Button, Group, Page, Roll, Segmented, Select, TextField } from '../components/ui'
 import { useAct } from '../components/domain-ui'
-import { rpc } from '../lib/api'
+import { rpc, shipmentExtras } from '../lib/api'
 import type { Again } from '../components/shipment-actions'
 import { useApp } from '../lib/session'
+import { useToast } from '../components/Toast'
 import { AREAS } from '../lib/config'
 import { SERVICES, quotePaise, validPhone, type Service } from '../lib/domain'
 
 export default function Book() {
-  const { me } = useApp()
+  const { me, data } = useApp()
+  const toast = useToast()
   const nav = useNavigate()
   const { act, busy } = useAct()
   const again = useLocation().state as Again | null // "Book again" from an earlier parcel; the sender still confirms
@@ -18,6 +20,11 @@ export default function Book() {
   const [requestKey] = useState(() => crypto.randomUUID()) // R-015: a retried request books once
   const [errors, setErrors] = useState<Record<string, string>>({})
   if (me.role !== 'customer') return <Navigate to="/app" replace />
+  // a shop sends from the same counter every time: take the pickup from the last booking, no new storage
+  const last = again ? undefined : data?.shipments[0]
+  const useLast = () => shipmentExtras(last!.id)
+    .then(({ contacts }) => { if (!contacts) return toast('That pickup address is no longer available'); setV((x) => ({ ...x, from: AREAS[last!.pickup_area] ? last!.pickup_area : x.from, pickup: contacts.pickup_address })); setErrors((x) => ({ ...x, pickup: '' })) })
+    .catch((e: Error) => toast(e.message))
   const weight = Number(v.weight)
   const field = (k: keyof typeof v) => ({ value: v[k], error: errors[k], onChange: (e: { target: { value: string } }) => { setV({ ...v, [k]: e.target.value }); setErrors({ ...errors, [k]: '' }) } })
 
@@ -53,7 +60,7 @@ export default function Book() {
   return (
     <Page title="Book a parcel">
       <form onSubmit={submit} noValidate className="space-y-6">
-        <Group title="Pickup"><div className="space-y-3 p-4"><Select label="Pickup area" {...field('from')}>{areas}</Select><TextField label="Pickup address" {...field('pickup')} /></div></Group>
+        <Group title="Pickup"><div className="space-y-3 p-4">{last && <Button variant="secondary" small onClick={useLast}>Use my last pickup</Button>}<Select label="Pickup area" {...field('from')}>{areas}</Select><TextField label="Pickup address" {...field('pickup')} /></div></Group>
         <Group title="Drop">
           <div className="space-y-3 p-4">
             <Select label="Drop area" {...field('to')}>{areas}</Select><TextField label="Drop address" {...field('drop')} />

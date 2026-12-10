@@ -1,10 +1,31 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Inbox, Map as MapIcon, PackagePlus, Search } from 'lucide-react'
-import { Avatar, Button, Empty, Group, Item, Loading, Page, Roll, Row, buttonClass } from '../components/ui'
+import { Download, Inbox, Map as MapIcon, PackagePlus, Search } from 'lucide-react'
+import { Avatar, Button, Empty, Group, Item, Loading, Page, Roll, Row, TextField, buttonClass } from '../components/ui'
 import { Contact, DutyCard, RequestCard, ShipmentRow } from '../components/domain-ui'
-import { liveRiders } from '../lib/api'
+import { deliveredSince, liveRiders, type Shipment } from '../lib/api'
+import { STATUS_LABEL, parcelsCsv, riderTotals, rupees } from '../lib/domain'
 import { useApp } from '../lib/session'
+
+// the rider's own tally, from the parcels they closed with a code; money is collected in person, so these are fares, not a payout
+function RiderTotals({ jobs }: { jobs: Shipment[] }) {
+  const done = jobs.filter((s) => s.status === 'delivered').length
+  const [delivered, setDelivered] = useState<{ shipment_id: string; at: string }[] | null>(null)
+  useEffect(() => { if (done) deliveredSince(new Date(Date.now() - 7 * 864e5).toISOString()).then(setDelivered).catch(() => {}) }, [done])
+  if (!done || !delivered) return null
+  const t = riderTotals(delivered, new Map(jobs.map((s) => [s.id, s.price_paise])))
+  return (
+    <Group title="Delivered by you">
+      {([['Today', t.today], ['Last 7 days', t.week]] as const).map(([label, x]) => <Row key={label} title={label} subtitle={`${x.count} ${x.count === 1 ? 'parcel' : 'parcels'}`} trailing={<span className="tnum">{rupees(x.paise)} in fares</span>} />)}
+    </Group>
+  )
+}
+
+function download(name: string, text: string) {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob(['\ufeff', text], { type: 'text/csv;charset=utf-8' })), download: name })
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
 
 export default function Dashboard() {
   const { me, data, error, refresh, userId } = useApp()
@@ -22,6 +43,8 @@ export default function Dashboard() {
   const pending = data?.requests.filter((r) => r.status === 'pending') ?? []
   const connected = data?.requests.filter((r) => r.status === 'accepted' && ['accepted', 'picked_up', 'in_transit'].includes(data.shipments.find((s) => s.id === r.shipment_id)?.status ?? '')) ?? []
   const shipments = data?.shipments.filter((s) => (customer ? true : s.rider_id === userId)) ?? []
+  const [q, setQ] = useState('')
+  const found = q.trim() ? shipments.filter((s) => `${s.awb} ${s.pickup_area} ${s.drop_area} ${STATUS_LABEL[s.status]}`.toLowerCase().includes(q.trim().toLowerCase())) : shipments
   const hour = new Date().getHours()
 
   return (
@@ -36,7 +59,7 @@ export default function Dashboard() {
             ))}
           </div>
         </>
-      ) : <DutyCard />}
+      ) : <><DutyCard /><RiderTotals jobs={shipments} /></>}
       {!data ? <Loading /> : (
         <>
           {pending.length > 0 && (
@@ -60,8 +83,12 @@ export default function Dashboard() {
               })}
             </Group>
           )}
+          {shipments.length > 5 && <TextField label={customer ? 'Find a parcel' : 'Find a job'} placeholder="Tracking number, area or status" value={q} onChange={(e) => setQ(e.target.value)} />}
           {shipments.length > 0 ? (
-            <Group title={customer ? 'Your parcels' : 'Your jobs'}>{shipments.slice(0, 20).map((s, i) => <Item key={s.id} i={i}><ShipmentRow s={s} /></Item>)}</Group>
+            <>
+              <Group title={customer ? 'Your parcels' : 'Your jobs'}>{found.slice(0, 20).map((s, i) => <Item key={s.id} i={i}><ShipmentRow s={s} /></Item>)}{found.length === 0 && <p className="px-4 py-4 text-subhead text-label-2">Nothing matches “{q.trim()}”.</p>}</Group>
+              {customer && <Button variant="secondary" className="w-full" onClick={() => download('kadaisi-parcels.csv', parcelsCsv(shipments))}><Download size={17} aria-hidden /> Download my parcels (CSV)</Button>}
+            </>
           ) : pending.length === 0 && (
             <Empty icon={Inbox} title={customer ? 'No parcels yet' : 'No jobs yet'} text={customer ? 'Book your first parcel to see it here.' : 'Go on duty so customers can send you requests.'}
               action={customer ? <Link to="/app/book" className={buttonClass()}>Book a parcel</Link> : <Link to="/app/map" className={buttonClass('secondary')}>Open the map</Link>} />

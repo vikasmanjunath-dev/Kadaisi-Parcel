@@ -16,6 +16,12 @@ test('deliver with code, track publicly, block, stay signed in, delete account',
   const otp = (await customer.getByTestId('otp').textContent())!
   const awb = (await customer.locator('#root').getByText(/^KP\d{10}$/).textContent())! // the print label, outside the app, carries it too
 
+  // the receiver gets the code and the link by text, from the sender's own phone
+  const sms = await customer.getByRole('link', { name: /Text the code to/ }).getAttribute('href')
+  expect(sms).toMatch(/^sms:\+91\d{10}\?&body=/)
+  expect(decodeURIComponent(sms!)).toContain(`Delivery code ${otp}`)
+  expect(decodeURIComponent(sms!)).toContain(`/track/${awb}`)
+
   // the sender can share the tracking link and print a label that is the only thing on paper
   await customer.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (x: string) => { (window as unknown as { copied: string }).copied = x } }, configurable: true }) })
   await customer.getByRole('button', { name: 'Share tracking link' }).click()
@@ -34,6 +40,7 @@ test('deliver with code, track publicly, block, stay signed in, delete account',
   await rider.getByRole('link', { name: /Adyar → Anna Nagar/ }).click()
   await rider.getByRole('button', { name: 'Mark picked up' }).click()
   await rider.getByRole('button', { name: 'Mark on the way' }).click()
+  await expect(rider.getByRole('button', { name: 'Copy drop address' })).toBeVisible()
   await rider.getByLabel('Delivery code').fill(otp === '0000' ? '1111' : '0000')
   await rider.getByRole('button', { name: 'Mark delivered' }).click()
   await expect(rider.getByText('That code is not right.')).toBeVisible()
@@ -61,6 +68,34 @@ test('deliver with code, track publicly, block, stay signed in, delete account',
   await expect(customer.getByRole('heading', { level: 1, name: 'Book a parcel' })).toBeVisible()
   await expect(customer.getByLabel('Pickup area')).toHaveValue('Adyar')
   await expect(customer.getByLabel('Drop area')).toHaveValue('Anna Nagar')
+
+  // cancelling asks first: keeping it changes nothing, confirming cancels
+  await customer.goto('/app')
+  await customer.getByRole('link', { name: /Adyar → Anna Nagar/ }).first().click()
+  await customer.getByRole('link', { name: 'Book again' }).click()
+  await customer.getByRole('button', { name: 'Confirm booking' }).click()
+  await customer.getByRole('button', { name: 'Cancel parcel' }).click()
+  await customer.getByRole('button', { name: 'Keep it' }).click()
+  await expect(customer.getByRole('heading', { name: 'Booked' })).toBeVisible()
+  await customer.getByRole('button', { name: 'Cancel parcel' }).click()
+  await customer.getByRole('button', { name: 'Yes, cancel it' }).click()
+  await expect(customer.getByRole('heading', { name: 'Cancelled' })).toBeVisible()
+
+  // a new booking can take the pickup from the last one
+  await customer.goto('/app/book')
+  await customer.getByRole('button', { name: 'Use my last pickup' }).click()
+  await expect(customer.getByLabel('Pickup address')).not.toHaveValue('')
+
+  // the rider's tally counts the parcel just delivered
+  await rider.goto('/app')
+  await expect(rider.getByText('Delivered by you')).toBeVisible()
+  await expect(rider.getByText('1 parcel').first()).toBeVisible()
+  await rider.goBack() // back on the parcel, where Block is
+
+  // the sender can take their parcel list away
+  await customer.goto('/app')
+  const [file] = await Promise.all([customer.waitForEvent('download'), customer.getByRole('button', { name: 'Download my parcels (CSV)' }).click()])
+  expect(file.suggestedFilename()).toBe('kadaisi-parcels.csv')
 
   await rider.getByRole('button', { name: 'Block' }).click()
   await rider.getByRole('button', { name: 'Confirm block' }).click()

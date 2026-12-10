@@ -224,3 +224,18 @@ export function CopyButton({ value, what }: { value: string; what: string }) {
     </button>
   )
 }
+
+/** For a tap that cannot be undone: it asks first, in place, and only the second tap acts. */
+export function ConfirmButton({ label, question, yes, onConfirm, disabled }: { label: string; question: string; yes: string; onConfirm: () => void; disabled?: boolean }) {
+  const [asking, setAsking] = useState(false)
+  if (!asking) return <Button variant="destructive" className="w-full" disabled={disabled} onClick={() => setAsking(true)}>{label}</Button>
+  return (
+    <div className="card space-y-2 p-4" role="group" aria-label={label}>
+      <p className="text-subhead">{question}</p>
+      <div className="flex gap-2">
+        <Button variant="destructive" className="flex-1" disabled={disabled} onClick={() => { setAsking(false); onConfirm() }}>{yes}</Button>
+        <Button variant="secondary" className="flex-1" autoFocus onClick={() => setAsking(false)}>Keep it</Button>
+      </div>
+    </div>
+  )
+}
