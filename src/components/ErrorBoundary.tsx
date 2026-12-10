@@ -1,3 +1,4 @@
+import { report } from '../lib/report'
 import { Component, type ReactNode } from 'react'
 import { buttonClass } from './ui'
 
@@ -5,6 +6,7 @@ import { buttonClass } from './ui'
 export default class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch(error: unknown) { report(error) }
   render() {
     if (!this.state.failed) return this.props.children
     return (

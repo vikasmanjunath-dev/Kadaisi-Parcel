@@ -1,0 +1,38 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { anon, book, cleanup, newUser, sql, unique, type User } from '../helpers'
+
+let c: User
+beforeAll(async () => { c = await newUser('customer') })
+afterAll(() => { cleanup(); sql("delete from client_errors where message like 'T-%'") })
+
+const parcel = (key?: string) => ({
+  pickup_area: 'Adyar', pickup_address: '12 Test Street', pickup_lat: 13.0012, pickup_lng: 80.2565,
+  drop_area: 'Porur', drop_address: '34 Sample Road', drop_lat: 13.0382, drop_lng: 80.1565,
+  receiver_name: 'Receiver', receiver_phone: '9000000001', weight_kg: 2, service: 'express', ...(key ? { request_key: key } : {}),
+})
+
+describe('R-015: a retried booking', () => {
+  it('books once for the same sender and key, again for a new key, and still works without one', async () => {
+    const key = crypto.randomUUID()
+    const [a, b] = await Promise.all([c.db.rpc('create_shipment', parcel(key)), c.db.rpc('create_shipment', parcel(key))])
+    expect([a.error, b.error]).toEqual([null, null])
+    expect(b.data).toBe(a.data)
+    expect((await c.db.rpc('create_shipment', parcel(crypto.randomUUID()))).data).not.toBe(a.data)
+    expect((await book(c)).error).toBeNull()
+    const other = await newUser('customer')
+    expect((await other.db.rpc('create_shipment', parcel(key))).data).not.toBe(a.data) // a key is only ever the sender's own
+  })
+  it('cannot be booked by a visitor', async () => {
+    expect((await anon().rpc('create_shipment', parcel(crypto.randomUUID()))).error).not.toBeNull()
+  })
+})
+
+describe('R-018: browser error reports', () => {
+  it('are stored without numbers or query strings and cannot be read back', async () => {
+    const tag = `T-${unique()}`
+    expect((await anon().rpc('log_client_error', { message: `${tag} failed for 9000000001`, path: '/track/KP0000000001?x=secret#y', version: 'v' })).error).toBeNull()
+    expect(sql(`select message || '|' || path from client_errors where message like '${tag}%'`)).toBe(`${tag} failed for #|/track/#`)
+    expect((await anon().from('client_errors').select('*')).data ?? []).toEqual([])
+    expect((await c.db.from('client_errors').select('*')).data ?? []).toEqual([])
+  })
+})

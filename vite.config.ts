@@ -25,7 +25,15 @@ const versionStamp = (): Plugin => {
   }
 }
 
+// the commit this build came from, for error reports: stamped by `git archive`, asked of git in a checkout
+const version = (() => {
+  const stamped = readFileSync(resolve(__dirname, 'public/version.txt'), 'utf8').trim()
+  if (!stamped.startsWith('$Format')) return stamped
+  try { return execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() } catch { return '' }
+})()
+
 export default defineConfig({
+  define: { __VERSION__: JSON.stringify(version) },
   plugins: [
     react(),
     versionStamp(),

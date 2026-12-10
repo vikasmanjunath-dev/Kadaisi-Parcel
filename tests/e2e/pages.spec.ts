@@ -104,3 +104,13 @@ test('at 320 px the header title stays clear of the buttons beside it', async ({
   expect(await title.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true)
   expect((b?.width ?? 0) >= 36).toBe(true)
 })
+
+test('an error in the browser is reported once, without the query string', async ({ page }) => {
+  const sent: { message: string; path: string }[] = []
+  await page.route('**/rest/v1/rpc/log_client_error', (route) => { sent.push(route.request().postDataJSON()); return route.fulfill({ status: 204 }) })
+  await page.goto('/about?ref=secret')
+  await page.getByRole('heading', { level: 1 }).waitFor()
+  for (let i = 0; i < 2; i++) await page.evaluate(() => { setTimeout(() => { throw new Error('boom-test') }) })
+  await expect.poll(() => sent.length).toBe(1)
+  expect(sent[0]).toMatchObject({ message: 'Error: boom-test', path: '/about' })
+})

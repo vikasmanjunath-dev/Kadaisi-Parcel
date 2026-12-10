@@ -2,6 +2,7 @@ import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { LazyMotion, MotionConfig } from 'framer-motion'
+import { watchErrors } from './lib/report'
 // If that file does not arrive (weak signal, or the page is being left), data-still shows everything that would have
 // faded in: without the engine it would otherwise stay invisible (see [data-appear] in index.css)
 const motionFeatures = () => import('./lib/motion-features').then((r) => r.default)
@@ -54,6 +55,7 @@ addEventListener('vite:preloadError', async () => {
 })
 
 applyTheme()
+watchErrors()
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme())
 
 // the other pages are fetched while the visitor reads, so a click on them feels instant

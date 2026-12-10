@@ -1,0 +1,22 @@
+-- R-018: errors in visitors' browsers become visible to the operator. No user id, no IP, no query string; kept 30 days.
+create table client_errors (
+  id bigint generated always as identity primary key,
+  at timestamptz not null default now(),
+  message text not null, path text not null, version text not null
+);
+alter table client_errors enable row level security; -- no policy: only the operator reads it
+revoke all on client_errors from anon, authenticated;
+
+create function log_client_error(message text, path text, version text default '') returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform pg_advisory_xact_lock(hashtext('client_errors'));
+  if coalesce(trim(message), '') = '' or (select count(*) from client_errors e where e.at > now() - interval '1 hour') >= 100 then return; end if;
+  delete from client_errors e where e.at < now() - interval '30 days';
+  insert into client_errors (message, path, version)
+  values (left(regexp_replace(log_client_error.message, '[0-9]{6,}', '#', 'g'), 300),
+          left(regexp_replace(split_part(split_part(log_client_error.path, '?', 1), '#', 1), 'KP[0-9]+|[0-9a-f-]{36}', '#', 'gi'), 120),
+          left(log_client_error.version, 40));
+end $$;
+revoke execute on function log_client_error(text, text, text) from public;
+grant execute on function log_client_error(text, text, text) to anon, authenticated;
