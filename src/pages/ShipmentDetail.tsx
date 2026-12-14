@@ -61,7 +61,7 @@ export default function ShipmentDetail() {
         <section className="card p-4">
           <h2 className="text-headline">Delivery code</h2>
           <p className="tnum text-large" data-testid="otp">{extra.otp}</p>
-          <p className="text-footnote text-label-2">Give this to the receiver. The rider needs it to finish the delivery.</p>
+          <p className="text-footnote text-label-2">Give this to {extra.contacts?.receiver_name ?? 'the receiver'}. The rider needs it to finish the delivery.</p>
           {extra.contacts && <SendCode awb={s.awb} otp={extra.otp} phone={extra.contacts.receiver_phone} receiver={extra.contacts.receiver_name} />}
         </section>
       )}
@@ -70,7 +70,7 @@ export default function ShipmentDetail() {
         <div className="space-y-2">
           {!['delivered', 'cancelled'].includes(s.status) && <ShareTracking awb={s.awb} />}
           {extra?.contacts && !['delivered', 'cancelled'].includes(s.status) && <ParcelLabel label={{ awb: s.awb, service: s.service, weight: Number(s.weight_kg), from: s.pickup_area, to: s.drop_area, address: extra.contacts.drop_address, receiver: extra.contacts.receiver_name }} />}
-          {['delivered', 'cancelled'].includes(s.status) && <BookAgain again={{ from: s.pickup_area, to: s.drop_area, weight: String(Number(s.weight_kg)), service: s.service, pickup: extra?.contacts?.pickup_address, drop: extra?.contacts?.drop_address, name: extra?.contacts?.receiver_name, phone: extra?.contacts?.receiver_phone }} />}
+          {['delivered', 'cancelled'].includes(s.status) && extra && <BookAgain again={{ from: s.pickup_area, to: s.drop_area, weight: String(Number(s.weight_kg)), service: s.service, pickup: extra.contacts?.pickup_address, drop: extra.contacts?.drop_address, name: extra.contacts?.receiver_name, phone: extra.contacts?.receiver_phone }} />}
         </div>
       )}
 

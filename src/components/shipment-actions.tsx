@@ -50,7 +50,8 @@ export function SendCode({ awb, otp, phone, receiver }: { awb: string; otp: stri
   const text = `${APP_NAME}: a parcel is coming to you (${awb}). Delivery code ${otp}. Give it to the rider only when the parcel is in your hands. Track it: ${window.location.origin}/track/${awb}`
   return (
     <div className="flex items-center gap-2 pt-1">
-      <a href={`sms:+91${phone}?&body=${encodeURIComponent(text)}`} className={`${buttonClass('secondary')} min-w-0 flex-1`}><MessageSquare size={17} aria-hidden /> <span className="truncate">Text the code to {receiver}</span></a>
+      {/* the name is in the line above: in the button a long one would be cut off */}
+      <a href={`sms:+91${phone}?&body=${encodeURIComponent(text)}`} aria-label={`Text the code to ${receiver}`} className={`${buttonClass('secondary')} min-w-0 flex-1`}><MessageSquare size={17} className="shrink-0" aria-hidden /> Text the code</a>
       <CopyButton value={text} what="Message" />
     </div>
   )

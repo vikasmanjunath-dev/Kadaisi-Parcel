@@ -40,4 +40,25 @@ describe('R-018: browser error reports', () => {
     expect((await anon().from('client_errors').select('*')).data ?? []).toEqual([])
     expect((await c.db.from('client_errors').select('*')).data ?? []).toEqual([])
   })
+  // no digits in the tag, so the number rules cannot touch it
+  const word = () => `T-${unique().replace(/[0-9]/g, (d) => 'abcdefghij'[Number(d)])}`
+  it('drop phone numbers however they are spaced, and keep line numbers', async () => {
+    const tag = word()
+    await anon().rpc('log_client_error', { message: `${tag} +91 98765 43210, (044) 2345-6789 line 12 col 5`, path: '/', version: 'v' })
+    expect(sql(`select message from client_errors where message like '${tag}%'`)).toBe(`${tag} +#, (# line 12 col 5`)
+  })
+  it('are deleted after 30 days by a daily job, even when nothing new arrives', () => {
+    const job = sql("select command from cron.job where jobname = 'client-errors-retention' and active")
+    expect(job).toContain('delete from public.client_errors')
+    sql("insert into client_errors (at, message, path, version) values (now() - interval '31 days', 'T-old', '/', 'v'), (now() - interval '29 days', 'T-recent', '/', 'v')")
+    sql(job)
+    expect(sql("select string_agg(message, ',') from client_errors where message in ('T-old', 'T-recent')")).toBe('T-recent')
+  })
+  it('cannot be written directly, and stop after 100 in an hour', async () => {
+    expect((await anon().from('client_errors').insert({ message: 'T-direct', path: '/', version: 'v' })).error).not.toBeNull()
+    sql("insert into client_errors (message, path, version) select 'T-cap', '/', 'v' from generate_series(1, 100)")
+    await anon().rpc('log_client_error', { message: 'T-over', path: '/', version: 'v' })
+    expect(sql("select count(*) from client_errors where message = 'T-over'")).toBe('0')
+    sql("delete from client_errors where message = 'T-cap'")
+  })
 })

@@ -57,6 +57,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-061 | M4 | CI has never run on GitHub (0 runs, workflow active, Actions enabled); find out why before relying on it for checks or an uptime job | P1 | 1 | 🟥 | owner: open the repo's Actions tab | one green run | M4 exit |
 | T-062 | M5 | cancel parcel and release job ask before acting | P1 | 1 | ✅ built, not live | | e2e account: keep leaves it booked, confirm cancels | KR3.1 |
 | T-063 | M5 | rider copies pickup and drop address in one tap; tracking page reminds a receiver about the code while the parcel is moving | P3 | 1 | ✅ built, not live | | e2e account: copy button visible | KR3.1 |
+| T-064 | M5 | production audit of the recent build: error-report privacy and 30-day purge, parcel list and file past 200 parcels, rider week totals, 320 px SMS button, early "Book again", label print, keyboard focus | P1 | 4 | ✅ built, not live | | AUDIT.md | KR2.2 |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
@@ -100,3 +101,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-10 T-049, T-052..T-056 built: full suite 221 passed, 3 failed on one stale test locator (the print label repeats the tracking number), fixed and rerun 50/50; 193 unit and database tests; JS 106.6 KB. Local test database migrated; production needs `npx supabase db push` (two migrations) on the owner's yes.
 - 2026-12-10 T-057..T-060, T-062, T-063 built: full suite 224 passed, 3 public-page tests failed on timeouts under load and passed 12/12 alone; account flow 9/9 on 3 engines; 195 unit and database tests; JS 106.6 KB. Not deployed (batch 1 and 2).
 - 2026-12-10 self red-team of the new code, fixed before release: error reports also drop emails, sign-in tokens and link parameters; an edited booking gets a new retry key; the parcel list file guards spreadsheet formulas; unit+db 197, e2e 50/50 (account, flow, pages)
+- 2026-12-15 T-064 audit of the build since 10 December: 12 problems found and fixed, each tested except the search-box one (AUDIT.md); 203 unit and database tests pass; not deployed

@@ -33,8 +33,19 @@ export const updateContacts = async (id: string, patch: Partial<Contacts>) => un
 export const listShipments = async () => unwrap<Shipment[]>(await db.from('shipments').select('*').order('created_at', { ascending: false }).limit(200))
 export const listRequests = async () => unwrap<PickupRequest[]>(await db.from('pickup_requests').select('*').order('created_at', { ascending: false }).limit(200))
 
-export const deliveredSince = async (iso: string) => unwrap<{ shipment_id: string; at: string }[]>(
-  await db.from('shipment_events').select('shipment_id,at').eq('status', 'delivered').gte('at', iso).limit(1000))
+// joined with the parcel, so the rider's fares are right however long their job list has grown
+export const deliveredSince = async (iso: string, riderId: string) => unwrap<{ shipment_id: string; at: string; shipments: { price_paise: number } }[]>(
+  await db.from('shipment_events').select('shipment_id,at,shipments!inner(price_paise)').eq('status', 'delivered').eq('shipments.rider_id', riderId).gte('at', iso).limit(1000))
+
+// the parcel file holds everything, so it pages past the newest 200 that the dashboard lists
+export async function allShipments(customerId: string) {
+  const all: Shipment[] = []
+  for (;;) {
+    const page = unwrap<Shipment[]>(await db.from('shipments').select('*').eq('customer_id', customerId).order('created_at', { ascending: false }).order('id').range(all.length, all.length + 999))
+    if (!page.length) return all
+    all.push(...page)
+  }
+}
 export async function shipmentExtras(id: string) {
   const [c, s, e] = await Promise.all([
     db.from('shipment_contacts').select('*').eq('shipment_id', id).maybeSingle(),

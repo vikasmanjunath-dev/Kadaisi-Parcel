@@ -128,3 +128,4 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - 2026-12-10 T-052..T-056 + T-049 committed, not deployed; unit+db 193, e2e 221 + 50 rerun pass; migrations 20261210000000/100 applied locally only
 - 2026-12-10 T-057..T-060, T-062, T-063 committed, not deployed; unit+db 195; e2e 224 + 12 rerun pass
 - 2026-12-10 self red-team of the new code, fixed before release: error reports also drop emails, sign-in tokens and link parameters; an edited booking gets a new retry key; the parcel list file guards spreadsheet formulas; unit+db 197, e2e 50/50 (account, flow, pages)
+- 2026-12-15 T-064 audit of the build since 10 December: 12 problems found and fixed, each tested except the search-box one (AUDIT.md); 203 unit and database tests pass; not deployed

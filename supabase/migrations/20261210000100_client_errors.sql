@@ -14,14 +14,19 @@ begin
   if coalesce(trim(message), '') = '' or (select count(*) from client_errors e where e.at > now() - interval '1 hour') >= 100 then return; end if;
   delete from client_errors e where e.at < now() - interval '30 days';
   insert into client_errors (message, path, version)
-  -- emails, tokens, the query part of any link and long numbers never reach the table
-  values (left(regexp_replace(regexp_replace(regexp_replace(regexp_replace(log_client_error.message,
+  -- emails, tokens, the query part of any link, phone numbers however spaced and long numbers never reach the table
+  values (left(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(log_client_error.message,
             '[^[:space:]]+@[^[:space:]]+', '#', 'g'),
             'eyJ[A-Za-z0-9_.-]+', '#', 'g'),
             '(https?://[^[:space:]?#]+)[?#][^[:space:]]*', '\1', 'g'),
+            '[0-9]([ ().-]{0,2}[0-9]){7,}', '#', 'g'),
             '[0-9]{6,}', '#', 'g'), 300),
           left(regexp_replace(split_part(split_part(log_client_error.path, '?', 1), '#', 1), 'KP[0-9]+|[0-9a-f-]{36}', '#', 'gi'), 120),
           left(log_client_error.version, 40));
 end $$;
 revoke execute on function log_client_error(text, text, text) from public;
 grant execute on function log_client_error(text, text, text) to anon, authenticated;
+
+-- the 30 days hold on quiet weeks too: the database itself deletes old reports once a day
+create extension if not exists pg_cron with schema pg_catalog;
+select cron.schedule('client-errors-retention', '17 3 * * *', $job$delete from public.client_errors where at < now() - interval '30 days'$job$);

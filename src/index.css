@@ -355,8 +355,9 @@ details > summary svg { transition: transform .25s var(--ease-standard, ease); }
 /* the parcel label: never on screen, and the only thing on paper when it is on the page */
 .parcel-label { display: none; }
 @media print {
+  body:has(> .parcel-label) { background: #fff !important; }
   body:has(> .parcel-label) > :not(.parcel-label) { display: none !important; }
-  body > .parcel-label { display: block; max-width: 9.5cm; padding: 6mm; border: 2px solid #000; color: #000; background: #fff; font: 14px/1.5 system-ui, sans-serif; }
+  body > .parcel-label { display: block; max-width: 9.5cm; overflow-wrap: anywhere; padding: 6mm; border: 2px solid #000; color: #000; background: #fff; font: 14px/1.5 system-ui, sans-serif; }
   .parcel-label .parcel-awb { font-size: 26px; font-weight: 700; letter-spacing: 2px; margin: 4mm 0; }
 }
 /* hover polish for the information cards, only where there is a pointer */

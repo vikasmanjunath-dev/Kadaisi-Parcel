@@ -22,3 +22,16 @@ Remove someone's enquiries when they ask (the privacy page promises this):
 ```bash
 psql "$DB" -v phone=9000000000 -f scripts/ops/delete-enquiries.sql
 ```
+
+## Releasing the database changes of 2026-12-10 (booking retry key, error reports)
+Apply the migrations first, then publish the site (`npx supabase db push`, with the project linked). Either order is safe: a new site on the old database still books and its error reports are dropped, and the old site keeps working on the new database.
+
+Old error reports are deleted by a daily job inside the database. Check it now and then:
+```bash
+psql "$DB" -c "select j.jobname, j.schedule, d.status, d.start_time from cron.job j left join cron.job_run_details d using (jobid) order by d.start_time desc nulls last limit 3"
+```
+To switch error reporting off again (the site carries on without it):
+```bash
+psql "$DB" -c "select cron.unschedule('client-errors-retention'); drop function log_client_error(text, text, text); drop table client_errors;"
+```
+The booking key needs no rollback: a booking sent without it behaves as before.

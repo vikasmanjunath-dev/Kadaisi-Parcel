@@ -33,6 +33,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await audit(customer, 'customer dashboard')
     await book(customer)
     await audit(customer, 'shipment')
+    await customer.getByRole('button', { name: 'Cancel parcel' }).click()
+    await audit(customer, 'cancel question')
+    await customer.keyboard.press('Escape')
     for (const path of ['/app', '/app/find', '/app/map', '/app/profile', '/app/book']) {
       await customer.goto(path); await customer.getByRole('heading', { level: 1 }).waitFor(); await audit(customer, `customer ${path}`)
       await rider.goto(path === '/app/book' ? '/app' : path); await rider.getByRole('heading', { level: 1 }).waitFor(); await audit(rider, `rider ${path}`)

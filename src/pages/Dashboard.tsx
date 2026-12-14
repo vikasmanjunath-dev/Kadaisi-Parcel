@@ -3,17 +3,19 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Download, Inbox, Map as MapIcon, PackagePlus, Search } from 'lucide-react'
 import { Avatar, Button, Empty, Group, Item, Loading, Page, Roll, Row, TextField, buttonClass } from '../components/ui'
 import { Contact, DutyCard, RequestCard, ShipmentRow } from '../components/domain-ui'
-import { deliveredSince, liveRiders, type Shipment } from '../lib/api'
+import { allShipments, deliveredSince, liveRiders, type Shipment } from '../lib/api'
+import { useToast } from '../components/Toast'
 import { STATUS_LABEL, parcelsCsv, riderTotals, rupees } from '../lib/domain'
 import { useApp } from '../lib/session'
 
 // the rider's own tally, from the parcels they closed with a code; money is collected in person, so these are fares, not a payout
-function RiderTotals({ jobs }: { jobs: Shipment[] }) {
-  const done = jobs.filter((s) => s.status === 'delivered').length
-  const [delivered, setDelivered] = useState<{ shipment_id: string; at: string }[] | null>(null)
-  useEffect(() => { if (done) deliveredSince(new Date(Date.now() - 7 * 864e5).toISOString()).then(setDelivered).catch(() => {}) }, [done])
-  if (!done || !delivered) return null
-  const t = riderTotals(delivered, new Map(jobs.map((s) => [s.id, s.price_paise])))
+function RiderTotals({ jobs, riderId }: { jobs: Shipment[]; riderId: string }) {
+  // asked again whenever another job turns delivered
+  const closed = jobs.filter((s) => s.status === 'delivered').map((s) => s.id).join()
+  const [delivered, setDelivered] = useState<Awaited<ReturnType<typeof deliveredSince>> | null>(null)
+  useEffect(() => { if (closed) deliveredSince(new Date(Date.now() - 7 * 864e5).toISOString(), riderId).then(setDelivered).catch(() => {}) }, [closed, riderId])
+  if (!closed || !delivered) return null
+  const t = riderTotals(delivered, new Map(delivered.map((d) => [d.shipment_id, d.shipments.price_paise])))
   return (
     <Group title="Delivered by you">
       {([['Today', t.today], ['Last 7 days', t.week]] as const).map(([label, x]) => <Row key={label} title={label} subtitle={`${x.count} ${x.count === 1 ? 'parcel' : 'parcels'}`} trailing={<span className="tnum">{rupees(x.paise)} in fares</span>} />)}
@@ -44,7 +46,17 @@ export default function Dashboard() {
   const connected = data?.requests.filter((r) => r.status === 'accepted' && ['accepted', 'picked_up', 'in_transit'].includes(data.shipments.find((s) => s.id === r.shipment_id)?.status ?? '')) ?? []
   const shipments = data?.shipments.filter((s) => (customer ? true : s.rider_id === userId)) ?? []
   const [q, setQ] = useState('')
+  const [pages, setPages] = useState(1) // the list grows twenty at a time
+  const [exporting, setExporting] = useState(false)
+  const toast = useToast()
   const found = q.trim() ? shipments.filter((s) => `${s.awb} ${s.pickup_area} ${s.drop_area} ${STATUS_LABEL[s.status]}`.toLowerCase().includes(q.trim().toLowerCase())) : shipments
+  const shown = found.slice(0, pages * 20)
+  const exportAll = async () => {
+    setExporting(true)
+    try { download('kadaisi-parcels.csv', parcelsCsv(await allShipments(userId))) }
+    catch { toast('Could not make the file. Please try again.') }
+    finally { setExporting(false) }
+  }
   const hour = new Date().getHours()
 
   return (
@@ -59,7 +71,7 @@ export default function Dashboard() {
             ))}
           </div>
         </>
-      ) : <><DutyCard /><RiderTotals jobs={shipments} /></>}
+      ) : <><DutyCard /><RiderTotals jobs={shipments} riderId={userId} /></>}
       {!data ? <Loading /> : (
         <>
           {pending.length > 0 && (
@@ -83,11 +95,13 @@ export default function Dashboard() {
               })}
             </Group>
           )}
-          {shipments.length > 5 && <TextField label={customer ? 'Find a parcel' : 'Find a job'} placeholder="Tracking number, area or status" value={q} onChange={(e) => setQ(e.target.value)} />}
+          {(shipments.length > 5 || q) && <TextField label={customer ? 'Find a parcel' : 'Find a job'} placeholder="Tracking number, area or status" value={q} onChange={(e) => { setQ(e.target.value); setPages(1) }} />}
           {shipments.length > 0 ? (
             <>
-              <Group title={customer ? 'Your parcels' : 'Your jobs'}>{found.slice(0, 20).map((s, i) => <Item key={s.id} i={i}><ShipmentRow s={s} /></Item>)}{found.length === 0 && <p className="px-4 py-4 text-subhead text-label-2">Nothing matches “{q.trim()}”.</p>}</Group>
-              {customer && <Button variant="secondary" className="w-full" onClick={() => download('kadaisi-parcels.csv', parcelsCsv(shipments))}><Download size={17} aria-hidden /> Download my parcels (CSV)</Button>}
+              <Group title={customer ? 'Your parcels' : 'Your jobs'}>{shown.map((s, i) => <Item key={s.id} i={i % 20}><ShipmentRow s={s} /></Item>)}{found.length === 0 && <p className="px-4 py-4 text-subhead text-label-2">Nothing matches “{q.trim()}”.</p>}</Group>
+              {found.length > shown.length && <Button variant="secondary" className="w-full" onClick={() => setPages(pages + 1)}>Show more ({shown.length} of {found.length})</Button>}
+              {data.shipments.length >= 200 && <p className="text-footnote text-label-2">{customer ? 'This page lists your newest 200 parcels. The file below has every one.' : 'This page lists the newest 200 jobs.'}</p>}
+              {customer && <Button variant="secondary" className="w-full" disabled={exporting} onClick={exportAll}><Download size={17} aria-hidden /> {exporting ? 'Preparing…' : 'Download my parcels (CSV)'}</Button>}
             </>
           ) : pending.length === 0 && (
             <Empty icon={Inbox} title={customer ? 'No parcels yet' : 'No jobs yet'} text={customer ? 'Book your first parcel to see it here.' : 'Go on duty so customers can send you requests.'}

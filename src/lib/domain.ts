@@ -111,9 +111,11 @@ export function riderTotals(delivered: { shipment_id: string; at: string }[], fa
 }
 
 /** The sender's own parcels as a spreadsheet file. A value that a spreadsheet would run as a formula is written as text. */
-export function parcelsCsv(rows: { awb: string; created_at: string; pickup_area: string; drop_area: string; service: string; weight_kg: number; price_paise: number; status: string }[]) {
+export function parcelsCsv(rows: { awb: string; created_at: string; pickup_area: string; drop_area: string; service: Service; weight_kg: number; price_paise: number; status: ShipmentStatus }[]) {
   const cell = (v: string | number) => `"${String(v).replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""')}"`
-  const head = ['Tracking number', 'Booked', 'From', 'To', 'Speed', 'Weight kg', 'Fare INR', 'Status']
-  return [head, ...rows.map((r) => [r.awb, new Date(r.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }), r.pickup_area, r.drop_area, r.service, Number(r.weight_kg), r.price_paise / 100, r.status])]
+  // year first: it sorts, and no spreadsheet swaps the day and the month
+  const when = (iso: string) => new Date(iso).toLocaleString('sv-SE', { timeZone: 'Asia/Kolkata' })
+  const head = ['Tracking number', 'Booked (Chennai time)', 'From', 'To', 'Speed', 'Weight kg', 'Fare INR', 'Status']
+  return [head, ...rows.map((r) => [r.awb, when(r.created_at), r.pickup_area, r.drop_area, SERVICES[r.service].label, Number(r.weight_kg), r.price_paise / 100, STATUS_LABEL[r.status]])]
     .map((line) => line.map(cell).join(',')).join('\r\n')
 }
