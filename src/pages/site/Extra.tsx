@@ -78,7 +78,7 @@ export function Sitemap() {
 const all = [...c.FAQ_SEND, ...c.FAQ_MORE, ...c.FAQ_RIDE]
 export function HelpSearch() {
   const [q, setQ] = useState('')
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean)
+  const words = q.toLowerCase().split(/[\s.,?!]+/).filter(Boolean)
   // the same answers, described for search engines
   useEffect(() => {
     const tag = Object.assign(document.createElement('script'), { type: 'application/ld+json' })
