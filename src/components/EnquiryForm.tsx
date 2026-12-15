@@ -31,7 +31,7 @@ export default function EnquiryForm({ topic, title = 'Send us a message' }: { to
     } catch (err) { setState({ error: friendly(err) }) }
   }
 
-  if (state.sent) return <div className={`${panel} narrow`} role="status"><h2 className="text-title3">Message received</h2><p className="text-subhead text-label-2">We have saved your details under “{v.topic}”.</p></div>
+  if (state.sent) return <div className={`${panel} narrow`} role="status"><h2 className="text-title3">Message received</h2><p className="text-subhead text-label-2">We have saved your details under “{v.topic}”.</p><Button variant="secondary" className="mt-4" onClick={() => { setV({ ...v, message: '' }); setState({}) }}>Send another message</Button></div>
   return (
     <form onSubmit={submit} noValidate className={`${panel} narrow space-y-3`} aria-label={title}>
       <h2 className="text-title3">{title}</h2>
