@@ -4,6 +4,7 @@ import { Button, Page, Segmented, Select, TextField } from '../components/ui'
 import { useToast } from '../components/Toast'
 import { db } from '../lib/api'
 import { useAuth } from '../lib/session'
+import { friendly } from '../lib/errors'
 import { AREAS, VEHICLES } from '../lib/config'
 import { normalizePhone, normalizeReg, validEmail, validPassword, validPhone, validVehicleReg } from '../lib/domain'
 
@@ -68,7 +69,7 @@ export default function Auth({ mode }: { mode: AuthMode }) {
         if (error) throw error
         toast('Password updated'); nav('/app')
       }
-    } catch (err) { setForm((err as Error).message) } finally { setBusy(false) }
+    } catch (err) { setForm(friendly(err)) } finally { setBusy(false) }
   }
 
   const link = 'inline-flex min-h-11 items-center text-[var(--blue-text)]'
