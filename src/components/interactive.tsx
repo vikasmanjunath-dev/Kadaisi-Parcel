@@ -7,7 +7,7 @@ import { ArrowRight, Bike, Boxes, Briefcase, Cake, CarFront, Check, FileText, Gi
 import { Button, Roll, TextField, buttonClass } from './ui'
 import { panel, type } from './site-blocks'
 import { offering } from '../content/services'
-import { FLOW, SERVICES, STATUS_LABEL, distanceKm, farePaise, rupees, type Service } from '../lib/domain'
+import { FLOW, SERVICES, STATUS_LABEL, distanceKm, farePaise, normalizeAwb, rupees, validAwb, type Service } from '../lib/domain'
 import { AREAS } from '../lib/config'
 import { VEHICLE_GUIDE, WHAT_YOU_SEE } from '../content/site'
 
@@ -52,8 +52,8 @@ export function TrackBox() {
   const [error, setError] = useState('')
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!/^KP[0-9]{10}$/i.test(awb.trim())) return setError('A tracking number is KP followed by 10 digits.')
-    nav(`/track/${encodeURIComponent(awb.trim().toUpperCase())}`)
+    if (!validAwb(awb)) return setError('A tracking number is KP followed by 10 digits.')
+    nav(`/track/${normalizeAwb(awb)}`)
   }
   return (
     <form onSubmit={submit} noValidate aria-label="Track a parcel" className="flex w-full max-w-[34rem] items-start gap-2">
