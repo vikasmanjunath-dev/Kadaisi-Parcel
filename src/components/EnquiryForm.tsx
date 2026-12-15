@@ -4,6 +4,7 @@ import { panel } from './site-blocks'
 import { OFFERINGS } from '../content/services'
 import { normalizePhone, validEmail, validPhone } from '../lib/domain'
 import { friendly } from '../lib/errors'
+import { focusFirstError } from '../lib/forms'
 
 export const TOPICS = ['General question', 'Business delivery', ...OFFERINGS.filter((s) => s.status === 'planned').map((s) => s.name), 'Fleet owner', 'Pickup point', 'Franchise', 'Careers']
 
@@ -20,7 +21,7 @@ export default function EnquiryForm({ topic, title = 'Send us a message' }: { to
     if (!validPhone(normalizePhone(v.phone))) x.phone = 'Enter a 10-digit mobile number.'
     if (v.email.trim() && !validEmail(v.email.trim())) x.email = 'Enter a valid email address, or leave it empty.'
     setErrors(x)
-    if (Object.keys(x).length) return
+    if (Object.keys(x).length) return void focusFirstError(e.target as HTMLElement)
     setState({ busy: true })
     try {
       const { configured, rpc } = await import('../lib/api') // loaded only when someone sends
