@@ -9,13 +9,15 @@ import { normalizeAwb, validAwb } from '../lib/domain'
 
 type Entry = { to: string; label: string; group: string; keys: string }
 
+const plain = (s: string) => s.toLowerCase().replace(/[.,?!'’]/g, '')
+
 // every public page, built from the site's own content, so the list can never drift from the site
 const ENTRIES: Entry[] = (() => {
   const out: Entry[] = []
   const add = (to: string, label: string, group: string, keys = '') => {
     const known = out.find((e) => e.to === to) // a second mention only adds words people may search by
-    if (known) known.keys += ` ${keys}`.toLowerCase()
-    else out.push({ to, label, group, keys: `${label} ${group} ${keys}`.toLowerCase() })
+    if (known) known.keys += ` ${plain(keys)}`
+    else out.push({ to, label, group, keys: plain(`${label} ${group} ${keys}`) })
   }
   for (const n of NAV) add(n.to, n.label, 'Main pages')
   for (const c of FOOTER) for (const [to, label] of c.links) if (!to.includes('?') && !to.includes('#')) add(to, label, c.title)
@@ -28,10 +30,10 @@ const ENTRIES: Entry[] = (() => {
 })()
 
 export const searchEntries = (q: string, list: Entry[] = ENTRIES): Entry[] => {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean)
+  const words = plain(q).split(/\s+/).filter(Boolean)
   if (!words.length) return list.filter((e) => ['Main pages', 'Tools'].includes(e.group)).slice(0, 8)
   return list
-    .map((e) => ({ e, s: words.every((w) => e.keys.includes(w)) ? words.reduce((t, w) => t + (e.label.toLowerCase().startsWith(w) ? 3 : e.label.toLowerCase().includes(w) ? 2 : 1), 0) : 0 }))
+    .map((e) => ({ e, s: words.every((w) => e.keys.includes(w)) ? words.reduce((t, w) => t + (plain(e.label).startsWith(w) ? 3 : plain(e.label).includes(w) ? 2 : 1), 0) : 0 }))
     .filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 8).map((x) => x.e)
 }
 
