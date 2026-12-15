@@ -5,9 +5,9 @@ import { FOOTER, NAV } from '../content/site'
 import { GUIDES } from '../content/library'
 import { slugify } from '../content/services'
 import { AREAS } from '../lib/config'
+import { normalizeAwb, validAwb } from '../lib/domain'
 
 type Entry = { to: string; label: string; group: string; keys: string }
-const TRACKING = /^[a-z]{2}\d{6,}$/i
 
 // every public page, built from the site's own content, so the list can never drift from the site
 const ENTRIES: Entry[] = (() => {
@@ -42,8 +42,8 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
   const [i, setI] = useState(0)
   const results = useMemo(() => {
     const found = searchEntries(q)
-    const t = q.trim()
-    return TRACKING.test(t) ? [{ to: `/track/${t.toUpperCase()}`, label: `Track ${t.toUpperCase()}`, group: 'Tracking', keys: '' }, ...found] : found
+    const awb = normalizeAwb(q)
+    return validAwb(q) ? [{ to: `/track/${awb}`, label: `Track ${awb}`, group: 'Tracking', keys: '' }, ...found] : found
   }, [q])
   useEffect(() => { box.current?.showModal() }, [])
   const open = (e?: Entry) => { if (e) { go(e.to); onClose() } }
