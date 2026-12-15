@@ -48,6 +48,7 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
     return validAwb(q) ? [{ to: `/track/${awb}`, label: `Track ${awb}`, group: 'Tracking', keys: '' }, ...found] : found
   }, [q])
   useEffect(() => { box.current?.showModal() }, [])
+  useEffect(() => { document.getElementById(`pal-${i}`)?.scrollIntoView?.({ block: 'nearest' }) }, [i])
   const open = (e?: Entry) => { if (e) { go(e.to); onClose() } }
 
   return (
