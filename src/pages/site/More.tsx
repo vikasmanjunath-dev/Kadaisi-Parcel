@@ -168,7 +168,7 @@ export function Contact() {
         </ul>
       </nav>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <EnquiryForm key={params.get('topic') ?? ''} topic={params.get('topic') ?? undefined} />
+        <EnquiryForm topic={params.get('topic') ?? undefined} />
         <aside className="space-y-4" aria-label="Before you write">
           <Checklist title="What to include" columns={1} items={[
             'The tracking number, if it is about a parcel (KP followed by 10 digits)',
