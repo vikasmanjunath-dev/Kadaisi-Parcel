@@ -3,6 +3,7 @@ import { Button, Select, TextField } from './ui'
 import { panel } from './site-blocks'
 import { OFFERINGS } from '../content/services'
 import { normalizePhone, validEmail, validPhone } from '../lib/domain'
+import { friendly } from '../lib/errors'
 
 export const TOPICS = ['General question', 'Business delivery', ...OFFERINGS.filter((s) => s.status === 'planned').map((s) => s.name), 'Fleet owner', 'Pickup point', 'Franchise', 'Careers']
 
@@ -26,7 +27,7 @@ export default function EnquiryForm({ topic, title = 'Send us a message' }: { to
       if (!configured) throw new Error('The server is not configured.')
       await rpc('submit_enquiry', { ...v, email: v.email.trim(), phone: normalizePhone(v.phone) })
       setState({ sent: true })
-    } catch (err) { setState({ error: (err as Error).message }) }
+    } catch (err) { setState({ error: friendly(err) }) }
   }
 
   if (state.sent) return <div className={`${panel} narrow`} role="status"><h2 className="text-title3">Message received</h2><p className="text-subhead text-label-2">We have saved your details under “{v.topic}”.</p></div>
