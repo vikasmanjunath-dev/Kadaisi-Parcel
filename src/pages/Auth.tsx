@@ -5,6 +5,7 @@ import { useToast } from '../components/Toast'
 import { db } from '../lib/api'
 import { useAuth } from '../lib/session'
 import { friendly } from '../lib/errors'
+import { focusFirstError } from '../lib/forms'
 import { AREAS, VEHICLES } from '../lib/config'
 import { normalizePhone, normalizeReg, validEmail, validPassword, validPhone, validVehicleReg } from '../lib/domain'
 
@@ -46,7 +47,7 @@ export default function Auth({ mode }: { mode: AuthMode }) {
     e.preventDefault()
     const found = validate(mode, v)
     setErrors(found); setForm('')
-    if (Object.keys(found).length) return
+    if (Object.keys(found).length) return focusFirstError(e.target as HTMLElement)
     setBusy(true)
     try {
       if (mode === 'login') {

@@ -20,6 +20,7 @@ describe('form validation', () => {
     render(<MemoryRouter><ToastProvider><Auth mode="signup" /></ToastProvider></MemoryRouter>)
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
     expect(screen.getByText('Enter your full name.')).toBeTruthy()
+    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Full name'))) // the cursor lands on the first problem
     const email = screen.getByLabelText('Email')
     expect(email.getAttribute('aria-invalid')).toBe('true')
     await userEvent.type(email, 'a')
