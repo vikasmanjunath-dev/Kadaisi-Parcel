@@ -309,9 +309,9 @@ details > summary svg { transition: transform .25s var(--ease-standard, ease); }
 .phone-svg { position: absolute; inset: 0; display: block; }
 .phone-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .phone-driven { transition: stroke-dashoffset 1s cubic-bezier(.3,.7,.2,1); }
-.phone-rig { position: absolute; left: 0; top: 0; width: 5px; height: 13px; border-radius: 1.5px; background: #8196bd; box-shadow: 0 -2px 0 -.5px #e6eeff; offset-path: var(--route); offset-rotate: auto 90deg; will-change: offset-distance; animation: phone-run linear infinite; }
+.phone-rig { position: absolute; left: 0; top: 0; width: 5px; height: 13px; border-radius: 1.5px; background: #8196bd; box-shadow: 0 -2px 0 -.5px #e6eeff; margin: -6.5px 0 0 -2.5px; will-change: transform; }
 .phone-rig-fleet { background: #d9a042; box-shadow: 0 -2px 0 -.5px #fff1cc, 0 0 8px #f2b04077; }
-.phone-rider { width: 3.4px; height: 8px; }
+.phone-rider { width: 3.4px; height: 8px; margin: -4px 0 0 -1.7px; }
 .phone-parcel-track { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .phone-van { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: transform .6s cubic-bezier(.2,.7,.2,1); will-change: transform; }
 .phone-heading { position: absolute; left: -12px; top: -62px; width: 24px; height: 100px; transform-origin: 12px 62px; transition: transform .6s cubic-bezier(.2,.7,.2,1); will-change: transform; }
@@ -345,12 +345,11 @@ details > summary svg { transition: transform .25s var(--ease-standard, ease); }
 .phone-scale i { display: block; width: calc(65px * var(--k, 1.5)); height: 5px; border: 1px solid #8ea0c8; border-top: 0; }
 .phone-theme[data-zoom=city] .phone-scale i { width: 58px; }
 .phone-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 52%, transparent 55%, #05080fcc), linear-gradient(#070c17 0, transparent 14%); }
-@keyframes phone-run { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 @keyframes phone-pulse { 0% { transform: scale(.7); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
 @keyframes phone-spin { to { transform: rotate(360deg); } }
 @keyframes phone-pop { from { transform: translateY(5px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes phone-toast { 0% { opacity: 0; transform: translate(-50%, -6px); } 12%, 70% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
-@media (prefers-reduced-motion: reduce) { .phone-rig, .phone-geofence, .phone-sweep, .phone-steps .now i, .phone-toast, .phone-code, .phone-legend { animation: none; } .phone-toast { opacity: 1; } .phone-code i { opacity: 1; } .phone-van, .phone-heading, .phone-driven, .phone-map, .phone-city, .phone-mini i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .phone-geofence, .phone-sweep, .phone-steps .now i, .phone-toast, .phone-code, .phone-legend { animation: none; } .phone-toast { opacity: 1; } .phone-code i { opacity: 1; } .phone-van, .phone-heading, .phone-driven, .phone-map, .phone-city, .phone-mini i { transition: none; } }
 
 /* the parcel label: never on screen, and the only thing on paper when it is on the page */
 .parcel-label { display: none; }

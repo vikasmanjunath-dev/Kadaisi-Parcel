@@ -34,6 +34,23 @@ const smoothstep = (a: number, b: number, x: number) => { const t = Math.min(1, 
 const KNOTS: [number, number][] = [[0, 0], [0.34, 0], [0.64, ZONE.a], [1, PINS[1].s], [1.4, ZONE.b], [2, PINS[2].s], [3, PINS[3].s], [4, PINS[4].s], [5, PINS[5].s], [6, PINS[6].s]]
 const roadAt = (t: number) => { for (let i = 1; i < KNOTS.length; i++) if (t <= KNOTS[i][0]) { const [t0, s0] = KNOTS[i - 1], [t1, s1] = KNOTS[i]; return s0 + (s1 - s0) * ((t - t0) / (t1 - t0)) } return 1 }
 
+/** The other vehicles move by transform-only keyframes, which the compositor runs alone (offset-path restyled the page every frame). */
+const drive = (el: HTMLElement, xs: number[], ys: number[], [secs, delay, back]: readonly [number, number, number]) => {
+  const run = [0]
+  for (let i = 1; i < xs.length; i++) run.push(run[i - 1] + Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]))
+  let last = 0
+  const frames = xs.map((x, i) => {
+    const a = Math.max(0, i - 1), b = Math.min(xs.length - 1, i + 1)
+    let deg = (Math.atan2(ys[b] - ys[a], xs[b] - xs[a]) * 180) / Math.PI + (back ? 270 : 90)
+    while (i && deg - last > 180) deg -= 360
+    while (i && deg - last < -180) deg += 360
+    last = deg
+    return { transform: `translate3d(${x.toFixed(1)}px,${ys[i].toFixed(1)}px,0) rotate(${deg.toFixed(0)}deg)`, offset: run[i] / run[run.length - 1] }
+  })
+  return el.animate(frames, { duration: secs * 1000, delay: delay * 1000, iterations: Infinity, direction: back ? 'reverse' : 'normal' })
+}
+const every = (a: number[], n: number) => a.filter((_, i) => i % n === 0 || i === a.length - 1)
+
 const Truck = ({ id }: { id: string }) => (
   <svg viewBox="-12 -62 24 100" width="24" height="100" className="phone-truck" aria-hidden>
     <defs><linearGradient id={id} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#ffe9b0" stopOpacity=".34" /><stop offset="1" stopColor="#ffe9b0" stopOpacity="0" /></linearGradient></defs>
@@ -111,9 +128,26 @@ export default function PhoneTheme({ scene }: { scene: string }) {
   }, [])
   const inCityRef = useRef(false)
 
+  // the fleet on whichever map is out of sight rests; with reduced motion the whole fleet stands still
+  const fleet = useRef<{ far: Animation[]; near: Animation[] }>({ far: [], near: [] })
+  useEffect(() => {
+    const all = (kind: string) => [...(root.current?.querySelectorAll<HTMLElement>(`[data-rig="${kind}"]`) ?? [])]
+    const xs = every(TABLE.xs, 6), ys = every(TABLE.ys, 6)
+    const roads = ROADS_MAJOR.map((d) => (d.match(/-?[\d.]+/g) ?? []).map(Number))
+    fleet.current = {
+      far: all('far').map((el, i) => drive(el, xs, ys, RIGS[i])),
+      near: all('near').map((el, i) => { const n = roads[i % roads.length]; return drive(el, n.filter((_, j) => !(j % 2)), n.filter((_, j) => j % 2), RIDERS[i]) }),
+    }
+    return () => [...fleet.current.far, ...fleet.current.near].forEach((a) => a.cancel())
+  }, [])
+  useEffect(() => {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    for (const [list, shown] of [[fleet.current.far, !inCity], [fleet.current.near, inCity]] as const) list.forEach((a) => (shown && !still ? a.play() : a.pause()))
+  }, [inCity])
+
   return (
     <div ref={root} data-testid="phone-theme" data-scene={scene} data-zoom={inCity ? 'city' : 'country'} className="phone-theme absolute inset-0 overflow-hidden">
-      <div ref={map} className="phone-map" style={{ ['--route' as string]: `path('${ROUTE_D}')` }}>
+      <div ref={map} className="phone-map">
         <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="phone-svg" aria-hidden>
           <defs>
             <pattern id="pt-water" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V8" stroke="#1a4a78" strokeWidth=".7" strokeOpacity=".5" /></pattern>
@@ -163,7 +197,7 @@ export default function PhoneTheme({ scene }: { scene: string }) {
             )
           })}
         </svg>
-        {RIGS.map(([secs, delay, back], i) => <i key={i} className={`phone-rig ${i % 2 ? 'phone-rig-fleet' : ''}`} style={{ animationDuration: `${secs}s`, animationDelay: `${delay}s`, offsetRotate: back ? 'auto 270deg' : 'auto 90deg', animationDirection: back ? 'reverse' : 'normal' }} />)}
+        {RIGS.map((_, i) => <i key={i} data-rig="far" className={`phone-rig ${i % 2 ? 'phone-rig-fleet' : ''}`} />)}
         <div className="phone-parcel-track">
           <div ref={van} className="phone-van">
             <span className="phone-range"><i /><i /><b>100 KM</b></span><span className="phone-sweep" /><span className="phone-geofence" />
@@ -202,7 +236,7 @@ export default function PhoneTheme({ scene }: { scene: string }) {
           <g className={mono} fontSize="7.4" fontWeight="700" letterSpacing="1.4" fill="#4d6a9a">{LANDMARKS.map(([n, x, y]) => <text key={n} x={x - 4} y={y - 8}>{n}</text>)}{PARKS.map(([x, y, , h, n]) => <text key={n} x={x} y={y + h + 9} fill="#3f8a72">{n}</text>)}</g>
           <text x={CW - 16} y="470" transform={`rotate(-90 ${CW - 16} 470)`} className={mono} fontSize="10" letterSpacing="6" fill="#3a6a9c" fillOpacity=".75" textAnchor="middle">BAY OF BENGAL</text>
         </svg>
-        {RIDERS.map(([secs, delay, back], i) => <i key={i} className="phone-rig phone-rig-fleet phone-rider" style={{ offsetPath: `path('${ROADS_MAJOR[i % ROADS_MAJOR.length]}')`, animationDuration: `${secs}s`, animationDelay: `${delay}s`, offsetRotate: back ? 'auto 270deg' : 'auto 90deg', animationDirection: back ? 'reverse' : 'normal' }} />)}
+        {RIDERS.map((_, i) => <i key={i} data-rig="near" className="phone-rig phone-rig-fleet phone-rider" />)}
         <div className="phone-parcel-track">
           <div ref={cvan} className="phone-van"><span className="phone-geofence" /><div ref={cnose} className="phone-heading"><Truck id="pt-beam2" /></div></div>
         </div>
@@ -214,7 +248,7 @@ export default function PhoneTheme({ scene }: { scene: string }) {
         <ol className="phone-steps">{STEPS.map((s, i) => <li key={s} className={i < step ? 'done' : i === step ? 'now' : ''}><i />{s}</li>)}</ol>
         <div className="phone-hud-row"><span ref={odo}>0000</span> KM<i>·</i><span ref={next}>—</span><i>·</i>ETA <span ref={etaEl}>00H 00M</span></div>
       </div>
-      {at >= 4 && <div key={`c${at}`} className="phone-code phone-mono" aria-hidden><span>{at === 4 ? 'DELIVERY CODE' : at === 5 ? 'CODE CHECKED' : 'CLOSED WITH CODE'}</span>{['4', '7', '2', '9'].map((d, i) => <i key={i} style={{ animationDelay: `${at === 4 ? 0.25 * i : 0}s` }}>{at === 4 ? d : '✓'}</i>)}<em>SAMPLE</em></div>}
+      {at >= 4 && <div key={`c${at}`} className="phone-code phone-mono" aria-hidden><span>{at < 6 ? 'DELIVERY CODE' : 'CHECKED AT THE DOOR'}</span>{['4', '7', '2', '9'].map((d, i) => <i key={i} style={{ animationDelay: `${at === 4 ? 0.25 * i : 0}s` }}>{at < 6 ? d : '✓'}</i>)}<em>SAMPLE</em></div>}
       <div key={`t${at}`} className="phone-toast phone-mono" aria-hidden>{at === 0 ? 'BOOKED' : at === PINS.length - 1 ? 'DELIVERED' : 'REACHED'} · {here.name.toUpperCase()}</div>
       {inCity && <div className="phone-legend phone-mono" aria-hidden><i className="a" />SAME-DAY SERVICE AREAS (10)<i className="b" />OTHER PLACES: DRAWING ONLY</div>}
       <div className="phone-mini" aria-hidden>

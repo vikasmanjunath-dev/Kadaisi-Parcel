@@ -112,6 +112,28 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }
   })
 }
 
+// the background's vehicles must cost nothing at rest (offset-path restyled the page 60 times a second), and the
+// delivery code is only "checked" once the parcel is delivered
+test('phone home: at rest the page does no restyling, and the code story is in order', async ({ browser, browserName }) => {
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage()
+  await page.goto('/')
+  await expect(page.getByTestId('phone-theme')).toBeVisible()
+  if (browserName === 'chromium') {
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Performance.enable')
+    const restyles = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'RecalcStyleCount')!.value
+    await page.waitForTimeout(5000)
+    const before = await restyles()
+    await page.waitForTimeout(3000)
+    expect((await restyles()) - before).toBeLessThan(30)
+  }
+  const code = page.locator('.phone-code')
+  for (const [name, text] of [['handover', 'DELIVERY CODE'], ['questions', 'DELIVERY CODE'], ['end', 'CHECKED AT THE DOOR']]) {
+    await page.evaluate((n) => { const el = document.querySelector(`[data-still="${n}"]`)!; scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.4, behavior: 'instant' }) }, name)
+    await expect(code, name).toContainText(text)
+  }
+})
+
 test('inner pages download no film and run no 3D, on any screen', async ({ page }) => {
   const asked: string[] = []
   page.on('request', (r) => r.url().endsWith('.mp4') && asked.push(r.url()))
