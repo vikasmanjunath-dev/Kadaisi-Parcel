@@ -22,7 +22,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           {toast && (
             <m.div key={toast.id} drag="y" dragConstraints={{ top: 0, bottom: 0 }} onDragEnd={(_, i) => i.offset.y < -20 && setToast(null)}
               data-appear initial={{ opacity: 0, y: -24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -24 }}
-              className="glass pointer-events-auto rounded-full px-4 py-3 text-subhead font-semibold text-label shadow-float">
+              className="glass pointer-events-auto max-w-[min(100%,28rem)] rounded-[22px] px-4 py-3 text-center text-subhead font-semibold text-label shadow-float">
               {toast.msg}
             </m.div>
           )}
