@@ -6,7 +6,7 @@ import { RiderCard, ShipmentRow, riderState } from '../components/domain-ui'
 import { listRiders, type Profile } from '../lib/api'
 import { useApp } from '../lib/session'
 import { AREAS, TAGS, VEHICLES } from '../lib/config'
-import { STATUS_LABEL, filterRiders, type RiderFilter } from '../lib/domain'
+import { STATUS_LABEL, filterRiders, normalizeAwb, type RiderFilter } from '../lib/domain'
 
 export default function Find() {
   const { me } = useApp()
@@ -61,7 +61,8 @@ function Riders() {
 function Jobs() {
   const { data, userId } = useApp()
   const [q, setQ] = useState('')
-  const jobs = (data?.shipments ?? []).filter((s) => s.rider_id === userId && [s.awb, s.pickup_area, s.drop_area, STATUS_LABEL[s.status]].join(' ').toLowerCase().includes(q.toLowerCase()))
+  const words = q.trim().toLowerCase(), awb = normalizeAwb(q).toLowerCase()
+  const jobs = (data?.shipments ?? []).filter((s) => s.rider_id === userId && (!words || [s.awb, s.pickup_area, s.drop_area, STATUS_LABEL[s.status]].join(' ').toLowerCase().includes(words) || s.awb.toLowerCase().includes(awb)))
   return (
     <Page title="Find jobs">
       <TextField label="Search" type="search" placeholder="Tracking number, area or status" value={q} onChange={(e) => setQ(e.target.value)} />
