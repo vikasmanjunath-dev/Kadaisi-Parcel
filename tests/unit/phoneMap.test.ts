@@ -64,3 +64,9 @@ it('always names the ten service areas on the city map and every stop on the rou
 it('prints most city names, none over another', () => {
   expect(CITIES.filter((c) => SHOWN.has(c[0])).length).toBeGreaterThan(CITIES.length * 0.7)
 })
+
+import { TABLE } from '../../src/components/phoneMapData'
+it('keeps the whole drawn route on land', () => {
+  const wetAt = TABLE.xs.map((x, i) => [i, wet(x, TABLE.ys[i])] as const).filter(([, w]) => w).map(([i]) => i)
+  expect(wetAt).toEqual([])
+})
