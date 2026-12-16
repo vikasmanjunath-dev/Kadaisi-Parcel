@@ -6,7 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import Auth, { validate } from '../../src/pages/Auth'
 import { Sheet } from '../../src/components/Sheet'
 import { pinHtml } from '../../src/pages/MapPage'
-import { ToastProvider } from '../../src/components/Toast'
+import { ToastProvider, toastMs } from '../../src/components/Toast'
 
 beforeAll(() => { window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList; window.scrollTo = () => {} })
 afterEach(cleanup)
@@ -42,6 +42,14 @@ describe('bottom sheet', () => {
     const close = open()
     fireEvent.keyDown(window, { key: 'Escape' }); fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(close).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('toast time', () => {
+  it('is 3 seconds for a short message, longer for a long one, 8 at most', () => {
+    expect(toastMs('Saved')).toBe(3000)
+    expect(toastMs('x'.repeat(80))).toBe(5600)
+    expect(toastMs('x'.repeat(500))).toBe(8000)
   })
 })
 
