@@ -18,6 +18,13 @@ const pill = (on: boolean) => `press inline-flex min-h-11 items-center gap-2 rou
 /** A sticky bar of the page's sections; the one in view is highlighted, so a visitor can jump straight to what they need. */
 export function SectionNav({ items }: { items: [id: string, label: string][] }) {
   const [active, setActive] = useState(items[0][0])
+  const bar = useRef<HTMLUListElement>(null)
+  // on a narrow screen the bar scrolls sideways: bring the current pill to the middle of it
+  useEffect(() => {
+    const list = bar.current, pill = list?.querySelector<HTMLElement>('[aria-current]')
+    if (!list || !pill || list.scrollWidth <= list.clientWidth) return
+    list.scrollTo?.({ left: list.scrollLeft + pill.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - pill.offsetWidth) / 2, behavior: 'smooth' })
+  }, [active])
   useEffect(() => {
     const seen = new Map<string, boolean>()
     const watch = new IntersectionObserver((entries) => {
@@ -34,7 +41,7 @@ export function SectionNav({ items }: { items: [id: string, label: string][] }) 
   const go = (id: string) => document.getElementById(id)?.closest('section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   return (
     <nav aria-label="On this page" className="sticky top-[68px] z-20 -mb-6 lg:-mb-14">
-      <ul className="glass inline-flex max-w-full gap-1 overflow-x-auto rounded-full p-1.5 shadow-float">
+      <ul ref={bar} className="glass inline-flex max-w-full gap-1 overflow-x-auto rounded-full p-1.5 shadow-float">
         {items.map(([id, label]) => (
           <li key={id}>
             <a href={`#${id}`} aria-current={active === id ? 'true' : undefined} onClick={(e) => { e.preventDefault(); go(id); setActive(id) }}
