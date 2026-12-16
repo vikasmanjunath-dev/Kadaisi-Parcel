@@ -58,7 +58,7 @@ export default function Landing() {
       <Scene id="home" film={0.75} top eyebrow="Chennai · Parcel delivery" title="Every parcel arrives. Even the last one."
         text="Same-day delivery with a fixed price, a 4-digit code at the door and private phone numbers." action={['/signup', 'Send a parcel']} beat={<HomeBeat />}>
         <form onSubmit={track} noValidate aria-label="Track a parcel" className="mx-auto flex max-w-[440px] items-start gap-2 text-left">
-          <div className="min-w-0 flex-1"><TextField label="Tracking number" placeholder="KP0000000000" value={awb} error={error} autoCapitalize="characters" onChange={(e) => { setAwb(e.target.value); setError('') }} /></div>
+          <div className="min-w-0 flex-1"><TextField label="Tracking number" placeholder="KP0000000000" value={awb} error={error} autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => { setAwb(e.target.value); setError('') }} /></div>
           <Button type="submit" variant="secondary" className="mt-[21px] shrink-0">Track parcel</Button>
         </form>
       </Scene>

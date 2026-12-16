@@ -66,7 +66,7 @@ export function TrackBox() {
   }
   return (
     <form onSubmit={submit} noValidate aria-label="Track a parcel" className="flex w-full max-w-[34rem] items-start gap-2">
-      <div className="min-w-0 flex-1"><TextField label="Tracking number" placeholder="KP0000000000" value={awb} error={error} autoCapitalize="characters" onChange={(e) => { setAwb(e.target.value); setError('') }} /></div>
+      <div className="min-w-0 flex-1"><TextField label="Tracking number" placeholder="KP0000000000" value={awb} error={error} autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => { setAwb(e.target.value); setError('') }} /></div>
       <Button type="submit" className="mt-[21px] shrink-0">Track</Button>
     </form>
   )
