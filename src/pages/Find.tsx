@@ -66,7 +66,7 @@ function Jobs() {
     <Page title="Find jobs">
       <TextField label="Search" type="search" placeholder="Tracking number, area or status" value={q} onChange={(e) => setQ(e.target.value)} />
       {!data ? <Loading /> : jobs.length ? <div className="card rows overflow-hidden">{jobs.map((s) => <ShipmentRow key={s.id} s={s} />)}</div>
-        : <Empty icon={SearchX} title="No jobs found" text="Jobs you accept appear here." action={<Button variant="secondary" onClick={() => setQ('')}>Clear search</Button>} />}
+        : <Empty icon={SearchX} title="No jobs found" text={q.trim() ? 'No job matches that search.' : 'Jobs you accept appear here.'} action={q.trim() ? <Button variant="secondary" onClick={() => setQ('')}>Clear search</Button> : undefined} />}
     </Page>
   )
 }
