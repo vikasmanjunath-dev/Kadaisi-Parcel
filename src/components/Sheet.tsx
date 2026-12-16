@@ -51,7 +51,7 @@ function Panel({ onClose, label, children, initial }: { onClose: () => void; lab
     <>
       <m.div className="fixed inset-0 z-[1000] bg-black/25" style={{ pointerEvents: desktop || detent < 0.6 ? 'none' : 'auto' }}
         initial={{ opacity: 0 }} animate={{ opacity: !desktop && detent >= 0.6 ? 1 : 0 }} exit={{ opacity: 0 }} onClick={onClose} />
-      <m.div ref={ref} role="dialog" aria-label={label} tabIndex={-1} data-detent={detent}
+      <m.div ref={ref} role="dialog" aria-modal={!desktop && detent >= 0.6 ? true : undefined} aria-label={label} tabIndex={-1} data-detent={detent}
         className={desktop
           ? 'card fixed bottom-24 left-5 top-5 lg:bottom-5 lg:top-20 z-[1001] flex w-[380px] flex-col overflow-hidden shadow-float outline-none'
           : 'fixed inset-x-0 bottom-0 z-[1001] flex h-[92vh] flex-col rounded-t-sheet bg-surface shadow-sheet outline-none'}
