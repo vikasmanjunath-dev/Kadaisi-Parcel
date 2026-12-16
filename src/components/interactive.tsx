@@ -19,12 +19,13 @@ const pill = (on: boolean) => `press inline-flex min-h-11 items-center gap-2 rou
 export function SectionNav({ items }: { items: [id: string, label: string][] }) {
   const [active, setActive] = useState(items[0][0])
   const bar = useRef<HTMLUListElement>(null)
+  const calm = useReducedMotion()
   // on a narrow screen the bar scrolls sideways: bring the current pill to the middle of it
   useEffect(() => {
     const list = bar.current, pill = list?.querySelector<HTMLElement>('[aria-current]')
     if (!list || !pill || list.scrollWidth <= list.clientWidth) return
-    list.scrollTo?.({ left: list.scrollLeft + pill.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - pill.offsetWidth) / 2, behavior: 'smooth' })
-  }, [active])
+    list.scrollTo?.({ left: list.scrollLeft + pill.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - pill.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' })
+  }, [active, calm])
   useEffect(() => {
     const seen = new Map<string, boolean>()
     const watch = new IntersectionObserver((entries) => {
@@ -38,7 +39,6 @@ export function SectionNav({ items }: { items: [id: string, label: string][] }) 
     })
     return () => watch.disconnect()
   }, [items])
-  const calm = useReducedMotion()
   const go = (id: string) => document.getElementById(id)?.closest('section')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
   return (
     <nav aria-label="On this page" className="sticky top-[68px] z-20 -mb-6 lg:-mb-14">
