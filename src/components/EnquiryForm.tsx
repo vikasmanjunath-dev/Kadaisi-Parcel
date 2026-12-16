@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button, Select, TextField } from './ui'
 import { panel } from './site-blocks'
 import { OFFERINGS } from '../content/services'
@@ -13,10 +13,13 @@ export default function EnquiryForm({ topic, title = 'Send us a message' }: { to
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [state, setState] = useState<{ busy?: boolean; sent?: boolean; error?: string }>({})
   // a topic chosen elsewhere on the page changes only the topic
+  const sent = useRef(false)
+  sent.current = !!state.sent
   useEffect(() => {
     if (!topic || !TOPICS.includes(topic)) return
-    setV((now) => (now.topic === topic ? now : { ...now, topic }))
-    setState((s) => (s.sent ? {} : s))
+    // after a message was sent, choosing a topic starts a new, empty one
+    if (sent.current) { setState({}); setV((now) => ({ ...now, topic, message: '' })) }
+    else setV((now) => (now.topic === topic ? now : { ...now, topic }))
   }, [topic])
   const field = (k: keyof typeof v) => ({ value: v[k], error: errors[k], onChange: (e: { target: { value: string } }) => { setV({ ...v, [k]: e.target.value }); setErrors({ ...errors, [k]: '' }) } })
 
@@ -49,9 +52,9 @@ export default function EnquiryForm({ topic, title = 'Send us a message' }: { to
       </div>
       <label className="block">
         <span className="mb-1 block text-footnote text-label-2">Message (optional)</span>
-        <textarea className="field !h-32 resize-y !py-3" maxLength={1000} value={v.message} onChange={field('message').onChange} />
+        <textarea className="field !h-32 resize-y !py-3" maxLength={1000} aria-describedby={v.message.length > 800 ? 'message-left' : undefined} value={v.message} onChange={field('message').onChange} />
       </label>
-      {v.message.length > 800 && <p className="text-caption text-label-2" aria-live="polite">{1000 - v.message.length} characters left</p>}
+      {v.message.length > 800 && <p id="message-left" className="text-caption text-label-2">{1000 - v.message.length} characters left</p>}
       {state.error && <p role="alert" className="text-footnote text-[var(--red-text)]">{state.error}</p>}
       <Button type="submit" className="w-full sm:w-auto sm:min-w-40" disabled={state.busy}>{state.busy ? 'Sending…' : 'Send'}</Button>
       <p className="text-caption text-label-2">Used only to reply to you. See Privacy.</p>

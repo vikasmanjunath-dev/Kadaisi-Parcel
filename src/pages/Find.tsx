@@ -64,7 +64,7 @@ function Jobs() {
   const { data, userId } = useApp()
   const [q, setQ] = useState('')
   const words = q.trim().toLowerCase(), awb = normalizeAwb(q).toLowerCase()
-  const jobs = (data?.shipments ?? []).filter((s) => s.rider_id === userId && (!words || [s.awb, s.pickup_area, s.drop_area, STATUS_LABEL[s.status]].join(' ').toLowerCase().includes(words) || s.awb.toLowerCase().includes(awb)))
+  const jobs = (data?.shipments ?? []).filter((s) => s.rider_id === userId && (!words || [s.awb, s.pickup_area, s.drop_area, STATUS_LABEL[s.status]].join(' ').toLowerCase().includes(words) || (awb && s.awb.toLowerCase().includes(awb))))
   return (
     <Page title="Find jobs">
       <TextField label="Search" type="search" placeholder="Tracking number, area or status" value={q} onChange={(e) => setQ(e.target.value)} />
