@@ -73,6 +73,7 @@ export default function Profile() {
             <label className="press inline-flex min-h-11 cursor-pointer items-center text-body text-[var(--blue-text)] focus-within:outline focus-within:outline-blue">
               Change photo<input type="file" accept="image/*" className="sr-only" onChange={photo} />
             </label>
+            {form.photo && <button type="button" className="press inline-flex min-h-11 items-center text-body text-[var(--red-text)]" onClick={() => setForm({ ...form, photo: null })}>Remove</button>}
           </div>
           <TextField label="Full name" value={form.full_name} maxLength={60} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
           <Select label="Area" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })}>{Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)}</Select>
