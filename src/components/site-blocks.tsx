@@ -155,13 +155,14 @@ export function FaqList({ items, bare }: { items: Faq[]; bare?: boolean }) {
 export function Quote({ compact, id = 'quote' }: { compact?: boolean; id?: string } = {}) {
   const [from, setFrom] = useState('T. Nagar')
   const [to, setTo] = useState('Velachery')
-  const [weight, setWeight] = useState(1)
+  const [weightText, setWeightText] = useState('1')
+  const weight = Math.min(30, Math.max(0, Number(weightText) || 0))
   const [service, setService] = useState<Service>('express')
   const Heading = compact ? 'h3' : 'h2' // directly under the page title on the pricing page
   const areas = Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)
   const price = quotePaise(AREAS[from], AREAS[to], weight, service) / 100
   const distance = `${(distanceKm(AREAS[from], AREAS[to]) * 1.3).toFixed(1)} km · ${SERVICES[service].eta}`
-  const weightField = <TextField label="Weight (kg, up to 30)" type="number" min={0.1} max={30} step={0.1} value={weight} onChange={(e) => setWeight(Math.min(30, Math.max(0, Number(e.target.value))))} />
+  const weightField = <TextField label="Weight (kg, up to 30)" type="number" min={0.1} max={30} step={0.1} value={weightText} onChange={(e) => setWeightText(e.target.value)} onBlur={() => setWeightText(String(weight || 1))} />
   const fromField = <Select label="Pickup area" value={from} onChange={(e) => setFrom(e.target.value)}>{areas}</Select>
   const toField = <Select label="Drop area" value={to} onChange={(e) => setTo(e.target.value)}>{areas}</Select>
   // the home page card: pick a speed card, then where and how heavy, and read the price
