@@ -103,7 +103,7 @@ export default function SiteLayout() {
         </header>
         {finding && <Suspense fallback={null}><SearchPalette onClose={() => setFinding(false)} /></Suspense>}
 
-        <main id="content" key={pathname} className={`gutter mx-auto min-h-screen ${pathname === '/' ? '' : 'page-in'} ${pathname === '/' ? '' : 'max-w-[1180px] space-y-16 pb-16 lg:space-y-28 lg:pb-28'}`}>
+        <main id="content" key={pathname} tabIndex={-1} className={`outline-none gutter mx-auto min-h-screen ${pathname === '/' ? '' : 'page-in'} ${pathname === '/' ? '' : 'max-w-[1180px] space-y-16 pb-16 lg:space-y-28 lg:pb-28'}`}>
           <Outlet />
         </main>
 
