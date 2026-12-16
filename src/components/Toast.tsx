@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 import { AnimatePresence, m } from 'framer-motion'
 
 const Ctx = createContext<(msg: string) => void>(() => {})
+/** About 3 seconds, longer for long sentences, never more than 8. */
+export const toastMs = (msg: string) => Math.min(8000, Math.max(3000, msg.length * 70))
 export const useToast = () => useContext(Ctx)
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -10,7 +12,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback((msg: string) => {
     clearTimeout(timer.current)
     setToast({ id: Date.now(), msg })
-    timer.current = window.setTimeout(() => setToast(null), 3000)
+    timer.current = window.setTimeout(() => setToast(null), toastMs(msg))
   }, [])
   return (
     <Ctx.Provider value={show}>
