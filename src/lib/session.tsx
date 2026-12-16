@@ -18,7 +18,7 @@ const NO_FIX = 'Waiting for a GPS signal. You stay on duty.'
 export function useAuth() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   useEffect(() => {
-    db.auth.getSession().then(({ data }) => setSession(data.session))
+    db.auth.getSession().then(({ data }) => setSession(data.session), () => setSession(null))
     const { data } = db.auth.onAuthStateChange((_e, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
