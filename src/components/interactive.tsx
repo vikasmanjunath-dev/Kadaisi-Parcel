@@ -230,9 +230,9 @@ export function VehiclePicker() {
   return (
     <div className={`${panel} grid gap-8 lg:grid-cols-2 lg:gap-12`}>
       <div className="space-y-6">
-        <div role="radiogroup" aria-label="Your vehicle" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div role="radiogroup" aria-label="Your vehicle" onKeyDown={radioKeys} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {VEHICLE_GUIDE.map((x) => { const I = VEHICLE_ICON[x.type]; return (
-            <button key={x.type} type="button" role="radio" aria-checked={v === x.type} onClick={() => setV(x.type)}
+            <button key={x.type} type="button" role="radio" aria-checked={v === x.type} tabIndex={v === x.type ? 0 : -1} onClick={() => setV(x.type)}
               className={`press flex flex-col items-center gap-2 rounded-[16px] p-4 text-[14px] font-medium transition-colors ${v === x.type ? 'bg-[var(--blue-solid)] text-[var(--on-accent)]' : 'bg-fill'}`}><I size={26} strokeWidth={1.5} aria-hidden />{x.title}</button>
           ) })}
         </div>
