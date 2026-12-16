@@ -221,6 +221,7 @@ export function FareTable({ from }: { from: string }) {
   return (
     <div className={`${panel} narrow overflow-x-auto`} tabIndex={0} role="region" aria-label={`Fares from ${from}`}>
       <table className="tnum w-full text-subhead">
+        <caption className="sr-only">Fares from {from} for a 1 kg parcel, in rupees</caption>
         <thead><tr className="text-left text-label-2"><th scope="col" className="py-2">To</th><th scope="col" className="hidden sm:table-cell">km</th>{speeds.map((s) => <th scope="col" key={s}>{SERVICES[s].label}</th>)}</tr></thead>
         <tbody>
           {Object.keys(AREAS).filter((a) => a !== from).map((a) => (
