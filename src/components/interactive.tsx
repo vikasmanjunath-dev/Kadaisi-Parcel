@@ -38,7 +38,8 @@ export function SectionNav({ items }: { items: [id: string, label: string][] }) 
     })
     return () => watch.disconnect()
   }, [items])
-  const go = (id: string) => document.getElementById(id)?.closest('section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const calm = useReducedMotion()
+  const go = (id: string) => document.getElementById(id)?.closest('section')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
   return (
     <nav aria-label="On this page" className="sticky top-[68px] z-20 -mb-6 lg:-mb-14">
       <ul ref={bar} className="glass inline-flex max-w-full gap-1 overflow-x-auto rounded-full p-1.5 shadow-float">
