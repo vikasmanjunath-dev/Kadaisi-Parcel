@@ -90,8 +90,10 @@ export default function MapPage() {
     const soon = () => { clearTimeout(timer); timer = window.setTimeout(load, 300) }
     load()
     const ch = db.channel('presence-map').on('postgres_changes', { event: '*', schema: 'public', table: 'presence' }, soon).subscribe()
-    const poll = setInterval(load, 8000) // also expires stale pins
-    return () => { clearTimeout(timer); clearInterval(poll); db.removeChannel(ch) }
+    const poll = setInterval(() => { if (!document.hidden) load() }, 8000) // also expires stale pins
+    const back = () => { if (!document.hidden) load() }
+    document.addEventListener('visibilitychange', back)
+    return () => { clearTimeout(timer); clearInterval(poll); document.removeEventListener('visibilitychange', back); db.removeChannel(ch) }
   }, [customer])
 
   const shown = filterRiders(riders, filter)
