@@ -32,16 +32,19 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
   const [error, setError] = useState('')
   const [duty, setDuty] = useState<Duty>({ on: false, ghost: false, position: null, error: '' })
   const seen = useRef<Map<string, string> | null>(null)
+  const latest = useRef(0)
 
   const reloadMe = useCallback(async () => {
     try { const p = await getProfile(userId); if (!p) { await db.auth.signOut(); return } setMe(p); setError('') } catch (e) { setError((e as Error).message) }
   }, [userId])
 
   const refresh = useCallback(async () => {
+    const turn = ++latest.current
     try {
       const [shipments, requests] = await Promise.all([listShipments(), listRequests()])
       const ids = [...new Set(requests.flatMap((r) => [r.customer_id, r.rider_id]).filter((i) => i !== userId))]
       const people = new Map((await getProfiles(ids)).map((p) => [p.id, p]))
+      if (turn !== latest.current) return // a newer refresh has already started
       const prev = seen.current
       if (prev) for (const r of requests) {
         if (prev.get(r.id) === r.status) continue
