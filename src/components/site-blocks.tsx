@@ -5,6 +5,7 @@ import { Roll, Segmented, Select, TextField, buttonClass } from './ui'
 import type { Faq } from '../content/site'
 import { APP_NAME, AREAS } from '../lib/config'
 import { SERVICES, distanceKm, quotePaise, rupees, type Service } from '../lib/domain'
+import { radioKeys } from '../lib/radio'
 
 export const panel = 'glass rounded-card p-6 shadow-float lg:p-8'
 export const eyebrowClass = 'text-[13px] font-semibold uppercase tracking-[.14em] text-[var(--orange-text)]'
@@ -167,9 +168,9 @@ export function Quote({ compact, id = 'quote' }: { compact?: boolean; id?: strin
   if (compact) return (
     <section aria-labelledby={id} className="space-y-3">
       <Heading id={id} className="sr-only">Instant quote</Heading>
-      <div role="radiogroup" aria-label="Delivery speeds" className="grid grid-cols-3 gap-2">
+      <div role="radiogroup" aria-label="Delivery speeds" onKeyDown={radioKeys} className="grid grid-cols-3 gap-2">
         {(Object.keys(SERVICES) as Service[]).map((s) => (
-          <button key={s} type="button" role="radio" aria-checked={s === service} onClick={() => setService(s)}
+          <button key={s} type="button" role="radio" aria-checked={s === service} tabIndex={s === service ? 0 : -1} onClick={() => setService(s)}
             className={`press rounded-control border-2 p-2 ${s === service ? 'border-[var(--blue)] bg-surface' : 'border-transparent bg-fill'}`}>
             <span className="block text-footnote">{SERVICES[s].label}</span>
             <span className="tnum block text-headline text-[var(--orange-text)]">{rupees(SERVICES[s].base)}+</span>
