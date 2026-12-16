@@ -31,6 +31,7 @@ export default function Profile() {
   const [blocks, setBlocks] = useState<{ id: string; full_name: string }[]>([])
   const [theme, set] = useState<Theme>(getTheme())
   const [confirm, setConfirm] = useState('')
+  const [deleting, setDeleting] = useState(false)
   const loadBlocks = useCallback(() => { rpc<{ id: string; full_name: string }[]>('my_blocks').then(setBlocks).catch(() => {}) }, [])
   useEffect(() => { getContacts(userId).then(setContacts).catch((e) => toast(e.message)); loadBlocks() }, [userId, toast, loadBlocks])
 
@@ -56,11 +57,12 @@ export default function Profile() {
     nav('/')
   }
   const remove = async () => {
+    setDeleting(true)
     try {
       await rpc('delete_account')
       await db.auth.signOut({ scope: 'local' })
       toast('Your account and data were deleted'); nav('/')
-    } catch (e) { toast((e as Error).message) }
+    } catch (e) { toast((e as Error).message); setDeleting(false) }
   }
   const toggleTag = (t: string) => setForm({ ...form, tags: form.tags.includes(t) ? form.tags.filter((x) => x !== t) : form.tags.length < 3 ? [...form.tags, t] : form.tags })
 
@@ -115,7 +117,7 @@ export default function Profile() {
         <div className="space-y-3 p-4">
           <p className="text-subhead">This permanently removes your profile, parcels, requests and location. It cannot be undone.</p>
           <TextField label="Type DELETE to confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-          <Button variant="destructive" className="w-full" disabled={confirm !== 'DELETE'} onClick={remove}>Delete my account</Button>
+          <Button variant="destructive" className="w-full" disabled={confirm !== 'DELETE' || deleting} onClick={remove}>{deleting ? 'Deleting…' : 'Delete my account'}</Button>
         </div>
       </Group>
     </Page>
