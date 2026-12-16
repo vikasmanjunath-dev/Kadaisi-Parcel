@@ -57,7 +57,7 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
       onKeyDown={(e) => {
         if (e.key === 'ArrowDown') { e.preventDefault(); setI((x) => Math.min(x + 1, results.length - 1)) }
         else if (e.key === 'ArrowUp') { e.preventDefault(); setI((x) => Math.max(x - 1, 0)) }
-        else if (e.key === 'Enter') { e.preventDefault(); open(results[i]) }
+        else if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); open(results[i]) }
       }}>
       <div className="flex items-center gap-3 border-b-[.5px] border-separator px-4">
         <Search size={18} className="text-label-2" aria-hidden />
