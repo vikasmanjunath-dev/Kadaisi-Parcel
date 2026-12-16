@@ -1,3 +1,4 @@
+import { declutter, dot, labelBox, type Box } from './phoneLabels'
 // The map behind the phone's home page (see PhoneTheme): south and west India drawn from real coordinates (coasts,
 // rivers, ghats, towns, district headquarters, highways, railways), with the road of one consignment from Bengaluru
 // to Ahmedabad. A drawing, not a service map: it names places and highways and promises nothing outside Chennai.
@@ -71,8 +72,8 @@ export const TABLE = (() => {
 export const PER_SEG = PER
 
 // ---- the land and the water
-const WEST_COAST: LL[] = [[69.5, 21.9], [69.6, 21.64], [70.11, 21.12], [70.37, 20.9], [71.0, 20.71], [71.8, 21.07], [72.28, 21.68], [72.4, 22.1], [72.62, 22.31], [72.55, 21.7], [72.8, 21.62], [72.65, 21.15], [72.83, 20.42], [72.8, 19.4], [72.82, 19.0], [72.87, 18.64], [72.96, 18.3], [73.27, 16.99], [73.62, 15.86], [73.85, 15.5], [74.1, 14.8], [74.45, 14.28], [74.7, 13.35], [74.85, 12.87], [75.37, 11.87], [75.78, 11.25], [76.0, 10.7], [76.24, 9.97], [76.33, 9.49], [76.6, 8.88], [76.95, 8.5], [77.3, 8.15], [77.55, 8.08]]
-const EAST_COAST: LL[] = [[77.55, 8.08], [77.95, 8.3], [78.14, 8.76], [78.8, 9.2], [79.3, 9.28], [79.2, 9.7], [79.55, 10.2], [79.85, 10.3], [79.85, 10.77], [79.85, 11.3], [79.77, 11.75], [79.83, 11.93], [79.95, 12.3], [80.2, 12.62], [80.3, 13.08], [80.32, 13.42], [80.1, 14.1], [80.1, 14.45], [80.2, 15.3], [80.35, 15.82], [80.45, 15.9], [81.15, 16.17], [81.7, 16.45], [82.25, 16.95], [83.3, 17.7], [84.0, 18.3], [84.5, 18.7]]
+const WEST_COAST: LL[] = [[69.5, 21.9], [69.52, 21.62], [70.11, 21.12], [70.37, 20.9], [71.0, 20.71], [71.8, 21.07], [72.28, 21.68], [72.4, 22.1], [72.62, 22.31], [72.55, 21.7], [72.8, 21.62], [72.65, 21.15], [72.83, 20.42], [72.76, 20.05], [72.68, 19.7], [72.8, 19.4], [72.82, 19.0], [72.8, 18.64], [72.96, 18.3], [73.27, 16.99], [73.62, 15.86], [73.76, 15.5], [73.88, 15.27], [74.05, 14.8], [74.4, 14.28], [74.65, 13.35], [74.79, 12.87], [74.93, 12.5], [75.3, 11.87], [75.71, 11.25], [76.0, 10.7], [76.24, 9.97], [76.33, 9.49], [76.6, 8.88], [76.95, 8.5], [77.3, 8.15], [77.55, 8.08]]
+const EAST_COAST: LL[] = [[77.55, 8.08], [77.95, 8.3], [78.14, 8.76], [78.8, 9.2], [79.3, 9.28], [79.2, 9.7], [79.55, 10.2], [79.85, 10.3], [79.85, 10.77], [79.85, 11.3], [79.82, 11.75], [79.9, 11.93], [79.95, 12.3], [80.2, 12.62], [80.3, 13.08], [80.32, 13.42], [80.1, 14.1], [80.1, 14.45], [80.2, 15.3], [80.4, 15.82], [80.53, 15.9], [81.15, 16.17], [81.7, 16.45], [82.25, 16.95], [83.3, 17.7], [84.0, 18.3], [84.5, 18.7]]
 const west = lined(WEST_COAST), east = lined(EAST_COAST)
 export const WEST_SEA = `${line(west)}L${r1(X(77.55))} ${r1(Y(8.0))}L${r1(X(LON0))} ${r1(Y(8.0))}Z`
 export const EAST_SEA = `${line(east)}L${r1(X(84.5))} ${r1(Y(8.0))}L${r1(X(77.55))} ${r1(Y(8.0))}Z`
@@ -97,7 +98,7 @@ Kochi|76.27|9.93|2;Thiruvananthapuram|76.95|8.52|2;Kozhikode|75.78|11.25|2;Thris
 Visakhapatnam|83.22|17.69|2;Tirupati|79.42|13.63|2;Kurnool|78.04|15.83|2;Kadapa|78.82|14.47|3;Anantapur|77.6|14.68|3;Rajamahendravaram|81.78|17.0|2;Kakinada|82.25|16.99|3;Eluru|81.1|16.71|3;Machilipatnam|81.14|16.18|3;Srikakulam|83.9|18.3|3;Vizianagaram|83.4|18.11|3;Chittoor|79.1|13.22|3;Nandyal|78.48|15.48|3;Amaravati|80.52|16.51|3;Bapatla|80.47|15.9|3;Puttaparthi|77.81|14.17|3;Narasaraopet|80.05|16.24|3;Hindupur|77.49|13.83|3;Proddatur|78.55|14.75|3;Markapur|79.27|15.74|3;
 Warangal|79.59|17.98|2;Karimnagar|79.13|18.44|3;Nizamabad|78.09|18.67|3;Khammam|80.15|17.25|3;Nalgonda|79.27|17.05|3;Mahabubnagar|77.98|16.74|3;Adilabad|78.53|19.66|3;Siddipet|78.85|18.1|3;Medak|78.27|18.05|3;Sangareddy|78.09|17.62|3;Kothagudem|80.62|17.55|3;Jagtial|78.91|18.79|3;Nirmal|78.34|19.1|3;
 Nashik|73.79|20.0|2;Nagpur|79.09|21.15|2;Chh. Sambhajinagar|75.34|19.88|2;Kolhapur|74.24|16.7|3;Satara|74.0|17.69|3;Sangli|74.56|16.85|3;Nanded|77.32|19.15|3;Latur|76.58|18.4|3;Ahilyanagar|74.74|19.09|3;Amravati|77.75|20.93|3;Akola|77.0|20.71|3;Jalgaon|75.57|21.01|3;Dhule|74.77|20.9|3;Thane|72.98|19.22|3;Ratnagiri|73.3|16.99|3;Alibag|72.87|18.64|3;Oros|73.68|16.01|3;Beed|75.76|18.99|3;Jalna|75.88|19.84|3;Parbhani|76.78|19.27|3;Dharashiv|76.04|18.18|3;Yavatmal|78.12|20.39|3;Wardha|78.6|20.75|3;Chandrapur|79.3|19.96|3;Gondia|80.19|21.46|3;Bhandara|79.65|21.17|3;Buldhana|76.18|20.53|3;Washim|77.13|20.11|3;Hingoli|77.15|19.72|3;Nandurbar|74.24|21.37|3;Palghar|72.77|19.7|3;Gadchiroli|80.0|20.18|3;Panaji|73.83|15.5|3;Margao|73.95|15.27|3;
-Rajkot|70.8|22.3|2;Bhavnagar|72.15|21.76|3;Jamnagar|70.07|22.47|3;Gandhinagar|72.68|23.22|3;Anand|72.95|22.56|3;Navsari|72.93|20.95|3;Valsad|72.93|20.6|3;Mehsana|72.37|23.59|3;Palanpur|72.43|24.17|3;Junagadh|70.46|21.52|3;Porbandar|69.6|21.64|3;Bhuj|69.67|23.25|3;Surendranagar|71.65|22.73|3;Amreli|71.22|21.6|3;Godhra|73.62|22.78|3;Dahod|74.26|22.84|3;Himatnagar|72.96|23.6|3;Morbi|70.84|22.82|3;Patan|72.12|23.85|3;
+Rajkot|70.8|22.3|2;Bhavnagar|72.15|21.76|3;Jamnagar|70.07|22.47|3;Gandhinagar|72.68|23.22|3;Anand|72.95|22.56|3;Navsari|72.93|20.95|3;Valsad|72.93|20.6|3;Mehsana|72.37|23.59|3;Palanpur|72.43|24.17|3;Junagadh|70.46|21.52|3;Bhuj|69.67|23.25|3;Surendranagar|71.65|22.73|3;Amreli|71.22|21.6|3;Godhra|73.62|22.78|3;Dahod|74.26|22.84|3;Himatnagar|72.96|23.6|3;Morbi|70.84|22.82|3;Patan|72.12|23.85|3;
 Indore|75.86|22.72|2;Bhopal|77.41|23.26|2;Ujjain|75.78|23.18|3;Jabalpur|79.94|23.18|2;Ratlam|75.04|23.33|3;Khandwa|76.35|21.83|3;Burhanpur|76.23|21.31|3;Betul|77.9|21.91|3;Chhindwara|78.94|22.06|3;Seoni|79.54|22.09|3;Dewas|76.05|22.97|3;Sagar|78.74|23.84|3;Udaipur|73.71|24.58|2;Chittorgarh|74.63|24.89|3;Kota|75.83|25.18|2;Banswara|74.44|23.54|3;Bhilwara|74.63|25.35|3;Raipur|81.63|21.25|2;Durg|81.28|21.19|3;Jagdalpur|82.02|19.07|3;Balaghat|80.19|21.81|3;Koraput|82.71|18.81|3`
 const PLACE: Record<string, LL> = { Chennai: [80.27, 13.08], Bengaluru: [77.59, 12.97], Hyderabad: [78.49, 17.39], Mumbai: [72.88, 19.08], Ahmedabad: [72.57, 23.02], Pune: [73.86, 18.52], Surat: [72.83, 21.17], Vijayawada: [80.65, 16.51], Vellore: [79.13, 12.92], Krishnagiri: [78.21, 12.52], Nellore: [79.99, 14.44], Ongole: [80.05, 15.5], Guntur: [80.44, 16.31], Vadodara: [73.18, 22.31], Solapur: [75.91, 17.66] }
 const ROUTE_NAMES = new Set(ROUTE_POINTS.map((p) => p[0]))
@@ -122,6 +123,16 @@ export const LATS = [9, 10, 12, 14, 16, 18, 20, 22, 24, 26].map((l) => [l, Y(l)]
 
 // ---- kilometres, railways, the overview
 export const KM_PER_PX = 111.2 / 72
+/** Road kilometres from Bengaluru at each stop (about: Bengaluru-Chennai 346, -Vijayawada 430, -Hyderabad 275, -Pune-Mumbai 710, -Surat 285, -Ahmedabad 265). The drawn line cuts corners, so the read-outs use these. */
+export const ROAD_KM = [0, 346, 776, 1051, 1761, 2046, 2311]
+/** Road kilometres from Bengaluru at a place along the route (0 to 1), between the stops. */
+export const kmAt = (s: number) => {
+  const at = PINS.map((p) => p.s)
+  let i = at.findIndex((v, k) => k > 0 && s <= v)
+  if (i < 0) i = at.length - 1
+  return ROAD_KM[i - 1] + (ROAD_KM[i] - ROAD_KM[i - 1]) * Math.min(1, Math.max(0, (s - at[i - 1]) / (at[i] - at[i - 1])))
+}
+export const ROAD_TOTAL = ROAD_KM[ROAD_KM.length - 1]
 const rail = (a: number, b: number, off: number) => {
   const pts: [number, number][] = []
   for (let i = Math.round(a * N); i <= Math.round(b * N); i += 5) {
@@ -133,3 +144,29 @@ const rail = (a: number, b: number, off: number) => {
 export const RAILS = [rail(WAYPOINT_S[0], WAYPOINT_S[idx('Redhills')], 7), rail(WAYPOINT_S[idx('Redhills')], WAYPOINT_S[idx('Vijayawada')], -7), rail(WAYPOINT_S[idx('Vijayawada')], WAYPOINT_S[idx('Hyderabad')], 7), rail(WAYPOINT_S[idx('Solapur')], WAYPOINT_S[idx('Pune')], -7), rail(WAYPOINT_S[idx('Mumbai')], WAYPOINT_S[ROUTE_POINTS.length - 1], 7)]
 export const MINI = { x: 150, y: 240, w: 700, h: 850 }
 export const URBAN = [...PINS.map((p) => [p.x, p.y, 20] as const), ...CITIES.filter((c) => c[3] === 2).map((c) => [c[1], c[2], 10] as const)]
+
+// ---- which names are printed: pins, route towns and highway shields first, then cities by size, each only where clear
+export const SIDE: Record<string, [number, number, 'start' | 'end']> = {
+  Bengaluru: [-14, -11, 'end'], Hosur: [8, 13, 'start'], Krishnagiri: [8, 12, 'start'], Chennai: [-15, 4, 'end'], Guntur: [-8, 12, 'end'], Vijayawada: [-15, 4, 'end'],
+  Hyderabad: [-15, 14, 'end'], Mumbai: [15, 4, 'start'], Pune: [8, 13, 'start'], Surat: [14, 4, 'start'], Solapur: [8, 13, 'start'], Suryapet: [8, 12, 'start'], Sriperumbudur: [-8, 13, 'end'],
+  Poonamallee: [-8, 4, 'end'], Redhills: [8, 4, 'start'],
+}
+export const LEFT = new Set(['Visakhapatnam', 'Kakinada', 'Machilipatnam', 'Srikakulam', 'Vizianagaram', 'Cuddalore', 'Nagapattinam', 'Puducherry', 'Rajamahendravaram', 'Ponneri', 'Nagercoil', 'Thoothukudi', 'Ramanathapuram', 'Thiruvananthapuram', 'Kollam', 'Alappuzha', 'Kochi', 'Kozhikode', 'Kannur', 'Mangaluru', 'Udupi', 'Karwar', 'Panaji', 'Margao', 'Oros', 'Ratnagiri', 'Alibag', 'Thane', 'Palghar', 'Valsad', 'Navsari', 'Bhavnagar', 'Jamnagar', 'Junagadh', 'Kasaragod'])
+export const SHIELDS: [string, string][] = [['Vellore', 'NH 48'], ['Ongole', 'NH 16'], ['Suryapet', 'NH 65'], ['Solapur', 'NH 65'], ['Vapi', 'NH 48'], ['Vadodara', 'NH 48'], ['Nellore', 'NH 16']]
+const SHIELD_BOX = (name: string): Box => { const t = TOWNS.find((x) => x.name === name)!; return [t.x - 36, t.y - 6, t.x - 9, t.y + 6] }
+const ON_ROUTE: Box[] = TABLE.xs.filter((_, i) => i % 3 === 0).map((x, i) => dot(x, TABLE.ys[i * 3], 3.5))
+export const SHOWN: Set<string> = (() => {
+  const items = [
+    ...PINS.map((p) => { const [dx, dy, a] = SIDE[p.name] ?? [14, 4, 'start']; return { id: p.name, box: labelBox(p.x + dx, p.y + dy, p.name.toUpperCase(), 11.5, 1, a), rank: 0 } }),
+    ...TOWNS.map((t) => { const [dx, dy, a] = SIDE[t.name] ?? [8, 3, 'start']; return { id: t.name, box: labelBox(t.x + dx, t.y + dy, t.name.toUpperCase(), 9, 0.7, a), rank: 1 } }),
+    ...CITIES.map(([n, x, y, tier]) => ({ id: n, box: labelBox(x + (LEFT.has(n) ? -6 : 6), y + 3, n.toUpperCase(), tier === 2 ? 9.5 : 7.6, 0.5, LEFT.has(n) ? 'end' : 'start'), rank: tier + 1 })),
+  ]
+  // the pins, towns and shields are fixed marks; the route and every city's dot are obstacles for the small names
+  const marks: Box[] = [...PINS.map((p) => dot(p.x, p.y, 13)), ...TOWNS.map((t) => dot(t.x, t.y, 4)), ...SHIELDS.map(([n]) => SHIELD_BOX(n))]
+  const pins = new Set(PINS.map((p) => p.name))
+  const big = declutter(items.filter((i) => i.rank === 1), marks)                    // route towns
+  const city = items.filter((i) => i.rank === 3), rest = items.filter((i) => i.rank === 4)
+  const mid = declutter(city, [...marks, ...items.filter((i) => big.has(i.id)).map((i) => i.box), ...items.filter((i) => pins.has(i.id)).map((i) => i.box)])
+  const small = declutter(rest, [...marks, ...items.filter((i) => big.has(i.id) || mid.has(i.id) || pins.has(i.id)).map((i) => i.box), ...ON_ROUTE, ...CITIES.map(([, x, y]) => dot(x, y, 2))])
+  return new Set([...pins, ...big, ...mid, ...small])
+})()

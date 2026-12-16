@@ -1,3 +1,4 @@
+import { declutter, dot, labelBox, type Box } from './phoneLabels'
 // Chennai at city zoom (see PhoneTheme): coast, rivers, roads, suburban railway, metro, neighbourhoods. The ten
 // areas the service really covers are marked as such; everything else is only part of the drawing.
 import { CITY_POINTS, CITY_I0, PER_SEG, smooth, line } from './phoneMapData'
@@ -62,3 +63,15 @@ export const cityFace = (u: number): number => {
   const a = cityAt(Math.min(CITY_FLAT.length - 1, u + 3)), b = cityAt(Math.max(0, u - 3))
   return a && b ? (Math.atan2(a[1] - b[1], a[0] - b[0]) * 180) / Math.PI + 90 : 0
 }
+
+// which names are printed: the ten service areas first, then landmarks, then other neighbourhoods, each only where clear
+const CITY_ROUTE: Box[] = CITY_FLAT.filter((_, i) => i % 2 === 0).map(([x, y]) => dot(x, y, 4))
+export const CITY_SHOWN: Set<string> = (() => {
+  const area = AREAS.map(([n, x, y]) => ({ id: n, box: labelBox(x + 11, y + 3.5, n.toUpperCase(), 10, 0.7, 'start'), rank: 0 }))
+  const marks: Box[] = [...AREAS.map(([, x, y]) => dot(x, y, 7)), dot(HUB[0], HUB[1], 12), labelBox(HUB[0] - 17, HUB[1] - 12, 'CHENNAI', 8.6, 1, 'end'), [10, 14, 260, 30]]
+  const first = declutter(area, marks)
+  const land = declutter(LANDMARKS.map(([n, x, y]) => ({ id: n, box: labelBox(x - 4, y - 8, n, 7.4, 1.4, 'start'), rank: 1 })), [...marks, ...area.filter((a) => first.has(a.id)).map((a) => a.box)])
+  const others = OTHERS.map(([n, x, y]) => ({ id: n, box: labelBox(x + 5, y + 3, n.toUpperCase(), 7.6, 0.5, 'start'), rank: 2 }))
+  const kept = [...area.filter((a) => first.has(a.id)).map((a) => a.box), ...LANDMARKS.filter(([n]) => land.has(n)).map(([n, x, y]) => labelBox(x - 4, y - 8, n, 7.4, 1.4, 'start'))]
+  return new Set([...first, ...land, ...declutter(others, [...marks, ...kept, ...CITY_ROUTE, ...OTHERS.map(([, x, y]) => dot(x, y, 2))])])
+})()

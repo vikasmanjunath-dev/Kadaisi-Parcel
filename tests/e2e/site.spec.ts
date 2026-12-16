@@ -127,6 +127,14 @@ test('phone home: at rest the page does no restyling, and the code story is in o
     await page.waitForTimeout(3000)
     expect((await restyles()) - before).toBeLessThan(30)
   }
+  // the panel always says it is an illustration, and its kilometres are the road's (about 2,300 from Bengaluru to Ahmedabad)
+  const row = page.locator('.phone-hud-row')
+  await expect(page.locator('.phone-note')).toHaveText('ILLUSTRATION · WE DELIVER IN CHENNAI ONLY')
+  await expect(row).toContainText('~0000 KM')
+  await expect(row).toContainText('NEXT CHENNAI ~0346 KM')
+  await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }))
+  await expect(row).toContainText('~2311 KM')
+  await expect(page.locator('.phone-note')).toBeVisible()
   const code = page.locator('.phone-code')
   for (const [name, text] of [['handover', 'DELIVERY CODE'], ['questions', 'DELIVERY CODE'], ['end', 'CHECKED AT THE DOOR']]) {
     await page.evaluate((n) => { const el = document.querySelector(`[data-still="${n}"]`)!; scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.4, behavior: 'instant' }) }, name)

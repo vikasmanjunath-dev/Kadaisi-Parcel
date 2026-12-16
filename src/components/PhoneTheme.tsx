@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { CITIES, COASTS, EAST_SEA, GHATS, H, HIGHWAYS, KM_PER_PX, LATS, LONS, MINI, N, PINS, RAILS, RIVERS, ROUTE_D, STATES, TABLE, TOTAL, TOWNS, URBAN, W, WEST_SEA, ZONE } from './phoneMapData'
-import { AREAS, CHT, CITY_RIVERS, CITY_ROUTE_D, CW, HUB, LANDMARKS, METRO_BLUE, METRO_GREEN, MRTS, OTHERS, PARKS, ROADS_MAJOR, ROADS_MINOR, SEA, SHORE, SUBURBAN, cityAt, cityFace } from './phoneCityData'
+import { CITIES, LEFT, SHIELDS, SHOWN, SIDE, COASTS, EAST_SEA, GHATS, H, HIGHWAYS, ROAD_TOTAL, kmAt, LATS, LONS, MINI, N, PINS, RAILS, RIVERS, ROUTE_D, STATES, TABLE, TOWNS, URBAN, W, WEST_SEA, ZONE } from './phoneMapData'
+import { AREAS, CHT, CITY_RIVERS, CITY_ROUTE_D, CITY_SHOWN, CW, HUB, LANDMARKS, METRO_BLUE, METRO_GREEN, MRTS, OTHERS, PARKS, ROADS_MAJOR, ROADS_MINOR, SEA, SHORE, SUBURBAN, cityAt, cityFace } from './phoneCityData'
 
 /**
  * The phone's home-page background: a tracking view of one consignment on the road from Bengaluru to Ahmedabad, drawn
@@ -17,18 +17,11 @@ export const SCENES = ['home', 'price', 'rider', 'areas', 'handover', 'questions
 const STEPS = ['BOOKED', 'ACCEPTED', 'PICKED UP', 'IN TRANSIT', 'DELIVERED']
 // how far through the story each step starts: the truck waits at the sender's door until the parcel is picked up
 const STEP_AT = [0, 0.09, 0.2, 0.34, 6]
-const SIDE: Record<string, [number, number, 'start' | 'end']> = {
-  Bengaluru: [-14, -11, 'end'], Hosur: [8, 13, 'start'], Krishnagiri: [8, 12, 'start'], Chennai: [-15, 4, 'end'], Guntur: [-8, 12, 'end'], Vijayawada: [-15, 4, 'end'],
-  Hyderabad: [-15, 14, 'end'], Mumbai: [15, 4, 'start'], Pune: [8, 13, 'start'], Surat: [14, 4, 'start'], Solapur: [8, 13, 'start'], Suryapet: [8, 12, 'start'], Sriperumbudur: [-8, 13, 'end'],
-  Poonamallee: [-8, 4, 'end'], Redhills: [8, 4, 'start'],
-}
-const LEFT = new Set(['Visakhapatnam', 'Kakinada', 'Machilipatnam', 'Srikakulam', 'Vizianagaram', 'Cuddalore', 'Nagapattinam', 'Puducherry', 'Rajamahendravaram', 'Ponneri', 'Nagercoil', 'Thoothukudi', 'Ramanathapuram', 'Thiruvananthapuram', 'Kollam', 'Alappuzha', 'Kochi', 'Kozhikode', 'Kannur', 'Mangaluru', 'Udupi', 'Karwar', 'Panaji', 'Margao', 'Oros', 'Ratnagiri', 'Alibag', 'Thane', 'Palghar', 'Valsad', 'Navsari', 'Bhavnagar', 'Porbandar', 'Jamnagar', 'Junagadh', 'Kasaragod'])
-const SHIELDS: [string, string][] = [['Vellore', 'NH 48'], ['Ongole', 'NH 16'], ['Suryapet', 'NH 65'], ['Solapur', 'NH 65'], ['Vapi', 'NH 48'], ['Vadodara', 'NH 48'], ['Nellore', 'NH 16']]
 const RIGS = [[196, 0, 0], [238, -75, 1], [168, -118, 0], [264, -161, 1], [210, -43, 0]] as const
 const RIDERS = [[34, 0, 0], [42, -13, 1], [38, -22, 0], [46, -31, 1], [30, -7, 0], [40, -17, 0]] as const
 const mono = 'phone-mono'
 const pad = (n: number) => String(Math.max(0, Math.round(n))).padStart(4, '0')
-const eta = (km: number) => { const m = Math.round((km / 55) * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}H ${String(m % 60).padStart(2, '0')}M` }
+const eta = (km: number) => { const m = Math.round((km / 50) * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}H ${String(m % 60).padStart(2, '0')}M` }
 const smoothstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 // scroll to road: each scene's anchor brings the truck to that scene's stop; Chennai is given room for the city zoom
 const KNOTS: [number, number][] = [[0, 0], [0.34, 0], [0.64, ZONE.a], [1, PINS[1].s], [1.4, ZONE.b], [2, PINS[2].s], [3, PINS[3].s], [4, PINS[4].s], [5, PINS[5].s], [6, PINS[6].s]]
@@ -76,10 +69,12 @@ export default function PhoneTheme({ scene }: { scene: string }) {
     if (!stage || !sheet || !city || !mover || !heading || !cmover || !cheading || !pin) return
     let frame = 0, k = 1.5, vw = innerWidth, vh = innerHeight, lastCity = 0, was = false
     const text = (el: HTMLElement | null, v: string) => { if (el && el.textContent !== v) el.textContent = v }
-    const marks = SCENES.map((id) => document.querySelector<HTMLElement>(`main [data-still="${id}"]`))
+    // the page's scene sections; looked up again whenever one is missing (the page may mount after this background)
+    let marks: (HTMLElement | null)[] = []
     const place = () => {
       frame = 0
       // how far through the story: 0 to 6, a whole number when a scene's card reaches the reading line
+      if (marks.length !== SCENES.length || marks.some((m) => !m?.isConnected)) marks = SCENES.map((id) => document.querySelector<HTMLElement>(`main [data-still="${id}"]`))
       const line = vh * 0.55, tops = marks.map((m) => (m?.isConnected ? m.getBoundingClientRect().top : NaN))
       let t = 0
       if (tops.some(Number.isNaN)) t = (6 * scrollY) / Math.max(1, document.documentElement.scrollHeight - vh)
@@ -115,9 +110,9 @@ export default function PhoneTheme({ scene }: { scene: string }) {
       if (on !== was) { was = on; setInCity(z > 0.6) } else if (on && (z > 0.6) !== inCityRef.current) setInCity(z > 0.6)
       inCityRef.current = z > 0.6
       // the read-outs: distance along the drawn road, to the next stop, the time left at 55 km/h
-      const km = s * TOTAL * KM_PER_PX, nextPin = PINS.find((q) => q.s > s + 1e-4)
-      text(odo.current, pad(km)); text(next.current, nextPin ? `NEXT ${nextPin.name.toUpperCase()} ${pad((nextPin.s - s) * TOTAL * KM_PER_PX)} KM` : 'ARRIVED')
-      text(etaEl.current, nextPin ? eta((1 - s) * TOTAL * KM_PER_PX) : '00H 00M')
+      const km = kmAt(s), nextPin = PINS.find((q) => q.s > s + 1e-4)
+      text(odo.current, `~${pad(km)}`); text(next.current, nextPin ? `NEXT ${nextPin.name.toUpperCase()} ~${pad(kmAt(nextPin.s) - km)} KM` : 'ARRIVED')
+      text(etaEl.current, nextPin ? eta(ROAD_TOTAL - km) : '00H 00M')
       pin.style.transform = `translate3d(${(((x - MINI.x) / MINI.w) * 72).toFixed(1)}px,${(((y - MINI.y) / MINI.h) * 88).toFixed(1)}px,0)`
     }
     const size = () => { vw = innerWidth; vh = innerHeight; k = Math.max(1.5, vh / H, vw / W); stage.style.setProperty('--k', String(k)); place() }
@@ -172,7 +167,7 @@ export default function PhoneTheme({ scene }: { scene: string }) {
           <g fill="none" strokeLinecap="round">{RAILS.map((d, i) => <g key={i}><path d={d} stroke="#5d7199" strokeWidth="2" /><path d={d} stroke="#070c17" strokeWidth="1.1" strokeDasharray="2.5 3.5" /></g>)}</g>
           <g className={mono} fontSize="13" letterSpacing="6" fill="#3a4f7c" fillOpacity=".62">{STATES.map(([n, x, y]) => <text key={n} x={x} y={y} textAnchor="middle">{n}</text>)}</g>
           <g className={mono} letterSpacing=".5" fill="#6b7ea6">
-            {CITIES.map(([n, x, y, tier]) => { const left = LEFT.has(n); return <g key={n}><circle cx={x} cy={y} r={tier === 2 ? 2.8 : 1.9} fill={tier === 2 ? '#5d7199' : '#3a4f7c'} /><text x={x + (left ? -6 : 6)} y={y + 3} textAnchor={left ? 'end' : 'start'} fontSize={tier === 2 ? 9.5 : 7.6} fillOpacity={tier === 2 ? 1 : .8}>{n.toUpperCase()}</text></g> })}
+            {CITIES.map(([n, x, y, tier]) => { const left = LEFT.has(n); return <g key={n}><circle cx={x} cy={y} r={tier === 2 ? 2.8 : 1.9} fill={tier === 2 ? '#5d7199' : '#3a4f7c'} />{SHOWN.has(n) && <text x={x + (left ? -6 : 6)} y={y + 3} textAnchor={left ? 'end' : 'start'} fontSize={tier === 2 ? 9.5 : 7.6} fillOpacity={tier === 2 ? 1 : .8}>{n.toUpperCase()}</text>}</g> })}
           </g>
           <path d={ROUTE_D} fill="none" stroke="#050912" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
           <path d={ROUTE_D} fill="none" stroke="#2a3f6b" strokeWidth="5.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -182,7 +177,7 @@ export default function PhoneTheme({ scene }: { scene: string }) {
             <g key={name + nh} transform={`translate(${t.x - 36} ${t.y - 6})`}><rect width="27" height="12" rx="3" fill="#0e1a30" stroke="#41609a" strokeWidth=".9" /><text x="13.5" y="8.6" textAnchor="middle" fontSize="7.2" fontWeight="700" fill="#b7c8ee" className={mono}>{nh}</text></g>
           ) })}
           <g className={mono} fontSize="9" fontWeight="600" letterSpacing=".7" fill="#9fb2db">
-            {TOWNS.map((t) => { const [dx, dy, a] = SIDE[t.name] ?? [8, 3, 'start']; return <g key={t.name}><circle cx={t.x} cy={t.y} r="3" fill="#0a1220" stroke={t.s <= here.s ? '#f2b040' : '#7f93bd'} strokeWidth="1.2" /><text x={t.x + dx} y={t.y + dy} textAnchor={a}>{t.name.toUpperCase()}</text></g> })}
+            {TOWNS.map((t) => { const [dx, dy, a] = SIDE[t.name] ?? [8, 3, 'start']; return <g key={t.name}><circle cx={t.x} cy={t.y} r="3" fill="#0a1220" stroke={t.s <= here.s ? '#f2b040' : '#7f93bd'} strokeWidth="1.2" />{SHOWN.has(t.name) && <text x={t.x + dx} y={t.y + dy} textAnchor={a}>{t.name.toUpperCase()}</text>}</g> })}
           </g>
           {PINS.map((p, i) => {
             const done = i <= at, [dx, dy, a] = SIDE[p.name] ?? [14, 4, 'start']
@@ -228,12 +223,12 @@ export default function PhoneTheme({ scene }: { scene: string }) {
           <g className={mono} fontSize="7.4" fontWeight="700" letterSpacing="1.2" fill="#6f82a8"><text x="14" y="26" fill="#3a8bff">METRO BLUE</text><text x="94" y="26" fill="#2fbf71">GREEN</text><text x="138" y="26">SUBURBAN RAIL</text></g>
           <path d={CITY_ROUTE_D} fill="none" stroke="#050912" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" /><path d={CITY_ROUTE_D} fill="none" stroke="#2a3f6b" strokeWidth="6.4" strokeLinecap="round" strokeLinejoin="round" />
           <path d={CITY_ROUTE_D} fill="none" stroke="#f2b040" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" strokeOpacity=".9" strokeDasharray="1 7" />
-          <g className={mono} fill="#6b7ea6" letterSpacing=".5">{OTHERS.map(([n, x, y]) => <g key={n}><circle cx={x} cy={y} r="2" fill="#40557f" /><text x={x + 5} y={y + 3} fontSize="7.6">{n.toUpperCase()}</text></g>)}</g>
-          <g transform={`translate(${HUB[0]} ${HUB[1]})`}><circle r="12" fill="#080f1d" stroke="#f2b040" strokeWidth="1.6" /><rect x="-4.2" y="-4.2" width="8.4" height="8.4" rx="1.6" fill="#f2b040" /><path d="M-4.2 0H4.2M0 -4.2V4.2" stroke="#080f1d" strokeWidth="1" /><text x="-17" y="-12" textAnchor="end" fontSize="8.6" fontWeight="700" letterSpacing="1" fill="#e7eeff" className={mono}>CHENNAI HUB</text></g>
+          <g className={mono} fill="#6b7ea6" letterSpacing=".5">{OTHERS.map(([n, x, y]) => <g key={n}><circle cx={x} cy={y} r="2" fill="#40557f" />{CITY_SHOWN.has(n) && <text x={x + 5} y={y + 3} fontSize="7.6">{n.toUpperCase()}</text>}</g>)}</g>
+          <g transform={`translate(${HUB[0]} ${HUB[1]})`}><circle r="12" fill="#080f1d" stroke="#f2b040" strokeWidth="1.6" /><rect x="-4.2" y="-4.2" width="8.4" height="8.4" rx="1.6" fill="#f2b040" /><path d="M-4.2 0H4.2M0 -4.2V4.2" stroke="#080f1d" strokeWidth="1" /><text x="-17" y="-12" textAnchor="end" fontSize="8.6" fontWeight="700" letterSpacing="1" fill="#e7eeff" className={mono}>CHENNAI</text></g>
           <g className={mono} letterSpacing=".7">
-            {AREAS.map(([n, x, y]) => <g key={n}><circle cx={x} cy={y} r="7" fill="#0a1220" stroke="#f2b040" strokeWidth="1.5" /><circle cx={x} cy={y} r="2.4" fill="#f2b040" /><text x={x + 11} y={y + 3.5} fontSize="10" fontWeight="700" fill="#ffe2a0">{n.toUpperCase()}</text></g>)}
+            {AREAS.map(([n, x, y]) => <g key={n}><circle cx={x} cy={y} r="7" fill="#0a1220" stroke="#f2b040" strokeWidth="1.5" /><circle cx={x} cy={y} r="2.4" fill="#f2b040" />{CITY_SHOWN.has(n) && <text x={x + 11} y={y + 3.5} fontSize="10" fontWeight="700" fill="#ffe2a0">{n.toUpperCase()}</text>}</g>)}
           </g>
-          <g className={mono} fontSize="7.4" fontWeight="700" letterSpacing="1.4" fill="#4d6a9a">{LANDMARKS.map(([n, x, y]) => <text key={n} x={x - 4} y={y - 8}>{n}</text>)}{PARKS.map(([x, y, , h, n]) => <text key={n} x={x} y={y + h + 9} fill="#3f8a72">{n}</text>)}</g>
+          <g className={mono} fontSize="7.4" fontWeight="700" letterSpacing="1.4" fill="#4d6a9a">{LANDMARKS.filter(([n]) => CITY_SHOWN.has(n)).map(([n, x, y]) => <text key={n} x={x - 4} y={y - 8}>{n}</text>)}{PARKS.map(([x, y, , h, n]) => <text key={n} x={x} y={y + h + 9} fill="#3f8a72">{n}</text>)}</g>
           <text x={CW - 16} y="470" transform={`rotate(-90 ${CW - 16} 470)`} className={mono} fontSize="10" letterSpacing="6" fill="#3a6a9c" fillOpacity=".75" textAnchor="middle">BAY OF BENGAL</text>
         </svg>
         {RIDERS.map((_, i) => <i key={i} data-rig="near" className="phone-rig phone-rig-fleet phone-rider" />)}
