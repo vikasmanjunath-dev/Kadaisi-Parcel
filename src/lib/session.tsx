@@ -56,7 +56,7 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
       seen.current = new Map(requests.map((r) => [r.id, r.status]))
       setData({ shipments, requests, people })
       setError('')
-    } catch (e) { setError((e as Error).message) }
+    } catch (e) { if (turn === latest.current) setError((e as Error).message) }
   }, [userId, toast])
 
   useEffect(() => {
