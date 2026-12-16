@@ -37,7 +37,9 @@ function Riders() {
       </div>
       {error ? <Empty icon={SearchX} title="Couldn't load riders" text={error} action={<Button onClick={load}>Try again</Button>} />
         : !riders ? <Loading rows={6} />
-        : shown.length === 0 ? <Empty icon={SearchX} title="No riders match" text="Try fewer filters." action={<Button variant="secondary" onClick={() => setF({})}>Clear filters</Button>} />
+        : shown.length === 0 ? (riders.length === 0
+          ? <Empty icon={SearchX} title="No riders yet" text="Riders appear here as they sign up." />
+          : <Empty icon={SearchX} title="No riders match" text="Try fewer filters." action={<Button variant="secondary" onClick={() => setF({})}>Clear filters</Button>} />)
         : (
           <ul className="card rows overflow-hidden" aria-label="Riders">
             {shown.map((r, i) => {
