@@ -47,7 +47,8 @@ const file = (threeD: boolean) => `/media/${threeD ? 'film3d-layers' : 'film'}-$
  * only the poster shows until the visitor asks to watch.
  */
 // the phone's background is its own chunk: computers never fetch it
-const PhoneTheme = lazy(() => import('./PhoneTheme'))
+// (if it cannot be fetched, the page simply has no picture behind it: a failed lazy() would take the page down)
+const PhoneTheme = lazy(() => import('./PhoneTheme').catch(() => ({ default: (() => null) as unknown as typeof import('./PhoneTheme').default })))
 
 export default function FilmBackground({ watching, setWatching, pin, light, onRoad }: { watching: boolean; setWatching: (v: boolean) => void ; pin?: boolean; light?: boolean; onRoad?: (on: boolean) => void }) {
   const video = useRef<HTMLVideoElement>(null)

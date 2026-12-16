@@ -134,6 +134,16 @@ test('phone home: at rest the page does no restyling, and the code story is in o
   }
 })
 
+// a weak phone connection can drop the background's own file: the page must stay, only without the picture
+test('phone home still works when the background file fails to load', async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage()
+  await page.route(/\/assets\/PhoneTheme-[^/]*\.js$/, (r) => r.abort())
+  await page.goto('/')
+  await page.waitForTimeout(1500)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Send a parcel' }).first()).toBeVisible()
+})
+
 test('inner pages download no film and run no 3D, on any screen', async ({ page }) => {
   const asked: string[] = []
   page.on('request', (r) => r.url().endsWith('.mp4') && asked.push(r.url()))
