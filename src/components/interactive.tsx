@@ -133,7 +133,7 @@ export function FareExplorer() {
   const slider = (label: string, value: number, set: (n: number) => void, min: number, max: number, step: number, unit: string) => (
     <label className="block space-y-2">
       <span className="flex items-baseline justify-between"><span className="text-[15px] font-medium">{label}</span><span className="tnum text-[22px] font-semibold">{value} <span className="text-[14px] font-normal text-label-2">{unit}</span></span></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} className="range w-full" aria-label={label} />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} className="range w-full" aria-label={label} aria-valuetext={`${value} ${unit}`} />
       <span className="flex justify-between text-[12px] text-label-2"><span>{min} {unit}</span><span>{max} {unit}</span></span>
     </label>
   )
