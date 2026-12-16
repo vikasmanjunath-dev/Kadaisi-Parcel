@@ -116,7 +116,7 @@ export default function Profile() {
       <Group title="Delete account">
         <div className="space-y-3 p-4">
           <p className="text-subhead">This permanently removes your profile, parcels, requests and location. It cannot be undone.</p>
-          <TextField label="Type DELETE to confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+          <TextField label="Type DELETE to confirm" autoCapitalize="characters" autoComplete="off" spellCheck={false} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
           <Button variant="destructive" className="w-full" disabled={confirm !== 'DELETE' || deleting} onClick={remove}>{deleting ? 'Deleting…' : 'Delete my account'}</Button>
         </div>
       </Group>
