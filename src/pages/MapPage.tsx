@@ -60,7 +60,7 @@ function Controls({ onFilters, onList, me }: { onFilters?: () => void; onList: (
   useEffect(() => { if (ref.current) L.DomEvent.disableClickPropagation(ref.current) }, [])
   const locate = () => {
     if (me) return map.setView([me.lat, me.lng], 15)
-    navigator.geolocation.getCurrentPosition((p) => map.setView([p.coords.latitude, p.coords.longitude], 15), () => toast('Location is not available'))
+    navigator.geolocation.getCurrentPosition((p) => map.setView([p.coords.latitude, p.coords.longitude], 15), () => toast('Location is not available'), { timeout: 10_000, maximumAge: 60_000 })
   }
   const btn = 'press glass grid h-11 w-11 place-items-center rounded-full text-label shadow-float'
   return (
