@@ -84,6 +84,8 @@ The local database must be running. If `db:start` fails on a missing image, `sup
 npm run lint && npm run typecheck && npm test
 ```
 
+Without the database (what CI runs): `npm run test:unit`.
+
 ```bash
 npm run test:e2e
 ```
