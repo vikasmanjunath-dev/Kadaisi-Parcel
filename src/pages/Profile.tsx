@@ -33,6 +33,7 @@ export default function Profile() {
 
   const photo = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]
+    e.target.value = '' // so the same file can be chosen again
     if (!f) return
     try { setForm({ ...form, photo: await shrink(f) }) } catch { toast('That image could not be read') }
   }
