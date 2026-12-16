@@ -6,7 +6,7 @@ import { buttonClass } from './ui'
 import { Block, Cards } from './site-blocks'
 import { ALERT, FOOTER, NAV } from '../content/site'
 import { APP_NAME } from '../lib/config'
-import { applyTheme, getTheme, setTheme, type Theme } from '../lib/theme'
+import { THEME_KEY, applyTheme, getTheme, setTheme, type Theme } from '../lib/theme'
 
 const SearchPalette = lazy(() => import('./SearchPalette'))
 
@@ -38,8 +38,10 @@ export default function SiteLayout() {
   useEffect(() => {
     const query = matchMedia('(prefers-color-scheme: dark)')
     const changed = () => { setSystemDark(query.matches); applyTheme() }
+    const otherTab = (e: StorageEvent) => { if (e.key === THEME_KEY) { choose(getTheme()); applyTheme() } }
     query.addEventListener('change', changed)
-    return () => query.removeEventListener('change', changed)
+    addEventListener('storage', otherTab)
+    return () => { query.removeEventListener('change', changed); removeEventListener('storage', otherTab) }
   }, [])
   const [road, setRoad] = useState(false) // the 3D home is a night film: dark whatever the theme
   const light = !road && (theme === 'light' || (theme === 'system' && !systemDark))

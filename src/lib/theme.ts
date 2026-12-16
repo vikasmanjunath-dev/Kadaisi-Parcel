@@ -1,5 +1,6 @@
 export type Theme = 'system' | 'light' | 'dark'
-const KEY = 'kp-theme'
+export const THEME_KEY = 'kp-theme'
+const KEY = THEME_KEY
 export function getTheme(): Theme {
   try { const t = localStorage.getItem(KEY); return t === 'light' || t === 'dark' ? t : 'system' } catch { return 'system' }
 }
