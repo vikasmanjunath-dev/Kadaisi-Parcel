@@ -13,6 +13,8 @@ type Ctx = {
 const SessionCtx = createContext<Ctx | null>(null)
 export const useApp = () => useContext(SessionCtx)!
 
+const NO_FIX = 'Waiting for a GPS signal. You stay on duty.'
+
 export function useAuth() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   useEffect(() => {
@@ -77,8 +79,10 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
       } catch (e) { setDuty((d) => ({ ...d, error: (e as Error).message })) }
     }
     const watch = navigator.geolocation.watchPosition(
-      (p) => { last = { lat: p.coords.latitude, lng: p.coords.longitude }; if (!sentFirst) { sentFirst = true; send() } },
-      () => setDuty((d) => ({ ...d, on: false, error: 'Location permission is needed to go on duty.' })),
+      (p) => { last = { lat: p.coords.latitude, lng: p.coords.longitude }; setDuty((d) => (d.error === NO_FIX ? { ...d, error: '' } : d)); if (!sentFirst) { sentFirst = true; send() } },
+      (err) => setDuty((d) => err.code === err.PERMISSION_DENIED
+        ? { ...d, on: false, error: 'Location permission is needed to go on duty.' }
+        : { ...d, error: NO_FIX }), // signal lost or slow: stay on duty and keep trying
       { enableHighAccuracy: true, maximumAge: 15000 })
     const beat = setInterval(send, HEARTBEAT_MS)
     return () => { navigator.geolocation.clearWatch(watch); clearInterval(beat) }
