@@ -92,11 +92,11 @@ Bar: no accessibility violation of any level, 320 to 1728 px in light and dark, 
 | E20 | At 200% text size nothing overlaps | ✅ Fixed: the speed control wraps, the copy button is no longer squeezed or pushed off; browser test |
 | E21 | First load: JavaScript at most 150 KB and styles at most 50 KB gzip, at most 2 font files | ✅ Passed: 108 KB of JavaScript, 20 KB of styles, no font files |
 | E22 | Dashboard with 200 parcels on a 4 times slower processor: search and Show more respond within 200 ms | ✅ Passed: typing 16 to 32 ms, Show more 24 ms |
-| E23 | Tracking page on slow 4G and a 4 times slower processor: main content within 2 s, no layout jump | ⬜ |
+| E23 | Tracking page on slow 4G and a 4 times slower processor: main content within 2 s, no layout jump | ⚠️ Partly: 2.3 s, no layout jump. An early connection to the database is added (built into the page; saves a round trip on the real network, not measurable here) |
 | E24 | Query plans stay fast with 100,000 parcels (tried inside a transaction that is rolled back) | ✅ Fixed: the dashboard query read every parcel (2.2 s at 100,000); it now takes 1 ms (rider 1.1 s to 4 ms), same rows for the same people (D-013) |
 | E25 | Another account cannot read a parcel's address, code or history by its id | ✅ Passed: database tests; a rider sees a waiting parcel, and no longer after declining |
 | E26 | A 1 MB or flood of error reports does not slow bookings | ✅ Passed: a 900 KB report is cut and stored at once; a report meeting a busy log is dropped in under 2 s |
-| E27 | Records, full test suite, commit | ⬜ |
+| E27 | Records, full test suite, commit | ✅ 245 unit, component and database tests; browser suite on the merged code: 253 passed, 1 skipped, 1 timing flake (the wrong-code message) that passed 3 of 3 alone |
 | E28 | Found by the sweep: the tab bar's underline flew 73 px up when a message arrived above a scrolled page | ✅ Fixed: browser test, which fails without the fix |
 
 ## Known limits (accepted for now)

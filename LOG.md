@@ -131,3 +131,4 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - 2026-12-15 T-064 audit of the build since 10 December: 12 problems found and fixed, each tested except the search-box one (AUDIT.md); 203 unit and database tests pass; not deployed
 - 2026-12-15 T-065 phone background at rest 15% -> 1% CPU, delivery-code order, smaller walking animations; 69 e2e + 2 rerun pass; not deployed
 - 2026-12-15 T-066 second-pass audit (AUDIT.md E1-E28): dashboard query 2.2 s to 1 ms at 100k parcels (D-013), older parcels reachable, plain offline message, parcel page retry, large-text and tab-bar fixes; 205 unit and database tests pass; not deployed
+- 2026-12-16 T-066 committed and merged with origin/main (not pushed): unit 245; e2e 253 passed, 1 flake passed 3 of 3 alone; migrations 20261210000000, 20261210000100, 20261215000000 applied locally only
