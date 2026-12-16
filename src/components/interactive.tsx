@@ -9,6 +9,7 @@ import { panel, type } from './site-blocks'
 import { offering } from '../content/services'
 import { FLOW, SERVICES, STATUS_LABEL, distanceKm, farePaise, normalizeAwb, rupees, validAwb, type Service } from '../lib/domain'
 import { AREAS } from '../lib/config'
+import { radioKeys } from '../lib/radio'
 import { VEHICLE_GUIDE, WHAT_YOU_SEE } from '../content/site'
 
 const SPEEDS = Object.keys(SERVICES) as Service[]
@@ -144,9 +145,9 @@ export function FareExplorer() {
         <p className="text-[13px] leading-relaxed text-label-2">When you book, the distance is estimated from the two areas you choose. Times are targets, not guarantees.</p>
       </div>
       <div className="space-y-5">
-        <div role="radiogroup" aria-label="Compare speeds" className="space-y-3">
+        <div role="radiogroup" aria-label="Compare speeds" onKeyDown={radioKeys} className="space-y-3">
           {SPEEDS.map((k, i) => (
-              <button key={k} type="button" role="radio" aria-checked={pick === k} onClick={() => setPick(k)} aria-describedby={`${id}-${k}`}
+              <button key={k} type="button" role="radio" aria-checked={pick === k} tabIndex={pick === k ? 0 : -1} onClick={() => setPick(k)} aria-describedby={`${id}-${k}`}
                 className={`press w-full rounded-[16px] p-3 text-left transition-colors ${pick === k ? 'bg-fill ring-2 ring-[var(--blue-solid)]' : 'hover:bg-fill'}`}>
                 <span className="mb-2 flex items-baseline justify-between"><span className="text-[15px] font-semibold">{SERVICES[k].label} <span id={`${id}-${k}`} className="font-normal text-label-2">· {SERVICES[k].eta}</span></span><span className="tnum text-[22px] font-semibold">₹<Roll value={fares[i] / 100} /></span></span>
                 <span className="block h-3 overflow-hidden rounded-full bg-fill">
