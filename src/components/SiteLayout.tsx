@@ -93,7 +93,7 @@ export default function SiteLayout() {
             </button>
           </div>
           {menu && (
-            <nav id="menu" aria-label="Site menu" className="gutter flex flex-col bg-surface pb-3 lg:hidden">
+            <nav id="menu" aria-label="Site menu" className="gutter flex flex-col bg-surface pb-3 lg:hidden" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setMenu(false) }}>
               {NAV.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}
               <NavLink to="/signup" className={(s) => `${link(s)} min-[440px]:hidden`}>Sign up</NavLink>
               <button type="button" className={`${link({ isActive: false })} min-[380px]:hidden`} aria-haspopup="dialog" onClick={() => { setMenu(false); setFinding(true) }}>Search the site</button>
