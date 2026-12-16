@@ -14,7 +14,9 @@ async function shrink(file: File): Promise<string> {
   const c = document.createElement('canvas')
   c.width = c.height = 192
   const side = Math.min(img.width, img.height)
-  c.getContext('2d')!.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 192, 192)
+  const g = c.getContext('2d')!
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 192, 192)
+  g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 192, 192)
   return c.toDataURL('image/jpeg', 0.8)
 }
 
