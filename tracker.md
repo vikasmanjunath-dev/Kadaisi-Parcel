@@ -58,7 +58,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-062 | M5 | cancel parcel and release job ask before acting | P1 | 1 | ✅ built, not live | | e2e account: keep leaves it booked, confirm cancels | KR3.1 |
 | T-063 | M5 | rider copies pickup and drop address in one tap; tracking page reminds a receiver about the code while the parcel is moving | P3 | 1 | ✅ built, not live | | e2e account: copy button visible | KR3.1 |
 | T-064 | M5 | production audit of the recent build: error-report privacy and 30-day purge, parcel list and file past 200 parcels, rider week totals, 320 px SMS button, early "Book again", label print, keyboard focus | P1 | 4 | ✅ built, not live | | AUDIT.md | KR2.2 |
-| T-066 | M5 | second-pass audit of the recent build: dashboard read rule, parcels past 200, offline and retry, large text, tab underline, error-log flood protection | P1 | 6 | ✅ built, not live | T-064 | AUDIT.md; e2e account, database tests | KR2.2 |
+| T-066 | M5 | second-pass audit of the recent build: dashboard read rule, parcels past 200, offline and retry, large text, tab underline, error-log flood protection | P1 | 6 | ✅ live | T-064 | AUDIT.md; e2e account, database tests | KR2.2 |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
