@@ -4,6 +4,8 @@ import { Button, Page, Segmented, Select, TextField } from '../components/ui'
 import { useToast } from '../components/Toast'
 import { db } from '../lib/api'
 import { useAuth } from '../lib/session'
+import { friendly } from '../lib/errors'
+import { focusFirstError } from '../lib/forms'
 import { AREAS, VEHICLES } from '../lib/config'
 import { normalizePhone, normalizeReg, validEmail, validPassword, validPhone, validVehicleReg } from '../lib/domain'
 
@@ -45,7 +47,7 @@ export default function Auth({ mode }: { mode: AuthMode }) {
     e.preventDefault()
     const found = validate(mode, v)
     setErrors(found); setForm('')
-    if (Object.keys(found).length) return
+    if (Object.keys(found).length) return focusFirstError(e.target as HTMLElement)
     setBusy(true)
     try {
       if (mode === 'login') {
@@ -68,7 +70,7 @@ export default function Auth({ mode }: { mode: AuthMode }) {
         if (error) throw error
         toast('Password updated'); nav('/app')
       }
-    } catch (err) { setForm((err as Error).message) } finally { setBusy(false) }
+    } catch (err) { setForm(friendly(err)) } finally { setBusy(false) }
   }
 
   const link = 'inline-flex min-h-11 items-center text-[var(--blue-text)]'
@@ -91,6 +93,7 @@ export default function Auth({ mode }: { mode: AuthMode }) {
         )}
         {mode !== 'reset' && <TextField label="Email" type="email" autoComplete="email" {...field('email')} />}
         {mode !== 'forgot' && <TextField label={mode === 'reset' ? 'New password' : 'Password'} type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} {...field('password')} />}
+        {mode === 'reset' && session === null && <p role="status" className="text-footnote text-[var(--orange-text)]">This reset link is not active. <Link className="underline" to="/forgot">Ask for a new one</Link>.</p>}
         {form && <p role="alert" className="text-footnote text-[var(--red-text)]">{form}</p>}
         <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : mode === 'reset' ? 'Save password' : 'Log in'}</Button>
       </form>

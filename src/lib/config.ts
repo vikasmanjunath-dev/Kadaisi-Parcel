@@ -1,6 +1,8 @@
 export const APP_NAME = 'Kadaisi Parcel'
 const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {}
-const [minLat, maxLat, minLng, maxLng] = (env.VITE_AREA_BOUNDS ?? '12.85,13.23,80.10,80.32').split(',').map(Number)
+const DEFAULT_BOUNDS = [12.85, 13.23, 80.10, 80.32]
+const given = (env.VITE_AREA_BOUNDS ?? '').split(',').map(Number)
+const [minLat, maxLat, minLng, maxLng] = given.length === 4 && given.every(Number.isFinite) && given[0] < given[1] && given[2] < given[3] ? given : DEFAULT_BOUNDS
 /** Real contact details; left blank until you set them. */
 export const SUPPORT = { email: env.VITE_SUPPORT_EMAIL ?? '', phone: env.VITE_SUPPORT_PHONE ?? '' }
 export const BOUNDS = { minLat, maxLat, minLng, maxLng }

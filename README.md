@@ -84,6 +84,10 @@ The local database must be running. If `db:start` fails on a missing image, `sup
 npm run lint && npm run typecheck && npm test
 ```
 
+Without the database (what CI runs): `npm run test:unit`.
+
+The browser tests start their own server on port 4173. If another copy is already using it, run a one-off config that sets `baseURL` and the `webServer` command to another port and pass it with `-c`.
+
 ```bash
 npm run test:e2e
 ```

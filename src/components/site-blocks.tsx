@@ -5,6 +5,7 @@ import { Roll, Segmented, Select, TextField, buttonClass } from './ui'
 import type { Faq } from '../content/site'
 import { APP_NAME, AREAS } from '../lib/config'
 import { SERVICES, distanceKm, quotePaise, rupees, type Service } from '../lib/domain'
+import { radioKeys } from '../lib/radio'
 
 export const panel = 'glass rounded-card p-6 shadow-float lg:p-8'
 export const eyebrowClass = 'text-[13px] font-semibold uppercase tracking-[.14em] text-[var(--orange-text)]'
@@ -154,22 +155,23 @@ export function FaqList({ items, bare }: { items: Faq[]; bare?: boolean }) {
 export function Quote({ compact, id = 'quote' }: { compact?: boolean; id?: string } = {}) {
   const [from, setFrom] = useState('T. Nagar')
   const [to, setTo] = useState('Velachery')
-  const [weight, setWeight] = useState(1)
+  const [weightText, setWeightText] = useState('1')
+  const weight = Math.min(30, Math.max(0, Number(weightText) || 0))
   const [service, setService] = useState<Service>('express')
   const Heading = compact ? 'h3' : 'h2' // directly under the page title on the pricing page
   const areas = Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)
   const price = quotePaise(AREAS[from], AREAS[to], weight, service) / 100
   const distance = `${(distanceKm(AREAS[from], AREAS[to]) * 1.3).toFixed(1)} km · ${SERVICES[service].eta}`
-  const weightField = <TextField label="Weight (kg, up to 30)" type="number" min={0.1} max={30} step={0.1} value={weight} onChange={(e) => setWeight(Math.min(30, Math.max(0, Number(e.target.value))))} />
+  const weightField = <TextField label="Weight (kg, up to 30)" type="number" min={0.1} max={30} step={0.1} value={weightText} onChange={(e) => setWeightText(e.target.value)} onBlur={() => setWeightText(String(weight || 1))} />
   const fromField = <Select label="Pickup area" value={from} onChange={(e) => setFrom(e.target.value)}>{areas}</Select>
   const toField = <Select label="Drop area" value={to} onChange={(e) => setTo(e.target.value)}>{areas}</Select>
   // the home page card: pick a speed card, then where and how heavy, and read the price
   if (compact) return (
     <section aria-labelledby={id} className="space-y-3">
       <Heading id={id} className="sr-only">Instant quote</Heading>
-      <div role="radiogroup" aria-label="Delivery speeds" className="grid grid-cols-3 gap-2">
+      <div role="radiogroup" aria-label="Delivery speeds" onKeyDown={radioKeys} className="grid grid-cols-3 gap-2">
         {(Object.keys(SERVICES) as Service[]).map((s) => (
-          <button key={s} type="button" role="radio" aria-checked={s === service} onClick={() => setService(s)}
+          <button key={s} type="button" role="radio" aria-checked={s === service} tabIndex={s === service ? 0 : -1} onClick={() => setService(s)}
             className={`press rounded-control border-2 p-2 ${s === service ? 'border-[var(--blue)] bg-surface' : 'border-transparent bg-fill'}`}>
             <span className="block text-footnote">{SERVICES[s].label}</span>
             <span className="tnum block text-headline text-[var(--orange-text)]">{rupees(SERVICES[s].base)}+</span>
@@ -219,6 +221,7 @@ export function FareTable({ from }: { from: string }) {
   return (
     <div className={`${panel} narrow overflow-x-auto`} tabIndex={0} role="region" aria-label={`Fares from ${from}`}>
       <table className="tnum w-full text-subhead">
+        <caption className="sr-only">Fares from {from} for a 1 kg parcel, in rupees</caption>
         <thead><tr className="text-left text-label-2"><th scope="col" className="py-2">To</th><th scope="col" className="hidden sm:table-cell">km</th>{speeds.map((s) => <th scope="col" key={s}>{SERVICES[s].label}</th>)}</tr></thead>
         <tbody>
           {Object.keys(AREAS).filter((a) => a !== from).map((a) => (

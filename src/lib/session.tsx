@@ -13,10 +13,12 @@ type Ctx = {
 const SessionCtx = createContext<Ctx | null>(null)
 export const useApp = () => useContext(SessionCtx)!
 
+const NO_FIX = 'Waiting for a GPS signal. You stay on duty.'
+
 export function useAuth() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   useEffect(() => {
-    db.auth.getSession().then(({ data }) => setSession(data.session))
+    db.auth.getSession().then(({ data }) => setSession(data.session), () => setSession(null))
     const { data } = db.auth.onAuthStateChange((_e, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
@@ -30,16 +32,19 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
   const [error, setError] = useState('')
   const [duty, setDuty] = useState<Duty>({ on: false, ghost: false, position: null, error: '' })
   const seen = useRef<Map<string, string> | null>(null)
+  const latest = useRef(0)
 
   const reloadMe = useCallback(async () => {
     try { const p = await getProfile(userId); if (!p) { await db.auth.signOut(); return } setMe(p); setError('') } catch (e) { setError((e as Error).message) }
   }, [userId])
 
   const refresh = useCallback(async () => {
+    const turn = ++latest.current
     try {
       const [shipments, requests] = await Promise.all([listShipments(), listRequests()])
       const ids = [...new Set(requests.flatMap((r) => [r.customer_id, r.rider_id]).filter((i) => i !== userId))]
       const people = new Map((await getProfiles(ids)).map((p) => [p.id, p]))
+      if (turn !== latest.current) return // a newer refresh has already started
       const prev = seen.current
       if (prev) for (const r of requests) {
         if (prev.get(r.id) === r.status) continue
@@ -60,8 +65,10 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
       .on('postgres_changes', { event: '*', schema: 'public', table: 'pickup_requests' }, () => refresh())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'shipments' }, () => refresh())
       .subscribe()
-    const poll = setInterval(refresh, 8000) // fallback when realtime drops
-    return () => { clearInterval(poll); db.removeChannel(ch) }
+    const poll = setInterval(() => { if (!document.hidden) refresh() }, 8000) // fallback when realtime drops
+    const back = () => { if (!document.hidden) refresh() }
+    document.addEventListener('visibilitychange', back)
+    return () => { clearInterval(poll); document.removeEventListener('visibilitychange', back); db.removeChannel(ch) }
   }, [userId, refresh, reloadMe])
 
   // Go live: heartbeat every 30 s. Off by default; nothing is sent until switched on.
@@ -77,8 +84,10 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
       } catch (e) { setDuty((d) => ({ ...d, error: (e as Error).message })) }
     }
     const watch = navigator.geolocation.watchPosition(
-      (p) => { last = { lat: p.coords.latitude, lng: p.coords.longitude }; if (!sentFirst) { sentFirst = true; send() } },
-      () => setDuty((d) => ({ ...d, on: false, error: 'Location permission is needed to go on duty.' })),
+      (p) => { last = { lat: p.coords.latitude, lng: p.coords.longitude }; setDuty((d) => (d.error === NO_FIX ? { ...d, error: '' } : d)); if (!sentFirst) { sentFirst = true; send() } },
+      (err) => setDuty((d) => err.code === err.PERMISSION_DENIED
+        ? { ...d, on: false, error: 'Location permission is needed to go on duty.' }
+        : { ...d, error: NO_FIX }), // signal lost or slow: stay on duty and keep trying
       { enableHighAccuracy: true, maximumAge: 15000 })
     const beat = setInterval(send, HEARTBEAT_MS)
     return () => { navigator.geolocation.clearWatch(watch); clearInterval(beat) }

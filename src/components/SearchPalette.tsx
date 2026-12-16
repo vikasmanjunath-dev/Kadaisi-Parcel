@@ -5,17 +5,19 @@ import { FOOTER, NAV } from '../content/site'
 import { GUIDES } from '../content/library'
 import { slugify } from '../content/services'
 import { AREAS } from '../lib/config'
+import { normalizeAwb, validAwb } from '../lib/domain'
 
 type Entry = { to: string; label: string; group: string; keys: string }
-const TRACKING = /^[a-z]{2}\d{6,}$/i
+
+const plain = (s: string) => s.toLowerCase().replace(/[.,?!'’]/g, '')
 
 // every public page, built from the site's own content, so the list can never drift from the site
 const ENTRIES: Entry[] = (() => {
   const out: Entry[] = []
   const add = (to: string, label: string, group: string, keys = '') => {
     const known = out.find((e) => e.to === to) // a second mention only adds words people may search by
-    if (known) known.keys += ` ${keys}`.toLowerCase()
-    else out.push({ to, label, group, keys: `${label} ${group} ${keys}`.toLowerCase() })
+    if (known) known.keys += ` ${plain(keys)}`
+    else out.push({ to, label, group, keys: plain(`${label} ${group} ${keys}`) })
   }
   for (const n of NAV) add(n.to, n.label, 'Main pages')
   for (const c of FOOTER) for (const [to, label] of c.links) if (!to.includes('?') && !to.includes('#')) add(to, label, c.title)
@@ -28,10 +30,10 @@ const ENTRIES: Entry[] = (() => {
 })()
 
 export const searchEntries = (q: string, list: Entry[] = ENTRIES): Entry[] => {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean)
+  const words = plain(q).split(/\s+/).filter(Boolean)
   if (!words.length) return list.filter((e) => ['Main pages', 'Tools'].includes(e.group)).slice(0, 8)
   return list
-    .map((e) => ({ e, s: words.every((w) => e.keys.includes(w)) ? words.reduce((t, w) => t + (e.label.toLowerCase().startsWith(w) ? 3 : e.label.toLowerCase().includes(w) ? 2 : 1), 0) : 0 }))
+    .map((e) => ({ e, s: words.every((w) => e.keys.includes(w)) ? words.reduce((t, w) => t + (plain(e.label).startsWith(w) ? 3 : plain(e.label).includes(w) ? 2 : 1), 0) : 0 }))
     .filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 8).map((x) => x.e)
 }
 
@@ -42,19 +44,20 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
   const [i, setI] = useState(0)
   const results = useMemo(() => {
     const found = searchEntries(q)
-    const t = q.trim()
-    return TRACKING.test(t) ? [{ to: `/track/${t.toUpperCase()}`, label: `Track ${t.toUpperCase()}`, group: 'Tracking', keys: '' }, ...found] : found
+    const awb = normalizeAwb(q)
+    return validAwb(q) ? [{ to: `/track/${awb}`, label: `Track ${awb}`, group: 'Tracking', keys: '' }, ...found] : found
   }, [q])
   useEffect(() => { box.current?.showModal() }, [])
+  useEffect(() => { document.getElementById(`pal-${i}`)?.scrollIntoView?.({ block: 'nearest' }) }, [i])
   const open = (e?: Entry) => { if (e) { go(e.to); onClose() } }
 
   return (
     <dialog ref={box} aria-label="Search the site" className="palette" onClose={onClose}
       onClick={(e) => { if (e.target === box.current) onClose() }}
       onKeyDown={(e) => {
-        if (e.key === 'ArrowDown') { e.preventDefault(); setI((x) => Math.min(x + 1, results.length - 1)) }
+        if (e.key === 'ArrowDown') { e.preventDefault(); setI((x) => Math.max(0, Math.min(x + 1, results.length - 1))) }
         else if (e.key === 'ArrowUp') { e.preventDefault(); setI((x) => Math.max(x - 1, 0)) }
-        else if (e.key === 'Enter') { e.preventDefault(); open(results[i]) }
+        else if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); open(results[i]) }
       }}>
       <div className="flex items-center gap-3 border-b-[.5px] border-separator px-4">
         <Search size={18} className="text-label-2" aria-hidden />

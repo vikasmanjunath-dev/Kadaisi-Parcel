@@ -6,7 +6,7 @@ import { buttonClass } from './ui'
 import { Block, Cards } from './site-blocks'
 import { ALERT, FOOTER, NAV } from '../content/site'
 import { APP_NAME } from '../lib/config'
-import { applyTheme, getTheme, setTheme, type Theme } from '../lib/theme'
+import { THEME_KEY, applyTheme, getTheme, setTheme, type Theme } from '../lib/theme'
 
 const SearchPalette = lazy(() => import('./SearchPalette'))
 
@@ -25,6 +25,7 @@ export default function SiteLayout() {
   const [finding, setFinding] = useState(false)
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenu(false)
       const typing = (e.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable]')
       if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey)) { e.preventDefault(); setFinding(true) }
     }
@@ -37,8 +38,10 @@ export default function SiteLayout() {
   useEffect(() => {
     const query = matchMedia('(prefers-color-scheme: dark)')
     const changed = () => { setSystemDark(query.matches); applyTheme() }
+    const otherTab = (e: StorageEvent) => { if (e.key === THEME_KEY) { choose(getTheme()); applyTheme() } }
     query.addEventListener('change', changed)
-    return () => query.removeEventListener('change', changed)
+    addEventListener('storage', otherTab)
+    return () => { query.removeEventListener('change', changed); removeEventListener('storage', otherTab) }
   }, [])
   const [road, setRoad] = useState(false) // the 3D home is a night film: dark whatever the theme
   const light = !road && (theme === 'light' || (theme === 'system' && !systemDark))
@@ -93,7 +96,7 @@ export default function SiteLayout() {
             </button>
           </div>
           {menu && (
-            <nav id="menu" aria-label="Site menu" className="gutter flex flex-col bg-surface pb-3 lg:hidden">
+            <nav id="menu" aria-label="Site menu" className="gutter flex flex-col bg-surface pb-3 lg:hidden" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setMenu(false) }}>
               {NAV.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}
               <NavLink to="/signup" className={(s) => `${link(s)} min-[440px]:hidden`}>Sign up</NavLink>
               <button type="button" className={`${link({ isActive: false })} min-[380px]:hidden`} aria-haspopup="dialog" onClick={() => { setMenu(false); setFinding(true) }}>Search the site</button>
@@ -102,7 +105,7 @@ export default function SiteLayout() {
         </header>
         {finding && <Suspense fallback={null}><SearchPalette onClose={() => setFinding(false)} /></Suspense>}
 
-        <main id="content" key={pathname} className={`gutter mx-auto min-h-screen ${pathname === '/' ? '' : 'page-in'} ${pathname === '/' ? '' : 'max-w-[1180px] space-y-16 pb-16 lg:space-y-28 lg:pb-28'}`}>
+        <main id="content" key={pathname} tabIndex={-1} className={`outline-none gutter mx-auto min-h-screen ${pathname === '/' ? '' : 'page-in'} ${pathname === '/' ? '' : 'max-w-[1180px] space-y-16 pb-16 lg:space-y-28 lg:pb-28'}`}>
           <Outlet />
         </main>
 

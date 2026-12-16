@@ -14,7 +14,10 @@ async function shrink(file: File): Promise<string> {
   const c = document.createElement('canvas')
   c.width = c.height = 192
   const side = Math.min(img.width, img.height)
-  c.getContext('2d')!.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 192, 192)
+  const g = c.getContext('2d')!
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 192, 192)
+  g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 192, 192)
+  img.close()
   return c.toDataURL('image/jpeg', 0.8)
 }
 
@@ -25,16 +28,20 @@ export default function Profile() {
   const { act, busy } = useAct()
   const [form, setForm] = useState({ full_name: me.full_name, area: me.area, vehicle_type: me.vehicle_type, bio: me.bio, tags: me.tags, photo: me.photo })
   const [contacts, setContacts] = useState<Contacts | null>(null)
+  const [contactsError, setContactsError] = useState(false)
   const [blocks, setBlocks] = useState<{ id: string; full_name: string }[]>([])
   const [theme, set] = useState<Theme>(getTheme())
   const [confirm, setConfirm] = useState('')
+  const [deleting, setDeleting] = useState(false)
   const loadBlocks = useCallback(() => { rpc<{ id: string; full_name: string }[]>('my_blocks').then(setBlocks).catch(() => {}) }, [])
-  useEffect(() => { getContacts(userId).then(setContacts).catch((e) => toast(e.message)); loadBlocks() }, [userId, toast, loadBlocks])
+  const loadContacts = useCallback(() => { setContactsError(false); getContacts(userId).then(setContacts).catch((e) => { setContactsError(true); toast(e.message) }) }, [userId, toast])
+  useEffect(() => { loadContacts(); loadBlocks() }, [loadContacts, loadBlocks])
 
   const photo = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]
+    e.target.value = '' // so the same file can be chosen again
     if (!f) return
-    try { setForm({ ...form, photo: await shrink(f) }) } catch { toast('That image could not be read') }
+    try { const photo = await shrink(f); setForm((now) => ({ ...now, photo })) } catch { toast('That image could not be read') }
   }
   const save = async (e: FormEvent) => {
     e.preventDefault()
@@ -52,11 +59,12 @@ export default function Profile() {
     nav('/')
   }
   const remove = async () => {
+    setDeleting(true)
     try {
       await rpc('delete_account')
       await db.auth.signOut({ scope: 'local' })
       toast('Your account and data were deleted'); nav('/')
-    } catch (e) { toast((e as Error).message) }
+    } catch (e) { toast((e as Error).message); setDeleting(false) }
   }
   const toggleTag = (t: string) => setForm({ ...form, tags: form.tags.includes(t) ? form.tags.filter((x) => x !== t) : form.tags.length < 3 ? [...form.tags, t] : form.tags })
 
@@ -69,6 +77,7 @@ export default function Profile() {
             <label className="press inline-flex min-h-11 cursor-pointer items-center text-body text-[var(--blue-text)] focus-within:outline focus-within:outline-blue">
               Change photo<input type="file" accept="image/*" className="sr-only" onChange={photo} />
             </label>
+            {form.photo && <button type="button" className="press inline-flex min-h-11 items-center text-body text-[var(--red-text)]" onClick={() => setForm({ ...form, photo: null })}>Remove</button>}
           </div>
           <TextField label="Full name" value={form.full_name} maxLength={60} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
           <Select label="Area" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })}>{Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)}</Select>
@@ -83,7 +92,7 @@ export default function Profile() {
             </>
           )}
         </div>
-        {!contacts ? <Loading rows={2} /> : (
+        {!contacts ? (contactsError ? <div className="card flex items-center justify-between gap-3 p-4"><p className="text-subhead">Contact details could not be loaded.</p><Button small variant="secondary" onClick={loadContacts}>Try again</Button></div> : <Loading rows={2} />) : (
           <Group title="Contact details">
             <div className="p-4"><TextField label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" value={contacts.phone} onChange={(e) => setContacts({ ...contacts, phone: e.target.value })} /></div>
             <Row title="Share phone" subtitle="Only after a request is accepted" trailing={<Switch label="Share phone" checked={contacts.share_phone} onChange={(v) => setContacts({ ...contacts, share_phone: v })} />} />
@@ -109,8 +118,8 @@ export default function Profile() {
       <Group title="Delete account">
         <div className="space-y-3 p-4">
           <p className="text-subhead">This permanently removes your profile, parcels, requests and location. It cannot be undone.</p>
-          <TextField label="Type DELETE to confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-          <Button variant="destructive" className="w-full" disabled={confirm !== 'DELETE'} onClick={remove}>Delete my account</Button>
+          <TextField label="Type DELETE to confirm" autoCapitalize="characters" autoComplete="off" spellCheck={false} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+          <Button variant="destructive" className="w-full" disabled={confirm !== 'DELETE' || deleting} onClick={remove}>{deleting ? 'Deleting…' : 'Delete my account'}</Button>
         </div>
       </Group>
     </Page>

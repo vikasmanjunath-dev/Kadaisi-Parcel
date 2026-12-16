@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Button, Select, TextField } from './ui'
 import { panel } from './site-blocks'
 import { OFFERINGS } from '../content/services'
 import { normalizePhone, validEmail, validPhone } from '../lib/domain'
+import { friendly } from '../lib/errors'
+import { focusFirstError } from '../lib/forms'
 
 export const TOPICS = ['General question', 'Business delivery', ...OFFERINGS.filter((s) => s.status === 'planned').map((s) => s.name), 'Fleet owner', 'Pickup point', 'Franchise', 'Careers']
 
@@ -10,6 +12,12 @@ export default function EnquiryForm({ topic, title = 'Send us a message' }: { to
   const [v, setV] = useState({ topic: topic && TOPICS.includes(topic) ? topic : TOPICS[0], name: '', phone: '', email: '', message: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [state, setState] = useState<{ busy?: boolean; sent?: boolean; error?: string }>({})
+  // a topic chosen elsewhere on the page changes only the topic
+  useEffect(() => {
+    if (!topic || !TOPICS.includes(topic)) return
+    setV((now) => (now.topic === topic ? now : { ...now, topic }))
+    setState((s) => (s.sent ? {} : s))
+  }, [topic])
   const field = (k: keyof typeof v) => ({ value: v[k], error: errors[k], onChange: (e: { target: { value: string } }) => { setV({ ...v, [k]: e.target.value }); setErrors({ ...errors, [k]: '' }) } })
 
   const submit = async (e: FormEvent) => {
@@ -19,17 +27,17 @@ export default function EnquiryForm({ topic, title = 'Send us a message' }: { to
     if (!validPhone(normalizePhone(v.phone))) x.phone = 'Enter a 10-digit mobile number.'
     if (v.email.trim() && !validEmail(v.email.trim())) x.email = 'Enter a valid email address, or leave it empty.'
     setErrors(x)
-    if (Object.keys(x).length) return
+    if (Object.keys(x).length) return void focusFirstError(e.target as HTMLElement)
     setState({ busy: true })
     try {
       const { configured, rpc } = await import('../lib/api') // loaded only when someone sends
       if (!configured) throw new Error('The server is not configured.')
       await rpc('submit_enquiry', { ...v, email: v.email.trim(), phone: normalizePhone(v.phone) })
       setState({ sent: true })
-    } catch (err) { setState({ error: (err as Error).message }) }
+    } catch (err) { setState({ error: friendly(err) }) }
   }
 
-  if (state.sent) return <div className={`${panel} narrow`} role="status"><h2 className="text-title3">Message received</h2><p className="text-subhead text-label-2">We have saved your details under “{v.topic}”.</p></div>
+  if (state.sent) return <div className={`${panel} narrow`} role="status"><h2 className="text-title3">Message received</h2><p className="text-subhead text-label-2">We have saved your details under “{v.topic}”.</p><Button variant="secondary" className="mt-4" onClick={() => { setV({ ...v, message: '' }); setState({}) }}>Send another message</Button></div>
   return (
     <form onSubmit={submit} noValidate className={`${panel} narrow space-y-3`} aria-label={title}>
       <h2 className="text-title3">{title}</h2>
@@ -43,6 +51,7 @@ export default function EnquiryForm({ topic, title = 'Send us a message' }: { to
         <span className="mb-1 block text-footnote text-label-2">Message (optional)</span>
         <textarea className="field !h-32 resize-y !py-3" maxLength={1000} value={v.message} onChange={field('message').onChange} />
       </label>
+      {v.message.length > 800 && <p className="text-caption text-label-2" aria-live="polite">{1000 - v.message.length} characters left</p>}
       {state.error && <p role="alert" className="text-footnote text-[var(--red-text)]">{state.error}</p>}
       <Button type="submit" className="w-full sm:w-auto sm:min-w-40" disabled={state.busy}>{state.busy ? 'Sending…' : 'Send'}</Button>
       <p className="text-caption text-label-2">Used only to reply to you. See Privacy.</p>

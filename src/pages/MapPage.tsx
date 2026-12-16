@@ -53,20 +53,20 @@ function Clustered({ riders, selected, onSelect, status }: { riders: LiveRider[]
   )
 }
 
-function Controls({ onFilters, onList, me }: { onFilters?: () => void; onList: () => void; me: { lat: number; lng: number } | null }) {
+function Controls({ onFilters, filters = 0, onList, me }: { onFilters?: () => void; filters?: number; onList: () => void; me: { lat: number; lng: number } | null }) {
   const map = useMap()
   const toast = useToast()
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => { if (ref.current) L.DomEvent.disableClickPropagation(ref.current) }, [])
   const locate = () => {
     if (me) return map.setView([me.lat, me.lng], 15)
-    navigator.geolocation.getCurrentPosition((p) => map.setView([p.coords.latitude, p.coords.longitude], 15), () => toast('Location is not available'))
+    navigator.geolocation.getCurrentPosition((p) => map.setView([p.coords.latitude, p.coords.longitude], 15), () => toast('Location is not available'), { timeout: 10_000, maximumAge: 60_000 })
   }
   const btn = 'press glass grid h-11 w-11 place-items-center rounded-full text-label shadow-float'
   return (
     <div ref={ref} className="absolute right-3 top-[calc(12px+env(safe-area-inset-top))] z-[800] flex flex-col gap-3">
       <button type="button" className={btn} onClick={locate} aria-label="Locate me"><LocateFixed size={22} strokeWidth={1.75} /></button>
-      {onFilters && <button type="button" className={btn} onClick={onFilters} aria-label="Filters"><SlidersHorizontal size={22} strokeWidth={1.75} /></button>}
+      {onFilters && <button type="button" className={btn} onClick={onFilters} aria-label={filters ? `Filters, ${filters} on` : 'Filters'}><SlidersHorizontal size={22} strokeWidth={1.75} /></button>}
       <button type="button" className={btn} onClick={onList} aria-label="List view"><List size={22} strokeWidth={1.75} /></button>
     </div>
   )
@@ -90,11 +90,14 @@ export default function MapPage() {
     const soon = () => { clearTimeout(timer); timer = window.setTimeout(load, 300) }
     load()
     const ch = db.channel('presence-map').on('postgres_changes', { event: '*', schema: 'public', table: 'presence' }, soon).subscribe()
-    const poll = setInterval(load, 8000) // also expires stale pins
-    return () => { clearTimeout(timer); clearInterval(poll); db.removeChannel(ch) }
+    const poll = setInterval(() => { if (!document.hidden) load() }, 8000) // also expires stale pins
+    const back = () => { if (!document.hidden) load() }
+    document.addEventListener('visibilitychange', back)
+    return () => { clearTimeout(timer); clearInterval(poll); document.removeEventListener('visibilitychange', back); db.removeChannel(ch) }
   }, [customer])
 
   const shown = filterRiders(riders, filter)
+  const active = Object.values(filter).filter(Boolean).length
   const status = (id: string): PinStatus => { const s = riderState(data?.requests ?? [], id).status; return s === 'accepted' ? 'connected' : s === 'pending' ? 'requested' : 'none' }
   const jobs = (data?.requests ?? []).filter((r) => r.rider_id === userId && (r.status === 'pending' || r.status === 'accepted'))
   const area = AREAS[me.area] ?? AREAS['T. Nagar']
@@ -113,14 +116,14 @@ export default function MapPage() {
           const name = data?.people.get(r.customer_id)?.full_name ?? 'Customer'
           return s && <Pin key={r.id} lat={s.pickup_lat} lng={s.pickup_lng} name={name} status={r.status === 'accepted' ? 'connected' : 'requested'} live={false} selected={false} dimmed={false} onSelect={() => setPanel('jobs')} />
         })}
-        <Controls me={duty.position} onFilters={customer ? () => setPanel('filters') : undefined} onList={() => setPanel(customer ? 'list' : 'jobs')} />
+        <Controls me={duty.position} filters={active} onFilters={customer ? () => setPanel('filters') : undefined} onList={() => setPanel(customer ? 'list' : 'jobs')} />
       </MapContainer>
 
       <div className="pointer-events-none absolute inset-x-3 bottom-[calc(73px+env(safe-area-inset-bottom))] z-[800] mx-auto max-w-[420px]">
         <div className="pointer-events-auto">
           {customer ? (
             <p role="status" className="glass mx-auto w-fit rounded-full px-4 py-2 text-subhead font-semibold shadow-float">
-              {failed ? 'Reconnecting…' : <><Roll value={shown.length} /> riders active</>}
+              {failed ? 'Reconnecting…' : <><Roll value={shown.length} /> {shown.length === 1 ? 'rider' : 'riders'} active</>}
             </p>
           ) : <div className="glass rounded-card shadow-float"><DutyCard /></div>}
         </div>
@@ -131,7 +134,7 @@ export default function MapPage() {
       </Sheet>
       <Sheet open={panel === 'filters'} onClose={() => setPanel('none')} label="Filters">
         <div className="space-y-4">
-          <h2 className="text-title2">Filters</h2>
+          <div className="flex items-center justify-between"><h2 className="text-title2">Filters</h2>{active > 0 && <button type="button" className="press inline-flex min-h-11 items-center text-body text-[var(--blue-text)]" onClick={() => setFilter({})}>Clear all</button>}</div>
           {([['Vehicle', 'vehicle', VEHICLES], ['Area', 'area', Object.keys(AREAS)], ['Speciality', 'tag', TAGS]] as const).map(([label, key, values]) => (
             <fieldset key={key}>
               <legend className="mb-2 text-footnote text-label-2">{label}</legend>

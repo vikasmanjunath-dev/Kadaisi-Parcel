@@ -6,7 +6,7 @@ import { RiderCard, ShipmentRow, riderState } from '../components/domain-ui'
 import { listRiders, type Profile } from '../lib/api'
 import { useApp } from '../lib/session'
 import { AREAS, TAGS, VEHICLES } from '../lib/config'
-import { STATUS_LABEL, filterRiders, type RiderFilter } from '../lib/domain'
+import { STATUS_LABEL, filterRiders, normalizeAwb, type RiderFilter } from '../lib/domain'
 
 export default function Find() {
   const { me } = useApp()
@@ -37,7 +37,9 @@ function Riders() {
       </div>
       {error ? <Empty icon={SearchX} title="Couldn't load riders" text={error} action={<Button onClick={load}>Try again</Button>} />
         : !riders ? <Loading rows={6} />
-        : shown.length === 0 ? <Empty icon={SearchX} title="No riders match" text="Try fewer filters." action={<Button variant="secondary" onClick={() => setF({})}>Clear filters</Button>} />
+        : shown.length === 0 ? (riders.length === 0
+          ? <Empty icon={SearchX} title="No riders yet" text="Riders appear here as they sign up." />
+          : <Empty icon={SearchX} title="No riders match" text="Try fewer filters." action={<Button variant="secondary" onClick={() => setF({})}>Clear filters</Button>} />)
         : (
           <ul className="card rows overflow-hidden" aria-label="Riders">
             {shown.map((r, i) => {
@@ -61,12 +63,13 @@ function Riders() {
 function Jobs() {
   const { data, userId } = useApp()
   const [q, setQ] = useState('')
-  const jobs = (data?.shipments ?? []).filter((s) => s.rider_id === userId && [s.awb, s.pickup_area, s.drop_area, STATUS_LABEL[s.status]].join(' ').toLowerCase().includes(q.toLowerCase()))
+  const words = q.trim().toLowerCase(), awb = normalizeAwb(q).toLowerCase()
+  const jobs = (data?.shipments ?? []).filter((s) => s.rider_id === userId && (!words || [s.awb, s.pickup_area, s.drop_area, STATUS_LABEL[s.status]].join(' ').toLowerCase().includes(words) || s.awb.toLowerCase().includes(awb)))
   return (
     <Page title="Find jobs">
       <TextField label="Search" type="search" placeholder="Tracking number, area or status" value={q} onChange={(e) => setQ(e.target.value)} />
       {!data ? <Loading /> : jobs.length ? <div className="card rows overflow-hidden">{jobs.map((s) => <ShipmentRow key={s.id} s={s} />)}</div>
-        : <Empty icon={SearchX} title="No jobs found" text="Jobs you accept appear here." action={<Button variant="secondary" onClick={() => setQ('')}>Clear search</Button>} />}
+        : <Empty icon={SearchX} title="No jobs found" text={q.trim() ? 'No job matches that search.' : 'Jobs you accept appear here.'} action={q.trim() ? <Button variant="secondary" onClick={() => setQ('')}>Clear search</Button> : undefined} />}
     </Page>
   )
 }

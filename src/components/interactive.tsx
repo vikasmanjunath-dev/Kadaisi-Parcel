@@ -7,8 +7,9 @@ import { ArrowRight, Bike, Boxes, Briefcase, Cake, CarFront, Check, FileText, Gi
 import { Button, Roll, TextField, buttonClass } from './ui'
 import { panel, type } from './site-blocks'
 import { offering } from '../content/services'
-import { FLOW, SERVICES, STATUS_LABEL, distanceKm, farePaise, rupees, type Service } from '../lib/domain'
+import { FLOW, SERVICES, STATUS_LABEL, distanceKm, farePaise, normalizeAwb, rupees, validAwb, type Service } from '../lib/domain'
 import { AREAS } from '../lib/config'
+import { radioKeys } from '../lib/radio'
 import { VEHICLE_GUIDE, WHAT_YOU_SEE } from '../content/site'
 
 const SPEEDS = Object.keys(SERVICES) as Service[]
@@ -17,6 +18,13 @@ const pill = (on: boolean) => `press inline-flex min-h-11 items-center gap-2 rou
 /** A sticky bar of the page's sections; the one in view is highlighted, so a visitor can jump straight to what they need. */
 export function SectionNav({ items }: { items: [id: string, label: string][] }) {
   const [active, setActive] = useState(items[0][0])
+  const bar = useRef<HTMLUListElement>(null)
+  // on a narrow screen the bar scrolls sideways: bring the current pill to the middle of it
+  useEffect(() => {
+    const list = bar.current, pill = list?.querySelector<HTMLElement>('[aria-current]')
+    if (!list || !pill || list.scrollWidth <= list.clientWidth) return
+    list.scrollTo?.({ left: list.scrollLeft + pill.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - pill.offsetWidth) / 2, behavior: 'smooth' })
+  }, [active])
   useEffect(() => {
     const seen = new Map<string, boolean>()
     const watch = new IntersectionObserver((entries) => {
@@ -30,10 +38,11 @@ export function SectionNav({ items }: { items: [id: string, label: string][] }) 
     })
     return () => watch.disconnect()
   }, [items])
-  const go = (id: string) => document.getElementById(id)?.closest('section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const calm = useReducedMotion()
+  const go = (id: string) => document.getElementById(id)?.closest('section')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
   return (
     <nav aria-label="On this page" className="sticky top-[68px] z-20 -mb-6 lg:-mb-14">
-      <ul className="glass inline-flex max-w-full gap-1 overflow-x-auto rounded-full p-1.5 shadow-float">
+      <ul ref={bar} className="glass inline-flex max-w-full gap-1 overflow-x-auto rounded-full p-1.5 shadow-float">
         {items.map(([id, label]) => (
           <li key={id}>
             <a href={`#${id}`} aria-current={active === id ? 'true' : undefined} onClick={(e) => { e.preventDefault(); go(id); setActive(id) }}
@@ -52,12 +61,12 @@ export function TrackBox() {
   const [error, setError] = useState('')
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!/^KP[0-9]{10}$/i.test(awb.trim())) return setError('A tracking number is KP followed by 10 digits.')
-    nav(`/track/${encodeURIComponent(awb.trim().toUpperCase())}`)
+    if (!validAwb(awb)) return setError('A tracking number is KP followed by 10 digits.')
+    nav(`/track/${normalizeAwb(awb)}`)
   }
   return (
     <form onSubmit={submit} noValidate aria-label="Track a parcel" className="flex w-full max-w-[34rem] items-start gap-2">
-      <div className="min-w-0 flex-1"><TextField label="Tracking number" placeholder="KP0000000000" value={awb} error={error} autoCapitalize="characters" onChange={(e) => { setAwb(e.target.value); setError('') }} /></div>
+      <div className="min-w-0 flex-1"><TextField label="Tracking number" placeholder="KP0000000000" value={awb} error={error} autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => { setAwb(e.target.value); setError('') }} /></div>
       <Button type="submit" className="mt-[21px] shrink-0">Track</Button>
     </form>
   )
@@ -132,7 +141,7 @@ export function FareExplorer() {
   const slider = (label: string, value: number, set: (n: number) => void, min: number, max: number, step: number, unit: string) => (
     <label className="block space-y-2">
       <span className="flex items-baseline justify-between"><span className="text-[15px] font-medium">{label}</span><span className="tnum text-[22px] font-semibold">{value} <span className="text-[14px] font-normal text-label-2">{unit}</span></span></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} className="range w-full" aria-label={label} />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} className="range w-full" aria-label={label} aria-valuetext={`${value} ${unit}`} />
       <span className="flex justify-between text-[12px] text-label-2"><span>{min} {unit}</span><span>{max} {unit}</span></span>
     </label>
   )
@@ -144,9 +153,9 @@ export function FareExplorer() {
         <p className="text-[13px] leading-relaxed text-label-2">When you book, the distance is estimated from the two areas you choose. Times are targets, not guarantees.</p>
       </div>
       <div className="space-y-5">
-        <div role="radiogroup" aria-label="Compare speeds" className="space-y-3">
+        <div role="radiogroup" aria-label="Compare speeds" onKeyDown={radioKeys} className="space-y-3">
           {SPEEDS.map((k, i) => (
-              <button key={k} type="button" role="radio" aria-checked={pick === k} onClick={() => setPick(k)} aria-describedby={`${id}-${k}`}
+              <button key={k} type="button" role="radio" aria-checked={pick === k} tabIndex={pick === k ? 0 : -1} onClick={() => setPick(k)} aria-describedby={`${id}-${k}`}
                 className={`press w-full rounded-[16px] p-3 text-left transition-colors ${pick === k ? 'bg-fill ring-2 ring-[var(--blue-solid)]' : 'hover:bg-fill'}`}>
                 <span className="mb-2 flex items-baseline justify-between"><span className="text-[15px] font-semibold">{SERVICES[k].label} <span id={`${id}-${k}`} className="font-normal text-label-2">· {SERVICES[k].eta}</span></span><span className="tnum text-[22px] font-semibold">₹<Roll value={fares[i] / 100} /></span></span>
                 <span className="block h-3 overflow-hidden rounded-full bg-fill">
@@ -161,7 +170,7 @@ export function FareExplorer() {
           {[[`${s.label} base fare`, rupees(s.base)], [`${km} km at ${rupees(s.perKm)} a km`, rupees(Math.round(km * s.perKm))], [`${extra} extra kg at ₹15`, rupees(extra * 1500)]].map(([a, b]) => (
             <div key={a} className="flex justify-between gap-4 py-2.5"><dt className="text-label-2">{a}</dt><dd className="tnum">{b}</dd></div>
           ))}
-          <div className="flex justify-between gap-4 py-3 text-[17px] font-semibold"><dt>Total for this trip</dt><dd className="tnum">{rupees(farePaise(km, kg, pick))}</dd></div>
+          <div className="flex justify-between gap-4 py-3 text-[17px] font-semibold"><dt>Total for this trip<span className="block text-[12px] font-normal text-label-2">to the nearest rupee</span></dt><dd className="tnum">{rupees(farePaise(km, kg, pick))}</dd></div>
         </dl>
       </div>
     </div>
@@ -190,7 +199,7 @@ export function AudiencePicker() {
       <div role="tablist" aria-label="Who you are" className="flex flex-wrap gap-2">
         {AUDIENCES.map((x, i) => (
           <button key={x.id} id={`${id}-tab-${i}`} type="button" role="tab" aria-selected={at === i} aria-controls={`${id}-panel`} tabIndex={at === i ? 0 : -1} onClick={() => setAt(i)}
-            onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = (i + (e.key === 'ArrowRight' ? 1 : AUDIENCES.length - 1)) % AUDIENCES.length; setAt(n); document.getElementById(`${id}-tab-${n}`)?.focus() } }}
+            onKeyDown={(e) => { if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) { e.preventDefault(); const n = e.key === 'Home' ? 0 : e.key === 'End' ? AUDIENCES.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : AUDIENCES.length - 1)) % AUDIENCES.length; setAt(n); document.getElementById(`${id}-tab-${n}`)?.focus() } }}
             className={pill(at === i)}><x.icon size={17} strokeWidth={1.75} aria-hidden />{x.label}</button>
         ))}
       </div>
@@ -229,9 +238,9 @@ export function VehiclePicker() {
   return (
     <div className={`${panel} grid gap-8 lg:grid-cols-2 lg:gap-12`}>
       <div className="space-y-6">
-        <div role="radiogroup" aria-label="Your vehicle" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div role="radiogroup" aria-label="Your vehicle" onKeyDown={radioKeys} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {VEHICLE_GUIDE.map((x) => { const I = VEHICLE_ICON[x.type]; return (
-            <button key={x.type} type="button" role="radio" aria-checked={v === x.type} onClick={() => setV(x.type)}
+            <button key={x.type} type="button" role="radio" aria-checked={v === x.type} tabIndex={v === x.type ? 0 : -1} onClick={() => setV(x.type)}
               className={`press flex flex-col items-center gap-2 rounded-[16px] p-4 text-[14px] font-medium transition-colors ${v === x.type ? 'bg-[var(--blue-solid)] text-[var(--on-accent)]' : 'bg-fill'}`}><I size={26} strokeWidth={1.5} aria-hidden />{x.title}</button>
           ) })}
         </div>
