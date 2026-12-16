@@ -1,3 +1,5 @@
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { anon, book, cleanup, newUser, sql, unique, type User } from '../helpers'
 
@@ -53,6 +55,21 @@ describe('R-018: browser error reports', () => {
     sql("insert into client_errors (at, message, path, version) values (now() - interval '31 days', 'T-old', '/', 'v'), (now() - interval '29 days', 'T-recent', '/', 'v')")
     sql(job)
     expect(sql("select string_agg(message, ',') from client_errors where message in ('T-old', 'T-recent')")).toBe('T-recent')
+  })
+  it('are dropped, not queued, while another is being written, and a huge one is cut first', async () => {
+    const tag = word(), DB = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres'
+    // another session holds the writing lock for three seconds
+    const holder = promisify(execFile)('psql', [DB, '-qtAc', "select pg_advisory_lock(hashtext('client_errors')); select pg_sleep(3)"])
+    await new Promise((ok) => setTimeout(ok, 500))
+    const from = Date.now()
+    expect((await anon().rpc('log_client_error', { message: `${tag} queued`, path: '/', version: 'v' })).error).toBeNull()
+    expect(Date.now() - from).toBeLessThan(2000)
+    await holder
+    expect(sql(`select count(*) from client_errors where message like '${tag}%'`)).toBe('0')
+    const huge = Date.now()
+    await anon().rpc('log_client_error', { message: `${tag} ${'a'.repeat(900_000)}@`, path: `/${'b'.repeat(100_000)}`, version: 'v' })
+    expect(Date.now() - huge).toBeLessThan(3000)
+    expect(sql(`select length(message) <= 300 and length(path) <= 120 from client_errors where message like '${tag}%'`)).toBe('t')
   })
   it('cannot be written directly, and stop after 100 in an hour', async () => {
     expect((await anon().from('client_errors').insert({ message: 'T-direct', path: '/', version: 'v' })).error).not.toBeNull()

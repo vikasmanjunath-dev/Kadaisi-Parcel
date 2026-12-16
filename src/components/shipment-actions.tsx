@@ -4,7 +4,7 @@ import { MessageSquare, Printer, RotateCcw, Share2 } from 'lucide-react'
 import { Button, CopyButton, buttonClass } from './ui'
 import { useToast } from './Toast'
 import { APP_NAME } from '../lib/config'
-import { SERVICES, type Service } from '../lib/domain'
+import { SERVICES, codeMessage, type Service } from '../lib/domain'
 
 /** Sends the public tracking link: the phone's share sheet where there is one, the clipboard elsewhere. */
 export function ShareTracking({ awb }: { awb: string }) {
@@ -47,7 +47,7 @@ export function ParcelLabel({ label }: { label: Label }) {
 
 /** The receiver has no account: the sender texts them the code and the tracking link from their own phone. */
 export function SendCode({ awb, otp, phone, receiver }: { awb: string; otp: string; phone: string; receiver: string }) {
-  const text = `${APP_NAME}: a parcel is coming to you (${awb}). Delivery code ${otp}. Give it to the rider only when the parcel is in your hands. Track it: ${window.location.origin}/track/${awb}`
+  const text = codeMessage(awb, otp, window.location.origin)
   return (
     <div className="flex items-center gap-2 pt-1">
       {/* the name is in the line above: in the button a long one would be cut off */}

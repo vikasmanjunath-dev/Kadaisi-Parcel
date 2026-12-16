@@ -58,6 +58,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-062 | M5 | cancel parcel and release job ask before acting | P1 | 1 | ✅ built, not live | | e2e account: keep leaves it booked, confirm cancels | KR3.1 |
 | T-063 | M5 | rider copies pickup and drop address in one tap; tracking page reminds a receiver about the code while the parcel is moving | P3 | 1 | ✅ built, not live | | e2e account: copy button visible | KR3.1 |
 | T-064 | M5 | production audit of the recent build: error-report privacy and 30-day purge, parcel list and file past 200 parcels, rider week totals, 320 px SMS button, early "Book again", label print, keyboard focus | P1 | 4 | ✅ built, not live | | AUDIT.md | KR2.2 |
+| T-066 | M5 | second-pass audit of the recent build: dashboard read rule, parcels past 200, offline and retry, large text, tab underline, error-log flood protection | P1 | 6 | ✅ built, not live | T-064 | AUDIT.md; e2e account, database tests | KR2.2 |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
@@ -103,3 +104,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-10 self red-team of the new code, fixed before release: error reports also drop emails, sign-in tokens and link parameters; an edited booking gets a new retry key; the parcel list file guards spreadsheet formulas; unit+db 197, e2e 50/50 (account, flow, pages)
 - 2026-12-15 T-064 audit of the build since 10 December: 12 problems found and fixed, each tested except the search-box one (AUDIT.md); 203 unit and database tests pass; not deployed
 - 2026-12-15 T-065 in local main, not live: phone background idle load 15% -> 1% (B-021), code card order (B-022), walking animations stored as 16-bit (motions.glb 1.33 -> 0.62 MB compressed; largest difference 0.000015). site+world+a11y+visual+responsive: 69 passed, 1 skipped, 1 failed under load (passed 2/2 alone).
+- 2026-12-15 T-066 second-pass audit (AUDIT.md E1-E28): dashboard query 2.2 s to 1 ms at 100k parcels (D-013), older parcels reachable, plain offline message, parcel page retry, large-text and tab-bar fixes; 205 unit and database tests pass; not deployed

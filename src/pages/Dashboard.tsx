@@ -3,9 +3,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Download, Inbox, Map as MapIcon, PackagePlus, Search } from 'lucide-react'
 import { Avatar, Button, Empty, Group, Item, Loading, Page, Roll, Row, TextField, buttonClass } from '../components/ui'
 import { Contact, DutyCard, RequestCard, ShipmentRow } from '../components/domain-ui'
-import { allShipments, deliveredSince, liveRiders, type Shipment } from '../lib/api'
+import { LISTED, allShipments, deliveredSince, listShipments, liveRiders, type Shipment } from '../lib/api'
 import { useToast } from '../components/Toast'
-import { STATUS_LABEL, parcelsCsv, riderTotals, rupees } from '../lib/domain'
+import { STATUS_LABEL, normalizeAwb, parcelsCsv, riderTotals, rupees } from '../lib/domain'
 import { useApp } from '../lib/session'
 
 // the rider's own tally, from the parcels they closed with a code; money is collected in person, so these are fares, not a payout
@@ -26,7 +26,7 @@ function RiderTotals({ jobs, riderId }: { jobs: Shipment[]; riderId: string }) {
 function download(name: string, text: string) {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob(['\ufeff', text], { type: 'text/csv;charset=utf-8' })), download: name })
   a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  setTimeout(() => URL.revokeObjectURL(a.href), 40_000) // a phone may ask before saving: the link has to still be there
 }
 
 export default function Dashboard() {
@@ -44,13 +44,32 @@ export default function Dashboard() {
 
   const pending = data?.requests.filter((r) => r.status === 'pending') ?? []
   const connected = data?.requests.filter((r) => r.status === 'accepted' && ['accepted', 'picked_up', 'in_transit'].includes(data.shipments.find((s) => s.id === r.shipment_id)?.status ?? '')) ?? []
-  const shipments = data?.shipments.filter((s) => (customer ? true : s.rider_id === userId)) ?? []
+  const [older, setOlder] = useState<Shipment[]>([]) // past the newest page, asked for by hand
+  const [end, setEnd] = useState(false) // nothing older is left
+  const [fetching, setFetching] = useState(false)
+  const listed = data?.shipments ?? []
+  const seen = new Set(listed.map((s) => s.id))
+  const all = [...listed, ...older.filter((s) => !seen.has(s.id))]
+  const shipments = all.filter((s) => (customer ? true : s.rider_id === userId))
   const [q, setQ] = useState('')
   const [pages, setPages] = useState(1) // the list grows twenty at a time
   const [exporting, setExporting] = useState(false)
   const toast = useToast()
-  const found = q.trim() ? shipments.filter((s) => `${s.awb} ${s.pickup_area} ${s.drop_area} ${STATUS_LABEL[s.status]}`.toLowerCase().includes(q.trim().toLowerCase())) : shipments
+  // a tracking number is often typed or pasted with spaces or dashes
+  const needle = q.trim().toLowerCase(), code = normalizeAwb(q)
+  const found = needle ? shipments.filter((s) => `${s.awb} ${s.pickup_area} ${s.drop_area} ${STATUS_LABEL[s.status]}`.toLowerCase().includes(needle) || (/[0-9]/.test(code) && s.awb.includes(code))) : shipments
   const shown = found.slice(0, pages * 20)
+  const loadOlder = async () => {
+    setFetching(true)
+    try {
+      const next = await listShipments(all.length)
+      // parcels booked meanwhile push the pages along, so a page can repeat what is already here
+      const have = new Set(all.map((s) => s.id))
+      setOlder((o) => [...o, ...next.filter((s) => !have.has(s.id))])
+      setEnd(next.length < LISTED)
+      setPages((n) => n + 1)
+    } catch (e) { toast((e as Error).message) } finally { setFetching(false) }
+  }
   const exportAll = async () => {
     setExporting(true)
     try { download('kadaisi-parcels.csv', parcelsCsv(await allShipments(userId))) }
@@ -100,7 +119,7 @@ export default function Dashboard() {
             <>
               <Group title={customer ? 'Your parcels' : 'Your jobs'}>{shown.map((s, i) => <Item key={s.id} i={i % 20}><ShipmentRow s={s} /></Item>)}{found.length === 0 && <p className="px-4 py-4 text-subhead text-label-2">Nothing matches “{q.trim()}”.</p>}</Group>
               {found.length > shown.length && <Button variant="secondary" className="w-full" onClick={() => setPages(pages + 1)}>Show more ({shown.length} of {found.length})</Button>}
-              {data.shipments.length >= 200 && <p className="text-footnote text-label-2">{customer ? 'This page lists your newest 200 parcels. The file below has every one.' : 'This page lists the newest 200 jobs.'}</p>}
+              {found.length <= shown.length && listed.length >= LISTED && !end && <Button variant="secondary" className="w-full" disabled={fetching} onClick={loadOlder}>{fetching ? 'Loading…' : customer ? 'Load older parcels' : 'Load older jobs'}</Button>}
               {customer && <Button variant="secondary" className="w-full" disabled={exporting} onClick={exportAll}><Download size={17} aria-hidden /> {exporting ? 'Preparing…' : 'Download my parcels (CSV)'}</Button>}
             </>
           ) : pending.length === 0 && (

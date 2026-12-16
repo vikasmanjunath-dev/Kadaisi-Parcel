@@ -24,7 +24,7 @@ test('deliver with code, track publicly, block, stay signed in, delete account',
   // the receiver gets the code and the link by text, from the sender's own phone
   const sms = await customer.getByRole('link', { name: /Text the code to/ }).getAttribute('href')
   expect(sms).toMatch(/^sms:\+91\d{10}\?&body=/)
-  expect(decodeURIComponent(sms!)).toContain(`Delivery code ${otp}`)
+  expect(decodeURIComponent(sms!)).toContain(`Code ${otp}`)
   expect(decodeURIComponent(sms!)).toContain(`/track/${awb}`)
   await customer.setViewportSize({ width: 320, height: 640 }) // the smallest phones: code, text and copy still fit
   await expect.poll(() => overflow(customer)).toBeLessThanOrEqual(0) // once the page has slid in
@@ -115,6 +115,7 @@ test('deliver with code, track publicly, block, stay signed in, delete account',
   await customer.getByRole('button', { name: 'Cancel parcel' }).click()
   await customer.getByRole('button', { name: 'Yes, cancel it' }).click()
   await expect(customer.getByRole('heading', { name: 'Cancelled' })).toBeVisible()
+  await expect(customer.getByRole('heading', { name: 'Cancelled' })).toBeFocused() // the pressed button is gone
   // back to the earlier parcel: while its details load, nothing of the newer one is on show
   await customer.route('**/rest/v1/shipment_contacts*', async (r) => { await new Promise((ok) => setTimeout(ok, 2000)); await r.continue() })
   await customer.goBack()
@@ -227,9 +228,26 @@ test('T-060: a long parcel list stays reachable, searchable and complete in the 
   await expect(rows).toHaveCount(20)
   await page.getByRole('button', { name: 'Show more (20 of 200)' }).click()
   await expect(rows).toHaveCount(40)
-  await expect(page.getByText('newest 200 parcels')).toBeVisible()
+  // past the newest 200: the rest are asked for, and the oldest one opens, by its row or by its address
+  for (let shown = 40; shown < 200; shown += 20) await page.getByRole('button', { name: /^Show more/ }).click()
+  await expect(rows).toHaveCount(200)
+  await page.getByRole('button', { name: 'Load older parcels' }).click()
+  await expect(rows).toHaveCount(205)
+  await expect(page.getByRole('button', { name: 'Load older parcels' })).toHaveCount(0)
+  await rows.last().click()
+  await expect(page.getByRole('heading', { level: 2, name: 'Booked' })).toBeVisible()
+  const oldest = sql(`select s.id from shipments s join profiles p on p.id = s.customer_id where p.full_name = '${name}' order by s.created_at desc, s.id offset 204 limit 1`)
+  await page.goto(`/app/shipment/${oldest}`)
+  await expect(page.getByRole('heading', { level: 2, name: 'Booked' })).toBeVisible()
+  await page.goto('/app')
+  // a tracking number pasted with spaces or dashes is still found
+  const awb = sql(`select awb from shipments where id = '${oldest}'`), one = sql(`select s.awb from shipments s join profiles p on p.id = s.customer_id where p.full_name = '${name}' order by s.created_at desc, s.id limit 1`)
+  expect(awb).not.toBe(one)
+  await page.getByLabel('Find a parcel').fill(`${one.slice(0, 2)} ${one.slice(2, 6)}-${one.slice(6)}`)
+  await expect(rows).toHaveCount(1)
   await page.getByLabel('Find a parcel').fill('no such parcel')
   await expect(page.getByText('Nothing matches')).toBeVisible()
+  await expect(page.getByLabel('Find a parcel')).toBeVisible()
   await page.setViewportSize({ width: 320, height: 640 })
   await expect.poll(() => overflow(page)).toBeLessThanOrEqual(0)
   // a file that cannot be made says so, and the next try works
@@ -240,6 +258,97 @@ test('T-060: a long parcel list stays reachable, searchable and complete in the 
   await page.unroute('**/rest/v1/shipments?*')
   const [file] = await Promise.all([page.waitForEvent('download'), button.click()])
   expect(readFileSync(await file.path(), 'utf8').split('\r\n')).toHaveLength(206)
+})
+
+test('a lost connection is said in plain words, and the parcel page can try again', async ({ page }) => {
+  await signUp(page, 'customer', 'Olive Offline')
+  await book(page)
+  await page.route('**/rest/v1/shipment_contacts?*', (r) => r.abort())
+  await page.reload()
+  await expect(page.getByRole('alert')).toContainText('No connection. Check your internet', { timeout: 30_000 }) // a failed read is tried again for 7 s first
+  await page.unroute('**/rest/v1/shipment_contacts?*')
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.getByTestId('otp')).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('a refused cancel re-reads at once; releasing a job or a rider leaves each person in the right place', async ({ browser, baseURL }) => {
+  const [customer, rider] = await twoUsers(browser, { baseURL })
+  const riderName = `Rel${unique()} Rider`
+  await signUp(rider, 'rider', riderName)
+  await rider.getByRole('switch', { name: 'Go on duty' }).click()
+  await rider.getByRole('button', { name: 'I agree, go on duty' }).click()
+  await expect(rider.getByText('Customers can see you')).toBeVisible()
+  await signUp(customer, 'customer', 'Rae Release')
+  await book(customer)
+
+  // the server says the parcel has moved on: the message shows and the screen is read again, not at the next 8 s poll
+  await customer.route('**/rest/v1/rpc/cancel_shipment', (r) => r.fulfill({ status: 400, json: { message: 'This shipment can no longer be cancelled' } }))
+  await customer.getByRole('button', { name: 'Cancel parcel' }).click()
+  await Promise.all([
+    customer.waitForRequest(/\/rest\/v1\/shipments\?/, { timeout: 2000 }),
+    customer.getByRole('button', { name: 'Yes, cancel it' }).click(),
+  ])
+  await expect(customer.getByText('can no longer be cancelled')).toBeVisible()
+  await expect(customer.getByRole('heading', { level: 2, name: 'Booked' })).toBeFocused()
+  await customer.unroute('**/rest/v1/rpc/cancel_shipment')
+
+  const connect = async () => {
+    await customer.getByRole('link', { name: 'Find', exact: true }).click()
+    await customer.getByRole('button', { name: `Connect: ${riderName}` }).click()
+    await customer.getByRole('button', { name: 'Request pickup' }).click()
+    await rider.getByRole('button', { name: 'Accept' }).click()
+  }
+  await connect()
+  await rider.getByRole('link', { name: /Adyar → Anna Nagar/ }).click()
+  await rider.getByRole('button', { name: 'Release job' }).click()
+  await rider.getByRole('button', { name: 'Yes, release' }).click()
+  await expect(rider).toHaveURL(/\/app$/) // not a page saying the parcel is gone
+  await expect(rider.getByText('Job released')).toBeVisible()
+
+  await connect()
+  await customer.goto('/app')
+  await customer.getByRole('link', { name: /Adyar → Anna Nagar/ }).first().click()
+  await customer.getByRole('button', { name: 'Release rider' }).click()
+  await customer.getByRole('button', { name: 'Yes, release' }).click()
+  await expect(customer.getByRole('heading', { level: 2, name: 'Booked' })).toBeFocused()
+})
+
+test('the tab underline stays on the bar when a message arrives above a scrolled page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 })
+  const name = `Tina Tabline ${Date.now()}`
+  await signUp(page, 'customer', name)
+  sql(`insert into shipments (awb, customer_id, pickup_area, pickup_lat, pickup_lng, drop_area, drop_lat, drop_lng, weight_kg, service, price_paise)
+    select 'KP' || (${Math.floor(Math.random() * 8e9) + 1e9} + i), p.id, 'Adyar', 13.0012, 80.2565, 'Porur', 13.0382, 80.1565, 1, 'same_day', 10000 from profiles p, generate_series(1, 25) i where p.full_name = '${name}'`)
+  await page.goto('/app')
+  await expect(page.getByRole('link', { name: /Adyar → Porur/ })).toHaveCount(20)
+  await page.waitForTimeout(600) // the page slides in
+  await page.evaluate(() => {
+    scrollTo(0, 9999)
+    const w = window as unknown as { off: number }; w.off = 0
+    const watch = () => { const bar = document.querySelector('nav[aria-label=Main]')!; w.off = Math.max(w.off, Math.abs(bar.querySelector('span.bg-blue')!.getBoundingClientRect().top - bar.getBoundingClientRect().top)); requestAnimationFrame(watch) }
+    watch()
+  })
+  await page.route('**/rest/v1/shipments?*', (r) => r.abort())
+  await expect(page.getByRole('alert')).toContainText('No connection', { timeout: 40_000 })
+  await page.waitForTimeout(500)
+  expect(await page.evaluate(() => (window as unknown as { off: number }).off)).toBeLessThan(3)
+})
+
+test('at twice the text size on a 320 px screen nothing is cut off or runs off', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await signUp(page, 'customer', 'Lars Large')
+  await book(page)
+  for (const url of [new URL(page.url()).pathname, '/app', '/app/book']) {
+    await page.goto(url)
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' })
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.waitForTimeout(600)
+    const bad = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#root button, #root a, #root span, #root p')]
+      .filter((e) => { const b = e.getBoundingClientRect(); return b.width && !e.closest('[aria-hidden=true], .sr-only') && (b.right > innerWidth + 1 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === 'hidden')) })
+      .map((e) => e.textContent!.trim().slice(0, 30)))
+    await expect.poll(bad).toEqual([])
+  }
 })
 
 test('R-015: the retry key stays with the same details and changes with them', async ({ page }) => {

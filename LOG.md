@@ -130,3 +130,4 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - 2026-12-10 self red-team of the new code, fixed before release: error reports also drop emails, sign-in tokens and link parameters; an edited booking gets a new retry key; the parcel list file guards spreadsheet formulas; unit+db 197, e2e 50/50 (account, flow, pages)
 - 2026-12-15 T-064 audit of the build since 10 December: 12 problems found and fixed, each tested except the search-box one (AUDIT.md); 203 unit and database tests pass; not deployed
 - 2026-12-15 T-065 phone background at rest 15% -> 1% CPU, delivery-code order, smaller walking animations; 69 e2e + 2 rerun pass; not deployed
+- 2026-12-15 T-066 second-pass audit (AUDIT.md E1-E28): dashboard query 2.2 s to 1 ms at 100k parcels (D-013), older parcels reachable, plain offline message, parcel page retry, large-text and tab-bar fixes; 205 unit and database tests pass; not deployed

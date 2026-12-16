@@ -97,6 +97,7 @@ Secrets: `.env.local` only (ignored). PII: name, phone, email, vehicle number, a
 - D-007 enquiries are not deleted automatically (owner, 2026-12-01). Revisit at the legal review.
 - D-006 (decided, live 2026-12-03: Vercel + Supabase, Tokyo region, not Mumbai [F]) hosting. Scores 1-5 are judgement [A]; weights: reuses config .3, cost .3, latency to India .2, effort .2.
 - D-012 (2026-12-10, reversible) browser errors go to our own `client_errors` table, not a service (options: own table = no cost, no new processor, no SDK, read by review.sql; hosted error service = alerts and stack traces but a third party, consent text and ~30 KB; nothing = R-018 stays). Revisit when alerts are needed (T-015). 2026-12-15: reports are purged by a daily `pg_cron` job, so the 30 days hold on quiet weeks too (T-064).
+- D-013 (2026-12-15, reversible) parcels are read through indexes: the `shipments` read rule lists the reader's own, assigned and pending-request parcels instead of calling `can_see_shipment` on every row (2.2 s to 1 ms at 100k parcels; same people see the same rows, covered by `tests/security/rls.test.ts`). Undo: RUNBOOK.md.
 
 | Option | Config | Cost | Latency | Effort | Total |
 |---|---|---|---|---|---|

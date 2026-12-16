@@ -19,7 +19,8 @@
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Kadaisi Parcel","description":"Parcel delivery across Chennai with live riders, a price before you book and code-verified handover.","areaServed":{"@type":"City","name":"Chennai"}}</script>
     <link rel="icon" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <link rel="preload" as="image" href="/media/poster.webp" fetchpriority="high" />
+    <!-- the database is on another address: open the line early, so a tracking page is not kept waiting for it -->
+    <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
   </head>
   <body>
     <div id="root"></div>

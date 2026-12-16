@@ -40,6 +40,15 @@
       ]
     },
     {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</media/poster.webp>; rel=preload; as=image; fetchpriority=high"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {

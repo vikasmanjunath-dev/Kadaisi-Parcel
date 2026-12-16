@@ -25,7 +25,9 @@ function TabBar() {
   const pending = data?.requests.filter((r) => r.status === 'pending' && r.rider_id === userId).length ?? 0
   const path = useLocation().pathname.replace(/\/$/, '')
   return (
-    <nav aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-[900] border-t-[.5px] border-separator pb-[env(safe-area-inset-bottom)] lg:bottom-auto lg:top-0 lg:flex lg:items-center lg:border-b-[.5px] lg:border-t-0 lg:px-5 lg:pb-0">
+    // the bar is fixed: measure its underline against the bar (layoutRoot), and only when the tab changes (layoutDependency),
+    // or content arriving above a scrolled page sends the underline flying
+    <m.nav layoutRoot aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-[900] border-t-[.5px] border-separator pb-[env(safe-area-inset-bottom)] lg:bottom-auto lg:top-0 lg:flex lg:items-center lg:border-b-[.5px] lg:border-t-0 lg:px-5 lg:pb-0">
       <Link to="/" className="mr-auto hidden min-h-11 items-center gap-2 text-headline lg:inline-flex"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg" />Kadaisi Parcel</Link>
       <ul className="mx-auto flex h-[49px] max-w-[680px] lg:mx-0 lg:h-[60px] lg:gap-2">
         {TABS.map(({ to, label, icon: Icon }) => {
@@ -33,7 +35,7 @@ function TabBar() {
           return (
             <li key={to} className="flex-1 lg:flex-none">
               <NavLink to={to} end className={`press relative flex h-[49px] flex-col items-center justify-center gap-0.5 text-tab font-medium lg:h-[60px] lg:flex-row lg:gap-2 lg:px-4 lg:text-subhead ${active ? 'text-[var(--blue-text)]' : 'text-label-2'}`}>
-                {active && <m.span layoutId="tab" transition={springSnappy} className="absolute top-0 h-0.5 w-8 rounded-full bg-blue lg:bottom-0 lg:top-auto" />}
+                {active && <m.span layoutId="tab" layoutDependency={path} transition={springSnappy} className="absolute top-0 h-0.5 w-8 rounded-full bg-blue lg:bottom-0 lg:top-auto" />}
                 <Icon className="lg:h-[18px] lg:w-[18px]" size={24} strokeWidth={1.75} fill={active ? 'currentColor' : 'none'} fillOpacity={0.25} aria-hidden />
                 {label}
                 {to === '/app' && pending > 0 && (
@@ -46,7 +48,7 @@ function TabBar() {
           )
         })}
       </ul>
-    </nav>
+    </m.nav>
   )
 }
 

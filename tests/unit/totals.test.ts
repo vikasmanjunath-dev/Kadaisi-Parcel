@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { parcelsCsv, riderTotals } from '../../src/lib/domain'
+import { codeMessage, parcelsCsv, riderTotals } from '../../src/lib/domain'
+
+it('the delivery text is one SMS: at most 160 characters, none that would halve the limit', () => {
+  const text = codeMessage('KP0123456789', '0420', 'https://kadaisi-parcel.vercel.app')
+  expect(text.length).toBeLessThanOrEqual(160)
+  expect(text).toMatch(/^[A-Za-z0-9 .,:/_-]+$/) // all in the plain SMS alphabet
+  expect(text).toContain('Code 0420')
+  expect(text).toContain('https://kadaisi-parcel.vercel.app/track/KP0123456789')
+})
 
 const now = new Date('2026-12-10T10:00:00+05:30')
 describe('T-057 rider totals', () => {

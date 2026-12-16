@@ -16,7 +16,8 @@ export function useAct() {
   const [busy, setBusy] = useState(false)
   const act = async (fn: () => Promise<unknown>, done?: string) => {
     setBusy(true)
-    try { await fn(); if (done) toast(done); await refresh(); return true } catch (e) { toast((e as Error).message); return false } finally { setBusy(false) }
+    // refused usually means the screen is behind ("already on its way"), so it is refreshed then too
+    try { await fn(); if (done) toast(done); await refresh(); return true } catch (e) { toast((e as Error).message); void refresh(); return false } finally { setBusy(false) }
   }
   return { act, busy }
 }
@@ -33,7 +34,7 @@ export function ShipmentRow({ s }: { s: Shipment }) {
   return (
     <Link to={`/app/shipment/${s.id}`} className="press flex min-h-14 items-center gap-3 px-4 py-2">
       <span className="min-w-0 flex-1">
-        <span className="block truncate">{s.pickup_area} → {s.drop_area}</span>
+        <span className="block">{s.pickup_area} → {s.drop_area}</span>
         <span className="tnum block text-subhead text-label-2">{s.awb} · {rupees(s.price_paise)}</span>
       </span>
       <span className={`shrink-0 text-footnote font-semibold ${s.status === 'delivered' || s.status === 'accepted' ? 'text-[var(--green-text)]' : s.status === 'cancelled' ? 'text-[var(--red-text)]' : 'text-[var(--blue-text)]'}`}>{STATUS_LABEL[s.status]}</span>

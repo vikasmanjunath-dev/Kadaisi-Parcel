@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PackageX } from 'lucide-react'
 import { Avatar, Button, ConfirmButton, CopyButton, Empty, Group, Loading, Page, Row, TextField, buttonClass } from '../components/ui'
 import { Contact, RequestCard, Safety, useAct } from '../components/domain-ui'
 import Timeline from '../components/Timeline'
 import { BookAgain, ParcelLabel, SendCode, ShareTracking } from '../components/shipment-actions'
-import { useToast } from '../components/Toast'
-import { rpc, shipmentExtras } from '../lib/api'
+import { getShipment, rpc, shipmentExtras, type Shipment } from '../lib/api'
 import { useApp } from '../lib/session'
 import { NEXT_STATUS, SERVICES, STATUS_LABEL, rupees } from '../lib/domain'
 
@@ -14,18 +13,31 @@ export default function ShipmentDetail() {
   const { id = '' } = useParams()
   const { data, userId, me } = useApp()
   const nav = useNavigate()
-  const toast = useToast()
   const { act, busy } = useAct()
   const [extra, setExtra] = useState<Awaited<ReturnType<typeof shipmentExtras>> | null>(null)
+  const [loadError, setLoadError] = useState('')
   const [code, setCode] = useState('')
   const [codeError, setCodeError] = useState('')
-  const s = data?.shipments.find((x) => x.id === id)
-  const load = useCallback(() => { shipmentExtras(id).then(setExtra).catch((e) => toast(e.message)) }, [id, toast])
+  const heading = useRef<HTMLHeadingElement>(null)
+  // a parcel older than the listed ones (a bookmark, "Load older") is asked for by its id
+  const listed = data?.shipments.find((x) => x.id === id)
+  const [older, setOlder] = useState<{ found: Shipment | null; failed: boolean }>()
+  const missing = !!data && !listed
+  const find = useCallback(() => { getShipment(id).then((found) => setOlder({ found, failed: false }), () => setOlder((o) => (o?.found ? o : { found: null, failed: true }))) }, [id])
+  useEffect(() => { if (missing) find() }, [data, missing, find])
+  const s = listed ?? older?.found ?? undefined
+  const load = useCallback(() => { setLoadError(''); shipmentExtras(id).then(setExtra, (e: Error) => setLoadError(e.message)) }, [id])
   useEffect(load, [load, s?.status, s?.rider_id])
 
-  const back = <button type="button" onClick={() => nav(-1)} className="h-11 text-body text-[var(--blue-text)]">Back</button>
-  if (!data) return <Page title="Parcel" action={back}><Loading /></Page>
-  if (!s) return <Page title="Parcel" action={back}><Empty icon={PackageX} title="Not available" text="This parcel is no longer visible to you." action={<Link to="/app" className={buttonClass()}>Dashboard</Link>} /></Page>
+  const back = <button type="button" onClick={() => nav(-1)} className="h-11 min-w-11 text-body text-[var(--blue-text)]">Back</button>
+  if (!data || (!s && !older)) return <Page title="Parcel" action={back}><Loading /></Page>
+  if (!s) return (
+    <Page title="Parcel" action={back}>
+      {older?.failed
+        ? <Empty icon={PackageX} title="Could not load" text="Check your internet and try again." action={<Button onClick={() => { setOlder(undefined); find() }}>Retry</Button>} />
+        : <Empty icon={PackageX} title="Not available" text="This parcel is no longer visible to you." action={<Link to="/app" className={buttonClass()}>Dashboard</Link>} />}
+    </Page>
+  )
 
   const customer = me.role === 'customer'
   const mine = s.rider_id === userId
@@ -50,11 +62,12 @@ export default function ShipmentDetail() {
     <Page title="Parcel" action={back}>
       <section className="card space-y-4 p-4">
         <div>
-          <p className="tnum flex items-center gap-1 text-footnote text-label-2"><span>{s.awb}</span><CopyButton value={s.awb} what="Tracking number" /></p>
-          <h2 className="text-title2" aria-live="polite">{STATUS_LABEL[s.status]}</h2>
+          <p className="tnum flex flex-wrap items-center gap-1 text-footnote text-label-2"><span>{s.awb}</span><CopyButton value={s.awb} what="Tracking number" /></p>
+          <h2 ref={heading} tabIndex={-1} className="text-title2" aria-live="polite">{STATUS_LABEL[s.status]}</h2>
           <p className="text-subhead text-label-2">{SERVICES[s.service].label} · {Number(s.weight_kg)} kg · {rupees(s.price_paise)}</p>
         </div>
-        {extra ? <Timeline events={extra.events} status={s.status} /> : <Loading rows={2} />}
+        {loadError && <p role="alert" className="text-footnote text-[var(--red-text)]">{loadError} <Button small variant="secondary" onClick={load}>Retry</Button></p>}
+        {extra ? <Timeline events={extra.events} status={s.status} /> : !loadError && <Loading rows={2} />}
       </section>
 
       {customer && extra?.otp && !['delivered', 'cancelled'].includes(s.status) && (
@@ -89,7 +102,8 @@ export default function ShipmentDetail() {
             <div><p className="text-headline">{other.full_name}</p><p className={`text-subhead ${connected ? 'text-[var(--green-text)]' : 'text-label-2'}`}>{connected ? 'Connected' : 'Delivery complete'}</p></div>
           </div>
           {connected && <Contact userId={other.id} />}
-          {s.status === 'accepted' && <ConfirmButton label={customer ? 'Release rider' : 'Release job'} question={customer ? `Release ${other.full_name} from this parcel? You can then ask another rider.` : 'Release this job? The sender will have to find another rider.'} yes="Yes, release" disabled={busy} onConfirm={() => act(() => rpc('cancel_request', { request: accepted.id }), customer ? 'Rider released' : 'Job released')} />}
+          {/* the pressed button goes with the action: the sender's focus moves to the new status, a rider who let the job go leaves it */}
+          {s.status === 'accepted' && <ConfirmButton label={customer ? 'Release rider' : 'Release job'} question={customer ? `Release ${other.full_name} from this parcel? You can then ask another rider.` : 'Release this job? The sender will have to find another rider.'} yes="Yes, release" disabled={busy} onConfirm={() => void act(() => rpc('cancel_request', { request: accepted.id }), customer ? 'Rider released' : 'Job released').then((ok) => { if (ok && !customer) nav('/app'); else heading.current?.focus() })} />}
           <Safety user={other} onBlocked={() => nav('/app')} />
         </section>
       )}
@@ -108,7 +122,7 @@ export default function ShipmentDetail() {
       )}
 
       {customer && s.status === 'booked' && <Link to="/app/map" className={`${buttonClass()} w-full`}>Find a rider on the map</Link>}
-      {customer && ['booked', 'accepted'].includes(s.status) && <ConfirmButton label="Cancel parcel" question={`Cancel parcel ${s.awb}? This cannot be undone.`} yes="Yes, cancel it" disabled={busy} onConfirm={() => act(() => rpc('cancel_shipment', { shipment: s.id }), 'Parcel cancelled')} />}
+      {customer && ['booked', 'accepted'].includes(s.status) && <ConfirmButton label="Cancel parcel" question={`Cancel parcel ${s.awb}? This cannot be undone.`} yes="Yes, cancel it" disabled={busy} onConfirm={() => void act(() => rpc('cancel_shipment', { shipment: s.id }), 'Parcel cancelled').then(() => heading.current?.focus())} />}
     </Page>
   )
 }

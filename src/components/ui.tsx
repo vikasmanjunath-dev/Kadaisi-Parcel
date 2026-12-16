@@ -72,7 +72,7 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   const id = useId()
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-[9px] bg-fill p-0.5">
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap rounded-[9px] bg-fill p-0.5">
       {options.map((o) => (
         <button key={o.value} type="button" role="radio" aria-checked={o.value === value} onClick={() => onChange(o.value)}
           className="relative h-8 flex-1 px-3 text-footnote font-semibold after:absolute after:-inset-y-1.5 after:inset-x-0">
@@ -219,7 +219,7 @@ export function CopyButton({ value, what }: { value: string; what: string }) {
     try { await navigator.clipboard.writeText(value); setDone(true); toast(`${what} copied`) } catch { toast(`Could not copy. ${what}: ${value}`) }
   }
   return (
-    <button type="button" onClick={copy} className="press -my-3 inline-grid h-11 w-11 place-items-center rounded-full text-label-2 hover:bg-fill" aria-label={done ? `${what} copied` : `Copy ${what.toLowerCase()}`}>
+    <button type="button" onClick={copy} className="press -my-3 inline-grid h-11 w-11 shrink-0 place-items-center rounded-full text-label-2 hover:bg-fill" aria-label={done ? `${what} copied` : `Copy ${what.toLowerCase()}`}>
       {done ? <Check size={16} strokeWidth={2} aria-hidden /> : <Copy size={16} strokeWidth={1.75} aria-hidden />}
     </button>
   )

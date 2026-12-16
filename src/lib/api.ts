@@ -18,8 +18,10 @@ export type LiveRider = Rider & { lat: number; lng: number; heartbeat_at: string
 
 const PROFILE = 'id,role,full_name,area,vehicle_type,tags,bio,photo,consented_at'
 
+// the browser's own words for a lost connection ("TypeError: Failed to fetch") mean nothing to a sender
+const OFFLINE = /failed to fetch|load failed|networkerror|fetch failed/i
 function unwrap<T>({ data, error }: { data: unknown; error: { message: string } | null }): T {
-  if (error) throw new Error(error.message)
+  if (error) throw new Error(OFFLINE.test(error.message) ? 'No connection. Check your internet and try again.' : error.message)
   return data as T
 }
 export const rpc = async <T = void>(fn: string, args?: Record<string, unknown>) => unwrap<T>(await db.rpc(fn, args))
@@ -30,7 +32,10 @@ export const getProfiles = async (ids: string[]) => (ids.length ? unwrap<Profile
 export const updateProfile = async (id: string, patch: Partial<Profile>) => unwrap(await db.from('profiles').update(patch).eq('id', id))
 export const getContacts = async (id: string) => unwrap<Contacts>(await db.from('private_contacts').select('email,phone,vehicle_reg,share_phone,share_email').eq('id', id).single())
 export const updateContacts = async (id: string, patch: Partial<Contacts>) => unwrap(await db.from('private_contacts').update(patch).eq('id', id))
-export const listShipments = async () => unwrap<Shipment[]>(await db.from('shipments').select('*').order('created_at', { ascending: false }).limit(200))
+export const LISTED = 200
+// newest first, one page at a time; `from` is how many are already on screen
+export const listShipments = async (from = 0) => unwrap<Shipment[]>(await db.from('shipments').select('*').order('created_at', { ascending: false }).order('id').range(from, from + LISTED - 1))
+export const getShipment = async (id: string) => (/^[0-9a-f-]{36}$/i.test(id) ? unwrap<Shipment | null>(await db.from('shipments').select('*').eq('id', id).maybeSingle()) : null)
 export const listRequests = async () => unwrap<PickupRequest[]>(await db.from('pickup_requests').select('*').order('created_at', { ascending: false }).limit(200))
 
 // joined with the parcel, so the rider's fares are right however long their job list has grown

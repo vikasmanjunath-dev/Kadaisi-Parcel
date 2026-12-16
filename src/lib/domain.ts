@@ -1,5 +1,5 @@
 // Pure rules. The database enforces the same ones; these drive the UI.
-import { BOUNDS } from './config'
+import { APP_NAME, BOUNDS } from './config'
 
 export type RequestStatus = 'none' | 'pending' | 'accepted' | 'declined' | 'cancelled' | 'completed'
 export type RequestAction = 'send' | 'accept' | 'decline' | 'cancel' | 'release' | 'complete'
@@ -109,6 +109,10 @@ export function riderTotals(delivered: { shipment_id: string; at: string }[], fa
   }
   return { today, week }
 }
+
+/** What the sender texts the receiver: kept to one message (160 plain characters), so it costs one. */
+export const codeMessage = (awb: string, otp: string, origin: string) =>
+  `${APP_NAME} ${awb} is for you. Code ${otp}: tell the rider only once you have the parcel. ${origin}/track/${awb}`
 
 /** The sender's own parcels as a spreadsheet file. A value that a spreadsheet would run as a formula is written as text. */
 export function parcelsCsv(rows: { awb: string; created_at: string; pickup_area: string; drop_area: string; service: Service; weight_kg: number; price_paise: number; status: ShipmentStatus }[]) {

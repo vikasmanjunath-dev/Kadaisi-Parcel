@@ -57,13 +57,51 @@ Result: 12 real problems fixed (D1, D2, D3, B1, B2, B3, B4, B5, B8, P2, P3, P7).
 | Q3 | Card hover: none on touch screens or reduced motion, no layout shift | ✅ Passed: by the CSS rule (pointer and motion only, transform only) |
 | Q4 | First-load JavaScript within budget | ✅ Passed: 107.8 KB of 250 |
 | Q5 | Typecheck, lint, unit, database tests | ✅ Passed: 203 unit and database tests, typecheck, lint |
-| Q6 | Browser tests on Chromium, Firefox, WebKit | ⬜ |
+| Q6 | Browser tests on Chromium, Firefox, WebKit | ✅ Passed: 236 (226 in the first run; 10 timed out while the laptop slept and passed 10 of 10 on a rerun); 1 skipped |
 | Q7 | Dependency audit: no known high or critical issue in shipped code | ✅ Passed: 0 vulnerabilities |
 | Q8 | No secret in the built files | ✅ Passed: no secret in the built files |
 
+## Second pass (2026-12-15): harder checks on the same features
+
+Bar: no accessibility violation of any level, 320 to 1728 px in light and dark, keyboard only, reduced motion, offline and slow network, speed budgets, database abuse.
+
+| ID | Task (found by reading the code) | Status |
+|---|---|---|
+| E1 | A lost connection shows "TypeError: Failed to fetch" in messages and the dashboard banner: say it in plain words | ✅ Fixed: "No connection. Check your internet and try again."; browser test |
+| E2 | Parcel page: if the details fail to load, the grey placeholder stays for ever: say so and offer Retry | ✅ Fixed: the parcel page says so and offers Retry; browser test |
+| E3 | Parcels older than the newest 200 cannot be opened; a direct link says "no longer visible", which is untrue | ✅ Fixed: "Load older parcels", and any parcel opens by its address; browser test with 205 parcels |
+| E4 | When cancel or release is refused because the parcel moved on, the screen stays out of date for up to 8 s | ✅ Fixed: read again as soon as it is refused; browser test |
+| E5 | The parcel file link is withdrawn after 1 s, too soon where the phone asks before saving | ✅ Fixed: kept for 40 s (by reading; no test) |
+| E6 | After cancel or release the keyboard focus is lost | ✅ Fixed: focus goes to the new status, a rider who lets a job go lands on the dashboard; browser tests |
+| E7 | Error log: reports queue on one lock while holding database connections, and input is not cut before processing | ✅ Fixed: dropped instead of queued, input cut first; database test |
+| E8 | Error log: no index on the time column that every report and the daily job search | ✅ Fixed: index added |
+| E9 | The delivery text to the receiver is two SMS long (the sender pays for two) | ✅ Fixed: one message (160 plain characters at most); unit test |
+| E10 | Dashboard search misses a tracking number typed with spaces or dashes | ✅ Fixed: browser test |
+
+| ID | Task (verified in a browser or database) | Status |
+|---|---|---|
+| E11 | No accessibility violation on any new screen or state, light and dark | ✅ Passed: no axe violation of any level on 9 screens, light and dark |
+| E12 | No sideways scroll or cut-off text at 320, 390, 768, 1280, 1728 px | ✅ Fixed: long route names wrap instead of being cut (found at 320 px) |
+| E13 | Long names, Tamil script, unbroken addresses and large fares do not break a screen | ✅ Passed: 58-letter rider name, Tamil receiver name, 112-letter unbroken address and ₹9,99,999.99, screenshots checked |
+| E14 | Keyboard only: every new control is reachable, shows focus, works with Enter or Space | ✅ Passed: every new control reached with Tab, each shows focus |
+| E15 | Touch targets are at least 44 px on phones | ✅ Fixed: "Back" was 38 px wide; small buttons already have a 44 px touch area |
+| E16 | Reduced motion: nothing new moves | ✅ Passed: only fades run, nothing moves |
+| E17 | No console error or warning on the new screens | ✅ Fixed: the home picture was preloaded, unused, on every page; now only the home page asks for it (a header in vercel.json) |
+| E18 | Offline and slow network: each new button says what happened and never acts twice | ✅ Passed: offline, the list and the file say so; buttons are disabled while busy (by reading) |
+| E19 | The label prints on exactly one page | ✅ Passed: one page, also with long words (page count of the PDF) |
+| E20 | At 200% text size nothing overlaps | ✅ Fixed: the speed control wraps, the copy button is no longer squeezed or pushed off; browser test |
+| E21 | First load: JavaScript at most 150 KB and styles at most 50 KB gzip, at most 2 font files | ✅ Passed: 108 KB of JavaScript, 20 KB of styles, no font files |
+| E22 | Dashboard with 200 parcels on a 4 times slower processor: search and Show more respond within 200 ms | ✅ Passed: typing 16 to 32 ms, Show more 24 ms |
+| E23 | Tracking page on slow 4G and a 4 times slower processor: main content within 2 s, no layout jump | ⬜ |
+| E24 | Query plans stay fast with 100,000 parcels (tried inside a transaction that is rolled back) | ✅ Fixed: the dashboard query read every parcel (2.2 s at 100,000); it now takes 1 ms (rider 1.1 s to 4 ms), same rows for the same people (D-013) |
+| E25 | Another account cannot read a parcel's address, code or history by its id | ✅ Passed: database tests; a rider sees a waiting parcel, and no longer after declining |
+| E26 | A 1 MB or flood of error reports does not slow bookings | ✅ Passed: a 900 KB report is cut and stored at once; a report meeting a busy log is dropped in under 2 s |
+| E27 | Records, full test suite, commit | ⬜ |
+| E28 | Found by the sweep: the tab bar's underline flew 73 px up when a message arrived above a scrolled page | ✅ Fixed: browser test, which fails without the fix |
+
 ## Known limits (accepted for now)
 - Anyone can use up the error log's 100 reports an hour; a per-visitor cap would mean keeping network addresses.
-- The dashboard lists the newest 200 parcels or jobs; the downloaded file has every parcel.
+- A few header and footer links on the public pages are 32 to 42 px wide (44 px tall); not part of this build.
 - Rider totals count at most 1000 deliveries in seven days.
 
 ## Needs the owner or a device

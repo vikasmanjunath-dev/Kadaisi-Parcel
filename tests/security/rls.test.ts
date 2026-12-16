@@ -108,6 +108,9 @@ describe('request lifecycle', () => {
     expect((await c.db.rpc('request_pickup', { shipment, rider: r.id })).error?.message).toMatch(/Already/)
     expect((await r2.db.rpc('respond_request', { request, accept: true })).error).toBeTruthy()
     expect((await c.db.rpc('respond_request', { request, accept: true })).error).toBeTruthy()
+    // while it waits, the parcel row is visible to the rider who was asked and to no other rider or sender
+    const sees = async (who: typeof r) => (await who.db.from('shipments').select('id').eq('id', shipment)).data?.length
+    expect([await sees(c), await sees(r), await sees(r2), await sees(c2)]).toEqual([1, 1, 0, 0])
   })
   it('hides addresses and contacts until accepted', async () => {
     expect((await r.db.from('shipment_contacts').select('*').eq('shipment_id', shipment)).data).toEqual([])
@@ -149,6 +152,7 @@ describe('request lifecycle', () => {
     const s = (await book(c2)).data
     const q = (await c2.db.rpc('request_pickup', { shipment: s, rider: r.id })).data
     await r.db.rpc('respond_request', { request: q, accept: false })
+    expect((await r.db.from('shipments').select('id').eq('id', s)).data).toEqual([]) // declined: the parcel is gone for them
     expect((await c2.db.rpc('request_pickup', { shipment: s, rider: r.id })).error?.message).toMatch(/24 hours/)
     sql(`update pickup_requests set responded_at = now() - interval '25 hours' where id = '${q}'`)
     expect((await c2.db.rpc('request_pickup', { shipment: s, rider: r.id })).error).toBeNull()

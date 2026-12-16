@@ -52,7 +52,7 @@ export default function Track() {
       {d && (
         <section className="card space-y-4 p-4" aria-live="polite">
           <div>
-            <p className="tnum flex items-center gap-1 text-footnote text-label-2"><span>{d.awb} · {SERVICES[d.service].label}</span><CopyButton value={d.awb} what="Tracking number" /></p>
+            <p className="tnum flex flex-wrap items-center gap-1 text-footnote text-label-2"><span>{d.awb} · {SERVICES[d.service].label}</span><CopyButton value={d.awb} what="Tracking number" /></p>
             <h2 className="text-title2">{STATUS_LABEL[d.status]}</h2>
             <p className="text-subhead text-label-2">{d.pickup_area} → {d.drop_area}</p>
           </div>
