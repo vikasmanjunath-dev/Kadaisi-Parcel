@@ -62,8 +62,10 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
       .on('postgres_changes', { event: '*', schema: 'public', table: 'pickup_requests' }, () => refresh())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'shipments' }, () => refresh())
       .subscribe()
-    const poll = setInterval(refresh, 8000) // fallback when realtime drops
-    return () => { clearInterval(poll); db.removeChannel(ch) }
+    const poll = setInterval(() => { if (!document.hidden) refresh() }, 8000) // fallback when realtime drops
+    const back = () => { if (!document.hidden) refresh() }
+    document.addEventListener('visibilitychange', back)
+    return () => { clearInterval(poll); document.removeEventListener('visibilitychange', back); db.removeChannel(ch) }
   }, [userId, refresh, reloadMe])
 
   // Go live: heartbeat every 30 s. Off by default; nothing is sent until switched on.
