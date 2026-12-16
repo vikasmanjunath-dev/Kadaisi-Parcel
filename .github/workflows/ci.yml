@@ -18,6 +18,6 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       # database security tests need a local Supabase and are run before release, not here
-      - run: npx vitest run tests/unit tests/component
+      - run: npm run test:unit
         env: { VITE_SUPABASE_URL: 'http://127.0.0.1:54321', VITE_SUPABASE_ANON_KEY: ci-placeholder }
       - run: npm run build && npm run budget
