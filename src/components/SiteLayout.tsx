@@ -25,6 +25,7 @@ export default function SiteLayout() {
   const [finding, setFinding] = useState(false)
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenu(false)
       const typing = (e.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable]')
       if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey)) { e.preventDefault(); setFinding(true) }
     }
