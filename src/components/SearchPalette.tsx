@@ -55,7 +55,7 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
     <dialog ref={box} aria-label="Search the site" className="palette" onClose={onClose}
       onClick={(e) => { if (e.target === box.current) onClose() }}
       onKeyDown={(e) => {
-        if (e.key === 'ArrowDown') { e.preventDefault(); setI((x) => Math.min(x + 1, results.length - 1)) }
+        if (e.key === 'ArrowDown') { e.preventDefault(); setI((x) => Math.max(0, Math.min(x + 1, results.length - 1))) }
         else if (e.key === 'ArrowUp') { e.preventDefault(); setI((x) => Math.max(x - 1, 0)) }
         else if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); open(results[i]) }
       }}>
