@@ -28,12 +28,14 @@ export default function Profile() {
   const { act, busy } = useAct()
   const [form, setForm] = useState({ full_name: me.full_name, area: me.area, vehicle_type: me.vehicle_type, bio: me.bio, tags: me.tags, photo: me.photo })
   const [contacts, setContacts] = useState<Contacts | null>(null)
+  const [contactsError, setContactsError] = useState(false)
   const [blocks, setBlocks] = useState<{ id: string; full_name: string }[]>([])
   const [theme, set] = useState<Theme>(getTheme())
   const [confirm, setConfirm] = useState('')
   const [deleting, setDeleting] = useState(false)
   const loadBlocks = useCallback(() => { rpc<{ id: string; full_name: string }[]>('my_blocks').then(setBlocks).catch(() => {}) }, [])
-  useEffect(() => { getContacts(userId).then(setContacts).catch((e) => toast(e.message)); loadBlocks() }, [userId, toast, loadBlocks])
+  const loadContacts = useCallback(() => { setContactsError(false); getContacts(userId).then(setContacts).catch((e) => { setContactsError(true); toast(e.message) }) }, [userId, toast])
+  useEffect(() => { loadContacts(); loadBlocks() }, [loadContacts, loadBlocks])
 
   const photo = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]
@@ -90,7 +92,7 @@ export default function Profile() {
             </>
           )}
         </div>
-        {!contacts ? <Loading rows={2} /> : (
+        {!contacts ? (contactsError ? <div className="card flex items-center justify-between gap-3 p-4"><p className="text-subhead">Contact details could not be loaded.</p><Button small variant="secondary" onClick={loadContacts}>Try again</Button></div> : <Loading rows={2} />) : (
           <Group title="Contact details">
             <div className="p-4"><TextField label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" value={contacts.phone} onChange={(e) => setContacts({ ...contacts, phone: e.target.value })} /></div>
             <Row title="Share phone" subtitle="Only after a request is accepted" trailing={<Switch label="Share phone" checked={contacts.share_phone} onChange={(v) => setContacts({ ...contacts, share_phone: v })} />} />
