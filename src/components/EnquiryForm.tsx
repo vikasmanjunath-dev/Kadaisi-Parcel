@@ -51,6 +51,7 @@ export default function EnquiryForm({ topic, title = 'Send us a message' }: { to
         <span className="mb-1 block text-footnote text-label-2">Message (optional)</span>
         <textarea className="field !h-32 resize-y !py-3" maxLength={1000} value={v.message} onChange={field('message').onChange} />
       </label>
+      {v.message.length > 800 && <p className="text-caption text-label-2" aria-live="polite">{1000 - v.message.length} characters left</p>}
       {state.error && <p role="alert" className="text-footnote text-[var(--red-text)]">{state.error}</p>}
       <Button type="submit" className="w-full sm:w-auto sm:min-w-40" disabled={state.busy}>{state.busy ? 'Sending…' : 'Send'}</Button>
       <p className="text-caption text-label-2">Used only to reply to you. See Privacy.</p>
