@@ -28,6 +28,19 @@ describe('form validation', () => {
   })
 })
 
+describe('password reset', () => {
+  it('says so when there is no active reset session, and offers a new link', async () => {
+    render(<MemoryRouter><ToastProvider><Auth mode="reset" /></ToastProvider></MemoryRouter>)
+    expect(await screen.findByText(/reset link is not active/i)).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Ask for a new one' }).getAttribute('href')).toBe('/forgot')
+  })
+  it('puts the cursor on the first field with a problem', async () => {
+    render(<MemoryRouter><ToastProvider><Auth mode="signup" /></ToastProvider></MemoryRouter>)
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Full name')))
+  })
+})
+
 describe('bottom sheet', () => {
   const open = () => { const close = vi.fn(); render(<Sheet open onClose={close} label="Test"><p>Body</p></Sheet>); return close }
   const detent = () => screen.getByRole('dialog').getAttribute('data-detent')
