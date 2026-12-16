@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button, Select, TextField } from './ui'
 import { panel } from './site-blocks'
 import { OFFERINGS } from '../content/services'
@@ -13,10 +13,13 @@ export default function EnquiryForm({ topic, title = 'Send us a message' }: { to
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [state, setState] = useState<{ busy?: boolean; sent?: boolean; error?: string }>({})
   // a topic chosen elsewhere on the page changes only the topic
+  const sent = useRef(false)
+  sent.current = !!state.sent
   useEffect(() => {
     if (!topic || !TOPICS.includes(topic)) return
-    setV((now) => (now.topic === topic ? now : { ...now, topic }))
-    setState((s) => (s.sent ? {} : s))
+    // after a message was sent, choosing a topic starts a new, empty one
+    if (sent.current) { setState({}); setV((now) => ({ ...now, topic, message: '' })) }
+    else setV((now) => (now.topic === topic ? now : { ...now, topic }))
   }, [topic])
   const field = (k: keyof typeof v) => ({ value: v[k], error: errors[k], onChange: (e: { target: { value: string } }) => { setV({ ...v, [k]: e.target.value }); setErrors({ ...errors, [k]: '' }) } })
 
