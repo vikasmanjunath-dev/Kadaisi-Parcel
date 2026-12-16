@@ -191,7 +191,7 @@ export function AudiencePicker() {
       <div role="tablist" aria-label="Who you are" className="flex flex-wrap gap-2">
         {AUDIENCES.map((x, i) => (
           <button key={x.id} id={`${id}-tab-${i}`} type="button" role="tab" aria-selected={at === i} aria-controls={`${id}-panel`} tabIndex={at === i ? 0 : -1} onClick={() => setAt(i)}
-            onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = (i + (e.key === 'ArrowRight' ? 1 : AUDIENCES.length - 1)) % AUDIENCES.length; setAt(n); document.getElementById(`${id}-tab-${n}`)?.focus() } }}
+            onKeyDown={(e) => { if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) { e.preventDefault(); const n = e.key === 'Home' ? 0 : e.key === 'End' ? AUDIENCES.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : AUDIENCES.length - 1)) % AUDIENCES.length; setAt(n); document.getElementById(`${id}-tab-${n}`)?.focus() } }}
             className={pill(at === i)}><x.icon size={17} strokeWidth={1.75} aria-hidden />{x.label}</button>
         ))}
       </div>
