@@ -5,14 +5,15 @@ Run on this Mac against a local Supabase database, final build.
 | Check | Result |
 |---|---|
 | Lint, typecheck, production build | pass |
-| Vitest: unit, security (real database), component | 152 / 152 |
+| Vitest: unit and component (no database) | 373 / 373 |
+| Vitest: security tests (real local database) | run separately with `npm test`; not repeated for this update |
 | Playwright: two-user flow (3 sizes, light and dark), accessibility, delivery and account, website links and every internal page, enquiry form, film and scroll, story scenes at three sizes, keyboard and reduced motion, offline, 60-pin smoothness, visual snapshots, 3D picture and flat fallback, 3D world, weather switch, moving text | 41 / 41 |
 
 ## Lighthouse (mobile, local preview server)
 
 Performance / accessibility / best practices on 17 public pages: performance 96 to 98 (8 of them rechecked at 98 after the larger type), accessibility 100, best practices 100. The home page was rechecked after the story scenes: 98 / 100 / 100 on mobile. Real hosting will give different numbers.
 
-Initial JavaScript: about 123 KB gzipped (limit 250 KB). The map loads only when opened.
+Initial JavaScript: 108.8 KB gzipped (limit 250 KB) and stylesheet 13.4 KB (limit 40 KB), as printed by `npm run budget`. The map loads only when opened.
 
 ## 3D film
 
