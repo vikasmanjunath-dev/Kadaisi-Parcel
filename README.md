@@ -47,7 +47,7 @@ Open http://localhost:5173.
 
 | What | Where |
 |---|---|
-| Service area | `VITE_AREA_BOUNDS` **and** the `app_config` table (both must match) |
+| Service area | `VITE_AREA_BOUNDS` (`minLat,maxLat,minLng,maxLng`; a missing or malformed value means Chennai) **and** the `app_config` table (both must match) |
 | Areas, vehicle types, tags | `src/lib/config.ts` (map centre and prices use each area's coordinates) |
 | Fares | `SERVICES` in `src/lib/domain.ts` **and** `quote_paise` in the migration (a test checks they agree) |
 | Services and their status | `src/content/services.ts`: `live` shows a Book button; `planned` shows an enquiry form and no price |
