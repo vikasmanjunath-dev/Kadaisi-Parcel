@@ -129,7 +129,7 @@ Close call: verify current pricing, commercial-use terms and bandwidth for a 22 
 | R-020 | about 19 MB fetched before the road's first scene [F, 2026-12-06]: slow links wait on the poster | 3x3 | T-034 trim; the poster and a loading label hold meanwhile (phones moot since D-014) |
 | R-021 | two agent sessions share one working tree: an uncommitted edit was overwritten and a test server killed [F, 2026-12-06/07] | 4x3 | split file areas; commit by path at once; own ports and build folders; no kill-by-name | agent | a lost edit or refused connection |
 | R-022 | live build cannot be identified: several sessions deploy by CLI | 3x3 | version file at deploy (T-042) | agent | log and live disagree |
-| R-023 | the phone map (Bengaluru to Ahmedabad) is read as the service area or a promise | 2x3 | every scene says ILLUSTRATION · WE DELIVER IN CHENNAI ONLY; city view marks the 10 areas and labels the rest drawing only; sample code and tracking number labelled SAMPLE (T-051, T-067) | agent | owner or customer reads it as coverage | open |
+| R-023 | the phone map (Bengaluru to Ahmedabad) is read as the service area or a promise | 2x3 | every scene says ILLUSTRATION · WE DELIVER IN CHENNAI ONLY; city view marks the 10 areas and labels the rest drawing only; sample code and tracking number labelled SAMPLE (T-051, T-067) | agent | owner or customer reads it as coverage |
 
 ## Assumptions (how to falsify)
 - A-001 desktop first, phone ready (owner, 2026-12-06; superseded 2026-12-09 by D-014: phones get the SVG map, the 3D road stays on computers and tablets; phone tests in site.spec). A-002 hosting as D-006 (owner). A-003 no custom domain yet: sitemap.xml and canonical use kadaisi-parcel.vercel.app.
