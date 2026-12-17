@@ -16,6 +16,16 @@ export default function Track() {
   const [state, setState] = useState<{ loading: boolean; data: Tracking | null; error: string }>({ loading: false, data: null, error: '' })
   const [tick, setTick] = useState(0)
 
+  // one address and one description for the page, whichever parcel number it was opened with; restored on leaving
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    const was = meta?.content ?? ''
+    if (meta) meta.content = 'Track a Kadaisi Parcel delivery in Chennai. Enter the tracking number to see where the parcel is, and when it will arrive.'
+    const link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]') ?? document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'canonical' }))
+    link.href = 'https://kadaisi-parcel.vercel.app/track'
+    return () => { if (meta) meta.content = was; link.remove() }
+  }, [])
+
   // back and forward change the number in the address: the box follows it
   useEffect(() => { setCode(awb ?? ''); setInvalid('') }, [awb])
 
