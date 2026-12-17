@@ -16,7 +16,7 @@ export default defineConfig({
     }))),
     { name: 'a11y', testMatch: 'a11y.spec.ts', use: { viewport: sizes.mobile } },
     { name: 'account', testMatch: 'account.spec.ts', use: { viewport: sizes.mobile } },
-    { name: 'site', testMatch: /(site|pages|polish)\.spec\.ts/ },
+    { name: 'site', testMatch: /(site|pages|polish|seo)\.spec\.ts/ },
     { name: 'responsive', testMatch: 'responsive.spec.ts' },
     // other engines run the desktop website: pages, film, 3D world and headers
     ...(['firefox', 'webkit'] as const).map((browserName) => ({
