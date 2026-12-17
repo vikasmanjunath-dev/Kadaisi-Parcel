@@ -97,6 +97,9 @@ export default function PhoneTheme({ scene }: { scene: string }) {
       sheet.dataset.tx = String(Math.min(0, Math.max(vw - W * kn, vw * 0.5 - x * kn)))
       mover.classList.toggle('flip', x * kn + Number(sheet.dataset.tx) > vw * 0.55)
       const on = z > 0.02
+      // mid-zoom the two maps overlap: the India map's names step aside so no two names print over each other
+      const mid = z > 0.02 && z < 0.98 ? '1' : '0'
+      if (stage.dataset.fade !== mid) stage.dataset.fade = mid
       if (!on) city.style.opacity = '0'
       if (on) {
         const u = TABLE.u[i] + (TABLE.u[Math.min(N, i + 1)] - TABLE.u[i]) * f, c = cityAt(u) ?? [CW / 2, CHT / 2]

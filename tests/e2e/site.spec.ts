@@ -135,6 +135,14 @@ test('phone home: at rest the page does no restyling, and the code story is in o
   await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }))
   await expect(row).toContainText('~2311 KM')
   await expect(page.locator('.phone-note')).toBeVisible()
+  // while the India map and the Chennai map overlap during the zoom, the India map's names step aside
+  const faded = await page.evaluate(async () => {
+    const max = document.documentElement.scrollHeight - innerHeight, seen = new Set<string>()
+    for (let f = 0.02; f < 0.08; f += 0.004) { scrollTo(0, max * f); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); seen.add(document.querySelector<HTMLElement>('[data-testid=phone-theme]')!.dataset.fade ?? '') }
+    return [...seen].sort()
+  })
+  expect(faded).toEqual(['0', '1'])
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   const code = page.locator('.phone-code')
   for (const [name, text] of [['handover', 'DELIVERY CODE'], ['questions', 'DELIVERY CODE'], ['end', 'CHECKED AT THE DOOR']]) {
     await page.evaluate((n) => { const el = document.querySelector(`[data-still="${n}"]`)!; scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.4, behavior: 'instant' }) }, name)

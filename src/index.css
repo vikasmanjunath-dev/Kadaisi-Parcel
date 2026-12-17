@@ -364,3 +364,7 @@ details > summary svg { transition: transform .25s var(--ease-standard, ease); }
   .cards > li { transition: transform .2s, box-shadow .2s; }
   .cards > li:hover { transform: translateY(-2px); box-shadow: var(--shadow-float); }
 }
+/* mid-zoom the India map's names step aside, so no two names print over each other */
+.phone-map text { transition: opacity .25s linear; }
+.phone-theme[data-fade="1"] .phone-map text { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .phone-map text { transition: none; } }
