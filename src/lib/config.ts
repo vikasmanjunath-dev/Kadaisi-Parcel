@@ -3,8 +3,9 @@ const env = (import.meta as { env?: Record<string, string | undefined> }).env ??
 const DEFAULT_BOUNDS = [12.85, 13.23, 80.10, 80.32]
 /** "min latitude, max latitude, min longitude, max longitude" as written in the environment; Chennai if it is not that. */
 export function parseBounds(raw = ''): number[] {
-  const given = raw.split(',').map(Number)
-  return given.length === 4 && given.every(Number.isFinite) && given[0] < given[1] && given[2] < given[3] ? given : DEFAULT_BOUNDS
+  const parts = raw.split(',')
+  const given = parts.map(Number)
+  return given.length === 4 && parts.every((p) => p.trim() !== '') && given.every(Number.isFinite) && given[0] < given[1] && given[2] < given[3] ? given : DEFAULT_BOUNDS
 }
 const [minLat, maxLat, minLng, maxLng] = parseBounds(env.VITE_AREA_BOUNDS)
 /** Real contact details; left blank until you set them. */
