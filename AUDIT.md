@@ -99,10 +99,11 @@ Bar: no accessibility violation of any level, 320 to 1728 px in light and dark, 
 | E27 | Records, full test suite, commit | ✅ 245 unit, component and database tests; browser suite on the merged code: 253 passed, 1 skipped, 1 timing flake (the wrong-code message) that passed 3 of 3 alone |
 | E28 | Found by the sweep: the tab bar's underline flew 73 px up when a message arrived above a scrolled page | ✅ Fixed: browser test, which fails without the fix |
 | E29 | Found by the 3D-scene session (B-025): going back to a page landed at the top | ✅ Fixed in Firefox and WebKit (it landed at 0 instead of 4,350 px; Chromium restored it anyway): a new page opens at the top, back and forward are left to the browser; browser test on three engines, fails without the fix on two |
+| E30 | Header, footer and section-bar controls under 44 px (Auto 32, Log in 41, icon buttons 41, Terms 42, section pills 40 tall) | ✅ Fixed: browser test at 320 and 390 px on three pages fails on the old code and passes on the new, with no sideways scroll |
 
 ## Known limits (accepted for now)
 - Anyone can use up the error log's 100 reports an hour; a per-visitor cap would mean keeping network addresses.
-- A few header and footer links on the public pages are 32 to 42 px wide (44 px tall); not part of this build.
+- The WebKit test "the 3D picture is real: moving the pointer shifts near and far differently" (site.spec.ts) is timing-sensitive: it failed 1 of 3 runs on the code as released, with none of this audit's changes. It belongs to the 3D scene work; not weakened.
 - Rider totals count at most 1000 deliveries in seven days.
 
 ## Needs the owner or a device

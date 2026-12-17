@@ -103,3 +103,20 @@ test('phone: the section bar scrolls sideways inside itself, not the page', asyn
   await expect(page.getByRole('heading', { name: 'Coming soon', level: 2 })).toBeInViewport()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+
+// every control in the site's header, footer and section bar is at least 44 px each way, on the narrowest and a common phone
+for (const width of [320, 390]) {
+  test(`touch targets in the header, footer and section bar are 44 px at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    for (const path of ['/', '/privacy', '/pricing']) {
+      await page.goto(path)
+      await page.locator('footer a').first().waitFor()
+      await page.waitForTimeout(500)
+      const small = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('header a, header button, footer a, footer button, nav a, nav button')]
+        .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).visibility !== 'hidden' && (r.width < 43.5 || r.height < 43.5) })
+        .map((e) => `${(e.getAttribute('aria-label') || e.textContent)!.trim().slice(0, 20)} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`))
+      expect(small, path).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), `${path} sideways`).toBe(false)
+    }
+  })
+}

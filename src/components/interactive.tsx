@@ -46,7 +46,7 @@ export function SectionNav({ items }: { items: [id: string, label: string][] }) 
         {items.map(([id, label]) => (
           <li key={id}>
             <a href={`#${id}`} aria-current={active === id ? 'true' : undefined} onClick={(e) => { e.preventDefault(); go(id); setActive(id) }}
-              className={`inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-4 text-[14px] font-medium transition-colors ${active === id ? 'bg-[var(--label)] text-[var(--canvas,#fff)]' : 'text-label-2 hover:text-label'}`}>{label}</a>
+              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-[14px] font-medium transition-colors ${active === id ? 'bg-[var(--label)] text-[var(--canvas,#fff)]' : 'text-label-2 hover:text-label'}`}>{label}</a>
           </li>
         ))}
       </ul>
