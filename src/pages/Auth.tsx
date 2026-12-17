@@ -47,7 +47,7 @@ export default function Auth({ mode }: { mode: AuthMode }) {
     e.preventDefault()
     const found = validate(mode, v)
     setErrors(found); setForm('')
-    if (Object.keys(found).length) return focusFirstError(e.target as HTMLElement)
+    if (Object.keys(found).length) { focusFirstError(e.target as HTMLElement); return }
     setBusy(true)
     try {
       if (mode === 'login') {
