@@ -98,6 +98,7 @@ Bar: no accessibility violation of any level, 320 to 1728 px in light and dark, 
 | E26 | A 1 MB or flood of error reports does not slow bookings | ✅ Passed: a 900 KB report is cut and stored at once; a report meeting a busy log is dropped in under 2 s |
 | E27 | Records, full test suite, commit | ✅ 245 unit, component and database tests; browser suite on the merged code: 253 passed, 1 skipped, 1 timing flake (the wrong-code message) that passed 3 of 3 alone |
 | E28 | Found by the sweep: the tab bar's underline flew 73 px up when a message arrived above a scrolled page | ✅ Fixed: browser test, which fails without the fix |
+| E29 | Found by the 3D-scene session (B-025): going back to a page landed at the top | ✅ Fixed in Firefox and WebKit (it landed at 0 instead of 4,350 px; Chromium restored it anyway): a new page opens at the top, back and forward are left to the browser; browser test on three engines, fails without the fix on two |
 
 ## Known limits (accepted for now)
 - Anyone can use up the error log's 100 reports an hour; a per-visitor cap would mean keeping network addresses.

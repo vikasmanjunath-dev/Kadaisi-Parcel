@@ -137,3 +137,4 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - 2026-12-17 T-066 E23 released: main 5ff8157 pushed (only my commit; the phone-map commits stay local) and deployed; /version.txt matches; live tracking LCP 2.2-2.5 s (best 1.98 s) on slow 4G + 4x CPU, 195 kB; no database change
 - 2026-12-17 T-066 E23: tracking lookup starts from the first script (startTracking in main.tsx), used once; LCP 1.49 to 1.29 s on slow 4G, 4x CPU, one lookup; unit 259, browser 254 passed; not deployed
 - 2026-12-17 T-066 E23 released: main ea46375 pushed and deployed; /version.txt matches; no database change; live tracking LCP six runs 1.7-3.8 s (about 2.5 s middle) on slow 4G + 4x CPU, one lookup, 194 kB, CLS 0
+- 2026-12-17 B-025 / E29: SiteLayout scrolls to top only on new pages, not back or forward; browser test (fails without the fix on Firefox and WebKit); unit 259, browser 256 passed + 1 WebKit 3D-pointer flake that passed 4 of 4 alone; not deployed

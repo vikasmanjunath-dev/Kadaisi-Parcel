@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { Menu, Monitor, Moon, Search, ShieldAlert, Sun, X } from 'lucide-react'
 import FilmBackground from './FilmBackground'
 import { buttonClass } from './ui'
@@ -50,14 +50,17 @@ export default function SiteLayout() {
   const ThemeIcon = { system: Monitor, light: Sun, dark: Moon }[theme]
   const switchTheme = () => { setTheme(NEXT[theme]); choose(NEXT[theme]) }
   const { pathname, hash } = useLocation()
+  const back = useRef(false)
+  back.current = useNavigationType() === 'POP'
   useEffect(() => {
     // one address per page for search engines, whatever query or trailing slash it was reached with
     const link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]') ?? document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'canonical' }))
     link.href = `https://kadaisi-parcel.vercel.app${pathname.replace(/(.)\/+$/, '$1')}`
     return () => link.remove()
   }, [pathname])
-  // before the new page is painted, so it never shows for a moment at the old scroll position
-  useLayoutEffect(() => { setMenu(false); window.scrollTo(0, 0) }, [pathname])
+  // before the new page is painted, so it never shows for a moment at the old scroll position; going back or forward
+  // is left to the browser, which returns the reader to the place they left
+  useLayoutEffect(() => { setMenu(false); if (!back.current) window.scrollTo(0, 0) }, [pathname])
   useEffect(() => {
     if (!hash) return
     // the section may arrive a moment later, with its lazily loaded page
