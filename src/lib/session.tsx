@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Session } from '@supabase/supabase-js'
 import { db, getProfile, getProfiles, listRequests, listShipments, rpc, type PickupRequest, type Profile, type Shipment } from './api'
 import { HEARTBEAT_MS } from './domain'
+import { friendly } from './errors'
 import { useToast } from '../components/Toast'
 
 type Data = { shipments: Shipment[]; requests: PickupRequest[]; people: Map<string, Profile> }
@@ -35,7 +36,7 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
   const latest = useRef(0)
 
   const reloadMe = useCallback(async () => {
-    try { const p = await getProfile(userId); if (!p) { await db.auth.signOut(); return } setMe(p); setError('') } catch (e) { setError((e as Error).message) }
+    try { const p = await getProfile(userId); if (!p) { await db.auth.signOut(); return } setMe(p); setError('') } catch (e) { setError(friendly(e)) }
   }, [userId])
 
   const refresh = useCallback(async () => {
@@ -56,7 +57,7 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
       seen.current = new Map(requests.map((r) => [r.id, r.status]))
       setData({ shipments, requests, people })
       setError('')
-    } catch (e) { if (turn === latest.current) setError((e as Error).message) }
+    } catch (e) { if (turn === latest.current) setError(friendly(e)) }
   }, [userId, toast])
 
   useEffect(() => {
@@ -95,7 +96,7 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
 
   const setOnDuty = useCallback((on: boolean) => {
     setDuty((d) => ({ ...d, on, error: '', position: on ? d.position : null }))
-    if (!on) rpc('go_off_duty').catch((e) => toast(e.message))
+    if (!on) rpc('go_off_duty').catch((e) => toast(friendly(e)))
   }, [toast])
   const setGhost = useCallback((ghost: boolean) => setDuty((d) => ({ ...d, ghost })), [])
 

@@ -5,6 +5,7 @@ import { Ban, Flag, Mail, Phone, Radio } from 'lucide-react'
 import { Avatar, Button, Row, Select, Switch, Tag, TextField, buttonClass } from './ui'
 import { Sheet } from './Sheet'
 import { useToast } from './Toast'
+import { friendly } from '../lib/errors'
 import { rpc, type PickupRequest, type Profile, type Shipment } from '../lib/api'
 import { useApp } from '../lib/session'
 import { STATUS_LABEL, cooldownLeft, rupees, type RequestStatus, type Rider } from '../lib/domain'
@@ -17,7 +18,7 @@ export function useAct() {
   const act = async (fn: () => Promise<unknown>, done?: string) => {
     setBusy(true)
     // refused usually means the screen is behind ("already on its way"), so it is refreshed then too
-    try { await fn(); if (done) toast(done); await refresh(); return true } catch (e) { toast((e as Error).message); void refresh(); return false } finally { setBusy(false) }
+    try { await fn(); if (done) toast(done); await refresh(); return true } catch (e) { toast(friendly(e)); void refresh(); return false } finally { setBusy(false) }
   }
   return { act, busy }
 }
@@ -73,7 +74,7 @@ export function RequestCard({ request }: { request: PickupRequest }) {
 export function Contact({ userId }: { userId: string }) {
   const [c, setC] = useState<{ phone: string | null; email: string | null } | null>()
   const toast = useToast()
-  if (c === undefined) return <Button variant="secondary" className="w-full" onClick={() => rpc<typeof c>('get_contact', { other: userId }).then((r) => setC(r ?? null)).catch((e) => toast(e.message))}>Show contact details</Button>
+  if (c === undefined) return <Button variant="secondary" className="w-full" onClick={() => rpc<typeof c>('get_contact', { other: userId }).then((r) => setC(r ?? null)).catch((e) => toast(friendly(e)))}>Show contact details</Button>
   if (!c || (!c.phone && !c.email)) return <p className="text-subhead text-label-2">No contact details shared.</p>
   return (
     <div className="flex flex-wrap gap-2">

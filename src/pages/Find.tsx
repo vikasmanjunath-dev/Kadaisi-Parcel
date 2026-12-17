@@ -5,6 +5,7 @@ import { Sheet } from '../components/Sheet'
 import { RiderCard, ShipmentRow, riderState } from '../components/domain-ui'
 import { listRiders, type Profile } from '../lib/api'
 import { useApp } from '../lib/session'
+import { friendly } from '../lib/errors'
 import { AREAS, TAGS, VEHICLES } from '../lib/config'
 import { STATUS_LABEL, filterRiders, normalizeAwb, type RiderFilter } from '../lib/domain'
 
@@ -19,7 +20,7 @@ function Riders() {
   const [error, setError] = useState('')
   const [f, setF] = useState<RiderFilter>({})
   const [open, setOpen] = useState<Profile | null>(null)
-  const load = () => { setError(''); listRiders().then(setRiders).catch((e) => setError(e.message)) }
+  const load = () => { setError(''); listRiders().then(setRiders).catch((e) => setError(friendly(e))) }
   useEffect(load, [])
   const shown = filterRiders(riders ?? [], f)
   const label = { none: 'Connect', pending: 'Requested', accepted: 'Connected', declined: 'Declined', cancelled: 'Connect', completed: 'Connect' }

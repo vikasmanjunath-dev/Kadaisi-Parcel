@@ -5,6 +5,7 @@ import { useAct } from '../components/domain-ui'
 import { useToast } from '../components/Toast'
 import { db, getContacts, rpc, updateContacts, updateProfile, type Contacts } from '../lib/api'
 import { useApp } from '../lib/session'
+import { friendly } from '../lib/errors'
 import { AREAS, TAGS, VEHICLES } from '../lib/config'
 import { normalizePhone, validPhone } from '../lib/domain'
 import { getTheme, setTheme, type Theme } from '../lib/theme'
@@ -75,7 +76,7 @@ export default function Profile() {
       await rpc('delete_account')
       await db.auth.signOut({ scope: 'local' })
       toast('Your account and data were deleted'); nav('/')
-    } catch (e) { toast((e as Error).message); setDeleting(false) }
+    } catch (e) { toast(friendly(e)); setDeleting(false) }
   }
   const toggleTag = (t: string) => setForm({ ...form, tags: form.tags.includes(t) ? form.tags.filter((x) => x !== t) : form.tags.length < 3 ? [...form.tags, t] : form.tags })
 

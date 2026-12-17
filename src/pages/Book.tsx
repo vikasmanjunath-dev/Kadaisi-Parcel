@@ -6,8 +6,9 @@ import { rpc, shipmentExtras } from '../lib/api'
 import type { Again } from '../components/shipment-actions'
 import { useApp } from '../lib/session'
 import { useToast } from '../components/Toast'
+import { friendly } from '../lib/errors'
 import { AREAS } from '../lib/config'
-import { SERVICES, quotePaise, validPhone, type Service } from '../lib/domain'
+import { SERVICES, normalizePhone, quotePaise, validPhone, type Service } from '../lib/domain'
 
 export default function Book() {
   const { me, data } = useApp()
@@ -25,7 +26,7 @@ export default function Book() {
   const last = again ? undefined : data?.shipments[0]
   const useLast = () => shipmentExtras(last!.id)
     .then(({ contacts }) => { if (!contacts) return toast('That pickup address is no longer available'); setV((x) => ({ ...x, from: AREAS[last!.pickup_area] ? last!.pickup_area : x.from, pickup: contacts.pickup_address })); setErrors((x) => ({ ...x, pickup: '' })) })
-    .catch((e: Error) => toast(e.message))
+    .catch((e: Error) => toast(friendly(e)))
   const weight = Number(v.weight)
   const field = (k: keyof typeof v) => ({ value: v[k], error: errors[k], onChange: (e: { target: { value: string } }) => { setV({ ...v, [k]: e.target.value }); setErrors({ ...errors, [k]: '' }) } })
 
@@ -35,7 +36,8 @@ export default function Book() {
     if (v.pickup.trim().length < 5) x.pickup = 'Enter the street address.'
     if (v.drop.trim().length < 5) x.drop = 'Enter the street address.'
     if (v.name.trim().length < 2) x.name = 'Enter the receiver’s name.'
-    if (!validPhone(v.phone)) x.phone = 'Enter a 10-digit mobile number.'
+    const phone = normalizePhone(v.phone)
+    if (!validPhone(phone)) x.phone = 'Enter a 10-digit mobile number.'
     if (!(weight > 0 && weight <= 30)) x.weight = 'Weight must be between 0.1 and 30 kg.'
     setErrors(x)
     if (Object.keys(x).length) return
@@ -45,7 +47,7 @@ export default function Book() {
       const parcel = {
         pickup_area: v.from, pickup_address: v.pickup.trim(), pickup_lat: a.lat, pickup_lng: a.lng,
         drop_area: v.to, drop_address: v.drop.trim(), drop_lat: b.lat, drop_lng: b.lng,
-        receiver_name: v.name.trim(), receiver_phone: v.phone, weight_kg: weight, service,
+        receiver_name: v.name.trim(), receiver_phone: phone, weight_kg: weight, service,
       }
       const body = JSON.stringify(parcel)
       if (sent.current.body !== body) sent.current = { key: crypto.randomUUID?.() ?? '', body }
