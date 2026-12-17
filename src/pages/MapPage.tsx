@@ -101,7 +101,7 @@ export default function MapPage() {
     return () => { clearTimeout(timer); clearInterval(poll); document.removeEventListener('visibilitychange', back); db.removeChannel(ch) }
   }, [customer])
 
-  const shown = filterRiders(riders, filter)
+  const shown = useMemo(() => filterRiders(riders, filter), [riders, filter])
   const active = Object.values(filter).filter(Boolean).length
   const status = (id: string): PinStatus => { const s = riderState(data?.requests ?? [], id).status; return s === 'accepted' ? 'connected' : s === 'pending' ? 'requested' : 'none' }
   const jobs = (data?.requests ?? []).filter((r) => r.rider_id === userId && (r.status === 'pending' || r.status === 'accepted'))
