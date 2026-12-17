@@ -91,7 +91,7 @@ export default function Auth({ mode }: { mode: AuthMode }) {
             )}
           </>
         )}
-        {mode !== 'reset' && <TextField label="Email" type="email" autoComplete="email" {...field('email')} />}
+        {mode !== 'reset' && <TextField label="Email" type="email" autoComplete={mode === 'login' ? 'username' : 'email'} {...field('email')} />}
         {mode !== 'forgot' && <TextField label={mode === 'reset' ? 'New password' : 'Password'} type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} {...field('password')} />}
         {mode === 'reset' && session === null && <p role="status" className="text-footnote text-[var(--orange-text)]">This reset link is not active. <Link className="underline" to="/forgot">Ask for a new one</Link>.</p>}
         {form && <p role="alert" className="text-footnote text-[var(--red-text)]">{form}</p>}
