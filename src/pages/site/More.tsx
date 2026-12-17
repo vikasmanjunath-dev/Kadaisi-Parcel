@@ -78,7 +78,7 @@ export function ServiceDetail() {
       {live && <Block id="how" title="How to book"><Steps steps={SEND_STEPS} /></Block>}
       {s.faqs.length > 0 && <Block id="faq" title="Questions"><FaqList items={s.faqs} /></Block>}
       {!live && <div id="interest" className="scroll-mt-20"><EnquiryForm topic={s.name} title="Register interest" /></div>}
-      <Block id="related" title="Related services"><OfferingGrid items={related} /></Block>
+      {related.length > 0 && <Block id="related" title="Related services"><OfferingGrid items={related} /></Block>}
     </div>
   )
 }
