@@ -45,9 +45,10 @@ function Clustered({ riders, selected, onSelect, status }: { riders: LiveRider[]
   const map = useMap()
   const [zoom, setZoom] = useState(map.getZoom())
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
+  const groups = useMemo(() => cluster(riders, zoom), [riders, zoom])
   return (
     <>
-      {cluster(riders, zoom).map((c) => c.items.length === 1 ? (
+      {groups.map((c) => c.items.length === 1 ? (
         <Pin key={c.items[0].id} lat={c.lat} lng={c.lng} name={c.items[0].full_name} photo={c.items[0].photo} status={status(c.items[0].id)} live
           selected={selected === c.items[0].id} dimmed={!!selected && selected !== c.items[0].id} onSelect={() => onSelect(c.items[0])} />
       ) : (
