@@ -1,5 +1,5 @@
 # Tracker
-Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/rows, parked excluded; recounted 2026-12-17): M1 2/2; M2 29/31; M3 4/6; M4 2/5; M5 12/12.
+Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/rows, parked excluded; recounted 2026-12-17): M1 2/2; M2 30/31; M3 4/6; M4 2/5; M5 12/12.
 
 | ID | M | Task | Pri | Est h | Status | Deps | Acceptance | Trace |
 |---|---|---|---|---|---|---|---|---|
