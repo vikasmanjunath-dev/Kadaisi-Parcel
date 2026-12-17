@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { LazyMotion, MotionConfig } from 'framer-motion'
 import { watchErrors } from './lib/report'
+import { startTracking } from './lib/publicApi'
 // If that file does not arrive (weak signal, or the page is being left), data-still shows everything that would have
 // faded in: without the engine it would otherwise stay invisible (see [data-appear] in index.css)
 const motionFeatures = () => import('./lib/motion-features').then((r) => r.default)
@@ -73,6 +74,9 @@ if (lean) {
   }
   for (const n of ['touchstart', 'pointerover', 'focusin']) addEventListener(n, intent, { passive: true })
 }
+
+const tracked = /^\/track\/([A-Za-z0-9]+)\/?$/.exec(location.pathname)
+if (tracked) startTracking(tracked[1])
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

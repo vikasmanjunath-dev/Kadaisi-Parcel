@@ -26,6 +26,28 @@ describe('trackParcel', () => {
     await expect(trackParcel('KP0000000000')).rejects.toThrow()
   })
 
+  it('uses a lookup started early once, and only for the same number while it is fresh', async () => {
+    vi.useFakeTimers()
+    const fetchMock = vi.fn(async () => new Response('null', { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const { startTracking, trackParcel } = await import('../../src/lib/publicApi')
+    startTracking('KP1111111111')
+    await trackParcel('KP1111111111'); await trackParcel('KP1111111111')
+    expect(fetchMock).toHaveBeenCalledTimes(2) // the early one, then a fresh one
+    startTracking('KP1111111111'); await trackParcel('KP2222222222')
+    expect(fetchMock).toHaveBeenCalledTimes(4) // another number: the early answer is not used
+    startTracking('KP3333333333'); vi.advanceTimersByTime(9000); await trackParcel('KP3333333333')
+    expect(fetchMock).toHaveBeenCalledTimes(6) // too old
+    vi.useRealTimers()
+  })
+
+  it('a failed early lookup is reported to the page that takes it, not as an unhandled error', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch') }))
+    const { startTracking, trackParcel } = await import('../../src/lib/publicApi')
+    startTracking('KP4444444444')
+    await expect(trackParcel('KP4444444444')).rejects.toThrow()
+  })
+
   it('fails plainly when the server address is missing', async () => {
     vi.stubEnv('VITE_SUPABASE_URL', '')
     const { trackParcel } = await import('../../src/lib/publicApi')

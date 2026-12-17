@@ -135,3 +135,4 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - 2026-12-16 T-066 released: migrations 20261210000000, 20261210000100, 20261215000000 applied to the live database; main pushed (69732c2); deployed to Vercel, /version.txt matches
 - 2026-12-17 T-066 E23: tracking page lookup is a plain request (no database client download); background page fetches wait 3 s; LCP 2.35 s to 1.5 s on slow 4G, 4x CPU; unit 257, browser 254 passed; not deployed
 - 2026-12-17 T-066 E23 released: main 5ff8157 pushed (only my commit; the phone-map commits stay local) and deployed; /version.txt matches; live tracking LCP 2.2-2.5 s (best 1.98 s) on slow 4G + 4x CPU, 195 kB; no database change
+- 2026-12-17 T-066 E23: tracking lookup starts from the first script (startTracking in main.tsx), used once; LCP 1.49 to 1.29 s on slow 4G, 4x CPU, one lookup; unit 259, browser 254 passed; not deployed

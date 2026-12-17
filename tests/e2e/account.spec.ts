@@ -62,8 +62,11 @@ test('deliver with code, track publicly, block, stay signed in, delete account',
   await rider.getByRole('button', { name: 'Mark on the way' }).click()
   // the receiver, with no account, is reminded about the code and shown nobody's details
   await stubExternal(visitor)
+  const lookups: string[] = []
+  visitor.on('request', (r) => { if (r.url().includes('/rpc/track') && r.method() === 'POST') lookups.push(r.url()) })
   await visitor.goto(`/track/${awb}`)
   await expect(visitor.getByText('Keep the 4-digit code')).toBeVisible()
+  expect(lookups).toHaveLength(1) // opening a tracking link asks once: the early lookup is the one the page uses
   await expect(visitor.getByRole('main')).not.toContainText(sms!.slice(7, 17))
   await visitor.waitForTimeout(500) // let fades finish before measuring contrast
   expect((await new AxeBuilder({ page: visitor }).analyze()).violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([])
