@@ -64,7 +64,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => appl
 const account = () => { import('./pages/Auth').catch(() => undefined); import('./pages/Track').catch(() => undefined) }
 const lean = matchMedia('(pointer: coarse)').matches || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
 const warmPages = () => { import('./pages/site/Pages').catch(() => undefined); if (!lean) account() }
-addEventListener('load', () => (window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2500)))(warmPages), { once: true })
+// ... but not while the first screen is still arriving: on a slow link they would share its bandwidth
+addEventListener('load', () => setTimeout(() => (window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 0)))(warmPages), 3000), { once: true })
 if (lean) {
   const intent = (e: Event) => {
     const a = (e.target as Element | null)?.closest?.('a[href]')

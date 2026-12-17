@@ -4,7 +4,8 @@ import { PackageSearch } from 'lucide-react'
 import { Button, CopyButton, Empty, Loading, Page, TextField, buttonClass } from '../components/ui'
 import Timeline from '../components/Timeline'
 import { ShareTracking } from '../components/shipment-actions'
-import { rpc, type Tracking } from '../lib/api'
+import type { Tracking } from '../lib/api'
+import { trackParcel } from '../lib/publicApi'
 import { SERVICES, STATUS_LABEL, normalizeAwb, validAwb } from '../lib/domain'
 
 export default function Track() {
@@ -21,7 +22,7 @@ export default function Track() {
   useEffect(() => {
     if (!awb) return
     let live = true
-    const load = () => rpc<Tracking | null>('track', { code: awb })
+    const load = () => trackParcel(awb)
       .then((data) => live && setState({ loading: false, data, error: '' }))
       .catch(() => live && setState((s) => (s.data ? s : { loading: false, data: null, error: 'We could not reach the server.' })))
     setState({ loading: true, data: null, error: '' })
