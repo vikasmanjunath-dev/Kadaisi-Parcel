@@ -47,7 +47,7 @@ function Clustered({ riders, selected, onSelect, status }: { riders: LiveRider[]
       ) : (
         <Marker key={c.items.map((i) => i.id).join()} position={[c.lat, c.lng]} keyboard alt={`${c.items.length} riders`}
           icon={L.divIcon({ className: 'pin-wrap', iconSize: [44, 44], iconAnchor: [22, 22], html: `<div class="pin-cluster glass tnum">${c.items.length}</div>` })}
-          eventHandlers={{ click: () => map.setView([c.lat, c.lng], Math.min(zoom + 2, 16)), keypress: () => map.setView([c.lat, c.lng], Math.min(zoom + 2, 16)) }} />
+          eventHandlers={{ click: () => map.setView([c.lat, c.lng], Math.min(zoom + 2, 16)), keydown: (e) => { const k = (e as unknown as { originalEvent: KeyboardEvent }).originalEvent.key; if (k === 'Enter' || k === ' ') map.setView([c.lat, c.lng], Math.min(zoom + 2, 16)) } }} />
       ))}
     </>
   )
