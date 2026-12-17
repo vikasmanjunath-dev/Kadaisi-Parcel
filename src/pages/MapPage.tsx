@@ -35,6 +35,12 @@ function Pin({ lat, lng, name, status, live, photo, selected, dimmed, onSelect }
     eventHandlers={{ click: onSelect, keydown: (e) => { const k = (e as unknown as { originalEvent: KeyboardEvent }).originalEvent.key; if (k === 'Enter' || k === ' ') onSelect() } }} />
 }
 
+function ClusterMarker({ lat, lng, count, onOpen }: { lat: number; lng: number; count: number; onOpen: () => void }) {
+  const icon = useMemo(() => L.divIcon({ className: 'pin-wrap', iconSize: [44, 44], iconAnchor: [22, 22], html: `<div class="pin-cluster glass tnum">${count}</div>` }), [count])
+  return <Marker position={[lat, lng]} keyboard alt={`${count} riders`} icon={icon}
+    eventHandlers={{ click: onOpen, keydown: (e) => { const k = (e as unknown as { originalEvent: KeyboardEvent }).originalEvent.key; if (k === 'Enter' || k === ' ') onOpen() } }} />
+}
+
 function Clustered({ riders, selected, onSelect, status }: { riders: LiveRider[]; selected?: string; onSelect: (r: LiveRider) => void; status: (id: string) => PinStatus }) {
   const map = useMap()
   const [zoom, setZoom] = useState(map.getZoom())
@@ -45,9 +51,7 @@ function Clustered({ riders, selected, onSelect, status }: { riders: LiveRider[]
         <Pin key={c.items[0].id} lat={c.lat} lng={c.lng} name={c.items[0].full_name} photo={c.items[0].photo} status={status(c.items[0].id)} live
           selected={selected === c.items[0].id} dimmed={!!selected && selected !== c.items[0].id} onSelect={() => onSelect(c.items[0])} />
       ) : (
-        <Marker key={c.items.map((i) => i.id).join()} position={[c.lat, c.lng]} keyboard alt={`${c.items.length} riders`}
-          icon={L.divIcon({ className: 'pin-wrap', iconSize: [44, 44], iconAnchor: [22, 22], html: `<div class="pin-cluster glass tnum">${c.items.length}</div>` })}
-          eventHandlers={{ click: () => map.setView([c.lat, c.lng], Math.min(zoom + 2, 16)), keydown: (e) => { const k = (e as unknown as { originalEvent: KeyboardEvent }).originalEvent.key; if (k === 'Enter' || k === ' ') map.setView([c.lat, c.lng], Math.min(zoom + 2, 16)) } }} />
+        <ClusterMarker key={c.items.map((i) => i.id).join()} lat={c.lat} lng={c.lng} count={c.items.length} onOpen={() => map.setView([c.lat, c.lng], Math.min(zoom + 2, 16))} />
       ))}
     </>
   )
