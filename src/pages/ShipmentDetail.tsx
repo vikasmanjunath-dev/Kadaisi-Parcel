@@ -7,6 +7,7 @@ import Timeline from '../components/Timeline'
 import { BookAgain, ParcelLabel, SendCode, ShareTracking } from '../components/shipment-actions'
 import { getShipment, rpc, shipmentExtras, type Shipment } from '../lib/api'
 import { useApp } from '../lib/session'
+import { friendly } from '../lib/errors'
 import { NEXT_STATUS, SERVICES, STATUS_LABEL, rupees } from '../lib/domain'
 
 export default function ShipmentDetail() {
@@ -26,7 +27,7 @@ export default function ShipmentDetail() {
   const find = useCallback(() => { getShipment(id).then((found) => setOlder({ found, failed: false }), () => setOlder((o) => (o?.found ? o : { found: null, failed: true }))) }, [id])
   useEffect(() => { if (missing) find() }, [data, missing, find])
   const s = listed ?? older?.found ?? undefined
-  const load = useCallback(() => { setLoadError(''); shipmentExtras(id).then(setExtra, (e: Error) => setLoadError(e.message)) }, [id])
+  const load = useCallback(() => { setLoadError(''); shipmentExtras(id).then(setExtra, (e: Error) => setLoadError(friendly(e))) }, [id])
   useEffect(load, [load, s?.status, s?.rider_id])
 
   const back = <button type="button" onClick={() => nav(-1)} className="h-11 min-w-11 text-body text-[var(--blue-text)]">Back</button>

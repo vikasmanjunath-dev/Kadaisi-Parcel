@@ -6,6 +6,7 @@ import { rpc, shipmentExtras } from '../lib/api'
 import type { Again } from '../components/shipment-actions'
 import { useApp } from '../lib/session'
 import { useToast } from '../components/Toast'
+import { friendly } from '../lib/errors'
 import { AREAS } from '../lib/config'
 import { SERVICES, normalizePhone, quotePaise, validPhone, type Service } from '../lib/domain'
 
@@ -25,7 +26,7 @@ export default function Book() {
   const last = again ? undefined : data?.shipments[0]
   const useLast = () => shipmentExtras(last!.id)
     .then(({ contacts }) => { if (!contacts) return toast('That pickup address is no longer available'); setV((x) => ({ ...x, from: AREAS[last!.pickup_area] ? last!.pickup_area : x.from, pickup: contacts.pickup_address })); setErrors((x) => ({ ...x, pickup: '' })) })
-    .catch((e: Error) => toast(e.message))
+    .catch((e: Error) => toast(friendly(e)))
   const weight = Number(v.weight)
   const field = (k: keyof typeof v) => ({ value: v[k], error: errors[k], onChange: (e: { target: { value: string } }) => { setV({ ...v, [k]: e.target.value }); setErrors({ ...errors, [k]: '' }) } })
 

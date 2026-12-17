@@ -7,6 +7,7 @@ import { LISTED, allShipments, deliveredSince, listShipments, liveRiders, type S
 import { useToast } from '../components/Toast'
 import { STATUS_LABEL, normalizeAwb, parcelsCsv, riderTotals, rupees } from '../lib/domain'
 import { useApp } from '../lib/session'
+import { friendly } from '../lib/errors'
 
 // the rider's own tally, from the parcels they closed with a code; money is collected in person, so these are fares, not a payout
 function RiderTotals({ jobs, riderId }: { jobs: Shipment[]; riderId: string }) {
@@ -68,7 +69,7 @@ export default function Dashboard() {
       setOlder((o) => [...o, ...next.filter((s) => !have.has(s.id))])
       setEnd(next.length < LISTED)
       setPages((n) => n + 1)
-    } catch (e) { toast((e as Error).message) } finally { setFetching(false) }
+    } catch (e) { toast(friendly(e)) } finally { setFetching(false) }
   }
   const exportAll = async () => {
     setExporting(true)
