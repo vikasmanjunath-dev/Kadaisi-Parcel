@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Avatar, Button, Chip, Group, Loading, Page, Row, Segmented, Select, Switch, TextField } from '../components/ui'
 import { useAct } from '../components/domain-ui'
@@ -32,10 +32,20 @@ export default function Profile() {
   const [blocks, setBlocks] = useState<{ id: string; full_name: string }[]>([])
   const [theme, set] = useState<Theme>(getTheme())
   const [confirm, setConfirm] = useState('')
+  const savedContacts = useRef<string>('')
   const [deleting, setDeleting] = useState(false)
   const loadBlocks = useCallback(() => { rpc<{ id: string; full_name: string }[]>('my_blocks').then(setBlocks).catch(() => {}) }, [])
-  const loadContacts = useCallback(() => { setContactsError(false); getContacts(userId).then(setContacts).catch((e) => { setContactsError(true); toast(e.message) }) }, [userId, toast])
+  const loadContacts = useCallback(() => { setContactsError(false); getContacts(userId).then((c) => { savedContacts.current = JSON.stringify([c.phone, c.share_phone, c.share_email]); setContacts(c) }).catch((e) => { setContactsError(true); toast(e.message) }) }, [userId, toast])
   useEffect(() => { loadContacts(); loadBlocks() }, [loadContacts, loadBlocks])
+
+  const dirty = JSON.stringify([form.full_name, form.area, form.vehicle_type, form.bio, form.tags, form.photo]) !== JSON.stringify([me.full_name, me.area, me.vehicle_type, me.bio, me.tags, me.photo])
+    || (!!contacts && JSON.stringify([contacts.phone, contacts.share_phone, contacts.share_email]) !== savedContacts.current)
+  useEffect(() => {
+    if (!dirty) return undefined
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = '' }
+    addEventListener('beforeunload', warn)
+    return () => removeEventListener('beforeunload', warn)
+  }, [dirty])
 
   const photo = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]
@@ -50,6 +60,7 @@ export default function Profile() {
     await act(async () => {
       await updateProfile(userId, { ...form, full_name: form.full_name.trim() })
       if (contacts) await updateContacts(userId, { phone: normalizePhone(contacts.phone), share_phone: contacts.share_phone, share_email: contacts.share_email })
+      if (contacts) { const phone = normalizePhone(contacts.phone); savedContacts.current = JSON.stringify([phone, contacts.share_phone, contacts.share_email]); setContacts({ ...contacts, phone }) } // show what was saved, so the form is clean again
       await reloadMe()
     }, 'Profile saved')
   }
