@@ -62,9 +62,10 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
       <div className="flex items-center gap-3 border-b-[.5px] border-separator px-4">
         <Search size={18} className="text-label-2" aria-hidden />
         <input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setI(0) }} placeholder="Search pages, areas, guides or a tracking number"
-          className="h-14 w-full bg-transparent text-[17px] text-label outline-none placeholder:text-label-2" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-activedescendant={results[i] ? `pal-${i}` : undefined} aria-label="Search" />
+          className="h-14 w-full bg-transparent text-[17px] text-label outline-none placeholder:text-label-2" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="palette-list" aria-activedescendant={results[i] ? `pal-${i}` : undefined} aria-label="Search" />
         <kbd className="hidden rounded border-[.5px] border-separator px-1.5 py-0.5 text-[12px] text-label-2 sm:block">Esc</kbd>
       </div>
+      <p role="status" className="sr-only">{results.length ? `${results.length} ${results.length === 1 ? 'result' : 'results'}` : 'No results'}</p>
       <ul id="palette-list" role="listbox" aria-label="Results" className="max-h-[min(60vh,420px)] overflow-y-auto p-2">
         {results.map((r, n) => (
           <li key={r.to} id={`pal-${n}`} role="option" aria-selected={n === i} onMouseMove={() => setI(n)} onClick={() => open(r)}

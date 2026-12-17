@@ -91,3 +91,30 @@ test('signed in: a photo can be added and removed, and map filters can be cleare
   await page.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByRole('button', { name: 'Filters', exact: true })).toBeVisible()
 })
+
+test('signed in: the profile warns before closing with unsaved changes, and only then', async ({ page }) => {
+  await stubExternal(page)
+  await signUp(page, 'customer', 'Polish Warn')
+  await page.goto('/app/profile')
+  await expect(page.getByLabel('Full name')).toHaveValue('Polish Warn')
+  const asked: string[] = []
+  page.on('dialog', (d) => { asked.push(d.type()); void d.dismiss() })
+  // a clean form closes without a question
+  const quiet = await page.context().newPage()
+  await quiet.goto('/app/profile')
+  await expect(quiet.getByLabel('Full name')).toHaveValue('Polish Warn')
+  await quiet.close({ runBeforeUnload: true })
+  expect(asked).toEqual([])
+  // an edited one asks; saving makes it clean again
+  await page.getByLabel('Full name').fill('Polish Changed')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByText('Profile saved')).toBeVisible()
+  const dirty = await page.context().newPage()
+  dirty.on('dialog', (d) => { asked.push(d.type()); void d.dismiss() })
+  await dirty.goto('/app/profile')
+  await dirty.getByLabel('Full name').fill('Not saved yet')
+  await dirty.close({ runBeforeUnload: true })
+  await expect.poll(() => asked).toEqual(['beforeunload'])
+  await page.close({ runBeforeUnload: true }) // saved earlier, so no new question
+  expect(asked).toEqual(['beforeunload'])
+})

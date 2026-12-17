@@ -23,4 +23,9 @@ describe('sitemap.xml', () => {
   it('is announced in robots.txt', () => {
     expect(readFileSync('public/robots.txt', 'utf8')).toContain(`Sitemap: ${SITE}/sitemap.xml`)
   })
+  it('keeps private and per-parcel pages out of search results, but not the tracking page itself', () => {
+    const robots = readFileSync('public/robots.txt', 'utf8').split('\n')
+    for (const rule of ['Disallow: /app', 'Disallow: /reset', 'Disallow: /track/']) expect(robots).toContain(rule)
+    expect(robots).not.toContain('Disallow: /track')
+  })
 })

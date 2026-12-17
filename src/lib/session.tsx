@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { db, getProfile, getProfiles, listRequests, listShipments, rpc, type PickupRequest, type Profile, type Shipment } from './api'
 import { HEARTBEAT_MS } from './domain'
@@ -99,6 +99,7 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
   }, [toast])
   const setGhost = useCallback((ghost: boolean) => setDuty((d) => ({ ...d, ghost })), [])
 
-  if (!me) return <>{fallback(error, () => { reloadMe(); refresh() })}</>
-  return <SessionCtx.Provider value={{ userId, me, data, error, refresh, reloadMe, duty, setOnDuty, setGhost }}>{children}</SessionCtx.Provider>
+  const value = useMemo(() => (me ? { userId, me, data, error, refresh, reloadMe, duty, setOnDuty, setGhost } : null), [userId, me, data, error, refresh, reloadMe, duty, setOnDuty, setGhost])
+  if (!value) return <>{fallback(error, () => { reloadMe(); refresh() })}</>
+  return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>
 }

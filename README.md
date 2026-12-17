@@ -47,7 +47,7 @@ Open http://localhost:5173.
 
 | What | Where |
 |---|---|
-| Service area | `VITE_AREA_BOUNDS` **and** the `app_config` table (both must match) |
+| Service area | `VITE_AREA_BOUNDS` (`minLat,maxLat,minLng,maxLng`; a missing or malformed value means Chennai) **and** the `app_config` table (both must match) |
 | Areas, vehicle types, tags | `src/lib/config.ts` (map centre and prices use each area's coordinates) |
 | Fares | `SERVICES` in `src/lib/domain.ts` **and** `quote_paise` in the migration (a test checks they agree) |
 | Services and their status | `src/content/services.ts`: `live` shows a Book button; `planned` shows an enquiry form and no price |
@@ -84,7 +84,7 @@ The local database must be running. If `db:start` fails on a missing image, `sup
 npm run lint && npm run typecheck && npm test
 ```
 
-Without the database (what CI runs): `npm run test:unit`.
+Without the database (what CI runs): `npm run test:unit`. Lint, types and those tests together: `npm run check`.
 
 The browser tests start their own server on port 4173. If another copy is already using it, run a one-off config that sets `baseURL` and the `webServer` command to another port and pass it with `-c`.
 

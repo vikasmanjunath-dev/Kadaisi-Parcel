@@ -6,6 +6,7 @@ import type { Faq } from '../content/site'
 import { APP_NAME, AREAS } from '../lib/config'
 import { SERVICES, distanceKm, quotePaise, rupees, type Service } from '../lib/domain'
 import { radioKeys } from '../lib/radio'
+import { describePage } from '../lib/seo'
 
 export const panel = 'glass rounded-card p-6 shadow-float lg:p-8'
 export const eyebrowClass = 'text-[13px] font-semibold uppercase tracking-[.14em] text-[var(--orange-text)]'
@@ -16,14 +17,14 @@ export function useTitle(title: string) { useEffect(() => { document.title = `${
 export type Fact = [value: string, label: string]
 
 /** The page header. With a headline, the page name sits above it as a label, inside the same h1, so the heading and the tab still name the page. */
-export function Hero({ title, headline, lead, eyebrow, facts, children }: { title: string; headline?: string; lead: string; eyebrow?: string; facts?: Fact[]; children?: ReactNode }) {
+export function Hero({ title, headline, lead, description, eyebrow, facts, children }: { title: string; headline?: string; lead: string; description?: string; eyebrow?: string; facts?: Fact[]; children?: ReactNode }) {
   useTitle(title)
   useEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
     const before = meta?.content ?? ''
-    if (meta) meta.content = lead
+    if (meta) meta.content = describePage(description ?? lead)
     return () => { if (meta) meta.content = before }
-  }, [lead])
+  }, [lead, description])
   return (
     <div className={`section-head grid gap-10 mt-10 lg:mt-20 ${facts ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end' : ''}`}>
       <div className="space-y-6">

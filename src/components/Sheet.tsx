@@ -72,7 +72,7 @@ function Panel({ onClose, label, children, initial }: { onClose: () => void; lab
             <X size={22} strokeWidth={1.75} />
           </button>
         </div>
-        <div className="gutter overflow-y-auto pb-[calc(24px+env(safe-area-inset-bottom))]" style={desktop ? undefined : { maxHeight: `calc(${detent * 100}vh - 44px)` }}>{children}</div>
+        <div className="gutter overflow-y-auto overscroll-contain pb-[calc(24px+env(safe-area-inset-bottom))]" style={desktop ? undefined : { maxHeight: `calc(${detent * 100}vh - 44px)` }}>{children}</div>
       </m.div>
     </>
   )

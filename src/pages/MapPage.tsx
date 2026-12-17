@@ -35,19 +35,24 @@ function Pin({ lat, lng, name, status, live, photo, selected, dimmed, onSelect }
     eventHandlers={{ click: onSelect, keydown: (e) => { const k = (e as unknown as { originalEvent: KeyboardEvent }).originalEvent.key; if (k === 'Enter' || k === ' ') onSelect() } }} />
 }
 
+function ClusterMarker({ lat, lng, count, onOpen }: { lat: number; lng: number; count: number; onOpen: () => void }) {
+  const icon = useMemo(() => L.divIcon({ className: 'pin-wrap', iconSize: [44, 44], iconAnchor: [22, 22], html: `<div class="pin-cluster glass tnum">${count}</div>` }), [count])
+  return <Marker position={[lat, lng]} keyboard alt={`${count} riders`} icon={icon}
+    eventHandlers={{ click: onOpen, keydown: (e) => { const k = (e as unknown as { originalEvent: KeyboardEvent }).originalEvent.key; if (k === 'Enter' || k === ' ') onOpen() } }} />
+}
+
 function Clustered({ riders, selected, onSelect, status }: { riders: LiveRider[]; selected?: string; onSelect: (r: LiveRider) => void; status: (id: string) => PinStatus }) {
   const map = useMap()
   const [zoom, setZoom] = useState(map.getZoom())
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
+  const groups = useMemo(() => cluster(riders, zoom), [riders, zoom])
   return (
     <>
-      {cluster(riders, zoom).map((c) => c.items.length === 1 ? (
+      {groups.map((c) => c.items.length === 1 ? (
         <Pin key={c.items[0].id} lat={c.lat} lng={c.lng} name={c.items[0].full_name} photo={c.items[0].photo} status={status(c.items[0].id)} live
           selected={selected === c.items[0].id} dimmed={!!selected && selected !== c.items[0].id} onSelect={() => onSelect(c.items[0])} />
       ) : (
-        <Marker key={c.items.map((i) => i.id).join()} position={[c.lat, c.lng]} keyboard alt={`${c.items.length} riders`}
-          icon={L.divIcon({ className: 'pin-wrap', iconSize: [44, 44], iconAnchor: [22, 22], html: `<div class="pin-cluster glass tnum">${c.items.length}</div>` })}
-          eventHandlers={{ click: () => map.setView([c.lat, c.lng], Math.min(zoom + 2, 16)), keypress: () => map.setView([c.lat, c.lng], Math.min(zoom + 2, 16)) }} />
+        <ClusterMarker key={c.items.map((i) => i.id).join()} lat={c.lat} lng={c.lng} count={c.items.length} onOpen={() => map.setView([c.lat, c.lng], Math.min(zoom + 2, 16))} />
       ))}
     </>
   )
@@ -59,7 +64,7 @@ function Controls({ onFilters, filters = 0, onList, me }: { onFilters?: () => vo
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => { if (ref.current) L.DomEvent.disableClickPropagation(ref.current) }, [])
   const locate = () => {
-    if (me) return map.setView([me.lat, me.lng], 15)
+    if (me) { map.setView([me.lat, me.lng], 15); return }
     navigator.geolocation.getCurrentPosition((p) => map.setView([p.coords.latitude, p.coords.longitude], 15), () => toast('Location is not available'), { timeout: 10_000, maximumAge: 60_000 })
   }
   const btn = 'press glass grid h-11 w-11 place-items-center rounded-full text-label shadow-float'
@@ -96,7 +101,7 @@ export default function MapPage() {
     return () => { clearTimeout(timer); clearInterval(poll); document.removeEventListener('visibilitychange', back); db.removeChannel(ch) }
   }, [customer])
 
-  const shown = filterRiders(riders, filter)
+  const shown = useMemo(() => filterRiders(riders, filter), [riders, filter])
   const active = Object.values(filter).filter(Boolean).length
   const status = (id: string): PinStatus => { const s = riderState(data?.requests ?? [], id).status; return s === 'accepted' ? 'connected' : s === 'pending' ? 'requested' : 'none' }
   const jobs = (data?.requests ?? []).filter((r) => r.rider_id === userId && (r.status === 'pending' || r.status === 'accepted'))
