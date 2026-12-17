@@ -392,6 +392,32 @@ test.describe('desktop home: the 3D road', () => {
     })
   }
 
+  // a phone held sideways is wider than 600 px but is still a phone: it gets the map, with the note and the film button clear of each other and of the card
+  for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }, { width: 568, height: 320 }]) {
+    test(`phones on their side get the parcel's journey too, at ${viewport.width}x${viewport.height}`, async ({ browser }) => {
+      const page = await browser.newPage({ viewport, hasTouch: true, isMobile: true })
+      await page.addInitScript(() => localStorage.setItem('kp-road', 'on'))
+      await page.goto('/', { waitUntil: 'networkidle' })
+      await expect(page.getByTestId('phone-theme')).toBeVisible()
+      await expect(page.getByTestId('home-road')).toHaveCount(0)
+      const box = async (sel: string) => page.locator(sel).first().boundingBox()
+      const note = (await box('.phone-note'))!, hud = (await box('.phone-hud'))!, film = (await box('[data-testid=film-controls]'))!
+      const card = (await page.evaluate(() => { const r = [...document.querySelectorAll('.scene-column > div')].map((e) => e.getBoundingClientRect()).find((r) => r.width > 150 && r.bottom > 0 && r.top < innerHeight); return r ? { x: r.left, y: r.top, width: r.width, height: r.height } : null }))!
+      const hit = (a: { x: number; y: number; width: number; height: number }, z: typeof a) => a.x < z.x + z.width && a.x + a.width > z.x && a.y < z.y + z.height && a.y + a.height > z.y
+      expect(hit(note, film), 'the film button covers the Chennai-only note').toBe(false)
+      expect(hit(hud, card), 'the card covers the route panel').toBe(false)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+      await page.close()
+    })
+  }
+  test('a tablet on its side keeps the road', async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true })
+    await page.addInitScript(() => localStorage.setItem('kp-road', 'on'))
+    await page.goto('/')
+    await expect(page.getByTestId('phone-theme')).toHaveCount(0)
+    await page.close()
+  })
+
   test('fills the window, and scrolling moves from one scene of the story to the next', async ({ page, browserName }) => {
     await stubExternal(page)
     const errors: string[] = []

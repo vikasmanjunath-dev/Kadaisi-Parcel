@@ -330,6 +330,9 @@ details > summary svg { transition: transform .25s var(--ease-standard, ease); }
 .phone-note { margin-top: 4px; color: #ffd27a; font-size: 8.6px; }
 .phone-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin: 6px 0 5px; padding: 0; list-style: none; font-size: 6.4px; letter-spacing: .3px; color: #4d608c; }
 .phone-steps li { display: grid; gap: 3px; text-align: left; white-space: nowrap; }
+/* a phone on its side: the film buttons sit in the picture's top corner (B-008), so the route panel starts below them */
+@media (orientation: landscape) and (max-height: 500px) { .phone-hud { top: calc(128px + env(safe-area-inset-top)); width: calc(100% - 440px); min-width: 224px; white-space: normal; } .phone-hud-row { white-space: normal; } }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 640px) { .scene-column > div { width: min(100%, 340px); } .phone-hud { width: calc(100% - 372px); min-width: 188px; } }
 @media (max-width: 359px) { .phone-steps { font-size: 5.4px; letter-spacing: 0; gap: 2px; } .phone-hud { font-size: 7px; letter-spacing: .2px; } .phone-note { font-size: 7.4px; } } .phone-steps i { display: block; height: 3px; border-radius: 2px; background: #1d2b49; }
 .phone-steps .done { color: #8ea0c8; } .phone-steps .done i { background: #f2b040; } .phone-steps .now { color: #ffd27a; } .phone-steps .now i { background: linear-gradient(90deg, #f2b040, #f2b04055); animation: phone-pop .5s cubic-bezier(.2,.8,.2,1); }
 .phone-hud-row { color: #e3ebff; font-variant-numeric: tabular-nums; } .phone-hud-row i { margin: 0 4px; color: #4d608c; font-style: normal; }

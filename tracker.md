@@ -1,5 +1,5 @@
 # Tracker
-Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/rows, parked excluded; recounted 2026-12-17): M1 2/2; M2 29/30; M3 4/6; M4 2/5; M5 12/12.
+Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/rows, parked excluded; recounted 2026-12-17): M1 2/2; M2 29/31; M3 4/6; M4 2/5; M5 12/12.
 
 | ID | M | Task | Pri | Est h | Status | Deps | Acceptance | Trace |
 |---|---|---|---|---|---|---|---|---|
@@ -64,6 +64,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 | T-065 | M2 | phone background at rest 15% to 1% CPU, code card order, failed download keeps the page (B-021..B-023), walking animations 16-bit | P1 | 4 | ✅ live | T-051 | e2e site: rest restyles under 30 per 3 s, blocked file | KR2.1 |
 | T-067 | M2 | audit of the phone map: cities and route on land, road km, no overprinted labels, late sections (B-024) | P1 | 6 | ✅ live | T-065 | tests/unit/phoneMap.test.ts 9 checks; e2e site | KR2.2 |
 | T-068 | M2 | India names step aside while the zoom into Chennai overlaps both maps | P2 | 1 | ✅ live | T-067 | 65e239d; e2e phone home; live check 390 and 320 px | KR2.2 |
+| T-069 | M2 | phone gate also for a phone held sideways (touch, under 500 px tall): the map, not the 3D road; route panel starts below the film button and stops at the card | P1 | 2 | ✅ built, not live | T-068 | e2e site: 3 sizes + tablet keeps road (fails without the CSS); site, responsive, world, a11y, visual 84 passed, 1 skipped | KR2.1 |
 
 ## Questions for the owner (default)
 1. Lawyer's answer on goods carriage and the film? (do not launch until answered)
@@ -114,3 +115,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-17 T-068 phone map: India names step aside during the zoom into Chennai (no overprinting mid-transition); live 65e239d (owner: "deploy the phone map changes"); live 390 and 320 px: note, zoom fade, 0 errors.
 - 2026-12-17 plan sync: T-049, T-052..T-064 marked live (release 2026-12-16: three migrations applied, main pushed, version matches; live bundle holds "Use my last pickup", "Book again", request_key); rows added for T-050, T-051, T-065, T-067, T-068; T-034 and T-039 parked (phones no longer load the road); initial JS 108.6 KB [F, vite build + budget]; D-014 and A-001 fixed in blueprint.
 - 2026-12-17 T-068 live check on real Android Chrome (emulator, Android 36): hero, price card, areas card and Chennai zoom render cleanly over the map; no overlap. Live load on emulated 390 px, slow 4G, 4x CPU, 3 runs: FCP = LCP 1.4-1.9 s, CLS 0.000-0.001, blocking time 63-189 ms, 0.46 MB [F]. Owner's own phone still to check (T-041).
+- 2026-12-18 T-069 audit gap found: a phone on its side (844x390) failed the 600 px gate and got the 3D road. Fixed in FilmBackground; film button covered the Chennai-only note, route panel hid under the card (fixed in CSS, down to 568x320). Map weight [F]: 1,260 elements, heap 4.8 MB flat after 40 scrolls, listeners flat. Local main, not live.

@@ -30,8 +30,8 @@ const roadAllowed = () => {
 const small = () => matchMedia('(max-width: 900px)').matches
 /** Phones and tablets: scrubbing a video while a finger scrolls makes the page stutter there (every seek decodes
  * frames), so the home page shows each scene's still instead, faded in as its card arrives. */
-/** A phone: a touch screen under 600 px wide. Only phones get PhoneTheme; tablets and narrow desktop windows keep the road. */
-const isPhone = () => matchMedia('(pointer: coarse) and (max-width: 600px)').matches
+/** A phone: a touch screen under 600 px wide, or held sideways (under 500 px tall). Only phones get PhoneTheme; tablets and narrow desktop windows keep the road. */
+const isPhone = () => matchMedia('(pointer: coarse) and (max-width: 600px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px)').matches
 const handheld = () => matchMedia('(pointer: coarse), (max-width: 900px)').matches
 // the 3D files carry depth and a background layer under the picture; the plain ones are for browsers without WebGL
 // the full picture is about 22 MB: on a slow connection (where the browser says) send the 9 MB one
