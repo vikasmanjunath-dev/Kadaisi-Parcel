@@ -406,6 +406,7 @@ test.describe('desktop home: the 3D road', () => {
       const hit = (a: { x: number; y: number; width: number; height: number }, z: typeof a) => a.x < z.x + z.width && a.x + a.width > z.x && a.y < z.y + z.height && a.y + a.height > z.y
       expect(hit(note, film), 'the film button covers the Chennai-only note').toBe(false)
       expect(hit(hud, card), 'the card covers the route panel').toBe(false)
+      for (const sel of ['.phone-scale', '.phone-legend', '.phone-code']) { const el = page.locator(sel).first(); if (await el.count() && await el.isVisible()) expect(hit((await el.boundingBox())!, hud), `${sel} overlaps the route panel`).toBe(false) }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
       await page.close()
     })
