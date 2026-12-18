@@ -111,4 +111,4 @@ Bar: no accessibility violation of any level, 320 to 1728 px in light and dark, 
 |---|---|---|
 | X1 | Real iPhone and Android: share sheet, SMS link, label print (KR2.4) | ⚠️ |
 | X2 | Deploy the site and the two migrations to production | ⚠️ |
-| X3 | CI has never run on GitHub (T-061) | ⚠️ |
+| X3 | CI runs on every push and passes (T-061): lint, types, unit and component tests, audit, build, size budget | ✅ |
