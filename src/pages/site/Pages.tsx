@@ -4,7 +4,7 @@ import { Ban, MessageSquare, Search, ShieldAlert, Users, XCircle } from 'lucide-
 import { Block, Cards, Checklist, CtaBand, FaqList, FareTable, Hero, Quote, Steps, Tiles, eyebrowClass, panel, type Tile } from '../../components/site-blocks'
 import * as c from '../../content/site'
 import { APP_NAME, AREAS, SUPPORT } from '../../lib/config'
-import { SERVICES, rupees, type Service } from '../../lib/domain'
+import { EXTRA_KG_PAISE, SERVICES, rupees, type Service } from '../../lib/domain'
 import { CANCELLATION, COOKIES, STANDARDS } from '../../content/library'
 import { OfferingGrid } from '../../components/offerings'
 import { OFFERINGS } from '../../content/services'
@@ -23,7 +23,7 @@ function RateCards() {
     <ul className="grid gap-3 lg:grid-cols-3">
       {SPEEDS.map((k) => {
         const s = SERVICES[k]
-        const lines: [string, string][] = [['Per kilometre', rupees(s.perKm)], ['Each kg after the first', '₹15'], ['Maximum weight', '30 kg'], ['Tracking and delivery code', 'Included']]
+        const lines: [string, string][] = [['Per kilometre', rupees(s.perKm)], ['Each kg after the first', rupees(EXTRA_KG_PAISE)], ['Maximum weight', '30 kg'], ['Tracking and delivery code', 'Included']]
         return (
           <li key={k} className={`${panel} flex flex-col gap-4`}>
             <div className="flex items-center justify-between gap-2">
@@ -49,8 +49,8 @@ export function Pricing() {
   return (
     <>
       <Hero title="Pricing" headline="Simple fares, fixed before you book"
-        lead="Base fare for the speed, plus distance, plus ₹15 for each kilogram after the first. You see the whole fare before you confirm, and it does not change after."
-        facts={[...SPEEDS.map((k): [string, string] => [rupees(SERVICES[k].base), `${SERVICES[k].label} base, ${SERVICES[k].eta.toLowerCase()}`]), ['₹15', 'Each kg after the first']]} />
+        lead={`Base fare for the speed, plus distance, plus ${rupees(EXTRA_KG_PAISE)} for each kilogram after the first. You see the whole fare before you confirm, and it does not change after.`}
+        facts={[...SPEEDS.map((k): [string, string] => [rupees(SERVICES[k].base), `${SERVICES[k].label} base, ${SERVICES[k].eta.toLowerCase()}`]), [rupees(EXTRA_KG_PAISE), 'Each kg after the first']]} />
       <SectionNav items={[['fare-explorer', 'Fare explorer'], ['rates', 'Rate card'], ['quote', 'Quote by area'], ['example', 'Worked example'], ['table', 'Sample fares'], ['price-faq', 'Questions']]} />
       <Block id="fare-explorer" eyebrow="Fare explorer" title="See your fare move as you change the trip" lead="Drag the distance and the weight. All three speeds update together; pick one to see how its fare is made.">
         <FareExplorer />
