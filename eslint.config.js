@@ -7,6 +7,7 @@ export default ts.config(
   { ignores: ['dist', 'dev-dist', 'test-results', 'playwright-report'] },
   js.configs.recommended,
   ...ts.configs.recommended,
+  { files: ['src/**/*.{ts,tsx}'], rules: { 'no-console': ['error', { allow: ['warn', 'error'] }] } },
   {
     files: ['**/*.{ts,tsx,js,mjs}'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
