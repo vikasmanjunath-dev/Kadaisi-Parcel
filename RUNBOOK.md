@@ -40,3 +40,15 @@ To switch error reporting off again (the site carries on without it):
 psql "$DB" -c "select cron.unschedule('client-errors-retention'); drop function log_client_error(text, text, text); drop table client_errors;"
 ```
 The booking key needs no rollback: a booking sent without it behaves as before.
+
+## Backup and restore
+The dump holds names, phones and addresses: keep it off the repo and off shared drives, and delete it when the drill is over. Run the dump from a machine with Docker running (the Supabase command uses the database's own `pg_dump`).
+Dump the live database (schema, then data of `public`):
+```bash
+npx --no-install supabase db dump --linked -f schema.sql
+```
+```bash
+npx --no-install supabase db dump --linked --data-only -f data.sql
+```
+Restore drill, to prove a copy comes back whole: on the local stack, `pg_dump -Fc --no-owner --no-acl -n public -n auth` inside the database container, `pg_restore --no-owner --no-acl` into an empty database, then compare row counts. Done on 2026-12-19: shipments, profiles, shipment_events and auth.users counts equal, and `track()` answered "delivered" on the restored copy. The only restore message was "schema public already exists", which is harmless.
+What a backup cannot tell you from here: whether the hosting plan keeps its own daily copies or point-in-time recovery. Look in the project's dashboard under Database, Backups, and write the answer here (owner, T-070).
