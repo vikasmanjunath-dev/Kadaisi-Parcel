@@ -43,6 +43,19 @@ Open http://localhost:5173.
 - **`/world`:** the film's story rebuilt as a real 3D street with nine scenes. Scroll to travel, drag to look around.
 - **`/design`:** every component in light and dark.
 
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| `src/pages` | One file per screen. `site/` holds the public pages; the rest are the sign-in, tracking and signed-in app screens |
+| `src/components` | Shared pieces: buttons and fields (`ui`), the booking and parcel parts (`domain-ui`, `shipment-actions`), site sections (`site-blocks`, `interactive`) and the 3D road |
+| `src/content` | All public wording, services, guides and scene text, so a text change never touches layout code |
+| `src/lib` | Fares and statuses (`domain`), areas and settings (`config`), the database client (`api`), session and duty (`session`), error text, search and page titles |
+| `src/world` | The 3D road and its worker |
+| `supabase/migrations` | The database, in order. Never edit one that has been applied: add a new file |
+| `tests` | `unit` and `component` (no database), `security` (real local database), `e2e` (browser) |
+| `scripts` | Size budget, operator SQL (`ops`), demo helpers |
+
 ## Configure
 
 | What | Where |
