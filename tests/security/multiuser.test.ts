@@ -40,6 +40,18 @@ describe('ten customers booking at once', () => {
   })
 })
 
+describe('booking input the page never sends', () => {
+  it('area names stay short and plain, because a tracking number shows them to anyone', async () => {
+    const c = customers[7]
+    const args = { pickup_area: 'Adyar', pickup_address: '12 Test Street', pickup_lat: 13.0012, pickup_lng: 80.2565, drop_area: 'Porur', drop_address: '34 Sample Road', drop_lat: 13.0382, drop_lng: 80.1565, receiver_name: 'Receiver', receiver_phone: '9000000001', weight_kg: 2, service: 'express' }
+    for (const bad of ['', 'x'.repeat(41), 'Adyar\nnext line', 'Ad\u0007yar']) {
+      expect((await c.db.rpc('create_shipment', { ...args, pickup_area: bad })).error, JSON.stringify(bad).slice(0, 20)).toBeTruthy()
+      expect((await c.db.rpc('create_shipment', { ...args, drop_area: bad })).error).toBeTruthy()
+    }
+    expect((await c.db.rpc('create_shipment', { ...args, pickup_area: 'T. Nagar', drop_area: 'x'.repeat(40) })).error).toBeNull()
+  })
+})
+
 describe('riders and customers acting at the same moment', () => {
   it('only one of five identical status taps succeeds, and the parcel ends in the right place', async () => {
     const id = (await book(customers[1])).data as string
