@@ -7,7 +7,7 @@ import { StatusTimeline } from '../../components/interactive'
 import { GUIDES } from '../../content/library'
 import { slugify } from '../../content/services'
 import { AREAS } from '../../lib/config'
-import { SERVICES, distanceKm, quotePaise, rupees, type Service } from '../../lib/domain'
+import { EXTRA_KG_PAISE, SERVICES, distanceKm, quotePaise, rupees, type Service } from '../../lib/domain'
 
 const primary = (to: string, label: string) => <Link to={to} className={buttonClass()}>{label}</Link>
 const secondary = (to: string, label: string) => <Link to={to} className={buttonClass('secondary')}>{label}</Link>
@@ -114,7 +114,7 @@ export function WorkedExample() {
   const lines: [string, string][] = [
     [`Express base fare`, rupees(s.base)],
     [`Distance, about ${km.toFixed(1)} km at ${rupees(s.perKm)} a km`, rupees(Math.round(km * s.perKm))],
-    [`${kg - 1} extra kg at ₹15`, rupees((kg - 1) * 1500)],
+    [`${kg - 1} extra kg at ${rupees(EXTRA_KG_PAISE)}`, rupees((kg - 1) * EXTRA_KG_PAISE)],
   ]
   return (
     <Block id="example" eyebrow="Example" title="A fare, worked out" lead={`${kg} kg from T. Nagar to Velachery, Express.`}>

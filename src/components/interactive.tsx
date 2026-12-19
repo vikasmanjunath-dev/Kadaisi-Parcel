@@ -7,7 +7,7 @@ import { ArrowRight, Bike, Boxes, Briefcase, Cake, CarFront, Check, FileText, Gi
 import { Button, Roll, TextField, buttonClass } from './ui'
 import { panel, type } from './site-blocks'
 import { offering } from '../content/services'
-import { FLOW, SERVICES, STATUS_LABEL, distanceKm, farePaise, normalizeAwb, rupees, validAwb, type Service } from '../lib/domain'
+import { EXTRA_KG_PAISE, FLOW, SERVICES, STATUS_LABEL, distanceKm, farePaise, normalizeAwb, rupees, validAwb, type Service } from '../lib/domain'
 import { AREAS } from '../lib/config'
 import { radioKeys } from '../lib/radio'
 import { VEHICLE_GUIDE, WHAT_YOU_SEE } from '../content/site'
@@ -167,7 +167,7 @@ export function FareExplorer() {
           ))}
         </div>
         <dl className="rows rounded-[16px] bg-fill px-4 text-[15px]">
-          {[[`${s.label} base fare`, rupees(s.base)], [`${km} km at ${rupees(s.perKm)} a km`, rupees(Math.round(km * s.perKm))], [`${extra} extra kg at ₹15`, rupees(extra * 1500)]].map(([a, b]) => (
+          {[[`${s.label} base fare`, rupees(s.base)], [`${km} km at ${rupees(s.perKm)} a km`, rupees(Math.round(km * s.perKm))], [`${extra} extra kg at ${rupees(EXTRA_KG_PAISE)}`, rupees(extra * EXTRA_KG_PAISE)]].map(([a, b]) => (
             <div key={a} className="flex justify-between gap-4 py-2.5"><dt className="text-label-2">{a}</dt><dd className="tnum">{b}</dd></div>
           ))}
           <div className="flex justify-between gap-4 py-3 text-[17px] font-semibold"><dt>Total for this trip<span className="block text-[12px] font-normal text-label-2">to the nearest rupee</span></dt><dd className="tnum">{rupees(farePaise(km, kg, pick))}</dd></div>
