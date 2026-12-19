@@ -105,6 +105,15 @@ The browser tests start their own server on port 4173. If another copy is alread
 npm run test:e2e
 ```
 
+| Folder | Checks | Needs the database |
+|---|---|---|
+| `tests/unit` | Fares, search, areas, config, the numbers on the site against the migrations, the header files, the sitemap and every link | no |
+| `tests/component` | One screen or widget at a time, with the database replaced | no |
+| `tests/security` | Row-level security, booking keys and the operator scripts | yes |
+| `tests/e2e` | A real browser: the two-user flow, accessibility, phone to desktop sizes, search-engine basics, headers | yes |
+
+Run one file with `npx vitest run tests/unit/links.test.ts`, or one browser group with `npx playwright test --project=site`.
+
 Tests create accounts ending `@example.test` and remove them afterwards. They refuse to run against a non-local database. Screenshot baselines are macOS-specific. Results are in `TEST_REPORT.md`.
 
 ## Decisions made
