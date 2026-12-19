@@ -14,6 +14,7 @@ export default ts.config(
     rules: {
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'error',
+      'array-callback-return': 'error',
       'default-case-last': 'error',
       'no-param-reassign': 'error',
       'no-useless-concat': 'error',
