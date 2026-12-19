@@ -50,11 +50,17 @@ test('B-004: unusual tracking input stays inside the tracking address', async ({
   await page.getByRole('button', { name: 'Track' }).click()
   await expect(page.getByText('A tracking number is KP followed by 10 digits.')).toBeVisible()
   expect(new URL(page.url()).pathname).toBe('/track')
-  // the same text arriving in the address is looked up as a number, not read as a query or a fragment
-  await page.goto('/track/AB%3FC%23D')
-  await expect(page.getByText('Not found')).toBeVisible()
-  const url = new URL(page.url())
-  expect([url.pathname, url.search, url.hash]).toEqual(['/track/AB%3FC%23D', '', ''])
+  // the same text arriving in the address is read as a number, not as a query or a fragment; a number that cannot exist is
+  // answered at once, with no lookup sent (a NUL character would make the database refuse it as an error)
+  const lookups: string[] = []
+  page.on('request', (r) => { if (r.url().includes('/rpc/track')) lookups.push(r.url()) })
+  for (const bad of ['AB%3FC%23D', '%00']) {
+    await page.goto(`/track/${bad}`)
+    await expect(page.getByText('Not found')).toBeVisible()
+    const url = new URL(page.url())
+    expect([url.pathname, url.search, url.hash]).toEqual([`/track/${bad}`, '', ''])
+  }
+  expect(lookups).toEqual([])
 })
 
 for (const [name, downlink, size] of [['slow', 3, 'small'], ['fast', 10, 'wide']] as const) {

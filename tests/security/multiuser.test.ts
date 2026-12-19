@@ -97,6 +97,13 @@ describe('fifty people tracking one parcel while it moves', () => {
     expect(last.status).toBe('delivered')
     expect(JSON.stringify(last)).not.toMatch(/Test Street|Sample Road|Receiver|9000000001|price|otp|rider/i)
   }, 120_000)
+  it('odd input in the tracking box gets the same empty answer, never an error', async () => {
+    const odd = ['', '   ', 'KP', "KP' or '1'='1", "'; drop table shipments; --", '%', 'KP%', '_', 'K'.repeat(5000), 'கடைசி', '\u0000', 'KP\n0000000000', '<script>alert(1)</script>']
+    const answers = await Promise.all(odd.map((code) => anon().rpc('track', { code })))
+    // a NUL character cannot be stored by the database, so the database refuses it (the page never sends it: the number is checked first)
+    answers.forEach((a, i) => { if (odd[i] !== '\u0000') expect(a.error, JSON.stringify(odd[i]).slice(0, 30)).toBeNull(); expect(a.data).toBeNull() })
+    expect((await anon().rpc('track', { code: null as unknown as string })).data ?? null).toBeNull()
+  })
   it('a made-up number answers the same for everyone, and nothing else', async () => {
     const answers = await Promise.all(Array.from({ length: 30 }, () => anon().rpc('track', { code: 'KP0000000000' })))
     expect(answers.every((a) => a.data === null && !a.error)).toBe(true)

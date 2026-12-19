@@ -31,6 +31,8 @@ export default function Track() {
 
   useEffect(() => {
     if (!awb) return
+    // a number that cannot exist is answered here: no lookup, and no "could not reach the server" for an address typed by hand
+    if (!validAwb(awb)) { setState({ loading: false, data: null, error: '' }); return }
     let live = true
     const load = () => trackParcel(awb)
       .then((data) => live && setState({ loading: false, data, error: '' }))
