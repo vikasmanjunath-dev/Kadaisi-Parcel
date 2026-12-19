@@ -14,6 +14,7 @@ export default ts.config(
     rules: {
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'error',
+      'no-useless-concat': 'error',
       'object-shorthand': 'error',
       'no-unneeded-ternary': 'error',
       'no-template-curly-in-string': 'error',
