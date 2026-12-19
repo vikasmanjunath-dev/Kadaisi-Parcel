@@ -169,4 +169,5 @@ Tests create accounts ending `@example.test` and remove them afterwards. They re
 - `/assets/*` files are named by their content and cached for a year. Pictures, icons and 3D files are cached for a day, then refreshed in the background (`vercel.json`).
 - The offline cache leaves out the 3D engine and models. A newly installed version takes over open pages, so nobody stays on an old build.
 - Phones fetch the log-in and tracking code only when a finger heads for one of those links.
+- `npm run budget` (also run in CI) fails above 250 KB gzip of first-load JavaScript or 40 KB of first-load CSS, lists every first-load file by size and names the largest chunk that loads later.
 - Pushing to `main` deploys to production.
