@@ -266,7 +266,17 @@ test('the 3D picture is real: moving the pointer shifts near and far differently
   const film = page.getByTestId('film')
   await expect(page.getByRole('button', { name: 'Back to site' })).toBeVisible()
   await expect.poll(() => film.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true)
-  await film.evaluate((v: HTMLVideoElement) => { v.pause(); v.currentTime = 5 })
+  // Wait for the real condition: the film itself shows its picture at 5 s (brightness about 35; the stale opening frame is about 12).
+  // WebKit under load sometimes keeps the old picture after a paused jump, and a visitor scrolling jumps again: so does the test.
+  await expect.poll(() => film.evaluate((v: HTMLVideoElement) => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 36
+    const x = c.getContext('2d')!; x.drawImage(v, 0, 0, 64, 36)
+    const d = x.getImageData(0, 0, 64, 36).data; let sum = 0
+    for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2]
+    const shown = !v.seeking && Math.abs(v.currentTime - 5) < 0.05 && sum / (64 * 36 * 3) > 25
+    if (!shown) { v.play().catch(() => {}); setTimeout(() => { v.pause(); v.currentTime = 5 }, 300) } // roll a little, then jump back
+    return shown
+  }), { message: 'the browser never showed the film at 5 s (kept the old picture)', timeout: 40_000, intervals: [1500] }).toBe(true)
   const stage = page.getByTestId('film-3d')
   const shot = async (x: number) => { await page.mouse.move(x, 450); await page.waitForTimeout(2200); return stage.screenshot() }
   const left = await shot(100), right = await shot(1340)
