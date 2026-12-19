@@ -294,12 +294,19 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
       if (e.gamma == null || e.beta == null) return
       aim.x = Math.max(-0.5, Math.min(0.5, e.gamma / 40)); aim.y = Math.max(-0.5, Math.min(0.5, (e.beta - 45) / 50))
     }
-    const changed = () => { fresh = true }
+    // Safari says "seeked" before it has a picture to hand over: the first upload can be black and, with the
+    // film paused, nothing would ask again. So ask again when a picture is really shown (or, where that
+    // is not offered, for a few frames after the seek).
+    let settle = 0, shownCall = 0
+    const changed = () => { fresh = true; settle = 8 }
     const events = ['loadeddata', 'seeked', 'timeupdate', 'play', 'pause']
     events.forEach((name) => v.addEventListener(name, changed))
+    const onShown = () => { fresh = true; shownCall = v.requestVideoFrameCallback(onShown) }
+    if ('requestVideoFrameCallback' in v) shownCall = v.requestVideoFrameCallback(onShown)
     if (!still) { addEventListener('pointermove', move, { passive: true }); addEventListener('deviceorientation', tilt) }
     const render = (now: number) => {
       frame = requestAnimationFrame(render)
+      if (settle > 0 && !shownCall) { settle--; fresh = true }
       const newPicture = fresh || !v.paused
       if (newPicture) { if (!film.upload()) return; fresh = v.seeking }
       const shot = still ? { x: 0, y: 0, dolly: 0, still: false, dof: 0 } : filmCamera(v.currentTime)
@@ -358,6 +365,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
     return () => {
       cancelAnimationFrame(frame)
       events.forEach((name) => v.removeEventListener(name, changed))
+      if (shownCall) v.cancelVideoFrameCallback(shownCall)
       removeEventListener('pointermove', move); removeEventListener('deviceorientation', tilt)
       film.dispose()
     }
