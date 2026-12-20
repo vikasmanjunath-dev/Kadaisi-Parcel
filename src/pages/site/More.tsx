@@ -23,7 +23,7 @@ export function Services() {
     <>
       <Hero title="Services" headline="Parcel delivery across Chennai, booked from your phone"
         lead="Choose the vehicle and the speed that suit the parcel. Every booking has a fixed fare, a tracking number anyone can follow, and a 4-digit code that proves the handover."
-        facts={[[String(live.length), 'Services you can book today'], ['3', 'Delivery speeds'], ['2 h', 'Fastest target, with Rush'], ['30 kg', 'Maximum per booking']]}>
+        facts={[[String(live.length), 'Services you can book today'], [String(Object.keys(SERVICES).length), 'Delivery speeds'], ['2 h', 'Fastest target, with Rush'], ['30 kg', 'Maximum per booking']]}>
         {primary('/signup', 'Send a parcel')}{secondary('/pricing', 'See pricing')}
       </Hero>
       <SectionNav items={[['finder', 'Find a service'], ['included', 'Included'], ['parcel-delivery', 'Parcel delivery'], ['goods-transport', 'Goods transport'], ['business-and-supply-chain', 'Business'], ['speeds', 'Speeds'], ['coming-soon', 'Coming soon']]} />
