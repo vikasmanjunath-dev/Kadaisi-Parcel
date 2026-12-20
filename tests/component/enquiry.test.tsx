@@ -51,7 +51,7 @@ describe('contact form', () => {
     render(<EnquiryForm />)
     await fill()
     await send()
-    expect((await screen.findByRole('alert')).textContent).toMatch(/check your connection/i)
+    expect((await screen.findByRole('alert')).textContent).toMatch(/check your internet/i)
     expect((screen.getByLabelText('Your name') as HTMLInputElement).value).toBe('Asha')
   })
   it('offers another message after one is sent, with an empty message box', async () => {

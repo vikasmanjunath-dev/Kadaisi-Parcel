@@ -94,11 +94,11 @@ describe('book a parcel', () => {
     expect(screen.queryByTestId('where')).toBeNull()
     expect((screen.getByRole('button', { name: 'Confirm booking' }) as HTMLButtonElement).disabled).toBe(false)
   })
-  it('says "Can’t reach the server" instead of the browser\u2019s own words when offline', async () => {
+  it('says "No connection" instead of the browser\u2019s own words when offline', async () => {
     reply = async () => { throw new TypeError('Failed to fetch') }
     show()
     await fill(); await confirm()
-    expect(await screen.findByText('Can\u2019t reach the server. Check your connection and try again.')).toBeTruthy()
+    expect(await screen.findByText('No connection. Check your internet and try again.')).toBeTruthy()
     expect(screen.queryByText('Failed to fetch')).toBeNull()
   })
   it('opens "Book again" filled in, and ignores an area that no longer exists', () => {

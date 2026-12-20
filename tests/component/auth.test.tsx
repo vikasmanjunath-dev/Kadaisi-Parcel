@@ -44,7 +44,7 @@ describe('log in', () => {
     auth.signInWithPassword = async () => { throw new TypeError('Failed to fetch') }
     show('login')
     await logIn()
-    expect((await screen.findByRole('alert')).textContent).toMatch(/check your connection/i)
+    expect((await screen.findByRole('alert')).textContent).toMatch(/check your internet/i)
   })
   it('does not call the server when a field is empty', async () => {
     const before = sent.length

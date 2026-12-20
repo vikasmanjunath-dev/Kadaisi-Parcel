@@ -26,7 +26,7 @@ export default function SiteLayout() {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenu(false)
-      const typing = (e.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable]')
+      const typing = e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')
       if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey)) { e.preventDefault(); setFinding(true) }
     }
     addEventListener('keydown', key)

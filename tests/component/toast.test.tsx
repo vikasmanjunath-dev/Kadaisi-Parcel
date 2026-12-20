@@ -11,6 +11,16 @@ let show: (m: string) => void = () => {}
 const Grab = () => { show = useToast(); return null }
 const mount = () => render(<ToastProvider><Grab /></ToastProvider>)
 
+describe('the hide timer', () => {
+  it('is cleared when the provider unmounts', () => {
+    const { unmount } = mount()
+    act(() => show('Saved'))
+    expect(vi.getTimerCount()).toBeGreaterThan(0)
+    unmount()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+})
+
 describe('toast', () => {
   it('lasts about 3 seconds for a short message, longer for a long one, 8 at most', () => {
     expect(toastMs('Saved')).toBe(3000)

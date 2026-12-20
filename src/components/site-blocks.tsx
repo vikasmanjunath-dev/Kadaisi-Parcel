@@ -220,7 +220,7 @@ export function ServiceCards() {
 export function FareTable({ from }: { from: string }) {
   const speeds = Object.keys(SERVICES) as Service[]
   return (
-    <div className={`${panel} narrow overflow-x-auto`} tabIndex={0} role="region" aria-label={`Fares from ${from}`}>
+    <div className={`${panel} narrow overflow-x-auto`} tabIndex={0} role="region" aria-label={`Fare table for ${from}`}>
       <table className="tnum w-full text-subhead">
         <caption className="sr-only">Fares from {from} for a 1 kg parcel, in rupees</caption>
         <thead><tr className="text-left text-label-2"><th scope="col" className="py-2">To</th><th scope="col" className="hidden sm:table-cell">km</th>{speeds.map((s) => <th scope="col" key={s}>{SERVICES[s].label}</th>)}</tr></thead>

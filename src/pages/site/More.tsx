@@ -7,7 +7,7 @@ import { AudiencePicker, SectionNav, ServiceFinder, VehiclePicker } from '../../
 import { GROUPS, OFFERINGS, offering, slugify } from '../../content/services'
 import { GUIDES, INDUSTRIES, PARTNERS } from '../../content/library'
 import { FAQ_RIDE, FEATURES, RIDE_STEPS, SEND_STEPS } from '../../content/site'
-import { AREAS, SUPPORT } from '../../lib/config'
+import { AREAS, SUPPORT, VEHICLES } from '../../lib/config'
 import { SERVICES, quotePaise, rupees } from '../../lib/domain'
 import { SpeedGuide } from './Extra'
 
@@ -23,7 +23,7 @@ export function Services() {
     <>
       <Hero title="Services" headline="Parcel delivery across Chennai, booked from your phone"
         lead="Choose the vehicle and the speed that suit the parcel. Every booking has a fixed fare, a tracking number anyone can follow, and a 4-digit code that proves the handover."
-        facts={[[String(live.length), 'Services you can book today'], ['3', 'Delivery speeds'], ['2 h', 'Fastest target, with Rush'], ['30 kg', 'Maximum per booking']]}>
+        facts={[[String(live.length), 'Services you can book today'], [String(Object.keys(SERVICES).length), 'Delivery speeds'], ['2 h', 'Fastest target, with Rush'], ['30 kg', 'Maximum per booking']]}>
         {primary('/signup', 'Send a parcel')}{secondary('/pricing', 'See pricing')}
       </Hero>
       <SectionNav items={[['finder', 'Find a service'], ['included', 'Included'], ['parcel-delivery', 'Parcel delivery'], ['goods-transport', 'Goods transport'], ['business-and-supply-chain', 'Business'], ['speeds', 'Speeds'], ['coming-soon', 'Coming soon']]} />
@@ -117,7 +117,7 @@ export function Partners() {
     <>
       <Hero title="Partners" headline="Earn with your vehicle, on your own hours"
         lead="Riding is open today for bikes, autos, vans and mini trucks. Fleet owners, pickup points and franchise partners can register interest for the programmes we plan next."
-        facts={[['4', 'Vehicle types accepted'], ['You', 'Decide when you are on duty'], ['Fixed', 'Fare shown before you accept'], [String(PARTNERS.length), 'Partner programmes']]}>
+        facts={[[String(VEHICLES.length), 'Vehicle types accepted'], ['You', 'Decide when you are on duty'], ['Fixed', 'Fare shown before you accept'], [String(PARTNERS.length), 'Partner programmes']]}>
         {primary('/signup?role=rider', 'Sign up as a rider')}{secondary('/riders', 'Rider details')}
       </Hero>
       <Block id="programmes" eyebrow="Programmes" title="Ways to partner with us">

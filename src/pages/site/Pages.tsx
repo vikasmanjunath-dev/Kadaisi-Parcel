@@ -3,7 +3,7 @@ import { buttonClass } from '../../components/ui'
 import { Ban, MessageSquare, Search, ShieldAlert, Users, XCircle } from 'lucide-react'
 import { Block, Cards, Checklist, CtaBand, FaqList, FareTable, Hero, Quote, Steps, Tiles, eyebrowClass, panel, type Tile } from '../../components/site-blocks'
 import * as c from '../../content/site'
-import { APP_NAME, AREAS, SUPPORT } from '../../lib/config'
+import { APP_NAME, AREAS, SUPPORT, VEHICLES } from '../../lib/config'
 import { EXTRA_KG_PAISE, SERVICES, rupees, type Service } from '../../lib/domain'
 import { CANCELLATION, COOKIES, STANDARDS } from '../../content/library'
 import { OfferingGrid } from '../../components/offerings'
@@ -77,7 +77,7 @@ export function Pricing() {
 export function Riders() {
   return (
     <>
-      <Hero title="Ride with us" headline="Your vehicle, your hours, the fare shown first" facts={[['4', 'Vehicle types: bike, auto, van, mini truck'], ['Fixed', 'Fare shown before you accept'], ['You', 'Choose when you are on duty'], ['Private', 'Your vehicle number is never shown']]} lead="Deliver parcels around Chennai on your own bike, auto, van or mini truck. You decide when you are on duty and which requests to take.">{primary('/signup?role=rider', 'Sign up as a rider')}{secondary('/login', 'Rider log in')}</Hero>
+      <Hero title="Ride with us" headline="Your vehicle, your hours, the fare shown first" facts={[[String(VEHICLES.length), 'Vehicle types: bike, auto, van, mini truck'], ['Fixed', 'Fare shown before you accept'], ['You', 'Choose when you are on duty'], ['Private', 'Your vehicle number is never shown']]} lead="Deliver parcels around Chennai on your own bike, auto, van or mini truck. You decide when you are on duty and which requests to take.">{primary('/signup?role=rider', 'Sign up as a rider')}{secondary('/login', 'Rider log in')}</Hero>
       <Block id="why-ride" title="Why ride here">
         <Cards items={[
           { title: 'Your hours', text: 'Switch on when you want work and off when you are done.' },
