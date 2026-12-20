@@ -9,9 +9,10 @@ export const useToast = () => useContext(Ctx)
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<{ id: number; msg: string } | null>(null)
   const timer = useRef<number>()
+  const count = useRef(0)
   const show = useCallback((msg: string) => {
     clearTimeout(timer.current)
-    setToast({ id: Date.now(), msg })
+    setToast({ id: ++count.current, msg })
     timer.current = window.setTimeout(() => setToast(null), toastMs(msg))
   }, [])
   return (
