@@ -16,6 +16,13 @@ describe('R-018: what gets reported', () => {
     for (const message of ['one', 'one', 'two', 'three', 'four']) report(new Error(message))
     expect(send).toHaveBeenCalledTimes(3)
   })
+  it('leaves out our own "No connection" message, which is what a dropped request becomes', async () => {
+    const report = await load()
+    report(new Error('No connection. Check your internet and try again.'))
+    expect(send).not.toHaveBeenCalled()
+    report(new Error('Something else broke'))
+    expect(send).toHaveBeenCalledTimes(1)
+  })
   it('leaves out network noise and browser add-ons', async () => {
     const report = await load()
     report(new TypeError('Failed to fetch'))
