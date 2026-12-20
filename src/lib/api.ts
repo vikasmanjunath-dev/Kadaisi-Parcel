@@ -1,3 +1,4 @@
+import { friendly } from './errors'
 import { createClient } from '@supabase/supabase-js'
 import type { Rider, RequestStatus, Service, ShipmentStatus } from './domain'
 
@@ -18,10 +19,8 @@ export type LiveRider = Rider & { lat: number; lng: number; heartbeat_at: string
 
 const PROFILE = 'id,role,full_name,area,vehicle_type,tags,bio,photo,consented_at'
 
-// the browser's own words for a lost connection ("TypeError: Failed to fetch") mean nothing to a sender
-const OFFLINE = /failed to fetch|load failed|networkerror|fetch failed/i
 function unwrap<T>({ data, error }: { data: unknown; error: { message: string } | null }): T {
-  if (error) throw new Error(OFFLINE.test(error.message) ? 'No connection. Check your internet and try again.' : error.message)
+  if (error) throw new Error(friendly(error))
   return data as T
 }
 export const rpc = async <T = void>(fn: string, args?: Record<string, unknown>) => unwrap<T>(await db.rpc(fn, args))

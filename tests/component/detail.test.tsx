@@ -102,10 +102,10 @@ describe('parcel page: customer', () => {
 })
 
 describe('the timeline', () => {
-  it('says "Can’t reach the server" when it cannot load, with a Retry', async () => {
+  it('says "No connection" when it cannot load, with a Retry', async () => {
     extrasFail = true
     set([parcel()], [accepted]); show()
-    expect(await screen.findByText(/Can\u2019t reach the server/)).toBeTruthy()
+    expect(await screen.findByText(/No connection\. Check your internet/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
   })
 })
