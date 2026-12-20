@@ -107,8 +107,8 @@ npm run test:e2e
 
 | Folder | Checks | Needs the database |
 |---|---|---|
-| `tests/unit` | Fares, search, areas, config, the numbers on the site against the migrations, the header files, the sitemap and every link | no |
-| `tests/component` | One screen or widget at a time, with the database replaced | no |
+| `tests/unit` | Fares, search, areas, config, the numbers on the site against the migrations and the data they describe, the header files, the sitemap and every link | no |
+| `tests/component` | One screen or widget at a time, with the database replaced, plus an accessibility check (axe) of every public page and the main app screens | no |
 | `tests/security` | Row-level security, booking keys and the operator scripts | yes |
 | `tests/e2e` | A real browser: the two-user flow, accessibility, phone to desktop sizes, search-engine basics, headers | yes |
 
