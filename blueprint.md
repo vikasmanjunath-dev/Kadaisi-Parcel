@@ -62,7 +62,7 @@ Failure B: rider goes silent -> position expires after 3 min; customer can relea
 | N1 | initial JS <=250 KB gzip | budget | 126 KB [F] |
 | N2 | median frame <=16.7 ms on dev Mac | e2e perf, manual | 8.3 ms [F] |
 | N3 | 0 serious/critical axe | e2e | met [F] |
-| N4 | RLS on every table; anonymous runs only 3 RPCs | tests, query | met [F] |
+| N4 | RLS on every table; anonymous runs only 4 RPCs (quote_paise, track, submit_enquiry, log_client_error) | tests, query | met [F]; corrected 2026-12-20, see docs/specs/NFR.md |
 | N5 | CSP and security headers | e2e | met locally [F] |
 | N6 | keyboard focus never obscured | e2e B-007 | met [F] |
 | N7 | availability 99.5% monthly; RPO 24 h, RTO 4 h | hosting plan | **unverified** [A] |
@@ -130,6 +130,7 @@ Close call: verify current pricing, commercial-use terms and bandwidth for a 22 
 | R-021 | two agent sessions share one working tree: an uncommitted edit was overwritten and a test server killed [F, 2026-12-06/07] | 4x3 | split file areas; commit by path at once; own ports and build folders; no kill-by-name | agent | a lost edit or refused connection |
 | R-022 | live build cannot be identified: several sessions deploy by CLI | 3x3 | version file at deploy (T-042) | agent | log and live disagree |
 | R-023 | the phone map (Bengaluru to Ahmedabad) is read as the service area or a promise | 2x3 | every scene says ILLUSTRATION · WE DELIVER IN CHENNAI ONLY; city view marks the 10 areas and labels the rest drawing only; sample code and tracking number labelled SAMPLE (T-051, T-067) | agent | owner or customer reads it as coverage |
+| R-024 | tracking numbers can be guessed: 10 random digits (1e10 values), answered to anyone without a sign-in, no per-visitor limit; with 10,000 live parcels one guess hits about 1 in 1,000,000, so a script at 1,000 guesses a second finds one about every 17 minutes [A, 2026-12-20] | 2x2 | what a hit shows is limited to status, service, the two areas and step times (no name, phone, street or price; tested in rls.test.ts and multiuser.test.ts; the privacy page says so); numbers come from a non-cryptographic random(); delivery codes do not (cryptographic) | agent | parcels per day above 1,000, or the tracking answer gains any personal field: then add a rate limit at the edge and take numbers from gen_random_bytes |
 
 ## Assumptions (how to falsify)
 - A-001 desktop first, phone ready (owner, 2026-12-06; superseded 2026-12-09 by D-014: phones get the SVG map, the 3D road stays on computers and tablets; phone tests in site.spec). A-002 hosting as D-006 (owner). A-003 no custom domain yet: sitemap.xml and canonical use kadaisi-parcel.vercel.app.
