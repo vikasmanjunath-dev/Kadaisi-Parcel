@@ -35,7 +35,7 @@ export default function Profile() {
   const [confirm, setConfirm] = useState('')
   const savedContacts = useRef<string>('')
   const [deleting, setDeleting] = useState(false)
-  const loadBlocks = useCallback(() => { rpc<{ id: string; full_name: string }[]>('my_blocks').then(setBlocks).catch(() => {}) }, [])
+  const loadBlocks = useCallback(() => { rpc<{ id: string; full_name: string }[]>('my_blocks').then((b) => setBlocks(Array.isArray(b) ? b : [])).catch(() => {}) }, [])
   const loadContacts = useCallback(() => { setContactsError(false); getContacts(userId).then((c) => { savedContacts.current = JSON.stringify([c.phone, c.share_phone, c.share_email]); setContacts(c) }).catch((e) => { setContactsError(true); toast(e.message) }) }, [userId, toast])
   useEffect(() => { loadContacts(); loadBlocks() }, [loadContacts, loadBlocks])
 
