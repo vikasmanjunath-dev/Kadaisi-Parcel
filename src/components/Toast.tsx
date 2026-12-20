@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 
 const Ctx = createContext<(msg: string) => void>(() => {})
@@ -15,6 +15,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToast({ id: ++count.current, msg })
     timer.current = window.setTimeout(() => setToast(null), toastMs(msg))
   }, [])
+  useEffect(() => () => clearTimeout(timer.current), [])
   return (
     <Ctx.Provider value={show}>
       {children}
