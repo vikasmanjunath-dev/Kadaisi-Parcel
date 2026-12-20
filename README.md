@@ -43,6 +43,19 @@ Open http://localhost:5173.
 - **`/world`:** the film's story rebuilt as a real 3D street with nine scenes. Scroll to travel, drag to look around.
 - **`/design`:** every component in light and dark.
 
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| `src/pages` | One file per screen. `site/` holds the public pages; the rest are the sign-in, tracking and signed-in app screens |
+| `src/components` | Shared pieces: buttons and fields (`ui`), the booking and parcel parts (`domain-ui`, `shipment-actions`), site sections (`site-blocks`, `interactive`) and the 3D road |
+| `src/content` | All public wording, services, guides and scene text, so a text change never touches layout code |
+| `src/lib` | Fares and statuses (`domain`), areas and settings (`config`), the database client (`api`), session and duty (`session`), error text, search and page titles |
+| `src/world` | The 3D road and its worker |
+| `supabase/migrations` | The database, in order. Never edit one that has been applied: add a new file |
+| `tests` | `unit` and `component` (no database), `security` (real local database), `e2e` (browser) |
+| `scripts` | Size budget, operator SQL (`ops`), demo helpers |
+
 ## Configure
 
 | What | Where |
@@ -91,6 +104,15 @@ The browser tests start their own server on port 4173. If another copy is alread
 ```bash
 npm run test:e2e
 ```
+
+| Folder | Checks | Needs the database |
+|---|---|---|
+| `tests/unit` | Fares, search, areas, config, the numbers on the site against the migrations, the header files, the sitemap and every link | no |
+| `tests/component` | One screen or widget at a time, with the database replaced | no |
+| `tests/security` | Row-level security, booking keys and the operator scripts | yes |
+| `tests/e2e` | A real browser: the two-user flow, accessibility, phone to desktop sizes, search-engine basics, headers | yes |
+
+Run one file with `npx vitest run tests/unit/links.test.ts`, or one browser group with `npx playwright test --project=site`.
 
 Tests create accounts ending `@example.test` and remove them afterwards. They refuse to run against a non-local database. Screenshot baselines are macOS-specific. Results are in `TEST_REPORT.md`.
 
@@ -147,4 +169,5 @@ Tests create accounts ending `@example.test` and remove them afterwards. They re
 - `/assets/*` files are named by their content and cached for a year. Pictures, icons and 3D files are cached for a day, then refreshed in the background (`vercel.json`).
 - The offline cache leaves out the 3D engine and models. A newly installed version takes over open pages, so nobody stays on an old build.
 - Phones fetch the log-in and tracking code only when a finger heads for one of those links.
+- `npm run budget` (also run in CI) fails above 250 KB gzip of first-load JavaScript or 40 KB of first-load CSS, lists every first-load file by size and names the largest chunk that loads later.
 - Pushing to `main` deploys to production.

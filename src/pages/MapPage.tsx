@@ -3,7 +3,7 @@ import L from 'leaflet'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { List, LocateFixed, SlidersHorizontal, Users } from 'lucide-react'
-import { Chip, Empty, Row, Avatar, Roll } from '../components/ui'
+import { Chip, Empty, Row, Avatar, Roll, avatarGradient } from '../components/ui'
 import { Sheet } from '../components/Sheet'
 import { DutyCard, RequestCard, RiderCard, riderState, ShipmentRow } from '../components/domain-ui'
 import { useToast } from '../components/Toast'
@@ -11,7 +11,6 @@ import { db, liveRiders, type LiveRider } from '../lib/api'
 import { useApp } from '../lib/session'
 import { AREAS, BOUNDS, TAGS, VEHICLES } from '../lib/config'
 import { cluster, filterRiders, initials, type RiderFilter } from '../lib/domain'
-import { avatarGradient } from '../components/ui'
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 export type PinStatus = 'me' | 'connected' | 'requested' | 'none'
@@ -65,6 +64,7 @@ function Controls({ onFilters, filters = 0, onList, me }: { onFilters?: () => vo
   useEffect(() => { if (ref.current) L.DomEvent.disableClickPropagation(ref.current) }, [])
   const locate = () => {
     if (me) { map.setView([me.lat, me.lng], 15); return }
+    if (!navigator.geolocation) { toast('Location is not available'); return }
     navigator.geolocation.getCurrentPosition((p) => map.setView([p.coords.latitude, p.coords.longitude], 15), () => toast('Location is not available'), { timeout: 10_000, maximumAge: 60_000 })
   }
   const btn = 'press glass grid h-11 w-11 place-items-center rounded-full text-label shadow-float'

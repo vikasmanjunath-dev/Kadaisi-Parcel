@@ -1,8 +1,7 @@
 // NFR: JavaScript needed for first load stays under 250 KB gzipped.
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 
-import { readdirSync } from 'node:fs'
 
 const JS_LIMIT = 250, CSS_LIMIT = 40
 const html = readFileSync('dist/index.html', 'utf8')

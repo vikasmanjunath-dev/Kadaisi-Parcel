@@ -36,6 +36,7 @@ function Riders() {
           {TAGS.map((t) => <Chip key={t} selected={f.tag === t} onClick={() => setF({ ...f, tag: f.tag === t ? '' : t })}>{t}</Chip>)}
         </div>
       </div>
+      <p role="status" className="sr-only">{riders ? (shown.length === 1 ? '1 rider' : shown.length ? `${shown.length} riders` : 'No riders') : ''}</p>
       {error ? <Empty icon={SearchX} title="Couldn't load riders" text={error} action={<Button onClick={load}>Try again</Button>} />
         : !riders ? <Loading rows={6} />
         : shown.length === 0 ? (riders.length === 0

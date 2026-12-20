@@ -38,6 +38,47 @@ describe('find riders (customer)', () => {
   })
 })
 
+describe('find riders: filters and states', () => {
+  beforeEach(() => {
+    riders = [rider('a', 'Arun Raj', { vehicle_type: 'bike', area: 'Adyar', tags: ['Documents'] }), rider('b', 'Bala Kumar', { vehicle_type: 'van', area: 'Porur', tags: [] }), rider('c', 'Chitra', { vehicle_type: 'bike', area: 'Porur', tags: ['Documents'] })]
+  })
+  const names = () => screen.getAllByRole('listitem').map((li) => li.textContent ?? '')
+  it('narrows by vehicle, then area, and by tag which can be pressed again to clear', async () => {
+    show()
+    await screen.findByText('Arun Raj')
+    await userEvent.selectOptions(screen.getByLabelText('Vehicle'), 'bike')
+    expect(screen.queryByText('Bala Kumar')).toBeNull()
+    await userEvent.selectOptions(screen.getByLabelText('Area'), 'Porur')
+    expect(names().join()).toMatch(/Chitra/); expect(names().join()).not.toMatch(/Arun/)
+    await userEvent.selectOptions(screen.getByLabelText('Vehicle'), '')
+    await userEvent.selectOptions(screen.getByLabelText('Area'), '')
+    await userEvent.click(screen.getByRole('button', { name: 'Documents' }))
+    expect(screen.queryByText('Bala Kumar')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Documents' }))
+    expect(screen.getByText('Bala Kumar')).toBeTruthy()
+  })
+  it('says the count aloud as it changes', async () => {
+    show()
+    await screen.findByText('Arun Raj')
+    expect(screen.getByRole('status').textContent).toBe('3 riders')
+    await userEvent.click(screen.getByRole('button', { name: 'Documents' }))
+    expect(screen.getByRole('status').textContent).toBe('2 riders')
+    await userEvent.type(screen.getByLabelText('Search'), 'arun')
+    expect(screen.getByRole('status').textContent).toBe('1 rider')
+    await userEvent.type(screen.getByLabelText('Search'), 'zzz')
+    expect(screen.getByRole('status').textContent).toBe('No riders')
+  })
+  it('names the state of each rider in its button', async () => {
+    const hoursAgo = new Date(Date.now() - 3600_000).toISOString()
+    app.data = { shipments: [], people: new Map(), requests: [
+      { id: 'q1', rider_id: 'a', status: 'pending', responded_at: null }, { id: 'q2', rider_id: 'b', status: 'accepted', responded_at: null }, { id: 'q3', rider_id: 'c', status: 'declined', responded_at: hoursAgo }] }
+    show()
+    expect(await screen.findByRole('button', { name: 'Requested: Arun Raj' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Connected: Bala Kumar' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Declined: Chitra' })).toBeTruthy()
+  })
+})
+
 describe('find jobs (rider)', () => {
   beforeEach(() => { app.me = { role: 'rider' } })
   it('shows no "Clear search" when nothing was searched for', () => {

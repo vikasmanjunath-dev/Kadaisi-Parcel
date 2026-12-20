@@ -59,9 +59,11 @@ export function distanceKm(a: Point, b: Point) {
   return 2 * 6371 * Math.asin(Math.sqrt(h))
 }
 /** The fare for a road distance: base for the speed, plus per km, plus ₹15 for each kg after the first, to the nearest rupee. */
+/** The charge for each whole kilogram after the first; the booking function in the database uses the same number. */
+export const EXTRA_KG_PAISE = 1500
 export function farePaise(roadKm: number, weight: number, service: Service) {
   const s = SERVICES[service]
-  const raw = s.base + roadKm * s.perKm + Math.max(Math.ceil(weight) - 1, 0) * 1500
+  const raw = s.base + roadKm * s.perKm + Math.max(Math.ceil(weight) - 1, 0) * EXTRA_KG_PAISE
   return Math.round(raw / 100) * 100
 }
 /** Between two areas the road distance is estimated as 1.3 times the straight line. */
