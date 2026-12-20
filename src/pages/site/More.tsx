@@ -7,7 +7,7 @@ import { AudiencePicker, SectionNav, ServiceFinder, VehiclePicker } from '../../
 import { GROUPS, OFFERINGS, offering, slugify } from '../../content/services'
 import { GUIDES, INDUSTRIES, PARTNERS } from '../../content/library'
 import { FAQ_RIDE, FEATURES, RIDE_STEPS, SEND_STEPS } from '../../content/site'
-import { AREAS, SUPPORT } from '../../lib/config'
+import { AREAS, SUPPORT, VEHICLES } from '../../lib/config'
 import { SERVICES, quotePaise, rupees } from '../../lib/domain'
 import { SpeedGuide } from './Extra'
 
@@ -117,7 +117,7 @@ export function Partners() {
     <>
       <Hero title="Partners" headline="Earn with your vehicle, on your own hours"
         lead="Riding is open today for bikes, autos, vans and mini trucks. Fleet owners, pickup points and franchise partners can register interest for the programmes we plan next."
-        facts={[['4', 'Vehicle types accepted'], ['You', 'Decide when you are on duty'], ['Fixed', 'Fare shown before you accept'], [String(PARTNERS.length), 'Partner programmes']]}>
+        facts={[[String(VEHICLES.length), 'Vehicle types accepted'], ['You', 'Decide when you are on duty'], ['Fixed', 'Fare shown before you accept'], [String(PARTNERS.length), 'Partner programmes']]}>
         {primary('/signup?role=rider', 'Sign up as a rider')}{secondary('/riders', 'Rider details')}
       </Hero>
       <Block id="programmes" eyebrow="Programmes" title="Ways to partner with us">
