@@ -10,11 +10,12 @@ let reply: (fn: string) => Promise<unknown> = async () => 'ok'
 let fetched: unknown = null
 let fetchFails = false
 let extrasFail = false
+let noContacts = false
 vi.mock('../../src/lib/session', async (orig) => ({ ...(await orig<object>()), useApp: () => app }))
 vi.mock('../../src/lib/api', async (orig) => ({
   ...(await orig<object>()),
   rpc: async (fn: string, args: Record<string, unknown>) => { calls.push({ fn, args }); return reply(fn) },
-  shipmentExtras: async () => { if (extrasFail) throw new TypeError('Failed to fetch'); return { events: [], otp: '4821', contacts: { pickup_address: '1 A St', drop_address: '2 B St', receiver_name: 'Meena', receiver_phone: '9123456789' } } },
+  shipmentExtras: async () => { if (extrasFail) throw new TypeError('Failed to fetch'); return { events: [], otp: '4821', contacts: noContacts ? null : { pickup_address: '1 A St', drop_address: '2 B St', receiver_name: 'Meena', receiver_phone: '9123456789' } } },
   getShipment: async () => { if (fetchFails) throw new Error('offline'); return fetched },
 }))
 import ShipmentDetail from '../../src/pages/ShipmentDetail'
@@ -24,7 +25,7 @@ beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
   Object.assign(navigator, { clipboard: { writeText: async () => {} } })
 })
-beforeEach(() => { calls.length = 0; reply = async () => 'ok'; fetched = null; fetchFails = false; extrasFail = false; app.me = { role: 'rider', full_name: 'Ravi' }; app.userId = 'r1'; app.data = null })
+beforeEach(() => { calls.length = 0; reply = async () => 'ok'; fetched = null; fetchFails = false; extrasFail = false; noContacts = false; app.me = { role: 'rider', full_name: 'Ravi' }; app.userId = 'r1'; app.data = null })
 afterEach(cleanup)
 
 const parcel = (over = {}) => ({ id: '11111111-1111-4111-8111-111111111111', awb: 'KP0000000001', customer_id: 'c1', rider_id: 'r1', pickup_area: 'Adyar', drop_area: 'Porur', weight_kg: 2, service: 'express', price_paise: 12000, status: 'accepted', ...over })
@@ -126,5 +127,20 @@ describe('a parcel that is not in the list', () => {
     fetchFails = false; fetched = parcel({ status: 'booked', rider_id: null })
     await userEvent.click(retry)
     expect(await screen.findByRole('heading', { name: 'Booked' })).toBeTruthy()
+  })
+})
+
+describe('parcel page: contacts after delivery (B-030)', () => {
+  it('tells the rider the addresses are hidden and shows no receiver', async () => {
+    noContacts = true // the database returns no contact row to the rider once the parcel is closed
+    set([parcel({ status: 'delivered' })]); show()
+    expect(await screen.findAllByText('Address hidden once the parcel is closed')).toHaveLength(2)
+    expect(screen.queryByText(/Receiver ·/)).toBeNull()
+    expect(screen.queryByText('Address shown after you accept')).toBeNull()
+  })
+  it('still says the address comes on acceptance while the parcel is open', async () => {
+    noContacts = true
+    set([parcel()]); show()
+    expect(await screen.findAllByText('Address shown after you accept')).toHaveLength(2)
   })
 })
