@@ -22,3 +22,11 @@ Current approach (T-014): start with a written runbook (SQL for unlock, reassign
 ## Loop, from 2026-12-23
 Next five: (1) full browser suite on work/design-audit; (2) apply 20261223000000 locally, re-run database tests (B-029); (3) finding 12, readable pages without JavaScript; (4) finding 13, 3D road in Firefox and WebKit; (5) security, error, performance and accessibility sweep.
 Risks: CI database job is unproven until pushed; migration and fixes are not on production.
+
+## Blocked on the owner (2026-12-23)
+1. Push work/design-audit, and may the two migrations (20261223000000, 20261223000100) go to production? Check production migration history first: the local history stopped at 20261210000100 while later files were applied.
+2. T-013: written legal answer on goods carriage and tobacco imagery?
+3. T-035: which SMTP sender and domain?
+4. T-015: which uptime and alert service?
+5. OQ-06: what is the hosting plan's backup setting?
+6. KR2.4: run the iPhone and Android checklist; check the 3D road in desktop Firefox and Safari.
