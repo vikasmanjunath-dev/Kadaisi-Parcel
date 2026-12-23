@@ -114,3 +114,53 @@ test('an error in the browser is reported once, without the query string', async
   await expect.poll(() => sent.length).toBe(1)
   expect(sent[0]).toMatchObject({ message: 'Error: boom-test', path: '/about' })
 })
+
+test('contact puts the form before the other links', async ({ page }) => {
+  await page.goto('/contact')
+  const form = await page.locator('main form').boundingBox()
+  for (const name of ['Read the answers first', 'Track a parcel']) {
+    const link = await page.locator('main').getByRole('link', { name }).boundingBox()
+    expect(link!.y).toBeGreaterThan(form!.y + form!.height)
+  }
+})
+
+test('inner pages point to two other pages and carry no film button', async ({ page }) => {
+  await page.goto('/services')
+  const more = page.getByRole('region', { name: 'Keep exploring' })
+  await expect(more.getByRole('link')).toHaveCount(2)
+  await expect(more.locator('a[href="/services"]')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Watch the film' })).toHaveCount(0)
+})
+
+test('about names the planned services in a list, not as cards', async ({ page }) => {
+  await page.goto('/about')
+  const next = page.getByRole('region', { name: 'What we plan next' })
+  await expect(next.locator('a[href="/services/house-shifting"]')).toBeVisible()
+  await expect(next).not.toContainText('Know more')
+})
+
+test('tracking keeps a way to pricing and support in its header', async ({ page }) => {
+  await page.goto('/track')
+  const nav = page.getByRole('navigation', { name: 'Site' })
+  for (const name of ['Pricing', 'Support']) await expect(nav.getByRole('link', { name })).toBeVisible()
+})
+
+test.describe('phone home', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+  test('the film button never sits on a control', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('main a').first()).toBeVisible()
+    const height = await page.evaluate(() => document.documentElement.scrollHeight)
+    expect(height).toBeGreaterThan(1600) // enough to scroll: otherwise this proves nothing
+    let shown = 0
+    for (let y = 0; y < height; y += 300) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y)
+      await expect.poll(() => page.evaluate(() => Array.from(document.querySelectorAll('[data-testid=film-controls] > *')).filter((b) => getComputedStyle(b).visibility === 'visible').some((b) => {
+        const o = b.getBoundingClientRect()
+        return Array.from(document.querySelectorAll('main :is(a, button, input, select)')).some((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > o.left && r.left < o.right && r.bottom > o.top && r.top < o.bottom })
+      })), `control under the film button at ${y}px`).toBe(false)
+      if (await page.getByRole('button', { name: 'Watch the film' }).isVisible()) shown++
+    }
+    expect(shown, 'positions where the button was on screen').toBeGreaterThan(0)
+  })
+})

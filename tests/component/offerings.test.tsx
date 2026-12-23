@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Badge, OfferingGrid } from '../../src/components/offerings'
+import { Badge, OfferingGrid, PlannedList } from '../../src/components/offerings'
 import { OFFERINGS } from '../../src/content/services'
 
 afterEach(cleanup)
@@ -33,5 +33,18 @@ describe('OfferingGrid', () => {
   it('renders nothing but an empty list for no services', () => {
     const { container } = render(<MemoryRouter><OfferingGrid items={[]} /></MemoryRouter>)
     expect(container.querySelectorAll('li')).toHaveLength(0)
+  })
+})
+
+describe('PlannedList', () => {
+  const planned = OFFERINGS.filter((o) => o.status === 'planned')
+  it('lists every planned service once, as a link to its own page, under its group', () => {
+    render(<MemoryRouter><PlannedList items={planned} /></MemoryRouter>)
+    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href')).sort()).toEqual(planned.map((o) => `/services/${o.slug}`).sort())
+    for (const o of planned) expect(within(screen.getByRole('heading', { name: o.group }).parentElement!).getByRole('link', { name: o.name })).toBeTruthy()
+  })
+  it('shows no group heading that has nothing under it', () => {
+    render(<MemoryRouter><PlannedList items={planned.slice(0, 1)} /></MemoryRouter>)
+    expect(screen.getAllByRole('heading')).toHaveLength(1)
   })
 })
