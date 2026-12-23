@@ -181,8 +181,11 @@ export function Page({ title, action, gate, children }: { title: string; action?
   if (gate) return (
     <div className="min-h-screen pb-8">
       <header className="border-b-[.5px] border-separator bg-surface pt-[env(safe-area-inset-top)]">
-        <div className="gutter flex h-[60px] items-center">
-          <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-headline"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg" />Kadaisi Parcel</Link>
+        <div className="gutter flex h-[60px] items-center justify-between gap-2">
+          <Link to="/" className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-headline max-[359px]:text-subhead"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg" />Kadaisi Parcel</Link>
+          <nav aria-label="Site" className="flex">
+            {[['/pricing', 'Pricing'], ['/support', 'Support']].map(([to, label]) => <Link key={to} to={to} className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-subhead text-label-2">{label}</Link>)}
+          </nav>
         </div>
       </header>
       <main className="gutter mx-auto max-w-[440px] pt-8 lg:pt-16">

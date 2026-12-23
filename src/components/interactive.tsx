@@ -13,7 +13,7 @@ import { radioKeys } from '../lib/radio'
 import { VEHICLE_GUIDE, WHAT_YOU_SEE } from '../content/site'
 
 const SPEEDS = Object.keys(SERVICES) as Service[]
-const pill = (on: boolean) => `press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium transition-colors ${on ? 'bg-[var(--blue-solid)] text-[var(--on-accent)]' : 'bg-fill text-label hover:bg-[color-mix(in_srgb,var(--fill)_60%,var(--label)_8%)]'}`
+const pill = (on: boolean) => `press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-size-subhead font-medium transition-colors ${on ? 'bg-[var(--blue-solid)] text-[var(--on-accent)]' : 'bg-fill text-label hover:bg-[color-mix(in_srgb,var(--fill)_60%,var(--label)_8%)]'}`
 
 /** A sticky bar of the page's sections; the one in view is highlighted, so a visitor can jump straight to what they need. */
 export function SectionNav({ items }: { items: [id: string, label: string][] }) {
@@ -46,7 +46,7 @@ export function SectionNav({ items }: { items: [id: string, label: string][] }) 
         {items.map(([id, label]) => (
           <li key={id}>
             <a href={`#${id}`} aria-current={active === id ? 'true' : undefined} onClick={(e) => { e.preventDefault(); go(id); setActive(id) }}
-              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-[14px] font-medium transition-colors ${active === id ? 'bg-[var(--label)] text-[var(--canvas,#fff)]' : 'text-label-2 hover:text-label'}`}>{label}</a>
+              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-size-subhead font-medium transition-colors ${active === id ? 'bg-[var(--label)] text-[var(--canvas,#fff)]' : 'text-label-2 hover:text-label'}`}>{label}</a>
           </li>
         ))}
       </ul>
@@ -65,9 +65,9 @@ export function TrackBox() {
     nav(`/track/${normalizeAwb(awb)}`)
   }
   return (
-    <form onSubmit={submit} noValidate aria-label="Track a parcel" className="flex w-full max-w-[34rem] items-start gap-2">
-      <div className="min-w-0 flex-1"><TextField label="Tracking number" placeholder="KP0000000000" value={awb} error={error} autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => { setAwb(e.target.value); setError('') }} /></div>
-      <Button type="submit" className="mt-[21px] shrink-0">Track</Button>
+    <form onSubmit={submit} noValidate aria-label="Track a parcel" className="flex w-full max-w-[34rem] items-start gap-2 max-[379px]:flex-col max-[379px]:items-stretch">
+      <div className="min-w-0 flex-1 max-[379px]:flex-none"><TextField label="Tracking number" placeholder="KP0000000000" value={awb} error={error} autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => { setAwb(e.target.value); setError('') }} /></div>
+      <Button type="submit" className="mt-[21px] shrink-0 max-[379px]:mt-0">Track</Button>
     </form>
   )
 }
@@ -109,12 +109,12 @@ export function ServiceFinder() {
         aria-live="polite" className="flex flex-col gap-5 rounded-card bg-fill p-6 lg:p-7">
         <div className="flex items-center gap-3">
           <span className="grid h-12 w-12 place-items-center rounded-btn bg-[var(--blue-solid)] text-[var(--on-accent)]"><Icon size={22} strokeWidth={1.75} aria-hidden /></span>
-          <div><p className="text-[13px] font-semibold uppercase tracking-[.12em] text-label-2">We suggest</p><p className={type.h3}>{o.name}, {s.label}</p></div>
+          <div><p className="text-size-footnote font-semibold uppercase tracking-[.12em] text-label-2">We suggest</p><p className={type.h3}>{o.name}, {s.label}</p></div>
         </div>
         <dl className="grid gap-2 sm:grid-cols-3 sm:gap-3">
           {[[kind.vehicle, 'Vehicle'], [s.eta, 'Target'], [rupees(s.base), `Base, + ${rupees(s.perKm)}/km`]].map(([v, l]) => (
             <div key={l} className="flex flex-row-reverse items-center justify-between gap-3 rounded-btn bg-[var(--glass)] px-4 py-3 sm:flex-col sm:justify-center sm:gap-1 sm:px-2 sm:text-center">
-              <dd className="text-right text-[17px] font-semibold leading-tight sm:text-center">{v}</dd><dt className="text-[13px] text-label-2 sm:text-[12px]">{l}</dt>
+              <dd className="text-right text-size-body font-semibold leading-tight sm:text-center">{v}</dd><dt className="text-size-footnote text-label-2 sm:text-size-caption">{l}</dt>
             </div>
           ))}
         </dl>
@@ -140,9 +140,9 @@ export function FareExplorer() {
   const extra = Math.max(Math.ceil(kg) - 1, 0)
   const slider = (label: string, value: number, set: (n: number) => void, min: number, max: number, step: number, unit: string) => (
     <label className="block space-y-2">
-      <span className="flex items-baseline justify-between"><span className="text-[15px] font-medium">{label}</span><span className="tnum text-[22px] font-semibold">{value} <span className="text-[14px] font-normal text-label-2">{unit}</span></span></span>
+      <span className="flex items-baseline justify-between"><span className="text-size-subhead font-medium">{label}</span><span className="tnum text-size-title2 font-semibold">{value} <span className="text-size-subhead font-normal text-label-2">{unit}</span></span></span>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} className="range w-full" aria-label={label} aria-valuetext={`${value} ${unit}`} />
-      <span className="flex justify-between text-[12px] text-label-2"><span>{min} {unit}</span><span>{max} {unit}</span></span>
+      <span className="flex justify-between text-size-caption text-label-2"><span>{min} {unit}</span><span>{max} {unit}</span></span>
     </label>
   )
   return (
@@ -150,14 +150,14 @@ export function FareExplorer() {
       <div className="space-y-7">
         {slider('Road distance', km, setKm, 1, 30, 0.5, 'km')}
         {slider('Weight', kg, setKg, 1, 30, 1, 'kg')}
-        <p className="text-[13px] leading-relaxed text-label-2">When you book, the distance is estimated from the two areas you choose. Times are targets, not guarantees.</p>
+        <p className="text-size-footnote leading-relaxed text-label-2">When you book, the distance is estimated from the two areas you choose. Times are targets, not guarantees.</p>
       </div>
       <div className="space-y-5">
         <div role="radiogroup" aria-label="Compare speeds" onKeyDown={radioKeys} className="space-y-3">
           {SPEEDS.map((k, i) => (
               <button key={k} type="button" role="radio" aria-checked={pick === k} tabIndex={pick === k ? 0 : -1} onClick={() => setPick(k)} aria-describedby={`${id}-${k}`}
                 className={`press w-full rounded-btn p-3 text-left transition-colors ${pick === k ? 'bg-fill ring-2 ring-[var(--blue-solid)]' : 'hover:bg-fill'}`}>
-                <span className="mb-2 flex items-baseline justify-between"><span className="text-[15px] font-semibold">{SERVICES[k].label} <span id={`${id}-${k}`} className="font-normal text-label-2">· {SERVICES[k].eta}</span></span><span className="tnum text-[22px] font-semibold">₹<Roll value={fares[i] / 100} /></span></span>
+                <span className="mb-2 flex items-baseline justify-between"><span className="text-size-subhead font-semibold">{SERVICES[k].label} <span id={`${id}-${k}`} className="font-normal text-label-2">· {SERVICES[k].eta}</span></span><span className="tnum text-size-title2 font-semibold">₹<Roll value={fares[i] / 100} /></span></span>
                 <span className="block h-3 overflow-hidden rounded-full bg-fill">
                   {/* revealed by a clip, not resized: the page is not laid out again on every frame of the spring, and the ends stay round */}
                   <m.span className="block h-full w-full rounded-full" style={{ background: ['#8E8E93', '#F2AE3D', '#E8590C'][i] }} initial={false}
@@ -166,11 +166,11 @@ export function FareExplorer() {
               </button>
           ))}
         </div>
-        <dl className="rows rounded-btn bg-fill px-4 text-[15px]">
+        <dl className="rows rounded-btn bg-fill px-4 text-size-subhead">
           {[[`${s.label} base fare`, rupees(s.base)], [`${km} km at ${rupees(s.perKm)} a km`, rupees(Math.round(km * s.perKm))], [`${extra} extra kg at ${rupees(EXTRA_KG_PAISE)}`, rupees(extra * EXTRA_KG_PAISE)]].map(([a, b]) => (
             <div key={a} className="flex justify-between gap-4 py-2.5"><dt className="text-label-2">{a}</dt><dd className="tnum">{b}</dd></div>
           ))}
-          <div className="flex justify-between gap-4 py-3 text-[17px] font-semibold"><dt>Total for this trip<span className="block text-[12px] font-normal text-label-2">to the nearest rupee</span></dt><dd className="tnum">{rupees(farePaise(km, kg, pick))}</dd></div>
+          <div className="flex justify-between gap-4 py-3 text-size-body font-semibold"><dt>Total for this trip<span className="block text-size-caption font-normal text-label-2">to the nearest rupee</span></dt><dd className="tnum">{rupees(farePaise(km, kg, pick))}</dd></div>
         </dl>
       </div>
     </div>
@@ -206,15 +206,15 @@ export function AudiencePicker() {
       <m.div data-appear key={a.id} id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${at}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
         className={`${panel} grid gap-8 lg:grid-cols-2 lg:gap-12`}>
         <div className="space-y-5">
-          <h3 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] lg:text-[32px]">{a.title}</h3>
-          <ul className="space-y-3 text-[16px]">{a.points.map((p) => <li key={p} className="flex gap-3"><Check size={18} strokeWidth={2.25} className="mt-0.5 shrink-0 text-[var(--green-text)]" aria-hidden />{p}</li>)}</ul>
+          <h3 className="text-size-title1 font-semibold leading-tight tracking-[-0.02em] lg:text-size-large">{a.title}</h3>
+          <ul className="space-y-3 text-size-callout">{a.points.map((p) => <li key={p} className="flex gap-3"><Check size={18} strokeWidth={2.25} className="mt-0.5 shrink-0 text-[var(--green-text)]" aria-hidden />{p}</li>)}</ul>
           <Link to={a.cta[0]} className={buttonClass()}>{a.cta[1]}</Link>
         </div>
         <div className="space-y-3">
-          <p className="text-[13px] font-semibold uppercase tracking-[.12em] text-label-2">Services that fit</p>
+          <p className="text-size-footnote font-semibold uppercase tracking-[.12em] text-label-2">Services that fit</p>
           {a.slugs.map((slug) => { const o = offering(slug)!; return (
             <Link key={slug} to={`/services/${slug}`} className="press lift flex items-center gap-4 rounded-btn bg-fill p-4">
-              <span className="flex-1"><span className="block text-[16px] font-semibold">{o.name}</span><span className="block text-[14px] text-label-2">{o.summary}</span></span>
+              <span className="flex-1"><span className="block text-size-callout font-semibold">{o.name}</span><span className="block text-size-subhead text-label-2">{o.summary}</span></span>
               <ArrowRight size={18} className="shrink-0 text-[var(--blue-text)]" aria-hidden />
             </Link>
           ) })}
@@ -241,30 +241,30 @@ export function VehiclePicker() {
         <div role="radiogroup" aria-label="Your vehicle" onKeyDown={radioKeys} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {VEHICLE_GUIDE.map((x) => { const I = VEHICLE_ICON[x.type]; return (
             <button key={x.type} type="button" role="radio" aria-checked={v === x.type} tabIndex={v === x.type ? 0 : -1} onClick={() => setV(x.type)}
-              className={`press flex flex-col items-center gap-2 rounded-btn p-4 text-[14px] font-medium transition-colors ${v === x.type ? 'bg-[var(--blue-solid)] text-[var(--on-accent)]' : 'bg-fill'}`}><I size={26} strokeWidth={1.5} aria-hidden />{x.title}</button>
+              className={`press flex flex-col items-center gap-2 rounded-btn p-4 text-size-subhead font-medium transition-colors ${v === x.type ? 'bg-[var(--blue-solid)] text-[var(--on-accent)]' : 'bg-fill'}`}><I size={26} strokeWidth={1.5} aria-hidden />{x.title}</button>
           ) })}
         </div>
         <div>
           <h3 className={type.h3}>{g.title}</h3>
           <p className={`mt-2 ${type.text}`}>{g.text}</p>
-          <Link to={`/services/${VEHICLE_SERVICE[v]}`} className="mt-3 inline-flex min-h-11 items-center gap-1 text-[15px] font-semibold text-[var(--blue-text)]">What customers book <ArrowRight size={16} aria-hidden /></Link>
+          <Link to={`/services/${VEHICLE_SERVICE[v]}`} className="mt-3 inline-flex min-h-11 items-center gap-1 text-size-subhead font-semibold text-[var(--blue-text)]">What customers book <ArrowRight size={16} aria-hidden /></Link>
         </div>
       </div>
       <m.figure data-appear key={v} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }} className="rounded-card bg-fill p-5 lg:p-6">
-        <figcaption className="mb-4 text-[13px] font-semibold uppercase tracking-[.12em] text-label-2">Example request, as you would see it</figcaption>
+        <figcaption className="mb-4 text-size-footnote font-semibold uppercase tracking-[.12em] text-label-2">Example request, as you would see it</figcaption>
         <div className="space-y-4 rounded-card bg-[var(--surface)] p-5 shadow-card">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 text-[15px] font-semibold"><Icon size={18} aria-hidden />{SERVICES[speed].label} · {SERVICES[speed].eta}</span>
-            <span className="tnum text-[24px] font-semibold text-[var(--orange-text)]">{rupees(farePaise(km, kg, speed))}</span>
+            <span className="inline-flex items-center gap-2 text-size-subhead font-semibold"><Icon size={18} aria-hidden />{SERVICES[speed].label} · {SERVICES[speed].eta}</span>
+            <span className="tnum text-size-title2 font-semibold text-[var(--orange-text)]">{rupees(farePaise(km, kg, speed))}</span>
           </div>
-          <ol className="relative space-y-3 pl-6 text-[15px] before:absolute before:bottom-2 before:left-[7px] before:top-2 before:w-px before:bg-[var(--separator)]">
+          <ol className="relative space-y-3 pl-6 text-size-subhead before:absolute before:bottom-2 before:left-[7px] before:top-2 before:w-px before:bg-[var(--separator)]">
             <li className="relative"><span className="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-[var(--blue-solid)] bg-[var(--surface)]" />Pickup · <strong>{from}</strong></li>
             <li className="relative"><span className="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full bg-[var(--blue-solid)]" />Drop · <strong>{to}</strong></li>
           </ol>
-          <p className="text-[14px] text-label-2">{kg} kg · about {km} km by road</p>
+          <p className="text-size-subhead text-label-2">{kg} kg · about {km} km by road</p>
           <div className="grid grid-cols-2 gap-2"><span className={`${buttonClass('secondary')} pointer-events-none`} aria-hidden>Decline</span><span className={`${buttonClass()} pointer-events-none`} aria-hidden>Accept</span></div>
         </div>
-        <p className="mt-3 text-[12px] text-label-2">Illustration. The fare shown is the customer’s fare from our rate card for this distance and weight.</p>
+        <p className="mt-3 text-size-caption text-label-2">Illustration. The fare shown is the customer’s fare from our rate card for this distance and weight.</p>
       </m.figure>
     </div>
   )
@@ -299,9 +299,9 @@ export function StatusTimeline() {
           <div onClick={() => { setAuto(false); setAt(i) }}
             className={`relative grid h-full w-full cursor-pointer grid-cols-[auto_1fr] items-start gap-x-4 gap-y-1 rounded-card p-4 text-left transition-colors sm:flex sm:flex-col sm:items-center sm:gap-3 sm:px-3 sm:pb-5 sm:text-center ${at === i ? 'bg-fill' : 'hover:bg-fill'}`}>
             <button type="button" aria-pressed={at === i} aria-label={`Step ${i + 1}: ${STATUS_LABEL[s]}`} onClick={(e) => { e.stopPropagation(); setAuto(false); setAt(i) }}
-              className={`row-span-2 grid h-10 w-10 place-items-center rounded-full text-[15px] font-semibold transition-colors ${i <= at ? 'bg-[var(--blue-solid)] text-[var(--on-accent)]' : 'bg-[var(--surface)] text-label-2 ring-1 ring-[var(--separator)]'} ${at === i ? 'ring-4 ring-[color-mix(in_srgb,var(--blue-solid)_35%,transparent)]' : ''}`}>{i < at ? <Check size={18} strokeWidth={2.5} aria-hidden /> : i + 1}</button>
-            <h3 className="self-center text-[16px] font-semibold">{STATUS_LABEL[s]}</h3>
-            <p className={`col-start-2 text-[14px] leading-relaxed ${at === i ? 'text-label' : 'text-label-2'}`}>{WHAT_YOU_SEE[s]}</p>
+              className={`row-span-2 grid h-10 w-10 place-items-center rounded-full text-size-subhead font-semibold transition-colors ${i <= at ? 'bg-[var(--blue-solid)] text-[var(--on-accent)]' : 'bg-[var(--surface)] text-label-2 ring-1 ring-[var(--separator)]'} ${at === i ? 'ring-4 ring-[color-mix(in_srgb,var(--blue-solid)_35%,transparent)]' : ''}`}>{i < at ? <Check size={18} strokeWidth={2.5} aria-hidden /> : i + 1}</button>
+            <h3 className="self-center text-size-callout font-semibold">{STATUS_LABEL[s]}</h3>
+            <p className={`col-start-2 text-size-subhead leading-relaxed ${at === i ? 'text-label' : 'text-label-2'}`}>{WHAT_YOU_SEE[s]}</p>
           </div>
         </li>
       ))}

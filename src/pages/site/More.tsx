@@ -1,8 +1,8 @@
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { buttonClass } from '../../components/ui'
 import { Block, Cards, Checklist, CtaBand, FaqList, FareTable, Hero, Steps, panel } from '../../components/site-blocks'
-import { Badge, OfferingGrid } from '../../components/offerings'
-import EnquiryForm, { TOPICS } from '../../components/EnquiryForm'
+import { Badge, OfferingGrid, PlannedList } from '../../components/offerings'
+import EnquiryForm from '../../components/EnquiryForm'
 import { AudiencePicker, SectionNav, ServiceFinder, VehiclePicker } from '../../components/interactive'
 import { GROUPS, OFFERINGS, offering, slugify } from '../../content/services'
 import { GUIDES, INDUSTRIES, PARTNERS } from '../../content/library'
@@ -39,12 +39,7 @@ export function Services() {
       })}
       <SpeedGuide />
       <Block id="coming-soon" eyebrow="Planned" title="Coming soon" lead="Not available to book and not priced yet. Register interest on any of them and we will tell you when it opens.">
-        <div className="space-y-6">
-          {GROUPS.map((g) => {
-            const items = planned.filter((s) => s.group === g)
-            return items.length > 0 && <div key={g} className="space-y-3"><h3 className="px-1 text-headline text-label-2">{g}</h3><OfferingGrid items={items} /></div>
-          })}
-        </div>
+        <PlannedList items={planned} />
       </Block>
       <CtaBand title="Not sure which service fits?" text={`Standard starts at ${fare('standard')}, Express at ${fare('express')} and Rush at ${fare('same_day')}, plus distance. Get the exact fare before you book.`}>
         {primary('/pricing', 'Get a quote')}{secondary('/contact', 'Ask us')}
@@ -154,19 +149,7 @@ export function Contact() {
   const contact = [SUPPORT.phone && <a key="p" className="underline" href={`tel:${SUPPORT.phone}`}>{SUPPORT.phone}</a>, SUPPORT.email && <a key="e" className="underline" href={`mailto:${SUPPORT.email}`}>{SUPPORT.email}</a>].filter(Boolean)
   return (
     <>
-      <Hero title="Contact" headline="Talk to us" lead="Ask a question, tell us about your business, or register interest in a planned service. The form is the quickest way to reach us.">
-        {secondary('/support', 'Read the answers first')}{secondary('/track', 'Track a parcel')}
-      </Hero>
-      <nav aria-label="Common topics" className="space-y-3">
-        <p className="text-[15px] font-medium">What is it about?</p>
-        <ul className="flex flex-wrap gap-2">
-          {['General question', 'Business delivery', 'Fleet owner', 'Pickup point', 'Franchise', 'Careers'].filter((t) => TOPICS.includes(t)).map((t) => {
-            const on = (params.get('topic') ?? TOPICS[0]) === t
-            return <li key={t}><Link to={`/contact?topic=${encodeURIComponent(t)}`} replace preventScrollReset aria-current={on ? 'true' : undefined}
-              className={`press inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-medium ${on ? 'bg-[var(--blue-solid)] text-[var(--on-accent)]' : 'bg-fill text-label'}`}>{t}</Link></li>
-          })}
-        </ul>
-      </nav>
+      <Hero title="Contact" headline="Talk to us" lead="Ask a question, tell us about your business, or register interest in a planned service. The form is the quickest way to reach us." />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <EnquiryForm topic={params.get('topic') ?? undefined} />
         <aside className="space-y-4" aria-label="Before you write">
@@ -189,6 +172,7 @@ export function Contact() {
           </div>
         </aside>
       </div>
+      <div className="flex flex-wrap gap-3">{secondary('/support', 'Read the answers first')}{secondary('/track', 'Track a parcel')}</div>
     </>
   )
 }

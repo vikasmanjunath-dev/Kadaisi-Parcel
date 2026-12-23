@@ -78,6 +78,10 @@ export default function SiteLayout() {
   }, [light])
   const link = ({ isActive }: { isActive: boolean }) => `inline-flex min-h-11 items-center px-3 text-subhead ${isActive ? 'font-semibold text-label underline underline-offset-8' : 'text-label-2'}`
 
+  // the two entries that follow this page in the list, so a page never points back at itself
+  const here = EXPLORE.findIndex(([to]) => pathname.startsWith(to))
+  const related = [1, 2].map((i) => EXPLORE[(here + i) % EXPLORE.length])
+
   return (
     <div className={`${light ? 'force-light' : 'force-dark'} site ${pathname === '/' ? '' : 'page'} min-h-screen`} data-watching={watching || undefined}>
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-btn focus:bg-surface focus:p-3">Skip to content</a>
@@ -115,7 +119,7 @@ export default function SiteLayout() {
         {pathname !== '/' && (
           <aside aria-label="Explore" className="gutter mx-auto max-w-[1180px] pb-16 lg:pb-28">
             <Block id="explore" title="Keep exploring" lead="More about what we deliver, what it costs and how to reach us.">
-              <Cards items={EXPLORE.map(([to, title, text]) => ({ title, text, extra: <Link to={to} className="inline-flex min-h-11 items-center font-bold text-[var(--blue-text)]">Open {title.toLowerCase()} →</Link> }))} />
+              <Cards columns="md:grid-cols-2" items={related.map(([to, title, text]) => ({ title, text, extra: <Link to={to} className="inline-flex min-h-11 items-center font-bold text-[var(--blue-text)]">Open {title.toLowerCase()} →</Link> }))} />
             </Block>
           </aside>
         )}

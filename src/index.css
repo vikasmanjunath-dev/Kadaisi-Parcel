@@ -57,7 +57,7 @@
 .site.page :is(main, aside) { line-height: 1.5; }
 /* Cards on the calm canvas: the canvas behind them is already soft, so a backdrop blur would add nothing you can
    see while costing every frame of a scroll. The frosted look comes from the translucent fill alone. */
-.site.page :is(main, aside) .glass:not(button):not(.rounded-btn) { border-radius: 24px;
+.site.page :is(main, aside) .glass:not(button):not(.rounded-btn) { border-radius: 20px;
   -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow-card); }
 .force-light.site.page :is(main, aside) .glass:not(button):not(.rounded-btn) { background: rgba(255,255,255,.8); }
 .force-dark.site.page :is(main, aside) .glass:not(button):not(.rounded-btn) { background: rgba(28,28,30,.72); }

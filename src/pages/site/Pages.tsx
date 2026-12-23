@@ -6,7 +6,7 @@ import * as c from '../../content/site'
 import { APP_NAME, AREAS, SUPPORT, VEHICLES } from '../../lib/config'
 import { EXTRA_KG_PAISE, SERVICES, rupees, type Service } from '../../lib/domain'
 import { CANCELLATION, COOKIES, STANDARDS } from '../../content/library'
-import { OfferingGrid } from '../../components/offerings'
+import { OfferingGrid, PlannedList } from '../../components/offerings'
 import { OFFERINGS } from '../../content/services'
 import { HelpSearch, WorkedExample } from './Extra'
 import { FareExplorer, SectionNav, StatusTimeline, TrackBox } from '../../components/interactive'
@@ -108,7 +108,7 @@ export function Business() {
           { title: 'Fewer “where is it?” calls', text: 'Send your customer the tracking number.' },
           { title: 'Proof of handover', text: 'The receiver’s code closes each delivery.' },
         ]} />
-        <p className={`${panel} mt-5 text-[15px] text-label-2`}>Not offered yet: API integration, invoicing, prepaid wallets and multiple users on one account.</p>
+        <p className={`${panel} mt-5 text-size-subhead text-label-2`}>Not offered yet: API integration, invoicing, prepaid wallets and multiple users on one account.</p>
       </Block>
       <Block id="biz-how" eyebrow="How it works" title="From your counter to their door"><Steps steps={c.SEND_STEPS} /></Block>
       <CtaBand title="Send your first order today" text="Create an account, book the order and share the tracking number with your customer.">{primary('/signup', 'Create an account')}{secondary('/contact?topic=Business%20delivery', 'Talk to us')}</CtaBand>
@@ -128,7 +128,7 @@ export function About() {
         ]} />
       </Block>
       <Block id="today" title="What we do today"><OfferingGrid items={OFFERINGS.filter((x) => x.status === 'live')} /></Block>
-      <Block id="next" title="What we plan next"><OfferingGrid items={OFFERINGS.filter((x) => x.status === 'planned')} /></Block>
+      <Block id="next" title="What we plan next"><PlannedList items={OFFERINGS.filter((x) => x.status === 'planned')} /></Block>
       <CtaBand title="Send with us" text="Fixed fares, open tracking and a code at every door.">{primary('/signup', 'Send a parcel')}{secondary('/contact', 'Contact us')}</CtaBand>
     </>
   )
