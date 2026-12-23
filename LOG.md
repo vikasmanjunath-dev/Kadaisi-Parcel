@@ -149,3 +149,4 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - 2026-12-23 F-07 react-leaflet (Hippocratic-2.1) removed for own Leaflet wrapper + test; F-12 reworded. Browser suite 281 passed, 1 skipped.
 - 2026-12-23 STATUS done: audit fixes, B-029, B-030, F-01, F-06 (written), F-07, F-12, minor deps. In progress: none. Blocked (owner): push and release, T-013 legal, T-035 SMTP, T-015 monitoring, OQ-06 backup setting, phone checks. Bugs open: none new. Next: pre-render for no-JS, text sizes.
 - 2026-12-23 B-031 and tell-audit fixes: 570 unit and database tests passed; browser suite 305 passed, 1 skipped, 3 failed on a wrong test locator, fixed and re-run 3 passed. Pushed on the owner's word.
+- 2026-12-23 released 2d15e6c to production; live smoke test (Chromium, WebKit): 51 sitemap routes 200, 0 errors.

@@ -140,3 +140,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-23 T-078 (F-07) ✅ react-leaflet replaced by src/components/leaflet-react.tsx; (F-12) "Verified" removed from a planned service. Full browser suite 281 passed, 1 skipped.
 - 2026-12-23 T-079 (self-review) ✅ B-031 header 440 to 502 px; noscript; toggle knob shadow; map cluster label; Playwright ~1.65.1.
 - 2026-12-23 T-080 (tell audit, docs/qa/vibe-audit-2026-12-23.md) ✅ (fixable items) pin shapes, "as of" time on tracking and map, dash placeholder. Open: business details (owner), component colour literals.
+- 2026-12-23 released 2d15e6c (owner "Release it"): migrations 20261223000000 and 20261223000100 applied to production and checked there; main fast-forwarded; CI green; Vercel production dpl_BYw3pTooE5NYqsbXZfPgvLPDKzu4. Rollback: promote dpl_G6LUQXj46kR3EwuKzo43VD5jf3wX (the migrations stay, both work with the old site).
