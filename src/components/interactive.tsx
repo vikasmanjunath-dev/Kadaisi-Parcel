@@ -106,14 +106,14 @@ export function ServiceFinder() {
         </fieldset>
       </div>
       <m.div data-appear key={kind.id + speed} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
-        aria-live="polite" className="flex flex-col gap-5 rounded-[20px] bg-fill p-6 lg:p-7">
+        aria-live="polite" className="flex flex-col gap-5 rounded-card bg-fill p-6 lg:p-7">
         <div className="flex items-center gap-3">
-          <span className="grid h-12 w-12 place-items-center rounded-[14px] bg-[var(--blue-solid)] text-[var(--on-accent)]"><Icon size={22} strokeWidth={1.75} aria-hidden /></span>
+          <span className="grid h-12 w-12 place-items-center rounded-btn bg-[var(--blue-solid)] text-[var(--on-accent)]"><Icon size={22} strokeWidth={1.75} aria-hidden /></span>
           <div><p className="text-[13px] font-semibold uppercase tracking-[.12em] text-label-2">We suggest</p><p className={type.h3}>{o.name}, {s.label}</p></div>
         </div>
         <dl className="grid gap-2 sm:grid-cols-3 sm:gap-3">
           {[[kind.vehicle, 'Vehicle'], [s.eta, 'Target'], [rupees(s.base), `Base, + ${rupees(s.perKm)}/km`]].map(([v, l]) => (
-            <div key={l} className="flex flex-row-reverse items-center justify-between gap-3 rounded-[14px] bg-[var(--glass)] px-4 py-3 sm:flex-col sm:justify-center sm:gap-1 sm:px-2 sm:text-center">
+            <div key={l} className="flex flex-row-reverse items-center justify-between gap-3 rounded-btn bg-[var(--glass)] px-4 py-3 sm:flex-col sm:justify-center sm:gap-1 sm:px-2 sm:text-center">
               <dd className="text-right text-[17px] font-semibold leading-tight sm:text-center">{v}</dd><dt className="text-[13px] text-label-2 sm:text-[12px]">{l}</dt>
             </div>
           ))}
@@ -156,7 +156,7 @@ export function FareExplorer() {
         <div role="radiogroup" aria-label="Compare speeds" onKeyDown={radioKeys} className="space-y-3">
           {SPEEDS.map((k, i) => (
               <button key={k} type="button" role="radio" aria-checked={pick === k} tabIndex={pick === k ? 0 : -1} onClick={() => setPick(k)} aria-describedby={`${id}-${k}`}
-                className={`press w-full rounded-[16px] p-3 text-left transition-colors ${pick === k ? 'bg-fill ring-2 ring-[var(--blue-solid)]' : 'hover:bg-fill'}`}>
+                className={`press w-full rounded-btn p-3 text-left transition-colors ${pick === k ? 'bg-fill ring-2 ring-[var(--blue-solid)]' : 'hover:bg-fill'}`}>
                 <span className="mb-2 flex items-baseline justify-between"><span className="text-[15px] font-semibold">{SERVICES[k].label} <span id={`${id}-${k}`} className="font-normal text-label-2">· {SERVICES[k].eta}</span></span><span className="tnum text-[22px] font-semibold">₹<Roll value={fares[i] / 100} /></span></span>
                 <span className="block h-3 overflow-hidden rounded-full bg-fill">
                   {/* revealed by a clip, not resized: the page is not laid out again on every frame of the spring, and the ends stay round */}
@@ -166,7 +166,7 @@ export function FareExplorer() {
               </button>
           ))}
         </div>
-        <dl className="rows rounded-[16px] bg-fill px-4 text-[15px]">
+        <dl className="rows rounded-btn bg-fill px-4 text-[15px]">
           {[[`${s.label} base fare`, rupees(s.base)], [`${km} km at ${rupees(s.perKm)} a km`, rupees(Math.round(km * s.perKm))], [`${extra} extra kg at ${rupees(EXTRA_KG_PAISE)}`, rupees(extra * EXTRA_KG_PAISE)]].map(([a, b]) => (
             <div key={a} className="flex justify-between gap-4 py-2.5"><dt className="text-label-2">{a}</dt><dd className="tnum">{b}</dd></div>
           ))}
@@ -213,7 +213,7 @@ export function AudiencePicker() {
         <div className="space-y-3">
           <p className="text-[13px] font-semibold uppercase tracking-[.12em] text-label-2">Services that fit</p>
           {a.slugs.map((slug) => { const o = offering(slug)!; return (
-            <Link key={slug} to={`/services/${slug}`} className="press lift flex items-center gap-4 rounded-[16px] bg-fill p-4">
+            <Link key={slug} to={`/services/${slug}`} className="press lift flex items-center gap-4 rounded-btn bg-fill p-4">
               <span className="flex-1"><span className="block text-[16px] font-semibold">{o.name}</span><span className="block text-[14px] text-label-2">{o.summary}</span></span>
               <ArrowRight size={18} className="shrink-0 text-[var(--blue-text)]" aria-hidden />
             </Link>
@@ -241,7 +241,7 @@ export function VehiclePicker() {
         <div role="radiogroup" aria-label="Your vehicle" onKeyDown={radioKeys} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {VEHICLE_GUIDE.map((x) => { const I = VEHICLE_ICON[x.type]; return (
             <button key={x.type} type="button" role="radio" aria-checked={v === x.type} tabIndex={v === x.type ? 0 : -1} onClick={() => setV(x.type)}
-              className={`press flex flex-col items-center gap-2 rounded-[16px] p-4 text-[14px] font-medium transition-colors ${v === x.type ? 'bg-[var(--blue-solid)] text-[var(--on-accent)]' : 'bg-fill'}`}><I size={26} strokeWidth={1.5} aria-hidden />{x.title}</button>
+              className={`press flex flex-col items-center gap-2 rounded-btn p-4 text-[14px] font-medium transition-colors ${v === x.type ? 'bg-[var(--blue-solid)] text-[var(--on-accent)]' : 'bg-fill'}`}><I size={26} strokeWidth={1.5} aria-hidden />{x.title}</button>
           ) })}
         </div>
         <div>
@@ -250,9 +250,9 @@ export function VehiclePicker() {
           <Link to={`/services/${VEHICLE_SERVICE[v]}`} className="mt-3 inline-flex min-h-11 items-center gap-1 text-[15px] font-semibold text-[var(--blue-text)]">What customers book <ArrowRight size={16} aria-hidden /></Link>
         </div>
       </div>
-      <m.figure data-appear key={v} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }} className="rounded-[22px] bg-fill p-5 lg:p-6">
+      <m.figure data-appear key={v} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }} className="rounded-card bg-fill p-5 lg:p-6">
         <figcaption className="mb-4 text-[13px] font-semibold uppercase tracking-[.12em] text-label-2">Example request, as you would see it</figcaption>
-        <div className="space-y-4 rounded-[18px] bg-[var(--surface)] p-5 shadow-card">
+        <div className="space-y-4 rounded-card bg-[var(--surface)] p-5 shadow-card">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-2 text-[15px] font-semibold"><Icon size={18} aria-hidden />{SERVICES[speed].label} · {SERVICES[speed].eta}</span>
             <span className="tnum text-[24px] font-semibold text-[var(--orange-text)]">{rupees(farePaise(km, kg, speed))}</span>
@@ -297,7 +297,7 @@ export function StatusTimeline() {
         <li key={s} className="relative">
           {i > 0 && <span aria-hidden className="absolute right-1/2 top-9 hidden h-[3px] w-full -translate-y-1/2 rounded-full bg-fill sm:block"><m.span className="block h-full w-full origin-left rounded-full bg-[var(--blue-solid)]" initial={false} animate={{ scaleX: i <= at ? 1 : 0 }} transition={{ duration: 0.4 }} /></span>}
           <div onClick={() => { setAuto(false); setAt(i) }}
-            className={`relative grid h-full w-full cursor-pointer grid-cols-[auto_1fr] items-start gap-x-4 gap-y-1 rounded-[18px] p-4 text-left transition-colors sm:flex sm:flex-col sm:items-center sm:gap-3 sm:px-3 sm:pb-5 sm:text-center ${at === i ? 'bg-fill' : 'hover:bg-fill'}`}>
+            className={`relative grid h-full w-full cursor-pointer grid-cols-[auto_1fr] items-start gap-x-4 gap-y-1 rounded-card p-4 text-left transition-colors sm:flex sm:flex-col sm:items-center sm:gap-3 sm:px-3 sm:pb-5 sm:text-center ${at === i ? 'bg-fill' : 'hover:bg-fill'}`}>
             <button type="button" aria-pressed={at === i} aria-label={`Step ${i + 1}: ${STATUS_LABEL[s]}`} onClick={(e) => { e.stopPropagation(); setAuto(false); setAt(i) }}
               className={`row-span-2 grid h-10 w-10 place-items-center rounded-full text-[15px] font-semibold transition-colors ${i <= at ? 'bg-[var(--blue-solid)] text-[var(--on-accent)]' : 'bg-[var(--surface)] text-label-2 ring-1 ring-[var(--separator)]'} ${at === i ? 'ring-4 ring-[color-mix(in_srgb,var(--blue-solid)_35%,transparent)]' : ''}`}>{i < at ? <Check size={18} strokeWidth={2.5} aria-hidden /> : i + 1}</button>
             <h3 className="self-center text-[16px] font-semibold">{STATUS_LABEL[s]}</h3>

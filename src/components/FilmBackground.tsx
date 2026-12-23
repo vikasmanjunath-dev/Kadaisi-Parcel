@@ -427,17 +427,17 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
       </div>
       {road && roadDrawn && scene === 'specs' && !ended && <RegionPicker under={topped} />}
       {road && roadDrawn && DIALOGUE[scene] && (
-        <div data-caption data-testid="scene-dialogue" aria-live="polite" className={`pointer-events-none fixed bottom-[232px] left-5 z-[1] max-w-[46ch] space-y-1.5 text-[15px] leading-snug ${words}`}>
-          {DIALOGUE[scene].map(([who, line]) => <p key={line} className="film-caption text-[#fff6dc]"><span className="mr-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#ffd27a]">{who}</span>{line}</p>)}
+        <div data-caption data-testid="scene-dialogue" aria-live="polite" className={`pointer-events-none fixed bottom-[232px] left-5 z-[1] max-w-[46ch] space-y-1.5 text-subhead leading-snug ${words}`}>
+          {DIALOGUE[scene].map(([who, line]) => <p key={line} className="film-caption text-[#fff6dc]"><span className="mr-2 text-caption font-semibold uppercase tracking-[0.18em] text-[#ffd27a]">{who}</span>{line}</p>)}
         </div>
       )}
       {road && roadDrawn && (PURPOSES[scene] || SCENE_SERVICE[scene]) && (
-        <div data-caption className={`fixed bottom-[100px] left-5 z-[1] max-w-[36ch] space-y-1 text-[12px] leading-snug ${words}`}>
+        <div data-caption className={`fixed bottom-[100px] left-5 z-[1] max-w-[36ch] space-y-1 text-caption leading-snug ${words}`}>
           {PURPOSES[scene] && <p data-testid="scene-purpose" className="film-caption pointer-events-none text-[#f1e6c8]/80">{PURPOSES[scene]}</p>}
           {SCENE_SERVICE[scene] && (
             <p data-testid="scene-service" className="film-caption text-[#f1e6c8]/90">
               <Link to={SCENE_SERVICE[scene].to} className="font-semibold text-[#ffd27a] hover:underline">{SCENE_SERVICE[scene].name}</Link>
-              <span className="ml-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#f1e6c8]/60">{SCENE_SERVICE[scene].live ? 'Live' : 'Coming soon'}</span>
+              <span className="ml-1.5 text-caption font-semibold uppercase tracking-[0.14em] text-[#f1e6c8]/60">{SCENE_SERVICE[scene].live ? 'Live' : 'Coming soon'}</span>
               <span className="block">{SCENE_SERVICE[scene].line}</span>
             </p>
           )}

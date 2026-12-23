@@ -96,7 +96,7 @@ export function Tiles({ items }: { items: Tile[] }) {
       {items.map(({ to, icon: Icon, title, text }) => (
         <li key={to}>
           <Link to={to} className={`${panel} press lift flex h-full items-start gap-4`}>
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] bg-fill text-[var(--orange-text)]"><Icon size={22} strokeWidth={1.75} aria-hidden /></span>
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-btn bg-fill text-[var(--orange-text)]"><Icon size={22} strokeWidth={1.75} aria-hidden /></span>
             <span className="flex-1">
               <span className={`block ${type.h3}`}>{title}</span>
               <span className={`mt-1.5 block ${type.text}`}>{text}</span>

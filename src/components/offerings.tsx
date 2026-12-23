@@ -21,7 +21,7 @@ export function OfferingGrid({ items }: { items: Offering[] }) {
           <li key={s.slug}>
             <Link to={`/services/${s.slug}`} className={`${panel} press lift flex h-full flex-col gap-4`}>
               <div className="flex items-center justify-between gap-2">
-                <span className="grid h-12 w-12 place-items-center rounded-[14px] bg-fill text-[var(--orange-text)]"><Icon size={22} strokeWidth={1.75} aria-hidden /></span>
+                <span className="grid h-12 w-12 place-items-center rounded-btn bg-fill text-[var(--orange-text)]"><Icon size={22} strokeWidth={1.75} aria-hidden /></span>
                 <Badge status={s.status} />
               </div>
               <div>

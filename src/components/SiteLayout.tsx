@@ -85,14 +85,14 @@ export default function SiteLayout() {
       {pathname !== '/' && !watching && <div aria-hidden className="page-canvas" />}{/* inner pages read on a calm canvas, not over the film */}
       <div className={`transition-opacity duration-300 ${watching ? 'invisible opacity-0' : 'opacity-100'}`}>
         <header className="glass sticky top-0 z-30 border-b-[.5px] border-separator pt-[env(safe-area-inset-top)]">
-          <div className="gutter mx-auto flex h-[60px] max-w-[1180px] items-center gap-2">
-            <Link to="/" className="mr-auto inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-headline text-label max-[359px]:!text-[15px]"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg max-[359px]:hidden ring-1 ring-white/15" />{APP_NAME}</Link>
+          <div className="gutter mx-auto flex h-[60px] max-w-[1180px] items-center gap-2 max-[439px]:gap-1">
+            <Link to="/" className="mr-auto inline-flex min-h-11 min-w-0 items-center gap-2 whitespace-nowrap text-headline text-label max-[439px]:!text-subhead"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg max-[359px]:hidden ring-1 ring-white/15" /><span className="truncate">{APP_NAME}</span></Link>
             <nav aria-label="Site" className="hidden lg:flex">{NAV.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}</nav>
             <button type="button" className="press grid h-11 w-11 shrink-0 place-items-center rounded-full text-label hover:bg-fill max-[379px]:hidden" onClick={() => setFinding(true)} aria-label="Search the site" aria-haspopup="dialog" title="Search (Ctrl K or /)"><Search size={20} strokeWidth={1.75} aria-hidden /></button>
             <button type="button" className="press grid h-11 w-11 shrink-0 place-items-center rounded-full text-label hover:bg-fill" onClick={switchTheme} aria-label={`Theme: ${NAMES[theme]}`} title={`Theme: ${NAMES[theme]}. Change to ${NAMES[NEXT[theme]]}`}>
               <ThemeIcon size={20} strokeWidth={1.75} aria-hidden />
             </button>
-            <Link to="/login" className="press inline-flex h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap px-3 text-subhead font-semibold text-label">Log in</Link>
+            <Link to="/login" className="press inline-flex h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap px-3 text-subhead font-semibold text-label max-[439px]:px-2">Log in</Link>
             <Link to="/signup" className={`${buttonClass('primary', true)} !h-11 whitespace-nowrap max-[439px]:!hidden`}>Sign up</Link>
             <button type="button" className="grid h-11 w-11 shrink-0 place-items-center text-label lg:hidden" aria-expanded={menu} aria-controls="menu" aria-label="Menu" onClick={() => setMenu(!menu)}>
               {menu ? <X strokeWidth={1.75} /> : <Menu strokeWidth={1.75} />}

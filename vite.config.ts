@@ -39,6 +39,7 @@ export default defineConfig({
     versionStamp(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: 'script-defer',
       includeAssets: ['icons/*.png', 'media/poster.webp'],
       manifest: {
         name: 'Kadaisi Parcel', short_name: 'Kadaisi', description: 'Same-day parcel delivery across Chennai.',

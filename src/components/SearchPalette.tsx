@@ -69,7 +69,7 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
       <ul id="palette-list" role="listbox" aria-label="Results" className="max-h-[min(60vh,420px)] overflow-y-auto p-2">
         {results.map((r, n) => (
           <li key={r.to} id={`pal-${n}`} role="option" aria-selected={n === i} onMouseMove={() => setI(n)} onClick={() => open(r)}
-            className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-[12px] px-3 text-[16px] ${n === i ? 'bg-fill text-label' : 'text-label-2'}`}>
+            className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-control px-3 text-[16px] ${n === i ? 'bg-fill text-label' : 'text-label-2'}`}>
             <span className="flex-1 truncate">{r.label}</span>
             <span className="text-[13px] text-label-2">{r.group}</span>
             {n === i ? <CornerDownLeft size={15} aria-hidden /> : <ArrowRight size={15} className="opacity-0" aria-hidden />}
