@@ -13,6 +13,7 @@
   --shadow-card: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
   --shadow-float: 0 12px 32px rgba(0,0,0,.14);
   --shadow-sheet: 0 -8px 40px rgba(0,0,0,.18);
+  --shadow-knob: 0 2px 6px rgba(0,0,0,.3);
   --ease-standard: cubic-bezier(.25,.1,.25,1); --ease-out-expo: cubic-bezier(.32,.72,0,1);
 }
 :root[data-theme='dark'], .force-dark {
@@ -248,7 +249,8 @@ select.field option { background: var(--surface); color: var(--label); }
 .pin::after { content: attr(data-initials); }
 .pin.selected { transform: scale(1.25) translateY(-4px); } .pin.dimmed { opacity: .7; }
 .pin .dot { position: absolute; right: -3px; bottom: -3px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; }
-.pin .dot.me { background: #0A84FF; } .pin .dot.connected { background: var(--green); } .pin .dot.requested { background: var(--orange); }
+.pin .dot.me { background: #0A84FF; } .pin .dot.connected { background: var(--green); } /* a ring, not a filled dot: the two states must differ by shape, not colour alone */
+.pin .dot.requested { background: #fff; border: 3px solid var(--orange); box-shadow: 0 0 0 1px #fff; }
 .pin-cluster { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--label); box-shadow: var(--shadow-float); }
 @keyframes drop { 0% { opacity: 0; scale: .3; } 60% { opacity: 1; scale: 1.12; } 100% { scale: 1; } }
 @keyframes pulse { from { transform: scale(.85); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }

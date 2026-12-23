@@ -30,3 +30,8 @@ Risks: CI database job is unproven until pushed; migration and fixes are not on 
 4. T-015: which uptime and alert service?
 5. OQ-06: what is the hosting plan's backup setting?
 6. KR2.4: run the iPhone and Android checklist; check the 3D road in desktop Firefox and Safari.
+
+## Queue, 2026-12-23 evening (waiting for the V2 Planning session to release the test database)
+Uncommitted, unverified in a browser: header breakpoint (B-031), noscript, --shadow-knob, cluster aria-label, Playwright ~1.65.1.
+1. Full browser suite, three engines. 2. Look at the toggle knob (off and on, light and dark) and the no-JavaScript page. 3. Lighthouse mobile and desktop on home, services, track. 4. axe, 9 routes, both themes. 5. Header sweep 320 to 1440 px again. 6. Commit; update tracker.md, LOG.md, STATE. 7. Ask the owner before pushing: the pushed branch still has B-031.
+8. Later: check the UX fixes in _fixes/main still apply on this branch; pre-render for no-JavaScript; text sizes onto the type scale; 3D road in headed Firefox and Safari; CI actions v4 to v7.

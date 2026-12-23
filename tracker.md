@@ -138,3 +138,5 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-23 T-076 ✅ dependabot minor group taken; @playwright/test held at 1.65.1 (1.66 needs browser downloads); playwright-core deduped.
 - 2026-12-23 T-077 (F-14, B-030) ✅ local; production needs the owner's yes.
 - 2026-12-23 T-078 (F-07) ✅ react-leaflet replaced by src/components/leaflet-react.tsx; (F-12) "Verified" removed from a planned service. Full browser suite 281 passed, 1 skipped.
+- 2026-12-23 T-079 (self-review) ✅ B-031 header 440 to 502 px; noscript; toggle knob shadow; map cluster label; Playwright ~1.65.1.
+- 2026-12-23 T-080 (tell audit, docs/qa/vibe-audit-2026-12-23.md) ✅ (fixable items) pin shapes, "as of" time on tracking and map, dash placeholder. Open: business details (owner), component colour literals.

@@ -64,7 +64,7 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
     <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
       className="relative h-11 w-[51px] shrink-0 disabled:opacity-40">
       <span className={`absolute left-0 top-[6.5px] h-[31px] w-[51px] rounded-full transition-colors ${checked ? 'bg-green' : 'bg-fill'}`} />
-      <m.span className="absolute left-[2px] top-[8.5px] h-[27px] w-[27px] rounded-full bg-white shadow-card" initial={false} animate={{ x: checked ? 20 : 0 }} transition={springSnappy} />
+      <m.span className="absolute left-[2px] top-[8.5px] h-[27px] w-[27px] rounded-full bg-white shadow-knob" initial={false} animate={{ x: checked ? 20 : 0 }} transition={springSnappy} />
     </button>
   )
 }

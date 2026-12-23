@@ -141,7 +141,8 @@ test('B-008: film buttons stay off the home panel on a phone on its side', async
   expect(bar.x + bar.width).toBeLessThanOrEqual(panel.x)
 })
 
-for (const width of [360, 390, 430]) {
+// B-031: 440 to 502 px cut the wordmark once "Sign up" appeared
+for (const width of [320, 360, 390, 430, 440, 480, 511, 512, 768, 1024, 1280]) {
   test(`B-006: header items do not collide at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await page.goto('/')
@@ -149,5 +150,19 @@ for (const width of [360, 390, 430]) {
     const boxes = await page.locator('header > div > *:visible').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => [r.left, r.right]))
     for (let i = 1; i < boxes.length; i++) expect(boxes[i][0]).toBeGreaterThanOrEqual(boxes[i - 1][1] - 1)
     expect(boxes.at(-1)![1]).toBeLessThanOrEqual(width)
+    expect(await page.locator('header a span.truncate').evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0)
   })
 }
+
+test('without JavaScript the page says what the service is, with no dead-end links', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  const page = await context.newPage()
+  await page.goto('/services')
+  await expect(page.getByRole('heading', { level: 1, name: 'Kadaisi Parcel' })).toHaveCSS('font-size', '28px')
+  // getByText skips everything inside noscript, so the paragraph is taken by its place
+  const note = page.locator('noscript p').last()
+  await expect(note).toBeVisible()
+  await expect(note).toContainText('needs JavaScript')
+  await expect(page.getByRole('link')).toHaveCount(0)
+  await context.close()
+})

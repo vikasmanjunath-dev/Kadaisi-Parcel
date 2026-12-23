@@ -68,6 +68,8 @@ export function farePaise(roadKm: number, weight: number, service: Service) {
 }
 /** Between two areas the road distance is estimated as 1.3 times the straight line. */
 export const quotePaise = (from: Point, to: Point, weight: number, service: Service) => farePaise(distanceKm(from, to) * 1.3, weight, service)
+/** Chennai wall-clock time of a moment, for "as of" stamps. */
+export const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' })
 export const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN')}`
 
 export type Rider = { id: string; full_name: string; area: string; vehicle_type: string | null; tags: string[]; bio: string; photo: string | null; lat?: number; lng?: number; heartbeat_at?: string }

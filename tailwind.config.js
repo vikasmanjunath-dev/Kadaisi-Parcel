@@ -5,7 +5,7 @@ export default {
     extend: {
       colors: Object.fromEntries(['bg','surface','surface-2','fill','label','label-2','label-3','separator','blue','green','red','orange','purple','pink'].map((n) => [n, v(n)])),
       borderRadius: { control: '12px', btn: '14px', card: '20px', sheet: '28px' },
-      boxShadow: { card: v('shadow-card'), float: v('shadow-float'), sheet: v('shadow-sheet') },
+      boxShadow: { card: v('shadow-card'), float: v('shadow-float'), sheet: v('shadow-sheet'), knob: v('shadow-knob') },
       fontSize: {
         large: ['2.125rem', { lineHeight: '2.5625rem', letterSpacing: '-0.4px', fontWeight: '700' }],
         title1: ['1.75rem', { lineHeight: '2.125rem', letterSpacing: '-0.3px', fontWeight: '700' }],

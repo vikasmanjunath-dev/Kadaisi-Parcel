@@ -244,7 +244,7 @@ export default function PhoneTheme({ scene }: { scene: string }) {
         <div className="phone-hud-top"><b /><span>ROUTE PREVIEW</span><em>SAMPLE · KP0000000042</em></div>
         <div className="phone-note">ILLUSTRATION · WE DELIVER IN CHENNAI ONLY</div>
         <ol className="phone-steps">{STEPS.map((s, i) => <li key={s} className={i < step ? 'done' : i === step ? 'now' : ''}><i />{s}</li>)}</ol>
-        <div className="phone-hud-row"><span ref={odo}>0000</span> KM<i>·</i><span ref={next}>—</span><i>·</i>ETA <span ref={etaEl}>00H 00M</span></div>
+        <div className="phone-hud-row"><span ref={odo}>0000</span> KM<i>·</i><span ref={next}>NEXT …</span><i>·</i>ETA <span ref={etaEl}>00H 00M</span></div>
       </div>
       {at >= 4 && <div key={`c${at}`} className="phone-code phone-mono" aria-hidden><span>{at < 6 ? 'DELIVERY CODE' : 'CHECKED AT THE DOOR'}</span>{['4', '7', '2', '9'].map((d, i) => <i key={i} style={{ animationDelay: `${at === 4 ? 0.25 * i : 0}s` }}>{at < 6 ? d : '✓'}</i>)}<em>SAMPLE</em></div>}
       <div key={`t${at}`} className="phone-toast phone-mono" aria-hidden>{at === 0 ? 'BOOKED' : at === PINS.length - 1 ? 'DELIVERED' : 'REACHED'} · {here.name.toUpperCase()}</div>

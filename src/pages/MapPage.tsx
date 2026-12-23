@@ -10,7 +10,7 @@ import { useToast } from '../components/Toast'
 import { db, liveRiders, type LiveRider } from '../lib/api'
 import { useApp } from '../lib/session'
 import { AREAS, BOUNDS, TAGS, VEHICLES } from '../lib/config'
-import { cluster, filterRiders, initials, type RiderFilter } from '../lib/domain'
+import { clock, cluster, filterRiders, initials, type RiderFilter } from '../lib/domain'
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 export type PinStatus = 'me' | 'connected' | 'requested' | 'none'
@@ -36,7 +36,9 @@ function Pin({ lat, lng, name, status, live, photo, selected, dimmed, onSelect }
 
 function ClusterMarker({ lat, lng, count, onOpen }: { lat: number; lng: number; count: number; onOpen: () => void }) {
   const icon = useMemo(() => L.divIcon({ className: 'pin-wrap', iconSize: [44, 44], iconAnchor: [22, 22], html: `<div class="pin-cluster glass tnum">${count}</div>` }), [count])
-  useMarker(lat, lng, { icon, alt: `${count} riders`, onSelect: onOpen })
+  const ref = useMarker(lat, lng, { icon, alt: `${count} riders`, onSelect: onOpen })
+  // a div icon has no alt text, so without this the button is announced as a bare number
+  useEffect(() => { ref.current?.getElement()?.setAttribute('aria-label', `${count} riders, zoom in`) })
   return null
 }
 
@@ -87,6 +89,7 @@ export default function MapPage() {
   const customer = me.role === 'customer'
   const [riders, setRiders] = useState<LiveRider[]>([])
   const [failed, setFailed] = useState(false)
+  const [seen, setSeen] = useState(0)
   const [filter, setFilter] = useState<RiderFilter>({})
   const [selected, setSelected] = useState<LiveRider | null>(null)
   const [panel, setPanel] = useState<'none' | 'filters' | 'list' | 'jobs'>('none')
@@ -95,7 +98,7 @@ export default function MapPage() {
     document.title = 'Map · Kadaisi Parcel'
     if (!customer) return
     let timer: number | undefined
-    const load = () => liveRiders().then((r) => { setRiders(r); setFailed(false) }).catch(() => setFailed(true))
+    const load = () => liveRiders().then((r) => { setRiders(r); setSeen(Date.now()); setFailed(false) }).catch(() => setFailed(true))
     const soon = () => { clearTimeout(timer); timer = window.setTimeout(load, 300) }
     load()
     const ch = db.channel('presence-map').on('postgres_changes', { event: '*', schema: 'public', table: 'presence' }, soon).subscribe()
@@ -132,7 +135,7 @@ export default function MapPage() {
         <div className="pointer-events-auto">
           {customer ? (
             <p role="status" className="glass mx-auto w-fit rounded-full px-4 py-2 text-subhead font-semibold shadow-float">
-              {failed ? 'Reconnecting…' : <><Roll value={shown.length} /> {shown.length === 1 ? 'rider' : 'riders'} active</>}
+              {failed ? (seen ? `Reconnecting… last updated ${clock(seen)}` : 'Reconnecting…') : <><Roll value={shown.length} /> {shown.length === 1 ? 'rider' : 'riders'} active</>}
             </p>
           ) : <div className="glass rounded-card shadow-float"><DutyCard /></div>}
         </div>

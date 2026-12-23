@@ -93,7 +93,7 @@ export default function SiteLayout() {
               <ThemeIcon size={20} strokeWidth={1.75} aria-hidden />
             </button>
             <Link to="/login" className="press inline-flex h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap px-3 text-subhead font-semibold text-label max-[439px]:px-2">Log in</Link>
-            <Link to="/signup" className={`${buttonClass('primary', true)} !h-11 whitespace-nowrap max-[439px]:!hidden`}>Sign up</Link>
+            <Link to="/signup" className={`${buttonClass('primary', true)} !h-11 whitespace-nowrap max-[511px]:!hidden`}>Sign up</Link>
             <button type="button" className="grid h-11 w-11 shrink-0 place-items-center text-label lg:hidden" aria-expanded={menu} aria-controls="menu" aria-label="Menu" onClick={() => setMenu(!menu)}>
               {menu ? <X strokeWidth={1.75} /> : <Menu strokeWidth={1.75} />}
             </button>
@@ -101,7 +101,7 @@ export default function SiteLayout() {
           {menu && (
             <nav id="menu" aria-label="Site menu" className="gutter flex flex-col bg-surface pb-3 lg:hidden" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setMenu(false) }}>
               {NAV.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}
-              <NavLink to="/signup" className={(s) => `${link(s)} min-[440px]:hidden`}>Sign up</NavLink>
+              <NavLink to="/signup" className={(s) => `${link(s)} min-[512px]:hidden`}>Sign up</NavLink>
               <button type="button" className={`${link({ isActive: false })} min-[380px]:hidden`} aria-haspopup="dialog" onClick={() => { setMenu(false); setFinding(true) }}>Search the site</button>
             </nav>
           )}

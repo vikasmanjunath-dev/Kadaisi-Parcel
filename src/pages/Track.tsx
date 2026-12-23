@@ -6,14 +6,14 @@ import Timeline from '../components/Timeline'
 import { ShareTracking } from '../components/shipment-actions'
 import type { Tracking } from '../lib/api'
 import { trackParcel } from '../lib/publicApi'
-import { SERVICES, STATUS_LABEL, normalizeAwb, validAwb } from '../lib/domain'
+import { SERVICES, STATUS_LABEL, clock, normalizeAwb, validAwb } from '../lib/domain'
 
 export default function Track() {
   const { awb } = useParams()
   const nav = useNavigate()
   const [code, setCode] = useState(awb ?? '')
   const [invalid, setInvalid] = useState('')
-  const [state, setState] = useState<{ loading: boolean; data: Tracking | null; error: string }>({ loading: false, data: null, error: '' })
+  const [state, setState] = useState<{ loading: boolean; data: Tracking | null; error: string; at?: number; stale?: boolean }>({ loading: false, data: null, error: '' })
   const [tick, setTick] = useState(0)
 
   // one address and one description for the page, whichever parcel number it was opened with; restored on leaving
@@ -35,8 +35,8 @@ export default function Track() {
     if (!validAwb(awb)) { setState({ loading: false, data: null, error: '' }); return }
     let live = true
     const load = () => trackParcel(awb)
-      .then((data) => live && setState({ loading: false, data, error: '' }))
-      .catch(() => live && setState((s) => (s.data ? s : { loading: false, data: null, error: 'We could not reach the server.' })))
+      .then((data) => live && setState({ loading: false, data, error: '', at: Date.now() }))
+      .catch(() => live && setState((s) => (s.data ? { ...s, stale: true } : { loading: false, data: null, error: 'We could not reach the server.' })))
     setState({ loading: true, data: null, error: '' })
     load()
     // refreshed every 10 s while someone is looking, and at once when they come back
@@ -74,6 +74,8 @@ export default function Track() {
           <ShareTracking awb={d.awb} />
         </section>
       )}
+      {/* outside the live region above, so a new time is not read out on every refresh */}
+      {d && state.at && <p className="text-center text-footnote text-label-2">{state.stale ? 'Could not refresh. Status as of' : 'Status as of'} <time dateTime={new Date(state.at).toISOString()}>{clock(state.at)}</time></p>}
     </Page>
   )
 }
