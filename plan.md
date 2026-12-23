@@ -18,3 +18,7 @@ Release: site tests, then deploy `git archive HEAD` to Vercel on the owner's yes
 Budget: spend nothing until the owner sets N9. Comms: owner only.
 Next (2026-12-17): the product features T-049, T-052..T-064 are live (three migrations applied 2026-12-16). Nothing buildable is left without the owner or a real phone except B-025. Owner: T-013, T-035, T-015, T-061, a look at the phone map. M5 trial needs M4.
 Current approach (T-014): start with a written runbook (SQL for unlock, reassign, view reports); a screen only if the trial needs it.
+
+## Loop, from 2026-12-23
+Next five: (1) full browser suite on work/design-audit; (2) apply 20261223000000 locally, re-run database tests (B-029); (3) finding 12, readable pages without JavaScript; (4) finding 13, 3D road in Firefox and WebKit; (5) security, error, performance and accessibility sweep.
+Risks: CI database job is unproven until pushed; migration and fixes are not on production.

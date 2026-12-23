@@ -144,3 +144,4 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - 2026-12-19 T-070 backup and restore drill on the local database passed; B-026 WebKit film picture fixed. Source: tracker.md
 - 2026-12-20 B-027 and B-028 fixed; released 7a6f134 (owner "Yes, release"): migration 20261220000000_area_limits applied to production; 563 unit, component and database tests passed; build and budget passed (109.1 KB gzip). Source: tracker.md
 - 2026-12-21 design audit and QA gate run, then findings 1, 3, 4, 5, 6, 10, 11, 12, 14 fixed (not released). Source: docs/qa/audit-2026-12-21.md
+- 2026-12-23 full browser suite on work/design-audit: 281 passed, 1 skipped, 0 failed (21.8 min). B-029 fixed: migration 20261223000000, 564 tests pass; applied to local with psql because local history stops at 20261210000100 (later files are in the schema but unrecorded). Not on production.
