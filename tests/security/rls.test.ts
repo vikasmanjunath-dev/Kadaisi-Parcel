@@ -115,6 +115,9 @@ describe('request lifecycle', () => {
   it('hides addresses and contacts until accepted', async () => {
     expect((await r.db.from('shipment_contacts').select('*').eq('shipment_id', shipment)).data).toEqual([])
     expect((await c.db.rpc('get_contact', { other: r.id })).data).toBeNull()
+    // B-030: the rider loses the addresses and receiver details too; the customer keeps them
+    expect((await r.db.from('shipment_contacts').select('*').eq('shipment_id', shipment)).data).toEqual([])
+    expect((await c.db.from('shipment_contacts').select('*').eq('shipment_id', shipment)).data).toHaveLength(1)
   })
   it('reveals only opted-in contacts after acceptance', async () => {
     expect((await r.db.rpc('respond_request', { request, accept: true })).error).toBeNull()
@@ -138,6 +141,9 @@ describe('request lifecycle', () => {
   it('ends the connection and hides contacts after delivery', async () => {
     expect((await c.db.from('pickup_requests').select('status').eq('id', request).single()).data!.status).toBe('completed')
     expect((await c.db.rpc('get_contact', { other: r.id })).data).toBeNull()
+    // B-030: the rider loses the addresses and receiver details too; the customer keeps them
+    expect((await r.db.from('shipment_contacts').select('*').eq('shipment_id', shipment)).data).toEqual([])
+    expect((await c.db.from('shipment_contacts').select('*').eq('shipment_id', shipment)).data).toHaveLength(1)
   })
   it('locks the code after 5 wrong tries', async () => {
     const s = (await book(c)).data

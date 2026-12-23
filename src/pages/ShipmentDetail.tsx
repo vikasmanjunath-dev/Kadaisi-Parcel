@@ -42,6 +42,7 @@ export default function ShipmentDetail() {
 
   const customer = me.role === 'customer'
   const mine = s.rider_id === userId
+  const noAddress = mine && ['delivered', 'cancelled'].includes(s.status) ? 'Address hidden once the parcel is closed' : 'Address shown after you accept'
   const pending = data.requests.filter((r) => r.shipment_id === s.id && r.status === 'pending')
   const accepted = data.requests.find((r) => r.shipment_id === s.id && (r.status === 'accepted' || r.status === 'completed'))
   const connected = accepted?.status === 'accepted'
@@ -89,8 +90,8 @@ export default function ShipmentDetail() {
       )}
 
       <Group title="Route">
-        <Row title={s.pickup_area} subtitle={extra?.contacts?.pickup_address ?? 'Address shown after you accept'} trailing={mine && extra?.contacts && <CopyButton value={`${extra.contacts.pickup_address}, ${s.pickup_area}, Chennai`} what="Pickup address" />} />
-        <Row title={s.drop_area} subtitle={extra?.contacts?.drop_address ?? 'Address shown after you accept'} trailing={mine && extra?.contacts && <CopyButton value={`${extra.contacts.drop_address}, ${s.drop_area}, Chennai`} what="Drop address" />} />
+        <Row title={s.pickup_area} subtitle={extra?.contacts?.pickup_address ?? noAddress} trailing={mine && extra?.contacts && <CopyButton value={`${extra.contacts.pickup_address}, ${s.pickup_area}, Chennai`} what="Pickup address" />} />
+        <Row title={s.drop_area} subtitle={extra?.contacts?.drop_address ?? noAddress} trailing={mine && extra?.contacts && <CopyButton value={`${extra.contacts.drop_address}, ${s.drop_area}, Chennai`} what="Drop address" />} />
         {extra?.contacts && <Row title={extra.contacts.receiver_name} subtitle={`Receiver · ${extra.contacts.receiver_phone}`} />}
       </Group>
 
