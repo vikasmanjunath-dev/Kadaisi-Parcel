@@ -135,3 +135,6 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-23 T-073 (B-029) ✅ (local) tracking numbers from `gen_random_bytes` (migration 20261223000000, test tests/unit/awb-random). Production needs the owner's yes.
 - 2026-12-23 T-074 (F-06) 🟦 `database` job added to ci.yml; not run on GitHub until the branch is pushed (owner).
 - 2026-12-23 T-075 (F-09) ✅ the impossible-tracking-number bug is B-028 everywhere in this file.
+- 2026-12-23 T-076 ✅ dependabot minor group taken; @playwright/test held at 1.65.1 (1.66 needs browser downloads); playwright-core deduped.
+- 2026-12-23 T-077 (F-14, B-030) ✅ local; production needs the owner's yes.
+- 2026-12-23 T-078 (F-07) ✅ react-leaflet replaced by src/components/leaflet-react.tsx; (F-12) "Verified" removed from a planned service. Full browser suite 281 passed, 1 skipped.

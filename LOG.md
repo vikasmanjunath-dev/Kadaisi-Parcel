@@ -146,3 +146,4 @@ Sunset: the two men now stand close enough to be in the frame with him. Thanks: 
 - 2026-12-21 design audit and QA gate run, then findings 1, 3, 4, 5, 6, 10, 11, 12, 14 fixed (not released). Source: docs/qa/audit-2026-12-21.md
 - 2026-12-23 full browser suite on work/design-audit: 281 passed, 1 skipped, 0 failed (21.8 min). B-029 fixed: migration 20261223000000, 564 tests pass; applied to local with psql because local history stops at 20261210000100 (later files are in the schema but unrecorded). Not on production.
 - 2026-12-23 B-030 (F-14) fixed: rider loses parcel contacts once delivered or cancelled; assumption: follow the published promise; test red then green; 564 pass. Applied to local only.
+- 2026-12-23 F-07 react-leaflet (Hippocratic-2.1) removed for own Leaflet wrapper + test; F-12 reworded. Browser suite 281 passed, 1 skipped.

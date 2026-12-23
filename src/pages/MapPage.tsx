@@ -1,7 +1,7 @@
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import { MapContainer, useMap, useMarker } from '../components/leaflet-react'
 import { List, LocateFixed, SlidersHorizontal, Users } from 'lucide-react'
 import { Chip, Empty, Row, Avatar, Roll, avatarGradient } from '../components/ui'
 import { Sheet } from '../components/Sheet'
@@ -20,8 +20,9 @@ export function pinHtml(name: string, status: PinStatus, live: boolean, photo?: 
 }
 
 function Pin({ lat, lng, name, status, live, photo, selected, dimmed, onSelect }: { lat: number; lng: number; name: string; status: PinStatus; live: boolean; photo?: string | null; selected: boolean; dimmed: boolean; onSelect: () => void }) {
-  const ref = useRef<L.Marker>(null)
   const icon = useMemo(() => L.divIcon({ className: 'pin-wrap', iconSize: [44, 44], iconAnchor: [22, 22], html: pinHtml(name, status, live, photo) }), [name, status, live, photo])
+  const ref = useMarker(lat, lng, { icon, alt: name, zIndexOffset: selected ? 1000 : 0, onSelect })
+  // declared after useMarker, so it runs once the marker (or its new icon) is on the map
   useEffect(() => {
     const el = ref.current?.getElement()
     if (!el) return
@@ -30,20 +31,23 @@ function Pin({ lat, lng, name, status, live, photo, selected, dimmed, onSelect }
     el.firstElementChild?.classList.toggle('selected', selected)
     el.firstElementChild?.classList.toggle('dimmed', dimmed)
   })
-  return <Marker ref={ref} position={[lat, lng]} icon={icon} keyboard alt={name} zIndexOffset={selected ? 1000 : 0}
-    eventHandlers={{ click: onSelect, keydown: (e) => { const k = (e as unknown as { originalEvent: KeyboardEvent }).originalEvent.key; if (k === 'Enter' || k === ' ') onSelect() } }} />
+  return null
 }
 
 function ClusterMarker({ lat, lng, count, onOpen }: { lat: number; lng: number; count: number; onOpen: () => void }) {
   const icon = useMemo(() => L.divIcon({ className: 'pin-wrap', iconSize: [44, 44], iconAnchor: [22, 22], html: `<div class="pin-cluster glass tnum">${count}</div>` }), [count])
-  return <Marker position={[lat, lng]} keyboard alt={`${count} riders`} icon={icon}
-    eventHandlers={{ click: onOpen, keydown: (e) => { const k = (e as unknown as { originalEvent: KeyboardEvent }).originalEvent.key; if (k === 'Enter' || k === ' ') onOpen() } }} />
+  useMarker(lat, lng, { icon, alt: `${count} riders`, onSelect: onOpen })
+  return null
 }
 
 function Clustered({ riders, selected, onSelect, status }: { riders: LiveRider[]; selected?: string; onSelect: (r: LiveRider) => void; status: (id: string) => PinStatus }) {
   const map = useMap()
   const [zoom, setZoom] = useState(map.getZoom())
-  useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
+  useEffect(() => {
+    const zoomed = () => setZoom(map.getZoom())
+    map.on('zoomend', zoomed)
+    return () => { map.off('zoomend', zoomed) }
+  }, [map])
   const groups = useMemo(() => cluster(riders, zoom), [riders, zoom])
   return (
     <>
@@ -111,9 +115,9 @@ export default function MapPage() {
   return (
     <div className="fixed inset-0 lg:top-[60px]">
       <h1 className="sr-only">Live map</h1>
-      <MapContainer center={[area.lat, area.lng]} zoom={13} minZoom={11} maxZoom={18} zoomControl={false} className="h-full w-full"
-        maxBounds={[[BOUNDS.minLat, BOUNDS.minLng], [BOUNDS.maxLat, BOUNDS.maxLng]]} maxBoundsViscosity={0.8}>
-        <TileLayer className="tiles-muted" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
+      <MapContainer className="h-full w-full"
+        options={{ center: [area.lat, area.lng], zoom: 13, minZoom: 11, maxZoom: 18, zoomControl: false, maxBounds: [[BOUNDS.minLat, BOUNDS.minLng], [BOUNDS.maxLat, BOUNDS.maxLng]], maxBoundsViscosity: 0.8 }}
+        tiles={{ url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', className: 'tiles-muted', attribution: '&copy; OpenStreetMap contributors' }}>
         {customer && <Clustered riders={shown} selected={selected?.id} onSelect={select} status={status} />}
         {!customer && duty.position && <Pin lat={duty.position.lat} lng={duty.position.lng} name={me.full_name} photo={me.photo} status="me" live={duty.on && !duty.ghost} selected={false} dimmed={false} onSelect={() => setPanel('jobs')} />}
         {!customer && jobs.map((r) => {

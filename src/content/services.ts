@@ -61,7 +61,7 @@ export const OFFERINGS: Offering[] = [
     ['Slab-based pricing by weight', 'Scheduled pickups', 'Appointment delivery to warehouses'], ['Distributor replenishment', 'Marketplace warehouse inbound']),
   o('full-truckload', 'Goods transport', 'planned', 'Full truckload', 'A dedicated truck, one consignment.',
     'Book an entire truck for high-volume movement between cities.',
-    ['Choice of truck lengths', 'Quote by route', 'Verified vehicle and driver details'], ['Factory to warehouse', 'Seasonal stock moves']),
+    ['Choice of truck lengths', 'Quote by route', 'Vehicle and driver details'], ['Factory to warehouse', 'Seasonal stock moves']),
   o('intercity', 'Goods transport', 'planned', 'Outstation delivery', 'Chennai to nearby towns and cities.',
     'Parcels and goods to destinations outside Chennai, on fixed routes first.',
     ['Route-based fares', 'The same tracking number end to end'], ['Kanchipuram, Vellore and Puducherry routes', 'Suppliers in neighbouring districts']),
