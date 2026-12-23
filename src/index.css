@@ -376,3 +376,30 @@ details > summary svg { transition: transform .25s var(--ease-standard, ease); }
 .phone-map text { transition: opacity .25s linear; }
 .phone-theme[data-fade="1"] .phone-map text { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .phone-map text { transition: none; } }
+
+/* v2: on the desktop road the centre cards are smaller so the scene shows round them, and they do not
+   repeat what the left or right card of the same scene says */
+@media (min-width: 900px) and (min-height: 501px) and (orientation: landscape) {
+  .site[data-road] .scene-column > div { width: min(100%, 520px); padding: 22px 26px; }
+  .site[data-road] .scene-column > div > * + * { margin-top: 12px; }
+  .site[data-road] .scene-column h2 { font-size: var(--text-title2, 1.375rem); line-height: 1.2; }
+  .site[data-road] .vehicle-panel { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .site[data-road] .vehicle-panel li { border-radius: 999px; padding: 8px 14px; text-align: center; }
+  .site[data-road] .vehicle-panel li p + p { display: none; }
+  .site[data-road] .tracking-panel { display: none; }
+  .site[data-road] #areas .scene-column ul { gap: 6px; }
+  .site[data-road] #questions .scene-column summary { min-height: 44px; padding-block: 6px; }
+}
+/* v2: the side cards hug their edge and are narrower, so the person or lorry in the middle of the scene stays visible */
+@media (min-width: 900px) and (min-height: 501px) and (orientation: landscape) {
+  .site[data-road] .scene-beat { padding-inline: 3vw; }
+  .site[data-road] .scene-beat > div { width: min(100%, clamp(340px, 31vw, 380px)); padding: 18px 20px; }
+  .site[data-road] .scene-beat h2 { font-size: var(--text-title3, 1.25rem); line-height: 1.25; }
+  .site[data-road] .scene-beat ol > li + li { margin-top: 8px; }
+}
+/* short desktop screens: the longest side card must still fit under the header */
+@media (min-width: 900px) and (min-height: 501px) and (max-height: 760px) and (orientation: landscape) {
+  .site[data-road] .scene-beat > div > * + * { margin-top: 8px; }
+  .site[data-road] .scene-beat ol > li + li { margin-top: 5px; }
+  .site[data-road] .scene-beat ol li p { font-size: .8125rem; line-height: 1.3; }
+}
