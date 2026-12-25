@@ -32,6 +32,11 @@ const fill = async (over: Record<string, string> = {}) => {
 const confirm = () => userEvent.click(screen.getByRole('button', { name: 'Confirm booking' }))
 
 describe('book a parcel', () => {
+  it('moves to the first wrong field', async () => {
+    show()
+    await confirm()
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Pickup address')))
+  })
   it('does not offer the sender their own details for the receiver', () => {
     show()
     for (const l of ['Receiver name', 'Receiver mobile']) expect(screen.getByLabelText(l).getAttribute('autocomplete')).toBe('off')

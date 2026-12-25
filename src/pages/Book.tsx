@@ -7,6 +7,7 @@ import type { Again } from '../components/shipment-actions'
 import { useApp } from '../lib/session'
 import { useToast } from '../components/Toast'
 import { friendly } from '../lib/errors'
+import { focusFirstError } from '../lib/forms'
 import { AREAS } from '../lib/config'
 import { SERVICES, normalizePhone, quotePaise, validPhone, type Service } from '../lib/domain'
 
@@ -40,7 +41,7 @@ export default function Book() {
     if (!validPhone(phone)) x.phone = 'Enter a 10-digit mobile number.'
     if (!(weight > 0 && weight <= 30)) x.weight = 'Weight must be between 0.1 and 30 kg.'
     setErrors(x)
-    if (Object.keys(x).length) return
+    if (Object.keys(x).length) return void focusFirstError(e.target as HTMLElement)
     let id = ''
     await act(async () => {
       const a = AREAS[v.from], b = AREAS[v.to]
