@@ -110,7 +110,7 @@ export function Safety({ user, onBlocked }: { user: Pick<Profile, 'id' | 'full_n
             {['safety', 'abuse', 'fraud', 'spam', 'other'].map((r) => <option key={r} value={r}>{r}</option>)}
           </Select>
           <TextField label="Details (optional)" maxLength={500} value={details} onChange={(e) => setDetails(e.target.value)} />
-          <Button small disabled={busy} onClick={async () => { if (await act(() => rpc('report_user', { other: user.id, reason, details }), 'Report sent')) setMode('none') }}>Send report</Button>
+          <Button small disabled={busy} onClick={async () => { if (await act(() => rpc('report_user', { other: user.id, reason, details }), 'Report sent')) { setMode('none'); setReason('safety'); setDetails('') } }}>Send report</Button>
         </div>
       )}
     </div>
