@@ -35,3 +35,6 @@ Risks: CI database job is unproven until pushed; migration and fixes are not on 
 Uncommitted, unverified in a browser: header breakpoint (B-031), noscript, --shadow-knob, cluster aria-label, Playwright ~1.65.1.
 1. Full browser suite, three engines. 2. Look at the toggle knob (off and on, light and dark) and the no-JavaScript page. 3. Lighthouse mobile and desktop on home, services, track. 4. axe, 9 routes, both themes. 5. Header sweep 320 to 1440 px again. 6. Commit; update tracker.md, LOG.md, STATE. 7. Ask the owner before pushing: the pushed branch still has B-031.
 8. Later: check the UX fixes in _fixes/main still apply on this branch; pre-render for no-JavaScript; text sizes onto the type scale; 3D road in headed Firefox and Safari; CI actions v4 to v7.
+
+## V1 hardening pass, 2026-12-25 (branch v1/backlog)
+Scope: 76 checks in docs/qa/v1-backlog.md. Order: faults found > unchecked rows > full suite > commit. Exit: every row passes, is fixed with a test, or is marked owner/device. Release only on the owner's yes; rollback: promote the previous deployment.

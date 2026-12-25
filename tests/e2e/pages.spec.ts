@@ -164,3 +164,23 @@ test.describe('phone home', () => {
     expect(shown, 'positions where the button was on screen').toBeGreaterThan(0)
   })
 })
+
+test('account and tracking pages have a skip link; account pages keep out of search results', async ({ page }) => {
+  for (const path of ['/login', '/signup', '/forgot', '/reset']) {
+    await page.goto(path)
+    await expect(page.locator('a[href="#content"]')).toHaveText('Skip to content')
+    await expect(page.locator('main#content')).toHaveCount(1)
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Kadaisi Parcel/)
+  }
+  await page.goto('/track')
+  await expect(page.locator('a[href="#content"]')).toHaveCount(1)
+})
+
+test('fields and buttons keep an edge in forced colours', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto('/contact')
+  await page.locator('h1').waitFor()
+  for (const control of await page.locator('main input:visible, main select:visible, main textarea:visible, main button:visible').all())
+    await expect(control).not.toHaveCSS('border-style', 'none')
+})

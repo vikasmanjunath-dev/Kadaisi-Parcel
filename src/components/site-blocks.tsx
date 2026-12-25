@@ -208,15 +208,6 @@ export function Quote({ compact, id = 'quote' }: { compact?: boolean; id?: strin
   )
 }
 
-export function ServiceCards() {
-  return (
-    <Cards items={(Object.keys(SERVICES) as Service[]).map((s) => ({
-      title: SERVICES[s].label,
-      text: `Target: ${SERVICES[s].eta.toLowerCase()}. From ${rupees(SERVICES[s].base)} plus ${rupees(SERVICES[s].perKm)} per km.`,
-    }))} />
-  )
-}
-
 export function FareTable({ from }: { from: string }) {
   const speeds = Object.keys(SERVICES) as Service[]
   return (

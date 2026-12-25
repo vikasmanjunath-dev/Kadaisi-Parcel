@@ -1,5 +1,5 @@
 # Tracker
-Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/rows, parked excluded; recounted 2026-12-17): M1 2/2; M2 30/31; M3 4/6; M4 2/5; M5 12/12.
+Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progress (done/rows, parked excluded; recounted 2026-12-17): M1 2/2; M2 30/31; M3 4/6; M4 3/5; M5 12/12.
 
 | ID | M | Task | Pri | Est h | Status | Deps | Acceptance | Trace |
 |---|---|---|---|---|---|---|---|---|
@@ -75,7 +75,7 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 6. 'Open in maps' for riders sends the address to a map company on tap; add it? (default: no, copy button only)
 
 ## Next 5
-1 owner: look at the live phone map on the real phone (T-051, T-067, T-068); /?bench only matters for tablets now (T-041). 2 owner: domain, legal, support, sender, monitoring, Actions tab (T-013, T-035, T-015, T-061). 3 B-025 (app session): back navigation lands at the top of the page (`SiteLayout.tsx`, scroll only on push). 4 T-009 per-source enquiry limit needs the edge key (hosting). 5 owner call: desktop road download size, default leave (T-034 parked).
+1 finish v1-backlog rows (performance, errors, docs). 2 start Docker, run database tests (V-55, V-56, V-58, V-65). 3 commit; owner yes to release. 4 owner: T-013, T-035, T-015, T-009. 5 owner: phone and Safari checks (T-041, KR2.4).
 
 ## Changelog
 - 2026-11-30 git started; hardening. 2026-12-01 v0.2.0; planning files restructured.
@@ -142,3 +142,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-23 T-080 (tell audit, docs/qa/vibe-audit-2026-12-23.md) ✅ (fixable items) pin shapes, "as of" time on tracking and map, dash placeholder. Open: business details (owner), component colour literals.
 - 2026-12-23 released 2d15e6c (owner "Release it"): migrations 20261223000000 and 20261223000100 applied to production and checked there; main fast-forwarded; CI green; Vercel production dpl_BYw3pTooE5NYqsbXZfPgvLPDKzu4. Rollback: promote dpl_G6LUQXj46kR3EwuKzo43VD5jf3wX (the migrations stay, both work with the old site).
 - 2026-12-23 release (owner "Yes, release V1"): UX fixes and smaller home cards; 572 unit and database tests; browser suite 322 passed, 1 skipped, 1 timing check (road fade-in) failed under load and passed alone. No migrations. Rollback: previous deployment of 2d15e6c.
+- 2026-12-25 V1 pass (docs/qa/v1-backlog.md): live audit of 55 routes, 0 axe violations; fixed skip link and search tags on account pages and field edges in forced colours. Not released. Database tests blocked: Docker off.

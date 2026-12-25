@@ -11,6 +11,12 @@ import { normalizePhone, normalizeReg, validEmail, validPassword, validPhone, va
 
 export type AuthMode = 'login' | 'signup' | 'forgot' | 'reset'
 const TITLE = { login: 'Log in', signup: 'Sign up', forgot: 'Reset password', reset: 'New password' }
+const ABOUT = {
+  login: 'Log in to Kadaisi Parcel to book a parcel, follow your deliveries or take rider requests.',
+  signup: 'Create a Kadaisi Parcel account to send parcels across Chennai or to deliver them as a rider.',
+  forgot: 'Get an email link to set a new Kadaisi Parcel password.',
+  reset: 'Set a new password for your Kadaisi Parcel account.',
+}
 
 export type SignupValues = { name: string; email: string; phone: string; password: string; role: 'customer' | 'rider'; reg: string }
 export function validate(mode: AuthMode, v: SignupValues) {
@@ -28,6 +34,14 @@ export function validate(mode: AuthMode, v: SignupValues) {
 }
 
 export default function Auth({ mode }: { mode: AuthMode }) {
+  // account forms are not search results; each still says what it is when shared
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    const was = meta?.content ?? ''
+    if (meta) meta.content = ABOUT[mode]
+    const robots = document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex' }))
+    return () => { if (meta) meta.content = was; robots.remove() }
+  }, [mode])
   const nav = useNavigate()
   const toast = useToast()
   const session = useAuth()

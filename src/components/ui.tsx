@@ -180,6 +180,7 @@ export function Page({ title, action, gate, children }: { title: string; action?
   useEffect(() => { document.title = `${title} · Kadaisi Parcel` }, [title])
   if (gate) return (
     <div className="min-h-screen pb-8">
+      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-btn focus:bg-surface focus:p-3">Skip to content</a>
       <header className="border-b-[.5px] border-separator bg-surface pt-[env(safe-area-inset-top)]">
         <div className="gutter flex h-[60px] items-center justify-between gap-2">
           <Link to="/" className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-headline max-[359px]:text-subhead"><img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg" />Kadaisi Parcel</Link>
@@ -188,7 +189,7 @@ export function Page({ title, action, gate, children }: { title: string; action?
           </nav>
         </div>
       </header>
-      <main className="gutter mx-auto max-w-[440px] pt-8 lg:pt-16">
+      <main id="content" tabIndex={-1} className="gutter mx-auto max-w-[440px] pt-8 lg:pt-16">
         <div className="card space-y-6 p-6">
           <h1 className="text-title1">{title}</h1>
           {children}

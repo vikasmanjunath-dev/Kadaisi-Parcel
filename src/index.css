@@ -403,3 +403,8 @@ details > summary svg { transition: transform .25s var(--ease-standard, ease); }
   .site[data-road] .scene-beat ol > li + li { margin-top: 5px; }
   .site[data-road] .scene-beat ol li p { font-size: .8125rem; line-height: 1.3; }
 }
+
+/* Forced colours drop the fills that mark out fields and buttons here: give each a drawn edge */
+@media (forced-colors: active) {
+  input:not([type=checkbox]):not([type=radio]), select, textarea, select.field, textarea.field, button, a.press { border: 1px solid ButtonText; }
+}

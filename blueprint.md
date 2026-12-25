@@ -59,7 +59,7 @@ Failure B: rider goes silent -> position expires after 3 min; customer can relea
 ## NFRs
 | ID | Requirement | Check | Now |
 |---|---|---|---|
-| N1 | initial JS <=250 KB gzip | budget | 126 KB [F] |
+| N1 | initial JS <=250 KB gzip | budget | 109.6 KB, CSS 13.8 KB [F 2026-12-25] |
 | N2 | median frame <=16.7 ms on dev Mac | e2e perf, manual | 8.3 ms [F] |
 | N3 | 0 serious/critical axe | e2e | met [F] |
 | N4 | RLS on every table; anonymous runs only 4 RPCs (quote_paise, track, submit_enquiry, log_client_error) | tests, query | met [F]; corrected 2026-12-20, see docs/specs/NFR.md |
@@ -81,7 +81,7 @@ Failure B: rider goes silent -> position expires after 3 min; customer can relea
 Secrets: `.env.local` only (ignored). PII: name, phone, email, vehicle number, addresses, rider position.
 
 ## Delivery, observability, tests
-- Environments: local only. CI file runs lint, types, unit, component, build, budget; **never run remotely**.
+- Environments: local and production, no staging. CI on GitHub: `check` and `database` jobs, green on main 0ad8d8e [F]. Database tests need local Docker.
 - Rollout: static redeploy; database forward-only migrations; rollback = previous build [A].
 - Observability: none (R-018). Tests: unit, RLS on a real database, component, e2e in 3 engines, axe, visual, perf.
 - Layout: `src/` app, `supabase/`, `scripts/film3d/`, `tests/`.

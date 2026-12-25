@@ -14,7 +14,7 @@
 | O2 | **Quality** | | |
 | KR2.1 | Lighthouse desktop >=95, mobile >=90 (perf, a11y, best practices): mobile met on live 2026-12-07 (perf 93, a11y 100); desktop met on live 2026-12-09 after T-044 (perf 100, a11y 100, best practices 100); five inner pages also meet it | every release | Lighthouse |
 | KR2.2 | 0 serious or critical axe violations: met | every release | e2e |
-| KR2.3 | initial JS <=250 KB gzip: 108.6 KB (2026-12-17) | every release | `npm run budget` |
+| KR2.3 | initial JS <=250 KB gzip: 109.6 KB (2026-12-25) | every release | `npm run budget` |
 | KR2.4 | test engines pass -> real Safari and iPhone pass | before KR1.1 | manual checklist |
 | O3 | **Proof of use** | | |
 | KR3.1 | 0 -> 30 delivered parcels in the first 4 weeks [A, set by owner] | launch + 4 weeks | `shipments` |
