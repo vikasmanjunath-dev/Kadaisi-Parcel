@@ -62,15 +62,17 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
 
   useEffect(() => {
     reloadMe(); refresh()
+    let pending: number | undefined
+    const soon = () => { clearTimeout(pending); pending = window.setTimeout(refresh, 250) }
     const ch = db.channel(`me-${userId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'pickup_requests' }, () => refresh())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'shipments' }, () => refresh())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'pickup_requests' }, soon)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'shipments' }, soon)
       .subscribe()
     const poll = setInterval(() => { if (!document.hidden) refresh() }, 8000) // fallback when realtime drops
     const back = () => { if (!document.hidden) refresh() }
     document.addEventListener('visibilitychange', back)
     addEventListener('online', back)
-    return () => { removeEventListener('online', back); clearInterval(poll); document.removeEventListener('visibilitychange', back); db.removeChannel(ch) }
+    return () => { clearTimeout(pending); removeEventListener('online', back); clearInterval(poll); document.removeEventListener('visibilitychange', back); db.removeChannel(ch) }
   }, [userId, refresh, reloadMe])
 
   // Go live: heartbeat every 30 s. Off by default; nothing is sent until switched on.
