@@ -49,6 +49,7 @@ export default function Track() {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!validAwb(code)) return setInvalid('A tracking number is KP followed by 10 digits.')
+    if (normalizeAwb(code) === normalizeAwb(awb ?? '')) return setTick((t) => t + 1)
     nav(`/track/${normalizeAwb(code)}`)
   }
   const d = state.data

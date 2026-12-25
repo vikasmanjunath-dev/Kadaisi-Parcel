@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -20,6 +20,12 @@ describe('clock', () => {
 const open = () => render(<MemoryRouter initialEntries={['/track/KP0000000001']}><ToastProvider><Routes><Route path="/track/:awb" element={<Track />} /></Routes></ToastProvider></MemoryRouter>)
 
 describe('tracking page freshness', () => {
+  it('asks again when Track is pressed for the number on screen', async () => {
+    open()
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Track' })); await vi.advanceTimersByTimeAsync(0) })
+    expect(asked).toBe(2)
+  })
   it.each(['delivered', 'cancelled'])('stops asking once the parcel is %s', async (status) => {
     parcel.status = status
     open()
