@@ -105,7 +105,8 @@ export default function MapPage() {
     const poll = setInterval(() => { if (!document.hidden) load() }, 8000) // also expires stale pins
     const back = () => { if (!document.hidden) load() }
     document.addEventListener('visibilitychange', back)
-    return () => { clearTimeout(timer); clearInterval(poll); document.removeEventListener('visibilitychange', back); db.removeChannel(ch) }
+    addEventListener('online', back)
+    return () => { clearTimeout(timer); clearInterval(poll); document.removeEventListener('visibilitychange', back); removeEventListener('online', back); db.removeChannel(ch) }
   }, [customer])
 
   const shown = useMemo(() => filterRiders(riders, filter), [riders, filter])
