@@ -61,6 +61,7 @@ export default function Book() {
     if (id) nav(`/app/shipment/${id}`, { replace: true })
   }
   const areas = Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)
+  const priced = v.weight === '' || (weight >= 0.1 && weight <= 30)
   const price = quotePaise(AREAS[v.from], AREAS[v.to], weight || 1, service) / 100
 
   return (
@@ -80,7 +81,7 @@ export default function Book() {
             <p className="text-subhead text-label-2">{SERVICES[service].eta}</p>
           </div>
         </Group>
-        <p className="text-title2" aria-live="polite">Total ₹<Roll value={price} /></p>
+        <p className="text-title2" aria-live="polite">{priced ? <>Total ₹<Roll value={price} /></> : 'Total: enter 0.1 to 30 kg'}</p>
         <Button type="submit" className="w-full" disabled={busy}>Confirm booking</Button>
         <p className="text-footnote text-label-2">Payment is collected in person. Online payment is not included.</p>
       </form>

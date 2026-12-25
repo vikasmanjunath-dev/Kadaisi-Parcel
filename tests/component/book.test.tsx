@@ -32,6 +32,14 @@ const fill = async (over: Record<string, string> = {}) => {
 const confirm = () => userEvent.click(screen.getByRole('button', { name: 'Confirm booking' }))
 
 describe('book a parcel', () => {
+  it('shows no total for a weight that cannot be booked', async () => {
+    show()
+    const box = screen.getByLabelText('Weight (kg)')
+    await userEvent.clear(box); await userEvent.type(box, '100')
+    expect(screen.getByText('Total: enter 0.1 to 30 kg')).toBeTruthy()
+    await userEvent.clear(box); await userEvent.type(box, '2')
+    expect(screen.queryByText('Total: enter 0.1 to 30 kg')).toBeNull()
+  })
   it('moves to the first wrong field', async () => {
     show()
     await confirm()
