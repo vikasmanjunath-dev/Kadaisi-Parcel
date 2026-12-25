@@ -118,7 +118,7 @@ export default function ShipmentDetail() {
 
       {mine && next && (
         <div className="space-y-3">
-          {next === 'delivered' && <TextField label="Delivery code" inputMode="numeric" maxLength={4} value={code} error={codeError} onChange={(e) => { setCode(e.target.value); setCodeError('') }} />}
+          {next === 'delivered' && <TextField label="Delivery code" inputMode="numeric" value={code} error={codeError} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 4)); setCodeError('') }} />}
           <Button className="w-full" disabled={busy} onClick={advance}>Mark {STATUS_LABEL[next].toLowerCase()}</Button>
         </div>
       )}

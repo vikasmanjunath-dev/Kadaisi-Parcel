@@ -34,6 +34,12 @@ const show = (id = parcel().id) => render(<MemoryRouter initialEntries={[`/app/s
 const accepted = { id: 'q1', shipment_id: parcel().id, customer_id: 'c1', rider_id: 'r1', status: 'accepted' }
 
 describe('parcel page: rider', () => {
+  it('reads a pasted code with spaces and letters around it', async () => {
+    set([parcel({ status: 'in_transit' })], [accepted]); show()
+    const box = await screen.findByLabelText('Delivery code')
+    await userEvent.click(box); await userEvent.paste(' 48 21 is the code')
+    expect((box as HTMLInputElement).value).toBe('4821')
+  })
   it('moves the parcel on with one tap', async () => {
     set([parcel()], [accepted]); show()
     await userEvent.click(await screen.findByRole('button', { name: 'Mark picked up' }))
