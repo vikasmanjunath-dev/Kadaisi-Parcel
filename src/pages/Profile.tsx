@@ -78,7 +78,7 @@ export default function Profile() {
       toast('Your account and data were deleted'); nav('/')
     } catch (e) { toast(friendly(e)); setDeleting(false) }
   }
-  const toggleTag = (t: string) => setForm({ ...form, tags: form.tags.includes(t) ? form.tags.filter((x) => x !== t) : form.tags.length < 3 ? [...form.tags, t] : form.tags })
+  const toggleTag = (t: string) => !form.tags.includes(t) && form.tags.length >= 3 ? toast('Up to 3 specialities. Remove one first.') : setForm({ ...form, tags: form.tags.includes(t) ? form.tags.filter((x) => x !== t) : form.tags.length < 3 ? [...form.tags, t] : form.tags })
 
   return (
     <Page title="Profile">
