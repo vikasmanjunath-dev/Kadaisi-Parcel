@@ -32,6 +32,11 @@ const fill = async (over: Record<string, string> = {}) => {
 const confirm = () => userEvent.click(screen.getByRole('button', { name: 'Confirm booking' }))
 
 describe('book a parcel', () => {
+  it('asks for a decimal keypad and gives the range', () => {
+    show()
+    const box = screen.getByLabelText('Weight (kg)')
+    expect(['inputmode', 'min', 'max'].map((a) => box.getAttribute(a))).toEqual(['decimal', '0.1', '30'])
+  })
   it('shows no total for a weight that cannot be booked', async () => {
     show()
     const box = screen.getByLabelText('Weight (kg)')

@@ -76,7 +76,7 @@ export default function Book() {
         </Group>
         <Group title="Parcel">
           <div className="space-y-3 p-4">
-            <TextField label="Weight (kg)" type="number" step="0.1" {...field('weight')} />
+            <TextField label="Weight (kg)" type="number" inputMode="decimal" min="0.1" max="30" step="0.1" {...field('weight')} />
             <Segmented label="Speed" value={service} onChange={setService} options={(Object.keys(SERVICES) as Service[]).map((s) => ({ value: s, label: SERVICES[s].label }))} />
             <p className="text-subhead text-label-2">{SERVICES[service].eta}</p>
           </div>
