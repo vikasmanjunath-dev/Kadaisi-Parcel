@@ -33,15 +33,15 @@ export default function Track() {
     if (!awb) return
     // a number that cannot exist is answered here: no lookup, and no "could not reach the server" for an address typed by hand
     if (!validAwb(awb)) { setState({ loading: false, data: null, error: '' }); return }
-    let live = true
+    let live = true, final = false
     const load = () => trackParcel(awb)
-      .then((data) => live && setState({ loading: false, data, error: '', at: Date.now() }))
+      .then((data) => { if (!live) return; final = data?.status === 'delivered' || data?.status === 'cancelled'; setState({ loading: false, data, error: '', at: Date.now() }) })
       .catch(() => live && setState((s) => (s.data ? { ...s, stale: true } : { loading: false, data: null, error: 'We could not reach the server.' })))
     setState({ loading: true, data: null, error: '' })
     load()
     // refreshed every 10 s while someone is looking, and at once when they come back
-    const t = setInterval(() => { if (!document.hidden) load() }, 10000)
-    const back = () => { if (!document.hidden) load() }
+    const back = () => { if (!document.hidden && !final) load() }
+    const t = setInterval(back, 10000)
     document.addEventListener('visibilitychange', back)
     return () => { live = false; clearInterval(t); document.removeEventListener('visibilitychange', back) }
   }, [awb, tick])

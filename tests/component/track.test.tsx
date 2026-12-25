@@ -4,20 +4,28 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const parcel = { awb: 'KP0000000001', status: 'in_transit', pickup_area: 'Adyar', drop_area: 'Porur', service: 'standard', events: [] }
-let fails = false
-vi.mock('../../src/lib/publicApi', () => ({ trackParcel: async () => { if (fails) throw new TypeError('Failed to fetch'); return parcel } }))
+let fails = false, asked = 0
+vi.mock('../../src/lib/publicApi', () => ({ trackParcel: async () => { asked++; if (fails) throw new TypeError('Failed to fetch'); return parcel } }))
 import Track from '../../src/pages/Track'
 import { ToastProvider } from '../../src/components/Toast'
 import { clock } from '../../src/lib/domain'
 
-beforeEach(() => { fails = false; vi.useFakeTimers({ now: new Date('2026-12-23T09:00:00Z') }) })
+beforeEach(() => { fails = false; asked = 0; parcel.status = 'in_transit'; vi.useFakeTimers({ now: new Date('2026-12-23T09:00:00Z') }) })
 afterEach(() => { cleanup(); vi.useRealTimers() })
 
 describe('clock', () => {
   it('gives Chennai time whatever the machine zone is', () => expect(clock(Date.parse('2026-12-23T09:00:00Z'))).toMatch(/^2:30\s?pm$/i))
 })
 
+const open = () => render(<MemoryRouter initialEntries={['/track/KP0000000001']}><ToastProvider><Routes><Route path="/track/:awb" element={<Track />} /></Routes></ToastProvider></MemoryRouter>)
+
 describe('tracking page freshness', () => {
+  it.each(['delivered', 'cancelled'])('stops asking once the parcel is %s', async (status) => {
+    parcel.status = status
+    open()
+    await act(() => vi.advanceTimersByTimeAsync(60_000))
+    expect(asked).toBe(1)
+  })
   it('says when the status was read, and says so when a refresh fails', async () => {
     render(<MemoryRouter initialEntries={['/track/KP0000000001']}><ToastProvider><Routes><Route path="/track/:awb" element={<Track />} /></Routes></ToastProvider></MemoryRouter>)
     await act(() => vi.advanceTimersByTimeAsync(0))
