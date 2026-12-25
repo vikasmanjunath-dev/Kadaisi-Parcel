@@ -79,7 +79,7 @@ export default function Landing() {
       </Scene>
 
       <Scene id="handover" film={43.4} eyebrow="Hand over and privacy" title="Four digits close the delivery."
-        text="Your number is shared only after a rider accepts, and only if you allow it. It is hidden again after delivery." action={['/safety', 'How it works']} beat={<PrivacyBeat />}>
+        text="Your number is shared only after a rider accepts, and only if you allow it. It is hidden again after delivery." action={['/how-it-works', 'How it works']} beat={<PrivacyBeat />}>
         <CodePanel />
       </Scene>
 
