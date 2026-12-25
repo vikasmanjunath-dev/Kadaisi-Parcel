@@ -9,7 +9,7 @@ import { startTracking } from './lib/publicApi'
 const motionFeatures = () => import('./lib/motion-features').then((r) => r.default)
   .catch(() => { document.documentElement.dataset.still = ''; return new Promise<never>(() => {}) })
 import './index.css'
-import { applyTheme } from './lib/theme'
+import { followOtherTabs, applyTheme } from './lib/theme'
 import { ToastProvider } from './components/Toast'
 import ErrorBoundary from './components/ErrorBoundary'
 import SiteLayout from './components/SiteLayout'
@@ -56,6 +56,7 @@ addEventListener('vite:preloadError', async () => {
 })
 
 applyTheme()
+followOtherTabs()
 watchErrors()
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme())
 
