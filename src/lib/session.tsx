@@ -91,7 +91,9 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
         : { ...d, error: NO_FIX }), // signal lost or slow: stay on duty and keep trying
       { enableHighAccuracy: true, maximumAge: 15000 })
     const beat = setInterval(send, HEARTBEAT_MS)
-    return () => { navigator.geolocation.clearWatch(watch); clearInterval(beat) }
+    const back = () => { if (!document.hidden) void send() }
+    document.addEventListener('visibilitychange', back)
+    return () => { navigator.geolocation.clearWatch(watch); clearInterval(beat); document.removeEventListener('visibilitychange', back) }
   }, [duty.on, duty.ghost])
 
   const setOnDuty = useCallback((on: boolean) => {
