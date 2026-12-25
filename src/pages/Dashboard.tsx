@@ -39,8 +39,11 @@ export default function Dashboard() {
     if (!customer) return
     const load = () => liveRiders().then((r) => setActive(r.length)).catch(() => {})
     load()
-    const t = setInterval(load, 10000)
-    return () => clearInterval(t)
+    const back = () => { if (!document.hidden) load() }
+    const t = setInterval(back, 10000)
+    document.addEventListener('visibilitychange', back)
+    addEventListener('online', back)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', back); removeEventListener('online', back) }
   }, [customer])
 
   const pending = data?.requests.filter((r) => r.status === 'pending') ?? []
