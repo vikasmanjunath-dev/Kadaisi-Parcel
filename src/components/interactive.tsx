@@ -292,7 +292,7 @@ export function StatusTimeline() {
     return () => clearInterval(t)
   }, [auto, still, seen])
   return (
-    <ol ref={list} className={`${panel} grid gap-2 !p-3 sm:grid-cols-5 lg:!p-4`}>
+    <ol ref={list} onFocus={() => setAuto(false)} className={`${panel} grid gap-2 !p-3 sm:grid-cols-5 lg:!p-4`}>
       {FLOW.map((s, i) => (
         <li key={s} className="relative">
           {i > 0 && <span aria-hidden className="absolute right-1/2 top-9 hidden h-[3px] w-full -translate-y-1/2 rounded-full bg-fill sm:block"><m.span className="block h-full w-full origin-left rounded-full bg-[var(--blue-solid)]" initial={false} animate={{ scaleX: i <= at ? 1 : 0 }} transition={{ duration: 0.4 }} /></span>}
