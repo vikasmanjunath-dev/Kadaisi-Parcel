@@ -65,11 +65,11 @@ export default function Book() {
   return (
     <Page title="Book a parcel">
       <form onSubmit={submit} noValidate className="space-y-6">
-        <Group title="Pickup"><div className="space-y-3 p-4">{last && <Button variant="secondary" small onClick={useLast}>Use my last pickup</Button>}<Select label="Pickup area" {...field('from')}>{areas}</Select><TextField label="Pickup address" {...field('pickup')} /></div></Group>
+        <Group title="Pickup"><div className="space-y-3 p-4">{last && <Button variant="secondary" small onClick={useLast}>Use my last pickup</Button>}<Select label="Pickup area" {...field('from')}>{areas}</Select><TextField label="Pickup address" maxLength={200} {...field('pickup')} /></div></Group>
         <Group title="Drop">
           <div className="space-y-3 p-4">
-            <Select label="Drop area" {...field('to')}>{areas}</Select><TextField label="Drop address" {...field('drop')} />
-            <TextField label="Receiver name" {...field('name')} /><TextField label="Receiver mobile" type="tel" inputMode="numeric" {...field('phone')} />
+            <Select label="Drop area" {...field('to')}>{areas}</Select><TextField label="Drop address" maxLength={200} {...field('drop')} />
+            <TextField label="Receiver name" maxLength={60} {...field('name')} /><TextField label="Receiver mobile" type="tel" inputMode="numeric" {...field('phone')} />
           </div>
         </Group>
         <Group title="Parcel">

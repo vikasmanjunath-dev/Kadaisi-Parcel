@@ -32,6 +32,10 @@ const fill = async (over: Record<string, string> = {}) => {
 const confirm = () => userEvent.click(screen.getByRole('button', { name: 'Confirm booking' }))
 
 describe('book a parcel', () => {
+  it('stops the boxes at the database limits', () => {
+    show()
+    expect(['Pickup address', 'Drop address', 'Receiver name'].map((l) => screen.getByLabelText(l).getAttribute('maxlength'))).toEqual(['200', '200', '60'])
+  })
   it('sends a rider to the dashboard instead', () => {
     app.me = { role: 'rider', full_name: 'Ravi' }
     show()
