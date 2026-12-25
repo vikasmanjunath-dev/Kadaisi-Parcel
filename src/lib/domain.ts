@@ -74,10 +74,12 @@ export const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-
 
 export type Rider = { id: string; full_name: string; area: string; vehicle_type: string | null; tags: string[]; bio: string; photo: string | null; lat?: number; lng?: number; heartbeat_at?: string }
 export type RiderFilter = { q?: string; vehicle?: string; area?: string; tag?: string }
+/** True when every word typed is somewhere in the text, in any order. */
+export const matchesWords = (text: string, q: string) => { const t = text.toLowerCase(); return q.toLowerCase().split(/\s+/).every((w) => t.includes(w)) }
 export function filterRiders<T extends Rider>(list: T[], f: RiderFilter): T[] {
-  const q = f.q?.trim().toLowerCase()
+  const q = f.q?.trim()
   return list.filter((r) =>
-    (!q || [r.full_name, r.area, r.vehicle_type ?? '', ...r.tags].join(' ').toLowerCase().includes(q)) &&
+    (!q || matchesWords([r.full_name, r.area, r.vehicle_type ?? '', ...r.tags].join(' '), q)) &&
     (!f.vehicle || r.vehicle_type === f.vehicle) && (!f.area || r.area === f.area) && (!f.tag || r.tags.includes(f.tag)))
 }
 
