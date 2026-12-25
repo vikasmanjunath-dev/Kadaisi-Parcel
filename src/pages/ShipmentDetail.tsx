@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { PackageX } from 'lucide-react'
+import { Phone, PackageX } from 'lucide-react'
 import { Avatar, Button, ConfirmButton, CopyButton, Empty, Group, Loading, Page, Row, TextField, buttonClass } from '../components/ui'
 import { Contact, RequestCard, Safety, useAct } from '../components/domain-ui'
 import Timeline from '../components/Timeline'
@@ -92,7 +92,8 @@ export default function ShipmentDetail() {
       <Group title="Route">
         <Row title={s.pickup_area} subtitle={extra?.contacts?.pickup_address ?? noAddress} trailing={mine && extra?.contacts && <CopyButton value={`${extra.contacts.pickup_address}, ${s.pickup_area}, Chennai`} what="Pickup address" />} />
         <Row title={s.drop_area} subtitle={extra?.contacts?.drop_address ?? noAddress} trailing={mine && extra?.contacts && <CopyButton value={`${extra.contacts.drop_address}, ${s.drop_area}, Chennai`} what="Drop address" />} />
-        {extra?.contacts && <Row title={extra.contacts.receiver_name} subtitle={`Receiver · ${extra.contacts.receiver_phone}`} />}
+        {extra?.contacts && <Row title={extra.contacts.receiver_name} subtitle={`Receiver · ${extra.contacts.receiver_phone}`}
+          trailing={mine && <a className={buttonClass('secondary', true)} href={`tel:+91${extra.contacts.receiver_phone}`} aria-label={`Call ${extra.contacts.receiver_name}`}><Phone size={16} aria-hidden />Call</a>} />}
       </Group>
 
       {!customer && pending.map((r) => <div key={r.id} className="card"><RequestCard request={r} /></div>)}
