@@ -58,7 +58,7 @@ describe('book a parcel', () => {
     expect(screen.getByText('Enter a 10-digit mobile number.')).toBeTruthy()
     expect(calls).toHaveLength(0)
   })
-  it.each(['0', '30.1', '', '-2'])('refuses a weight of "%s"', async (w) => {
+  it.each(['0', '0.001', '0.09', '30.1', '', '-2'])('refuses a weight of "%s"', async (w) => {
     show()
     await fill(); await userEvent.clear(screen.getByLabelText('Weight (kg)'))
     if (w) await userEvent.type(screen.getByLabelText('Weight (kg)'), w)

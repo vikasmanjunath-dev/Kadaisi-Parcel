@@ -39,7 +39,7 @@ export default function Book() {
     if (v.name.trim().length < 2) x.name = 'Enter the receiver’s name.'
     const phone = normalizePhone(v.phone)
     if (!validPhone(phone)) x.phone = 'Enter a 10-digit mobile number.'
-    if (!(weight > 0 && weight <= 30)) x.weight = 'Weight must be between 0.1 and 30 kg.'
+    if (!(weight >= 0.1 && weight <= 30)) x.weight = 'Weight must be between 0.1 and 30 kg.'
     setErrors(x)
     if (Object.keys(x).length) return void focusFirstError(e.target as HTMLElement)
     let id = ''
