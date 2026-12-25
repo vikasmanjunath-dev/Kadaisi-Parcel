@@ -135,7 +135,7 @@ export default function MapPage() {
         <div className="pointer-events-auto">
           {customer ? (
             <p role="status" className="glass mx-auto w-fit rounded-full px-4 py-2 text-subhead font-semibold shadow-float">
-              {failed ? (seen ? `Reconnecting… last updated ${clock(seen)}` : 'Reconnecting…') : <><Roll value={shown.length} /> {shown.length === 1 ? 'rider' : 'riders'} active</>}
+              {failed ? (seen ? `Reconnecting… last updated ${clock(seen)}` : 'Reconnecting…') : !seen ? 'Looking for riders…' : <><Roll value={shown.length} /> {shown.length === 1 ? 'rider' : 'riders'} active</>}
             </p>
           ) : <div className="glass rounded-card shadow-float"><DutyCard /></div>}
         </div>
