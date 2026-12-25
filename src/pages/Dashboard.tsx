@@ -76,7 +76,7 @@ export default function Dashboard() {
   }
   const exportAll = async () => {
     setExporting(true)
-    try { download('kadaisi-parcels.csv', parcelsCsv(await allShipments(userId))) }
+    try { download(`kadaisi-parcels-${new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })}.csv`, parcelsCsv(await allShipments(userId))) }
     catch { toast('Could not make the file. Please try again.') }
     finally { setExporting(false) }
   }
