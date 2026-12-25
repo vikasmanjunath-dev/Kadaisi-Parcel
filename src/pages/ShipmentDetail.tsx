@@ -118,7 +118,7 @@ export default function ShipmentDetail() {
 
       {mine && next && (
         <form className="space-y-3" noValidate onSubmit={(e) => { e.preventDefault(); void advance() }}>
-          {next === 'delivered' && <TextField label="Delivery code" inputMode="numeric" value={code} error={codeError} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 4)); setCodeError('') }} />}
+          {next === 'delivered' && <TextField label="Delivery code" inputMode="numeric" autoComplete="one-time-code" enterKeyHint="done" value={code} error={codeError} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 4)); setCodeError('') }} />}
           <Button type="submit" className="w-full" disabled={busy}>Mark {STATUS_LABEL[next].toLowerCase()}</Button>
         </form>
       )}
