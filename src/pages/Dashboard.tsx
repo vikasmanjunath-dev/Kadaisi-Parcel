@@ -5,7 +5,7 @@ import { Avatar, Button, Empty, Group, Item, Loading, Page, Roll, Row, TextField
 import { Contact, DutyCard, RequestCard, ShipmentRow } from '../components/domain-ui'
 import { LISTED, allShipments, countLiveRiders, deliveredSince, listShipments, type Shipment } from '../lib/api'
 import { useToast } from '../components/Toast'
-import { STATUS_LABEL, normalizeAwb, parcelsCsv, riderTotals, rupees } from '../lib/domain'
+import { STATUS_LABEL, matchesWords, normalizeAwb, parcelsCsv, riderTotals, rupees } from '../lib/domain'
 import { useApp } from '../lib/session'
 import { friendly } from '../lib/errors'
 
@@ -60,8 +60,8 @@ export default function Dashboard() {
   const [exporting, setExporting] = useState(false)
   const toast = useToast()
   // a tracking number is often typed or pasted with spaces or dashes
-  const needle = q.trim().toLowerCase(), code = normalizeAwb(q)
-  const found = needle ? shipments.filter((s) => `${s.awb} ${s.pickup_area} ${s.drop_area} ${STATUS_LABEL[s.status]}`.toLowerCase().includes(needle) || (/[0-9]/.test(code) && s.awb.includes(code))) : shipments
+  const needle = q.trim(), code = normalizeAwb(q)
+  const found = needle ? shipments.filter((s) => matchesWords(`${s.awb} ${s.pickup_area} ${s.drop_area} ${STATUS_LABEL[s.status]}`, needle) || (/[0-9]/.test(code) && s.awb.includes(code))) : shipments
   const shown = found.slice(0, pages * 20)
   const loadOlder = async () => {
     setFetching(true)
