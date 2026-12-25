@@ -20,6 +20,12 @@ describe('clock', () => {
 const open = () => render(<MemoryRouter initialEntries={['/track/KP0000000001']}><ToastProvider><Routes><Route path="/track/:awb" element={<Track />} /></Routes></ToastProvider></MemoryRouter>)
 
 describe('tracking page freshness', () => {
+  it('asks again when the connection returns', async () => {
+    open()
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    await act(async () => { dispatchEvent(new Event('online')); await vi.advanceTimersByTimeAsync(0) })
+    expect(asked).toBe(2)
+  })
   it('asks again when Track is pressed for the number on screen', async () => {
     open()
     await act(() => vi.advanceTimersByTimeAsync(0))

@@ -43,7 +43,8 @@ export default function Track() {
     const back = () => { if (!document.hidden && !final) load() }
     const t = setInterval(back, 10000)
     document.addEventListener('visibilitychange', back)
-    return () => { live = false; clearInterval(t); document.removeEventListener('visibilitychange', back) }
+    addEventListener('online', back)
+    return () => { live = false; clearInterval(t); document.removeEventListener('visibilitychange', back); removeEventListener('online', back) }
   }, [awb, tick])
 
   const submit = (e: FormEvent) => {
