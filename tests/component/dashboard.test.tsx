@@ -10,7 +10,7 @@ let riders = 3
 vi.mock('../../src/lib/session', async (orig) => ({ ...(await orig<object>()), useApp: () => app }))
 vi.mock('../../src/lib/api', async (orig) => ({
   ...(await orig<object>()),
-  liveRiders: async () => Array.from({ length: riders }, (_, i) => ({ id: `r${i}` })),
+  countLiveRiders: async () => riders,
   deliveredSince: async () => [],
   listShipments: async () => older,
   allShipments: async () => [],

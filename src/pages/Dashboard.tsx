@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Download, Inbox, Map as MapIcon, PackagePlus, Search } from 'lucide-react'
 import { Avatar, Button, Empty, Group, Item, Loading, Page, Roll, Row, TextField, buttonClass } from '../components/ui'
 import { Contact, DutyCard, RequestCard, ShipmentRow } from '../components/domain-ui'
-import { LISTED, allShipments, deliveredSince, listShipments, liveRiders, type Shipment } from '../lib/api'
+import { LISTED, allShipments, countLiveRiders, deliveredSince, listShipments, type Shipment } from '../lib/api'
 import { useToast } from '../components/Toast'
 import { STATUS_LABEL, normalizeAwb, parcelsCsv, riderTotals, rupees } from '../lib/domain'
 import { useApp } from '../lib/session'
@@ -37,7 +37,7 @@ export default function Dashboard() {
   const [active, setActive] = useState<number | null>(null)
   useEffect(() => {
     if (!customer) return
-    const load = () => liveRiders().then((r) => setActive(r.length)).catch(() => {})
+    const load = () => countLiveRiders().then(setActive).catch(() => {})
     load()
     const back = () => { if (!document.hidden) load() }
     const t = setInterval(back, 10000)

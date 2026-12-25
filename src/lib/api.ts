@@ -63,6 +63,13 @@ export async function shipmentExtras(id: string) {
   }
 }
 
+/** How many riders are live, without fetching who they are. */
+export async function countLiveRiders() {
+  const since = new Date(Date.now() - 3 * 60_000).toISOString()
+  const { count, error } = await db.from('presence').select('user_id', { count: 'exact', head: true }).gt('heartbeat_at', since).eq('ghost', false)
+  return unwrap<number | null>({ data: count, error }) ?? 0
+}
+
 export async function liveRiders(): Promise<LiveRider[]> {
   const since = new Date(Date.now() - 3 * 60_000).toISOString()
   const rows = unwrap<{ user_id: string; lat: number; lng: number; heartbeat_at: string; ghost: boolean }[]>(
