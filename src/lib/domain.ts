@@ -100,7 +100,7 @@ export function snapDetent(height: number, velocity: number): number | null {
   if (projected < 0.2) return null
   return DETENTS.reduce((best, d) => (Math.abs(d - projected) < Math.abs(best - projected) ? d : best))
 }
-export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')
+export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => [...w][0]?.toUpperCase()).join('')
 
 export type Totals = { count: number; paise: number }
 /** What a rider delivered today (Chennai date) and in the last seven days: counts and fares of those parcels. */

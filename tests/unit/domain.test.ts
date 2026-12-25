@@ -197,3 +197,7 @@ describe('search words', () => {
     expect(d.matchesWords('anything', '')).toBe(true)
   })
 })
+
+describe('initials with wide characters', () => {
+  it('keeps the whole character', () => expect(d.initials('\u{1F69A} Ravi')).toBe('\u{1F69A}R'))
+})
