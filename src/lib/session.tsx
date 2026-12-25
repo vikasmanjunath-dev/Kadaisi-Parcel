@@ -69,7 +69,8 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
     const poll = setInterval(() => { if (!document.hidden) refresh() }, 8000) // fallback when realtime drops
     const back = () => { if (!document.hidden) refresh() }
     document.addEventListener('visibilitychange', back)
-    return () => { clearInterval(poll); document.removeEventListener('visibilitychange', back); db.removeChannel(ch) }
+    addEventListener('online', back)
+    return () => { removeEventListener('online', back); clearInterval(poll); document.removeEventListener('visibilitychange', back); db.removeChannel(ch) }
   }, [userId, refresh, reloadMe])
 
   // Go live: heartbeat every 30 s. Off by default; nothing is sent until switched on.

@@ -80,6 +80,12 @@ describe('going on duty', () => {
 })
 
 describe('refreshing the dashboard', () => {
+  it('refreshes when the connection returns', async () => {
+    await mount()
+    const before = lists
+    act(() => { dispatchEvent(new Event('online')) })
+    await waitFor(() => expect(lists).toBe(before + 1))
+  })
   const hidden = (v: boolean) => Object.defineProperty(document, 'hidden', { configurable: true, get: () => v })
   afterEach(() => { hidden(false); vi.useRealTimers() })
   it('pauses every 8 seconds while the tab is hidden, and catches up when it is shown again', async () => {
