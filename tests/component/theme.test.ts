@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { applyTheme, getTheme, setTheme } from '../../src/lib/theme'
+import { THEME_KEY, followOtherTabs, applyTheme, getTheme, setTheme } from '../../src/lib/theme'
 
 beforeAll(() => { window.matchMedia = (q: string) => ({ matches: q.includes('dark'), media: q, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList })
 afterEach(() => { localStorage.clear(); delete document.documentElement.dataset.theme })
@@ -14,5 +14,21 @@ describe('theme', () => {
   it('remembers light and dark, and ignores anything else saved', () => {
     setTheme('light'); expect(getTheme()).toBe('light'); expect(document.documentElement.dataset.theme).toBe('light')
     localStorage.setItem('kp-theme', 'purple'); expect(getTheme()).toBe('system')
+  })
+})
+
+describe('a choice made in another tab', () => {
+  it('is applied, other keys are ignored, and listening can stop', () => {
+    window.matchMedia = ((q: string) => ({ matches: false, media: q })) as never
+    const stop = followOtherTabs()
+    const changed = (key: string) => dispatchEvent(new StorageEvent('storage', { key }))
+    localStorage.setItem(THEME_KEY, 'dark')
+    changed('something-else')
+    expect(document.documentElement.dataset.theme).not.toBe('dark')
+    changed(THEME_KEY)
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    stop()
+    localStorage.setItem(THEME_KEY, 'light'); changed(THEME_KEY)
+    expect(document.documentElement.dataset.theme).toBe('dark')
   })
 })
