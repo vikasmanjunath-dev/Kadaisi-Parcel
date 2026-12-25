@@ -160,7 +160,7 @@ export function RiderCard({ rider, onBlocked }: { rider: Rider; onBlocked?: () =
   const [chosen, setChosen] = useState('')
   const { status, request } = riderState(data?.requests ?? [], rider.id)
   const open = data?.shipments.filter((s) => s.status === 'booked') ?? []
-  const shipment = chosen || open[0]?.id
+  const shipment = open.some((s) => s.id === chosen) ? chosen : open[0]?.id
   const releasable = data?.shipments.find((s) => s.id === request?.shipment_id)?.status === 'accepted'
   return (
     <div className="space-y-4">
