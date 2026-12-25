@@ -40,6 +40,8 @@ export default function Book() {
     const phone = normalizePhone(v.phone)
     if (!validPhone(phone)) x.phone = 'Enter a 10-digit mobile number.'
     if (!(weight >= 0.1 && weight <= 30)) x.weight = 'Weight must be between 0.1 and 30 kg.'
+    const flat = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase()
+    if (!x.drop && v.from === v.to && flat(v.pickup) === flat(v.drop)) x.drop = 'This is the pickup address.'
     setErrors(x)
     if (Object.keys(x).length) return void focusFirstError(e.target as HTMLElement)
     let id = ''

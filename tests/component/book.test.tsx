@@ -32,6 +32,17 @@ const fill = async (over: Record<string, string> = {}) => {
 const confirm = () => userEvent.click(screen.getByRole('button', { name: 'Confirm booking' }))
 
 describe('book a parcel', () => {
+  it('refuses a drop that is the pickup, but not another address in the same area', async () => {
+    show()
+    await fill({ 'Pickup address': '12 Lake View Road', 'Drop address': '12 lake view  road' })
+    await userEvent.selectOptions(screen.getByLabelText('Drop area'), 'Adyar')
+    await confirm()
+    expect(screen.getByText('This is the pickup address.')).toBeTruthy()
+    expect(calls).toHaveLength(0)
+    await fill({ 'Drop address': '14 Lake View Road' })
+    await confirm()
+    await waitFor(() => expect(calls).toHaveLength(1))
+  })
   it('asks for a decimal keypad and gives the range', () => {
     show()
     const box = screen.getByLabelText('Weight (kg)')
