@@ -82,7 +82,7 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
       try {
         const inside = await rpc<boolean>('set_presence', { lat: last.lat, lng: last.lng, ghost: duty.ghost })
         setDuty((d) => ({ ...d, position: last, error: inside ? '' : 'You are outside the service area, so your location is not shared.' }))
-      } catch (e) { setDuty((d) => ({ ...d, error: (e as Error).message })) }
+      } catch (e) { setDuty((d) => ({ ...d, error: friendly(e) })) }
     }
     const watch = navigator.geolocation.watchPosition(
       (p) => { last = { lat: p.coords.latitude, lng: p.coords.longitude }; setDuty((d) => (d.error === NO_FIX ? { ...d, error: '' } : d)); if (!sentFirst) { sentFirst = true; send() } },
