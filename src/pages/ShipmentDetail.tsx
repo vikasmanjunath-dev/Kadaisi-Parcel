@@ -117,10 +117,10 @@ export default function ShipmentDetail() {
       )}
 
       {mine && next && (
-        <div className="space-y-3">
+        <form className="space-y-3" noValidate onSubmit={(e) => { e.preventDefault(); void advance() }}>
           {next === 'delivered' && <TextField label="Delivery code" inputMode="numeric" value={code} error={codeError} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 4)); setCodeError('') }} />}
-          <Button className="w-full" disabled={busy} onClick={advance}>Mark {STATUS_LABEL[next].toLowerCase()}</Button>
-        </div>
+          <Button type="submit" className="w-full" disabled={busy}>Mark {STATUS_LABEL[next].toLowerCase()}</Button>
+        </form>
       )}
 
       {customer && s.status === 'booked' && <Link to="/app/map" className={`${buttonClass()} w-full`}>Find a rider on the map</Link>}
