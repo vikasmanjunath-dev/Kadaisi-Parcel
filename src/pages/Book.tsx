@@ -69,7 +69,7 @@ export default function Book() {
         <Group title="Drop">
           <div className="space-y-3 p-4">
             <Select label="Drop area" {...field('to')}>{areas}</Select><TextField label="Drop address" maxLength={200} {...field('drop')} />
-            <TextField label="Receiver name" maxLength={60} {...field('name')} /><TextField label="Receiver mobile" type="tel" inputMode="numeric" {...field('phone')} />
+            <TextField label="Receiver name" autoComplete="off" maxLength={60} {...field('name')} /><TextField label="Receiver mobile" autoComplete="off" type="tel" inputMode="numeric" {...field('phone')} />
           </div>
         </Group>
         <Group title="Parcel">

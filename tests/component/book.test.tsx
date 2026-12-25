@@ -32,6 +32,10 @@ const fill = async (over: Record<string, string> = {}) => {
 const confirm = () => userEvent.click(screen.getByRole('button', { name: 'Confirm booking' }))
 
 describe('book a parcel', () => {
+  it('does not offer the sender their own details for the receiver', () => {
+    show()
+    for (const l of ['Receiver name', 'Receiver mobile']) expect(screen.getByLabelText(l).getAttribute('autocomplete')).toBe('off')
+  })
   it('stops the boxes at the database limits', () => {
     show()
     expect(['Pickup address', 'Drop address', 'Receiver name'].map((l) => screen.getByLabelText(l).getAttribute('maxlength'))).toEqual(['200', '200', '60'])
