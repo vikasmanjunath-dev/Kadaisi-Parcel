@@ -4,6 +4,7 @@ import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
 import { Check, ChevronRight, Copy, type LucideIcon } from 'lucide-react'
 import { initials } from '../lib/domain'
 import { useToast } from './Toast'
+import { radioKeys } from '../lib/radio'
 
 export const springSnappy = { type: 'spring', stiffness: 500, damping: 35 } as const
 
@@ -72,14 +73,7 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   const id = useId()
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap rounded-[9px] bg-fill p-0.5" onKeyDown={(e) => {
-      const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
-      if (!step) return
-      e.preventDefault()
-      const i = (options.findIndex((o) => o.value === value) + step + options.length) % options.length
-      onChange(options[i].value)
-      e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[i]?.focus()
-    }}>
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap rounded-[9px] bg-fill p-0.5" onKeyDown={radioKeys}>
       {options.map((o) => (
         <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={o.value === value ? 0 : -1} onClick={() => onChange(o.value)}
           className="relative h-8 flex-1 px-3 text-footnote font-semibold after:absolute after:-inset-y-1.5 after:inset-x-0">
