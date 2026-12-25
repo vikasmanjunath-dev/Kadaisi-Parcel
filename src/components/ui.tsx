@@ -72,9 +72,16 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   const id = useId()
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap rounded-[9px] bg-fill p-0.5">
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap rounded-[9px] bg-fill p-0.5" onKeyDown={(e) => {
+      const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+      if (!step) return
+      e.preventDefault()
+      const i = (options.findIndex((o) => o.value === value) + step + options.length) % options.length
+      onChange(options[i].value)
+      e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[i]?.focus()
+    }}>
       {options.map((o) => (
-        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} onClick={() => onChange(o.value)}
+        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={o.value === value ? 0 : -1} onClick={() => onChange(o.value)}
           className="relative h-8 flex-1 px-3 text-footnote font-semibold after:absolute after:-inset-y-1.5 after:inset-x-0">
           {o.value === value && <m.span layoutId={id} className="absolute inset-0 rounded-[7px] bg-surface shadow-card dark-thumb" transition={springSnappy} />}
           <span className="relative">{o.label}</span>
