@@ -34,6 +34,11 @@ describe('riderState', () => {
 })
 
 describe('RiderCard', () => {
+  it('counts down the hours after a decline', () => {
+    app.data.requests = [req('declined', { responded_at: new Date(Date.now() - 22.5 * 3600_000).toISOString() })]
+    wrap(<RiderCard rider={rider} />)
+    expect(screen.getByText('This rider declined. You can ask again in 2 hours.')).toBeTruthy()
+  })
   it('falls back to an open parcel when the chosen one is taken meanwhile', async () => {
     app.data.shipments = [parcel(1), parcel(2), parcel(3)]
     const view = wrap(<RiderCard rider={rider} />)
@@ -88,7 +93,7 @@ describe('RiderCard', () => {
   it('explains a recent decline instead of offering the request again', () => {
     app.data.requests = [req('declined', { responded_at: new Date().toISOString() })]
     wrap(<RiderCard rider={rider} />)
-    expect(screen.getByText(/declined\. You can ask again after 24 hours/)).toBeTruthy()
+    expect(screen.getByText(/declined\. You can ask again in 24 hours/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Request pickup' })).toBeNull()
   })
 })
