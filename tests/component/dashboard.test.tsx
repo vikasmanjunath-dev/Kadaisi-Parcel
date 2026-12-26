@@ -103,3 +103,18 @@ describe('dashboard', () => {
     expect(screen.queryByRole('button', { name: /Download my parcels/ })).toBeNull()
   })
 })
+
+describe('which parcels', () => {
+  it('keeps only those in progress, or only the finished ones', async () => {
+    const p = (n: number, status: string) => ({ id: `w${n}`, awb: `KP00000000${10 + n}`, customer_id: 'u1', rider_id: null, pickup_area: 'Adyar', drop_area: 'Porur', price_paise: 100, status, service: 'express', created_at: '2026-12-01T10:00:00Z' })
+    app.me = { ...app.me, role: 'customer' }
+    app.data = { shipments: [1, 2, 3, 4].map((n) => p(n, 'booked')).concat(p(5, 'delivered'), p(6, 'cancelled')), requests: [], people: new Map() }
+    show()
+    const rows = () => screen.queryAllByRole('link', { name: /KP00000000/ }).length
+    expect(rows()).toBe(6)
+    await userEvent.click(screen.getByRole('radio', { name: 'Finished' }))
+    expect(rows()).toBe(2)
+    await userEvent.click(screen.getByRole('radio', { name: 'Active' }))
+    expect(rows()).toBe(4)
+  })
+})
