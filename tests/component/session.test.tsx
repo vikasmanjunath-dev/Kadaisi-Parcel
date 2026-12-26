@@ -4,13 +4,14 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 const sent: { fn: string; args?: Record<string, unknown> }[] = []
 let lists = 0
+let parcels: unknown[] = []
 const channel = { on() { return channel }, subscribe() { return channel } }
 vi.mock('../../src/lib/api', async (orig) => ({
   ...(await orig<object>()),
   db: { channel: () => channel, removeChannel() {}, auth: { signOut: async () => {}, getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) } },
   getProfile: async () => ({ id: 'u1', role: 'rider', full_name: 'Ravi', area: 'Adyar', vehicle_type: 'bike', tags: [], bio: '', photo: null, consented_at: '2026-01-01' }),
   getProfiles: async () => [],
-  listShipments: async () => { lists++; return [] },
+  listShipments: async () => { lists++; return parcels },
   listRequests: async () => [],
   rpc: async (fn: string, args?: Record<string, unknown>) => { sent.push({ fn, args }); return true },
 }))
@@ -22,7 +23,7 @@ let watch: Watch | null = null
 beforeAll(() => {
   Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { watchPosition: (ok: Watch['ok'], fail: Watch['fail']) => { watch = { ok, fail }; return 1 }, clearWatch() {} } })
 })
-beforeEach(() => { sent.length = 0; watch = null; lists = 0 })
+beforeEach(() => { sent.length = 0; watch = null; lists = 0; parcels = [] })
 afterEach(cleanup)
 
 let go: (on: boolean) => void = () => {}
@@ -80,6 +81,17 @@ describe('going on duty', () => {
 })
 
 describe('refreshing the dashboard', () => {
+  it('tells the sender when their own parcel moves, not on first load and not for others', async () => {
+    const p = (status: string, customer_id = 'u1') => ({ id: customer_id + 'p', awb: customer_id === 'u1' ? 'KP0000000001' : 'KP0000000002', customer_id, status })
+    parcels = [p('accepted'), p('accepted', 'x')]
+    await mount()
+    await waitFor(() => expect(lists).toBeGreaterThan(0))
+    expect(screen.queryByText(/Parcel KP/)).toBeNull()
+    parcels = [p('delivered'), p('delivered', 'x')]
+    act(() => { dispatchEvent(new Event('online')) })
+    expect(await screen.findByText('Parcel KP0000000001 is delivered')).toBeTruthy()
+    expect(screen.queryByText(/KP0000000002/)).toBeNull()
+  })
   it('refreshes when the connection returns', async () => {
     await mount()
     const before = lists
