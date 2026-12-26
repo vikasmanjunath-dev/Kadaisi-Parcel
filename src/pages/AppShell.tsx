@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { useEffect, lazy, Suspense } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { m } from 'framer-motion'
 import { LayoutDashboard, Map as MapIcon, Search, User, WifiOff } from 'lucide-react'
@@ -24,6 +24,10 @@ function TabBar() {
   const { data, userId } = useApp()
   const pending = data?.requests.filter((r) => r.status === 'pending' && r.rider_id === userId).length ?? 0
   const path = useLocation().pathname.replace(/\/$/, '')
+  useEffect(() => {
+    const badge = navigator as Navigator & { setAppBadge?: (n: number) => Promise<void>; clearAppBadge?: () => Promise<void> }
+    void (pending ? badge.setAppBadge?.(pending) : badge.clearAppBadge?.())?.catch(() => {})
+  }, [pending])
   return (
     // the bar is fixed: measure its underline against the bar (layoutRoot), and only when the tab changes (layoutDependency),
     // or content arriving above a scrolled page sends the underline flying
