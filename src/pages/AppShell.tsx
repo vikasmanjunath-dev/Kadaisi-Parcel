@@ -1,4 +1,4 @@
-import { useEffect, useState, lazy, Suspense } from 'react'
+import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { m } from 'framer-motion'
 import { LayoutDashboard, Map as MapIcon, Search, User, WifiOff } from 'lucide-react'
@@ -71,6 +71,20 @@ function Screens() {
   const online = useOnline()
   const location = useLocation()
   const type = useNavigationType()
+  const arrived = useRef(false)
+  useEffect(() => {
+    if (!arrived.current) { arrived.current = true; return }
+    let tries = 0
+    const find = setInterval(() => {
+      if (document.activeElement !== document.body || ++tries > 20) return clearInterval(find)
+      const heading = document.querySelector<HTMLElement>('main h1')
+      if (!heading) return
+      heading.tabIndex = -1
+      heading.focus({ preventScroll: true })
+      clearInterval(find)
+    }, 50)
+    return () => clearInterval(find)
+  }, [location.pathname])
   const tab = TABS.some((t) => t.to === location.pathname.replace(/\/$/, ''))
   return (
     <>
