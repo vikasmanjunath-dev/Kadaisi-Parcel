@@ -4,6 +4,7 @@ import { ArrowRight, Check, ChevronDown, type LucideIcon } from 'lucide-react'
 import { Roll, Segmented, Select, TextField, buttonClass } from './ui'
 import type { Faq } from '../content/site'
 import { APP_NAME, AREAS } from '../lib/config'
+import { keepQuote } from '../lib/quote'
 import { SERVICES, distanceKm, quotePaise, rupees, type Service } from '../lib/domain'
 import { radioKeys } from '../lib/radio'
 import { describePage } from '../lib/seo'
@@ -202,7 +203,7 @@ export function Quote({ compact, id = 'quote' }: { compact?: boolean; id?: strin
           <p className="text-subhead text-label-2">{distance}</p>
           <p className="text-title1" data-testid="quote">₹<Roll value={price} /></p>
         </div>
-        <Link to="/signup" className={buttonClass('primary')}>Book this parcel</Link>
+        <Link to="/signup" className={buttonClass('primary')} onClick={() => keepQuote({ from, to, weight: String(weight || 1), service })}>Book this parcel</Link>
       </div>
     </section>
   )
