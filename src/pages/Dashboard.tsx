@@ -35,9 +35,10 @@ export default function Dashboard() {
   const nav = useNavigate()
   const customer = me.role === 'customer'
   const [active, setActive] = useState<number | null>(null)
+  const [countFailed, setCountFailed] = useState(false)
   useEffect(() => {
     if (!customer) return
-    const load = () => countLiveRiders().then(setActive).catch(() => {})
+    const load = () => countLiveRiders().then((n) => { setActive(n); setCountFailed(false) }).catch(() => setCountFailed(true))
     load()
     const back = () => { if (!document.hidden) load() }
     const t = setInterval(back, 10000)
@@ -87,7 +88,7 @@ export default function Dashboard() {
       {error && <p role="alert" className="text-footnote text-[var(--red-text)]">{error} <Button small variant="secondary" onClick={refresh}>Retry</Button></p>}
       {customer ? (
         <>
-          <p className="text-body text-label-2">{active == null ? 'Checking riders…' : <><strong className="text-label"><Roll value={active} /></strong> riders active now</>}</p>
+          <p className="text-body text-label-2">{active == null ? (countFailed ? 'Rider count is not available right now.' : 'Checking riders…') : <><strong className="text-label"><Roll value={active} /></strong> riders active now</>}</p>
           <div className="grid grid-cols-3 gap-3">
             {[{ to: '/app/book', icon: PackagePlus, label: 'Book' }, { to: '/app/map', icon: MapIcon, label: 'Live map' }, { to: '/app/find', icon: Search, label: 'Riders' }].map(({ to, icon: Icon, label }) => (
               <Link key={to} to={to} className="card press lift flex flex-col items-center gap-2 p-4 text-subhead"><Icon strokeWidth={1.75} className="text-[var(--blue-text)]" aria-hidden />{label}</Link>
