@@ -51,6 +51,7 @@ export default defineConfig({
         ],
         shortcuts: [
           { name: 'Track a parcel', url: '/track', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'Live map', url: '/app/map', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
           { name: 'Send a parcel', url: '/signup', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
         ],
       },
