@@ -54,6 +54,7 @@ export default function Track() {
     nav(`/track/${normalizeAwb(code)}`)
   }
   const d = state.data
+  useEffect(() => { document.title = `${d ? `${d.awb} · ${STATUS_LABEL[d.status]}` : 'Track'} · Kadaisi Parcel` }, [d])
   return (
     <Page title="Track" gate>
       <form onSubmit={submit} noValidate className="space-y-3">

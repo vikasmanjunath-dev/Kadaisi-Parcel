@@ -20,6 +20,11 @@ describe('clock', () => {
 const open = () => render(<MemoryRouter initialEntries={['/track/KP0000000001']}><ToastProvider><Routes><Route path="/track/:awb" element={<Track />} /></Routes></ToastProvider></MemoryRouter>)
 
 describe('tracking page freshness', () => {
+  it('names the parcel and its status in the tab title', async () => {
+    open()
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    expect(document.title).toBe('KP0000000001 · On the way · Kadaisi Parcel')
+  })
   it('asks again when the connection returns', async () => {
     open()
     await act(() => vi.advanceTimersByTimeAsync(0))
