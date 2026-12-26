@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -82,5 +82,16 @@ describe('app shell', () => {
     show()
     await screen.findByText('dashboard page')
     expect(screen.queryByTestId('badge')).toBeNull()
+  })
+})
+
+describe('without a network', () => {
+  it('says so while the app is open, and stops saying it when the connection is back', async () => {
+    show()
+    expect(screen.queryByText(/You are offline/)).toBeNull()
+    act(() => { dispatchEvent(new Event('offline')) })
+    expect(await screen.findByText(/You are offline/)).toBeTruthy()
+    act(() => { dispatchEvent(new Event('online')) })
+    await waitFor(() => expect(screen.queryByText(/You are offline/)).toBeNull())
   })
 })
