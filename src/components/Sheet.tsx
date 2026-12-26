@@ -44,6 +44,14 @@ function Panel({ onClose, label, children, initial }: { onClose: () => void; lab
     return () => { removeEventListener('keydown', key); prev?.focus?.() }
   }, [present])
 
+  const modal = !desktop && detent >= 0.6
+  useEffect(() => {
+    if (!modal || !present) return
+    const was = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = was }
+  }, [modal, present])
+
   // The panel is always 92vh tall and translated down to the current detent.
   const y = `${(full - detent) * 100}vh`
   const hidden = desktop || reduce ? { opacity: 0, y: desktop ? 0 : y } : { y: '92vh' }
