@@ -7,18 +7,28 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 // the signed-in context and the rider list are plain values the tests set
 const app: { me: { role: 'customer' | 'rider' }; userId: string; data: unknown } = { me: { role: 'customer' }, userId: 'r1', data: null }
 let riders: unknown[] = []
+let live: string[] = []
 vi.mock('../../src/lib/session', async (orig) => ({ ...(await orig<object>()), useApp: () => app }))
-vi.mock('../../src/lib/api', async (orig) => ({ ...(await orig<object>()), listRiders: async () => riders }))
+vi.mock('../../src/lib/api', async (orig) => ({ ...(await orig<object>()), listRiders: async () => riders, liveRiders: async () => live.map((id) => ({ id })) }))
 import Find from '../../src/pages/Find'
 
 beforeAll(() => { window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList })
-beforeEach(() => { riders = []; app.me = { role: 'customer' }; app.data = { shipments: [], requests: [], people: new Map() } })
+beforeEach(() => { riders = []; live = []; app.me = { role: 'customer' }; app.data = { shipments: [], requests: [], people: new Map() } })
 afterEach(cleanup)
 const show = () => render(<MemoryRouter><Find /></MemoryRouter>)
 const rider = (id: string, full_name: string, extra = {}) => ({ id, full_name, area: 'Adyar', vehicle_type: 'bike', tags: [], bio: '', photo: null, ...extra })
 const job = (id: string, awb: string, status = 'booked') => ({ id, awb, rider_id: 'r1', customer_id: 'c1', pickup_area: 'Adyar', drop_area: 'Porur', price_paise: 12000, status, service: 'express' })
 
 describe('find riders (customer)', () => {
+  it('puts the rider who is on duty first and says so', async () => {
+    riders = [rider('a', 'Arun Raj'), rider('b', 'Bala Kumar')]; live = ['b']
+    show()
+    await screen.findByText('On duty now', { exact: false })
+    const rows = screen.getAllByRole('listitem').map((r) => r.textContent)
+    expect(rows[0]).toContain('Bala Kumar')
+    expect(rows[0]).toContain('On duty now')
+    expect(rows[1]).not.toContain('On duty now')
+  })
   it('says there are no riders yet, with no filter button to press, when the list is empty', async () => {
     show()
     expect(await screen.findByText('No riders yet')).toBeTruthy()
