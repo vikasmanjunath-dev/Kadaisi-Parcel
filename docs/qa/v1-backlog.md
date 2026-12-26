@@ -74,8 +74,8 @@ Branch `v1/backlog` (not released). Status: ⬜ to check, ✅ passes, 🔧 fixed
 | V-52 | all 7 security headers on live | ✅ | 7 on live |
 | V-53 | no secret or service key in built files | ✅ | only hit is supabase-js key-prefix check |
 | V-54 | RLS tests pass on a real database | ⬜ |  |
-| V-55 | anonymous can run only 4 functions | ⬜ |  |
-| V-56 | track answer holds no name, phone or street | ⬜ |  |
+| V-55 | anonymous can run only 4 functions | ✅ | psql: 4 functions |
+| V-56 | track answer holds no name, phone or street | ✅ | psql: function body |
 | V-57 | source maps not published | ✅ | 0 .map files in dist |
 | V-58 | external links carry noopener | ✅ | live audit |
 | V-59 | error text never echoes server internals | 🔧 | friendly() hides database wording; unit test |
@@ -90,7 +90,7 @@ Branch `v1/backlog` (not released). Status: ⬜ to check, ✅ passes, 🔧 fixed
 | V-64 | unused dependencies | ✅ | every dependency imported |
 | V-65 | README run, test, deploy steps match scripts | ✅ | every npm run in README, RUNBOOK exists |
 | V-66 | tracker status header recounted | 🔧 | recounted: M4 3/5 |
-| V-67 | stale worktrees of this session listed for removal | ✅ | _fixes/main, v2 clean; v2-a has 14 uncommitted (superseded draft); removal waits for the owner |
+| V-67 | stale worktrees of this session listed for removal | ✅ | listed to the owner; removal waits for a yes |
 | V-68 | test for each fix made in this list | ✅ | unit (errors), e2e pages (skip link, forced colours) |
 
 ## Owner or device (cannot be done here)
@@ -104,3 +104,81 @@ Branch `v1/backlog` (not released). Status: ⬜ to check, ✅ passes, 🔧 fixed
 | V-74 | real Android phone feel check (T-041) | 🟥 |  |
 | V-75 | real iPhone checklist (KR2.4) | 🟥 |  |
 | V-76 | desktop Safari paused-jump film check | 🟥 |  |
+
+## Round 2 (2026-12-26): from reading the screens
+
+### Session and account
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-77 | signing out on duty removes the pin first | 🔧 | component: profile signing out |
+| V-78 | a heartbeat in the air cannot restore the pin after duty ends | 🔧 | code: session.tsx over flag |
+| V-79 | profile warns before leaving with unsaved changes | ✅ | beforeunload in Profile |
+| V-80 | account deletion cannot be started twice | ✅ | component: profile |
+| V-81 | expired session lands on log in | ✅ | AppShell: no session redirects to /login; component: appshell |
+| V-82 | system theme change is followed | ✅ | main.tsx, SiteLayout listeners |
+| V-83 | theme change in another tab is followed | ✅ | storage listener |
+| V-84 | sign out while offline does not strand the user | 🔧 | local sign-out fallback; component: profile |
+
+### Tracking
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-85 | lookup gives up after 15 s | 🔧 | publicApi AbortSignal |
+| V-86 | a delivered or cancelled parcel is not polled | 🔧 | component: track |
+| V-87 | a failed refresh keeps the last status and says so | ✅ | component: track |
+| V-88 | back and forward keep the box in step | ✅ | code: Track awb effect |
+| V-89 | impossible number is answered without a lookup | ✅ | code: validAwb |
+| V-90 | copy and share work without navigator.share | ✅ | clipboard fallback |
+| V-91 | timeline reads done / not yet to screen readers | ✅ | sr-only in Timeline |
+| V-92 | tracking link preview has one canonical | ✅ | code: Track effect |
+
+### Booking
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-93 | weight under 0.1 kg refused | 🔧 | Book min matches label |
+| V-94 | same details sent twice book once | ✅ | request_key, e2e |
+| V-95 | fare in app equals fare in database | ✅ | unit fare-sync |
+| V-96 | retry without request key still matches raw error | 🔧 | unit rpc-error |
+| V-97 | receiver phone accepts +91 and 0 prefixes | ✅ | normalizePhone |
+| V-98 | pickup and drop same area is priced | ✅ | allowed by design: base fare |
+| V-99 | very long address is bounded | 🔧 | Book maxLength 200/60 matches database; component test |
+| V-100 | last pickup button handles a hidden address | ✅ | code: toast |
+
+### Map and riders
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-101 | pin names are escaped | ✅ | esc() in pinHtml |
+| V-102 | photo must be a data image | ✅ | pinHtml check |
+| V-103 | map says reconnecting with last time | ✅ | code: MapPage |
+| V-104 | cluster buttons are named | ✅ | aria-label |
+| V-105 | filters show how many are on | ✅ | aria-label |
+| V-106 | location denied gives a message | ✅ | component: session |
+| V-107 | tiles blocked: list view still works | ⬜ |  |
+| V-108 | rider search has a live count | ✅ | role=status |
+
+### Data and security
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-109 | CSV cannot run formulas | ✅ | unit totals |
+| V-110 | error reports carry no id or query | ✅ | e2e reported once |
+| V-111 | at most 3 error reports a visit | ✅ | report.ts |
+| V-112 | add-on errors are not reported | ✅ | unit report |
+| V-113 | anonymous can run only the listed functions | ✅ | psql: track, quote_paise, submit_enquiry, log_client_error |
+| V-114 | row level security tests pass | ⬜ |  |
+| V-115 | track returns no name, phone, street | ✅ | psql: function body selects no contact data |
+| V-116 | enquiry is rate limited in the database | ✅ | psql: hourly limit in function |
+| V-117 | booking is rate limited in the database | ✅ | psql: hourly limit in function |
+| V-118 | profile text lengths enforced by the database | ✅ | psql check constraints |
+| V-119 | photo size enforced by the database | ✅ | 60,000 characters, data:image only |
+| V-120 | delivery code locks after wrong tries | ⬜ |  |
+
+### Resilience and speed
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-121 | offline page load shows the cached shell | ⬜ |  |
+| V-122 | new release is picked up without a blank page | ⬜ |  |
+| V-123 | 3D and film are never precached | ✅ | vite workbox globIgnores |
+| V-124 | toast stays long enough to read | ✅ | unit toastMs |
+| V-125 | dashboard polling pauses in a hidden tab | ✅ | component: session |
+| V-126 | live rider polling pauses in a hidden tab | ⬜ |  |
+| V-127 | no memory growth over 20 page changes | ⬜ |  |
+| V-128 | slow 3G: heading within 3 s on /services | ⬜ |  |

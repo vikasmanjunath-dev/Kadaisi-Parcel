@@ -96,3 +96,27 @@ describe('delete account', () => {
     release()
   })
 })
+
+describe('signing out with no connection', () => {
+  it('still signs this device out', async () => {
+    const { db } = await import('../../src/lib/api')
+    const scopes: unknown[] = []
+    const out = vi.spyOn(db.auth, 'signOut').mockImplementation(async (o) => { scopes.push(o?.scope); return { error: o ? null : (new Error('Failed to fetch') as never) } })
+    await show()
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    await waitFor(() => expect(scopes).toEqual([undefined, 'local']))
+    out.mockRestore()
+  })
+})
+
+describe('signing out while on duty', () => {
+  it('takes the pin down while the session still exists', async () => {
+    const { db } = await import('../../src/lib/api')
+    const out = vi.spyOn(db.auth, 'signOut').mockImplementation(async () => { calls.push({ fn: 'signOut', args: [] }); return { error: null } })
+    app.duty = { ...app.duty, on: true }; calls.length = 0
+    await show()
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    await waitFor(() => expect(calls.map((c) => c.fn).filter((f) => f === 'go_off_duty' || f === 'signOut')).toEqual(['go_off_duty', 'signOut']))
+    app.duty = { ...app.duty, on: false }; out.mockRestore()
+  })
+})

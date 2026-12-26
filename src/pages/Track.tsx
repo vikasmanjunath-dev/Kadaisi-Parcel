@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PackageSearch } from 'lucide-react'
 import { Button, CopyButton, Empty, Loading, Page, TextField, buttonClass } from '../components/ui'
@@ -15,6 +15,8 @@ export default function Track() {
   const [invalid, setInvalid] = useState('')
   const [state, setState] = useState<{ loading: boolean; data: Tracking | null; error: string; at?: number; stale?: boolean }>({ loading: false, data: null, error: '' })
   const [tick, setTick] = useState(0)
+  // a finished parcel cannot change again
+  const closed = useRef('')
 
   // one address and one description for the page, whichever parcel number it was opened with; restored on leaving
   useEffect(() => {
@@ -35,13 +37,14 @@ export default function Track() {
     if (!validAwb(awb)) { setState({ loading: false, data: null, error: '' }); return }
     let live = true
     const load = () => trackParcel(awb)
-      .then((data) => live && setState({ loading: false, data, error: '', at: Date.now() }))
+      .then((data) => live && (closed.current = data && ['delivered', 'cancelled'].includes(data.status) ? data.awb : '', setState({ loading: false, data, error: '', at: Date.now() })))
       .catch(() => live && setState((s) => (s.data ? { ...s, stale: true } : { loading: false, data: null, error: 'We could not reach the server.' })))
     setState({ loading: true, data: null, error: '' })
     load()
     // refreshed every 10 s while someone is looking, and at once when they come back
-    const t = setInterval(() => { if (!document.hidden) load() }, 10000)
-    const back = () => { if (!document.hidden) load() }
+    const refresh = () => { if (!document.hidden && closed.current !== normalizeAwb(awb)) load() }
+    const t = setInterval(refresh, 10000)
+    const back = refresh
     document.addEventListener('visibilitychange', back)
     return () => { live = false; clearInterval(t); document.removeEventListener('visibilitychange', back) }
   }, [awb, tick])

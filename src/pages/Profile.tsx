@@ -5,6 +5,7 @@ import { useAct } from '../components/domain-ui'
 import { useToast } from '../components/Toast'
 import { db, getContacts, rpc, updateContacts, updateProfile, type Contacts } from '../lib/api'
 import { useApp } from '../lib/session'
+import { signOut } from '../lib/signOut'
 import { friendly } from '../lib/errors'
 import { AREAS, TAGS, VEHICLES } from '../lib/config'
 import { normalizePhone, validPhone } from '../lib/domain'
@@ -23,7 +24,7 @@ async function shrink(file: File): Promise<string> {
 }
 
 export default function Profile() {
-  const { me, userId, reloadMe, setOnDuty, duty } = useApp()
+  const { me, userId, reloadMe, duty } = useApp()
   const nav = useNavigate()
   const toast = useToast()
   const { act, busy } = useAct()
@@ -65,9 +66,10 @@ export default function Profile() {
       await reloadMe()
     }, 'Profile saved')
   }
-  const signOut = async () => {
-    if (duty.on) setOnDuty(false)
-    await db.auth.signOut()
+  const leave = async () => {
+    // asked while still signed in, or the pin stays up for three minutes
+    if (duty.on) await rpc('go_off_duty').catch(() => {})
+    await signOut()
     nav('/')
   }
   const remove = async () => {
@@ -125,7 +127,7 @@ export default function Profile() {
         </Group>
       )}
 
-      <Button variant="secondary" className="w-full" onClick={signOut}>Sign out</Button>
+      <Button variant="secondary" className="w-full" onClick={leave}>Sign out</Button>
 
       <Group title="Delete account">
         <div className="space-y-3 p-4">

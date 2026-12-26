@@ -37,3 +37,19 @@ jobs:
       # the local stack's own demo keys, not secrets
       - run: npx supabase status -o env | sed -n 's/^API_URL=/VITE_SUPABASE_URL=/p; s/^ANON_KEY=/VITE_SUPABASE_ANON_KEY=/p' | tr -d '"' > .env.local
       - run: npx vitest run tests/security
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run db:start
+      - run: npx supabase status -o env | sed -n 's/^API_URL=/VITE_SUPABASE_URL=/p; s/^ANON_KEY=/VITE_SUPABASE_ANON_KEY=/p' | tr -d '"' > .env.local
+      - run: npx playwright install --with-deps
+      # timing budgets and screenshots were recorded on a Mac, so `perf` and `visual` stay local
+      - run: >-
+          npx playwright test --reporter=list,github
+          --project='flow-*' --project=a11y --project=account --project=site --project=responsive
+          --project=hardening --project=world --project=firefox --project=webkit

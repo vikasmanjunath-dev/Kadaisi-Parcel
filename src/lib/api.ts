@@ -20,7 +20,8 @@ export type LiveRider = Rider & { lat: number; lng: number; heartbeat_at: string
 const PROFILE = 'id,role,full_name,area,vehicle_type,tags,bio,photo,consented_at'
 
 function unwrap<T>({ data, error }: { data: unknown; error: { message: string } | null }): T {
-  if (error) throw new Error(friendly(error))
+  // `raw` keeps the server's own words for code that has to tell failures apart; people see only the message
+  if (error) throw Object.assign(new Error(friendly(error)), { raw: error.message })
   return data as T
 }
 export const rpc = async <T = void>(fn: string, args?: Record<string, unknown>) => unwrap<T>(await db.rpc(fn, args))

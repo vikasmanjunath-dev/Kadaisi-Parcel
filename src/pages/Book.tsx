@@ -38,7 +38,7 @@ export default function Book() {
     if (v.name.trim().length < 2) x.name = 'Enter the receiver’s name.'
     const phone = normalizePhone(v.phone)
     if (!validPhone(phone)) x.phone = 'Enter a 10-digit mobile number.'
-    if (!(weight > 0 && weight <= 30)) x.weight = 'Weight must be between 0.1 and 30 kg.'
+    if (!(weight >= 0.1 && weight <= 30)) x.weight = 'Weight must be between 0.1 and 30 kg.'
     setErrors(x)
     if (Object.keys(x).length) return
     let id = ''
@@ -52,8 +52,8 @@ export default function Book() {
       const body = JSON.stringify(parcel)
       if (sent.current.body !== body) sent.current = { key: crypto.randomUUID?.() ?? '', body }
       // a database that does not know the key yet (not migrated) still takes the booking
-      id = await rpc<string>('create_shipment', { ...parcel, ...(sent.current.key && { request_key: sent.current.key }) }).catch((e: Error) => {
-        if (!/could not find the function/i.test(e.message)) throw e
+      id = await rpc<string>('create_shipment', { ...parcel, ...(sent.current.key && { request_key: sent.current.key }) }).catch((e: Error & { raw?: string }) => {
+        if (!/could not find the function/i.test(e.raw ?? e.message)) throw e
         return rpc<string>('create_shipment', parcel)
       })
     }, 'Parcel booked')
@@ -65,11 +65,11 @@ export default function Book() {
   return (
     <Page title="Book a parcel">
       <form onSubmit={submit} noValidate className="space-y-6">
-        <Group title="Pickup"><div className="space-y-3 p-4">{last && <Button variant="secondary" small onClick={useLast}>Use my last pickup</Button>}<Select label="Pickup area" {...field('from')}>{areas}</Select><TextField label="Pickup address" {...field('pickup')} /></div></Group>
+        <Group title="Pickup"><div className="space-y-3 p-4">{last && <Button variant="secondary" small onClick={useLast}>Use my last pickup</Button>}<Select label="Pickup area" {...field('from')}>{areas}</Select><TextField label="Pickup address" maxLength={200} {...field('pickup')} /></div></Group>
         <Group title="Drop">
           <div className="space-y-3 p-4">
-            <Select label="Drop area" {...field('to')}>{areas}</Select><TextField label="Drop address" {...field('drop')} />
-            <TextField label="Receiver name" {...field('name')} /><TextField label="Receiver mobile" type="tel" inputMode="numeric" {...field('phone')} />
+            <Select label="Drop area" {...field('to')}>{areas}</Select><TextField label="Drop address" maxLength={200} {...field('drop')} />
+            <TextField label="Receiver name" maxLength={60} {...field('name')} /><TextField label="Receiver mobile" type="tel" inputMode="numeric" {...field('phone')} />
           </div>
         </Group>
         <Group title="Parcel">

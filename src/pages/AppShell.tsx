@@ -3,7 +3,8 @@ import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigationType 
 import { m } from 'framer-motion'
 import { LayoutDashboard, Map as MapIcon, Search, User, WifiOff } from 'lucide-react'
 import { AppProvider, useApp, useAuth } from '../lib/session'
-import { configured, db } from '../lib/api'
+import { signOut } from '../lib/signOut'
+import { configured } from '../lib/api'
 import { Button, Empty, Loading, Roll, springSnappy } from '../components/ui'
 import Dashboard from './Dashboard'
 import Find from './Find'
@@ -85,7 +86,7 @@ export default function AppShell() {
   return (
     <AppProvider userId={session.user.id} fallback={(error, retry) => (
       <div className="p-5">{error
-        ? <Empty icon={WifiOff} title="Can't connect" text={error} action={<div className="flex gap-2"><Button onClick={retry}>Try again</Button><Button variant="secondary" onClick={() => db.auth.signOut()}>Sign out</Button></div>} />
+        ? <Empty icon={WifiOff} title="Can't connect" text={error} action={<div className="flex gap-2"><Button onClick={retry}>Try again</Button><Button variant="secondary" onClick={signOut}>Sign out</Button></div>} />
         : <Loading />}</div>
     )}>
       <Screens />

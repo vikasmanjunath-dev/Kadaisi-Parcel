@@ -53,6 +53,10 @@ describe('book a parcel', () => {
     expect(screen.getByText('Weight must be between 0.1 and 30 kg.')).toBeTruthy()
     expect(calls).toHaveLength(0)
   })
+  it('stops typing at the lengths the database allows', () => {
+    show()
+    for (const [label, n] of [['Pickup address', 200], ['Drop address', 200], ['Receiver name', 60]] as const) expect(screen.getByLabelText(label).getAttribute('maxlength')).toBe(String(n))
+  })
   it('books with trimmed addresses and goes to the new parcel', async () => {
     show()
     await fill({ 'Pickup address': '  12 Lake View Road  ' })

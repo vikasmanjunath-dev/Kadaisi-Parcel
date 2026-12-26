@@ -11,6 +11,7 @@ async function request(code: string): Promise<Tracking | null> {
     method: 'POST',
     headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ code }),
+    signal: AbortSignal.timeout?.(15_000), // a lookup that never answers would leave the page spinning
   })
   if (!res.ok) throw new Error(`Tracking failed (${res.status})`)
   return (await res.json()) as Tracking | null

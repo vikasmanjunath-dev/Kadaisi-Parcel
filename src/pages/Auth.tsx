@@ -94,7 +94,7 @@ export default function Auth({ mode }: { mode: AuthMode }) {
         {mode === 'signup' && (
           <>
             <Segmented label="Account type" value={v.role} onChange={(role) => setV({ ...v, role })} options={[{ value: 'customer', label: 'I send parcels' }, { value: 'rider', label: 'I deliver' }]} />
-            <TextField label="Full name" autoComplete="name" {...field('name')} />
+            <TextField label="Full name" maxLength={60} autoComplete="name" {...field('name')} />
             <TextField label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" {...field('phone')} />
             <Select label="Area" value={area} onChange={(e) => setArea(e.target.value)}>{Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)}</Select>
             {v.role === 'rider' && (

@@ -77,12 +77,13 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
     if (!duty.on) return
     let last: { lat: number; lng: number } | null = null
     let sentFirst = false
+    let over = false
     const send = async () => {
       if (!last) return
       try {
         const inside = await rpc<boolean>('set_presence', { lat: last.lat, lng: last.lng, ghost: duty.ghost })
-        setDuty((d) => ({ ...d, position: last, error: inside ? '' : 'You are outside the service area, so your location is not shared.' }))
-      } catch (e) { setDuty((d) => ({ ...d, error: (e as Error).message })) }
+        if (!over) setDuty((d) => ({ ...d, position: last, error: inside ? '' : 'You are outside the service area, so your location is not shared.' }))
+      } catch (e) { if (!over) setDuty((d) => ({ ...d, error: (e as Error).message })) }
     }
     const watch = navigator.geolocation.watchPosition(
       (p) => { last = { lat: p.coords.latitude, lng: p.coords.longitude }; setDuty((d) => (d.error === NO_FIX ? { ...d, error: '' } : d)); if (!sentFirst) { sentFirst = true; send() } },
@@ -91,7 +92,7 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
         : { ...d, error: NO_FIX }), // signal lost or slow: stay on duty and keep trying
       { enableHighAccuracy: true, maximumAge: 15000 })
     const beat = setInterval(send, HEARTBEAT_MS)
-    return () => { navigator.geolocation.clearWatch(watch); clearInterval(beat) }
+    return () => { over = true; navigator.geolocation.clearWatch(watch); clearInterval(beat) }
   }, [duty.on, duty.ghost])
 
   const setOnDuty = useCallback((on: boolean) => {
