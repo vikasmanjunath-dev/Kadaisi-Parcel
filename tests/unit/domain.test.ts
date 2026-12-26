@@ -201,3 +201,7 @@ describe('search words', () => {
 describe('initials with wide characters', () => {
   it('keeps the whole character', () => expect(d.initials('\u{1F69A} Ravi')).toBe('\u{1F69A}R'))
 })
+
+describe('booking day', () => {
+  it('is the Chennai date, also just after midnight there', () => expect(d.shortDate('2026-12-24T19:00:00Z')).toBe('25 Dec'))
+})
