@@ -16,7 +16,7 @@ beforeEach(() => { calls.length = 0; app.data = { shipments: [], requests: [], p
 afterEach(cleanup)
 
 const rider = { id: 'r1', full_name: 'Ravi Kumar', area: 'Adyar', vehicle_type: 'bike', tags: ['Documents', 'Food safe'], bio: 'Ten years on the road', photo: null }
-const parcel = (n: number, status = 'booked') => ({ id: `s${n}`, awb: `KP000000000${n}`, pickup_area: 'Adyar', drop_area: 'Porur', weight_kg: 2, price_paise: 12000, status })
+const parcel = (n: number, status = 'booked') => ({ service: 'same_day', pickup_lat: 13.0012, pickup_lng: 80.2565, drop_lat: 13.0382, drop_lng: 80.1565, id: `s${n}`, awb: `KP000000000${n}`, pickup_area: 'Adyar', drop_area: 'Porur', weight_kg: 2, price_paise: 12000, status })
 const req = (status: string, over = {}) => ({ id: 'q1', shipment_id: 's1', customer_id: 'c1', rider_id: 'r1', status, created_at: '', responded_at: null, ...over })
 const wrap = (ui: React.ReactNode) => render(<MemoryRouter><ToastProvider>{ui}</ToastProvider></MemoryRouter>)
 
@@ -99,6 +99,11 @@ describe('RiderCard', () => {
 })
 
 describe('RequestCard', () => {
+  it('says the distance and the speed asked for', () => {
+    app.data.shipments = [parcel(1)]
+    wrap(<RequestCard request={req('pending') as never} />)
+    expect(screen.getByText('About 15.1 km · Rush, within 2 hours')).toBeTruthy()
+  })
   beforeEach(() => { app.userId = 'r1'; app.data.shipments = [parcel(1)]; app.data.people = new Map([['c1', { full_name: 'Asha Devi', photo: null }]]) })
   it('shows who asked and what the job is, with the fare', () => {
     wrap(<RequestCard request={req('pending') as never} />)
