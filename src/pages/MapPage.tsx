@@ -10,7 +10,7 @@ import { useToast } from '../components/Toast'
 import { db, liveRiders, type LiveRider } from '../lib/api'
 import { useApp } from '../lib/session'
 import { AREAS, BOUNDS, TAGS, VEHICLES } from '../lib/config'
-import { clock, cluster, filterRiders, initials, type RiderFilter } from '../lib/domain'
+import { clock, cluster, distanceKm, filterRiders, initials, type RiderFilter } from '../lib/domain'
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 export type PinStatus = 'me' | 'connected' | 'requested' | 'none'
@@ -114,6 +114,8 @@ export default function MapPage() {
   const status = (id: string): PinStatus => { const s = riderState(data?.requests ?? [], id).status; return s === 'accepted' ? 'connected' : s === 'pending' ? 'requested' : 'none' }
   const jobs = (data?.requests ?? []).filter((r) => r.rider_id === userId && (r.status === 'pending' || r.status === 'accepted'))
   const area = AREAS[me.area] ?? AREAS['T. Nagar']
+  const away = (r: LiveRider) => distanceKm(area, r)
+  const nearest = [...shown].sort((a, b) => away(a) - away(b))
   const select = (r: LiveRider) => { setPanel('none'); setSelected(r) }
 
   return (
@@ -159,7 +161,7 @@ export default function MapPage() {
       <Sheet open={panel === 'list'} onClose={() => setPanel('none')} label="Active riders" initial={2}>
         <h2 className="mb-3 text-title2">Active riders</h2>
         {shown.length ? (
-          <ul className="card rows overflow-hidden">{shown.map((r) => <li key={r.id}><Row leading={<Avatar name={r.full_name} src={r.photo} />} title={r.full_name} subtitle={<span className="capitalize">{r.vehicle_type} · {r.area}</span>} chevron onClick={() => select(r)} /></li>)}</ul>
+          <ul className="card rows overflow-hidden">{nearest.map((r) => <li key={r.id}><Row leading={<Avatar name={r.full_name} src={r.photo} />} title={r.full_name} subtitle={<><span className="capitalize">{r.vehicle_type} · {r.area}</span> · {away(r).toFixed(1)} km from {AREAS[me.area] ? me.area : 'T. Nagar'}</>} chevron onClick={() => select(r)} /></li>)}</ul>
         ) : <Empty icon={Users} title="No riders right now" text="Try again in a few minutes or clear your filters." action={active ? <Button variant="secondary" onClick={() => setFilter({})}>Clear filters</Button> : undefined} />}
       </Sheet>
       <Sheet open={panel === 'jobs'} onClose={() => setPanel('none')} label="Requests and jobs">
