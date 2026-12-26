@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { m } from 'framer-motion'
 import { Ban, Flag, Mail, Phone, Radio } from 'lucide-react'
-import { Avatar, Button, Row, Select, Switch, Tag, TextField, buttonClass } from './ui'
+import { Avatar, Button, CopyButton, Row, Select, Switch, Tag, TextField, buttonClass } from './ui'
 import { Sheet } from './Sheet'
 import { useToast } from './Toast'
 import { friendly } from '../lib/errors'
@@ -81,8 +81,8 @@ export function Contact({ userId }: { userId: string }) {
   if (!c || (!c.phone && !c.email)) return <p className="text-subhead text-label-2">No contact details shared.</p>
   return (
     <div className="flex flex-wrap gap-2">
-      {c.phone && <a className={buttonClass('secondary')} href={`tel:+91${c.phone}`}><Phone size={20} strokeWidth={1.75} aria-hidden />{c.phone}</a>}
-      {c.email && <a className={buttonClass('secondary')} href={`mailto:${c.email}`}><Mail size={20} strokeWidth={1.75} aria-hidden />{c.email}</a>}
+      {c.phone && <span className="inline-flex items-center gap-1"><a className={buttonClass('secondary')} href={`tel:+91${c.phone}`}><Phone size={20} strokeWidth={1.75} aria-hidden />{c.phone}</a><CopyButton value={`+91${c.phone}`} what="Phone number" /></span>}
+      {c.email && <span className="inline-flex items-center gap-1"><a className={buttonClass('secondary')} href={`mailto:${c.email}`}><Mail size={20} strokeWidth={1.75} aria-hidden />{c.email}</a><CopyButton value={c.email} what="Email" /></span>}
     </div>
   )
 }
