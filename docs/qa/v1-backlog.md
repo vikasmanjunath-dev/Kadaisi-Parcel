@@ -73,7 +73,7 @@ Branch `v1/backlog` (not released). Status: ⬜ to check, ✅ passes, 🔧 fixed
 | V-51 | CSP has no unsafe script source | ✅ | live script-src 'self' |
 | V-52 | all 7 security headers on live | ✅ | 7 on live |
 | V-53 | no secret or service key in built files | ✅ | only hit is supabase-js key-prefix check |
-| V-54 | RLS tests pass on a real database | ⬜ |  |
+| V-54 | RLS tests pass on a real database | ✅ | CI database job, run 51981497864 |
 | V-55 | anonymous can run only 4 functions | ✅ | psql: 4 functions |
 | V-56 | track answer holds no name, phone or street | ✅ | psql: function body |
 | V-57 | source maps not published | ✅ | 0 .map files in dist |
@@ -163,13 +163,13 @@ Branch `v1/backlog` (not released). Status: ⬜ to check, ✅ passes, 🔧 fixed
 | V-111 | at most 3 error reports a visit | ✅ | report.ts |
 | V-112 | add-on errors are not reported | ✅ | unit report |
 | V-113 | anonymous can run only the listed functions | ✅ | psql: track, quote_paise, submit_enquiry, log_client_error |
-| V-114 | row level security tests pass | ⬜ |  |
+| V-114 | row level security tests pass | ✅ | CI database job |
 | V-115 | track returns no name, phone, street | ✅ | psql: function body selects no contact data |
 | V-116 | enquiry is rate limited in the database | ✅ | psql: hourly limit in function |
 | V-117 | booking is rate limited in the database | ✅ | psql: hourly limit in function |
 | V-118 | profile text lengths enforced by the database | ✅ | psql check constraints |
 | V-119 | photo size enforced by the database | ✅ | 60,000 characters, data:image only |
-| V-120 | delivery code locks after wrong tries | ⬜ |  |
+| V-120 | delivery code locks after wrong tries | ✅ | CI database job: locks after 5 wrong tries |
 
 ### Resilience and speed
 | ID | Task | Status | Evidence |
