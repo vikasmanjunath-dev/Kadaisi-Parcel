@@ -107,6 +107,7 @@ export default function Profile() {
                 <div className="flex flex-wrap gap-2">{TAGS.map((t) => <Chip key={t} selected={form.tags.includes(t)} onClick={() => toggleTag(t)}>{t}</Chip>)}</div>
               </fieldset>
               <TextField label="Bio" value={form.bio} maxLength={240} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
+              {form.bio.length >= 200 && <p className="text-caption text-label-2">{240 - form.bio.length} characters left</p>}
             </>
           )}
         </div>
