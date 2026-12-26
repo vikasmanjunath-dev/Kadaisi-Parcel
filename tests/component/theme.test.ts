@@ -32,3 +32,16 @@ describe('a choice made in another tab', () => {
     expect(document.documentElement.dataset.theme).toBe('dark')
   })
 })
+
+describe('storage that throws', () => {
+  it('falls back to the system theme and still applies a choice', () => {
+    window.matchMedia = ((q: string) => ({ matches: false, media: q })) as never
+    const get = Storage.prototype.getItem, put = Storage.prototype.setItem
+    Storage.prototype.getItem = Storage.prototype.setItem = () => { throw new Error('denied') }
+    try {
+      expect(getTheme()).toBe('system')
+      setTheme('dark')
+      expect(document.documentElement.dataset.theme).toBe('dark')
+    } finally { Storage.prototype.getItem = get; Storage.prototype.setItem = put }
+  })
+})
