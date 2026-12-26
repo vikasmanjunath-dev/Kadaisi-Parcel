@@ -39,8 +39,11 @@ export default function Dashboard() {
     if (!customer) return
     const load = () => liveRiders().then((r) => setActive(r.length)).catch(() => {})
     load()
-    const t = setInterval(load, 10000)
-    return () => clearInterval(t)
+    // nothing is asked while the tab is hidden; the count is read again as soon as it is shown
+    const shown = () => { if (!document.hidden) load() }
+    const t = setInterval(shown, 10000)
+    document.addEventListener('visibilitychange', shown)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', shown) }
   }, [customer])
 
   const pending = data?.requests.filter((r) => r.status === 'pending') ?? []

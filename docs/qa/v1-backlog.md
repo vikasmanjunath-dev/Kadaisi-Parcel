@@ -179,6 +179,6 @@ Branch `v1/backlog` (not released). Status: ⬜ to check, ✅ passes, 🔧 fixed
 | V-123 | 3D and film are never precached | ✅ | vite workbox globIgnores |
 | V-124 | toast stays long enough to read | ✅ | unit toastMs |
 | V-125 | dashboard polling pauses in a hidden tab | ✅ | component: session |
-| V-126 | live rider polling pauses in a hidden tab | ⬜ |  |
+| V-126 | live rider polling pauses in a hidden tab | 🔧 | map already did; dashboard count now does too; component: dashboard |
 | V-127 | no memory growth over 20 page changes | ⬜ |  |
 | V-128 | slow 3G: heading within 3 s on /services | ⬜ |  |

@@ -10,7 +10,7 @@ let riders = 3
 vi.mock('../../src/lib/session', async (orig) => ({ ...(await orig<object>()), useApp: () => app }))
 vi.mock('../../src/lib/api', async (orig) => ({
   ...(await orig<object>()),
-  liveRiders: async () => Array.from({ length: riders }, (_, i) => ({ id: `r${i}` })),
+  liveRiders: async () => (lookups++, Array.from({ length: riders }, (_, i) => ({ id: `r${i}` }))),
   deliveredSince: async () => [],
   listShipments: async () => older,
   allShipments: async () => [],
@@ -25,6 +25,7 @@ afterEach(cleanup)
 
 const parcel = (n: number, over = {}) => ({ id: `s${n}`, awb: `KP${String(n).padStart(10, '0')}`, rider_id: null, customer_id: 'c1', pickup_area: 'Adyar', drop_area: 'Porur', price_paise: 9900, status: 'booked', service: 'express', ...over })
 const set = (shipments: unknown[], requests: unknown[] = []) => { app.data = { shipments, requests, people: new Map([['r1', { id: 'r1', full_name: 'Ravi Kumar', photo: null }]]) } }
+let lookups = 0
 const show = () => render(<MemoryRouter><ToastProvider><Dashboard /></ToastProvider></MemoryRouter>)
 const rows = () => screen.queryAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/app/shipment/'))
 
@@ -101,5 +102,19 @@ describe('dashboard', () => {
     expect(rows()).toHaveLength(1)
     expect(screen.getByText('Your jobs')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Download my parcels/ })).toBeNull()
+  })
+})
+
+describe('rider count', () => {
+  it('is not asked for while the tab is hidden, and is read again on return', async () => {
+    vi.useFakeTimers()
+    const hidden = (v: boolean) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')) }
+    set([]); hidden(true); lookups = 0; show()
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(lookups).toBe(1) // the first reading only
+    hidden(false)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(lookups).toBe(2)
+    vi.useRealTimers()
   })
 })
