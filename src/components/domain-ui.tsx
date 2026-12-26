@@ -8,7 +8,7 @@ import { useToast } from './Toast'
 import { friendly } from '../lib/errors'
 import { rpc, type PickupRequest, type Profile, type Shipment } from '../lib/api'
 import { useApp } from '../lib/session'
-import { STATUS_LABEL, cooldownLeft, rupees, shortDate, type RequestStatus, type Rider } from '../lib/domain'
+import { STATUS_LABEL, SERVICES, cooldownLeft, distanceKm, rupees, shortDate, type RequestStatus, type Rider } from '../lib/domain'
 
 /** Run a server action, show its error as a toast, then refresh. */
 export function useAct() {
@@ -43,6 +43,8 @@ export function ShipmentRow({ s }: { s: Shipment }) {
   )
 }
 
+const roadKm = (s: Shipment) => distanceKm({ lat: s.pickup_lat, lng: s.pickup_lng }, { lat: s.drop_lat, lng: s.drop_lng }) * 1.3
+
 export function RequestCard({ request }: { request: PickupRequest }) {
   const { data } = useApp()
   const { act, busy } = useAct()
@@ -60,6 +62,7 @@ export function RequestCard({ request }: { request: PickupRequest }) {
         <div className="min-w-0">
           <p className="truncate text-headline">{who?.full_name ?? 'Customer'}</p>
           {s && <p className="text-subhead text-label-2">{s.pickup_area} → {s.drop_area} · {Number(s.weight_kg)} kg · {rupees(s.price_paise)}</p>}
+          {s && <p className="text-footnote text-label-2">About {roadKm(s).toFixed(1)} km · {SERVICES[s.service].label}, {SERVICES[s.service].eta.toLowerCase()}</p>}
         </div>
       </div>
       <div className="flex gap-2">
