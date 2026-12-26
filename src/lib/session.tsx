@@ -51,7 +51,7 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
       if (prev) for (const r of requests) {
         if (prev.get(r.id) === r.status) continue
         const name = people.get(r.rider_id === userId ? r.customer_id : r.rider_id)?.full_name ?? 'Someone'
-        if (r.status === 'pending' && r.rider_id === userId) toast(`New pickup request from ${name}`)
+        if (r.status === 'pending' && r.rider_id === userId) { toast(`New pickup request from ${name}`); navigator.vibrate?.([200, 100, 200]) }
         if (r.status === 'accepted' && r.customer_id === userId) { toast(`${name} accepted your request`); navigator.vibrate?.(10) }
         if (r.status === 'declined' && r.customer_id === userId) toast(`${name} declined the request`)
       }
