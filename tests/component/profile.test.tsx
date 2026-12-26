@@ -40,6 +40,16 @@ describe('profile photo', () => {
 })
 
 describe('unsaved changes', () => {
+  it('are refused on the box itself, which takes the cursor', async () => {
+    await show()
+    const box = screen.getByLabelText('Full name')
+    await userEvent.clear(box); await userEvent.type(box, 'A')
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(box.getAttribute('aria-invalid')).toBe('true')
+    expect(screen.getByText('Enter your name.')).toBeTruthy()
+    await waitFor(() => expect(document.activeElement).toBe(box))
+    expect(calls).toHaveLength(0)
+  })
   it('are not warned about when nothing changed', async () => {
     await show()
     expect(leaving()).toBe(false)
