@@ -107,3 +107,10 @@ describe('sitemap services', () => {
     for (const o of OFFERINGS) expect(hrefs()).toContain(`/services/${o.slug}`)
   })
 })
+describe('sitemap guides and areas', () => {
+  it('has a link for each', () => {
+    open('/sitemap', '/sitemap', <Sitemap />)
+    for (const g of GUIDES) expect(hrefs()).toContain(`/guides/${g.slug}`)
+    for (const a of Object.keys(AREAS)) expect(hrefs()).toContain(`/areas/${slugify(a)}`)
+  })
+})
