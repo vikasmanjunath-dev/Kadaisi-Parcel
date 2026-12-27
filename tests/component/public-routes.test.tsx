@@ -94,3 +94,9 @@ describe('partners', () => {
     expect(new Set(signups)).toEqual(new Set(['/signup?role=rider']))
   })
 })
+describe('services', () => {
+  it('links to each offering, live or planned', () => {
+    open('/services', '/services', <M.Services />)
+    for (const o of OFFERINGS) expect(hrefs()).toContain(`/services/${o.slug}`)
+  })
+})
