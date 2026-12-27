@@ -59,3 +59,17 @@ describe('tracking page freshness', () => {
     expect(screen.getByText(/^Could not refresh\. Status as of/).textContent).toMatch(/2:30\s?pm/i)
   })
 })
+
+describe('parcels looked up before', () => {
+  const blank = () => render(<MemoryRouter initialEntries={['/track']}><ToastProvider><Routes><Route path="/track" element={<Track />} /></Routes></ToastProvider></MemoryRouter>)
+  it('are kept once found, listed on an empty tracking page, and cleared on request', async () => {
+    localStorage.clear()
+    open()
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    cleanup()
+    blank()
+    expect(screen.getByRole('link', { name: 'KP0000000001' }).getAttribute('href')).toBe('/track/KP0000000001')
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(screen.queryByRole('link', { name: 'KP0000000001' })).toBeNull()
+  })
+})
