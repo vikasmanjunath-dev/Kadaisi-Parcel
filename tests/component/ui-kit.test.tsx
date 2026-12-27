@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { Button, Chip, Select, Switch, TextField } from '../../src/components/ui'
+import { Button, Chip, RequestButton, Select, Switch, TextField } from '../../src/components/ui'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -62,5 +62,15 @@ describe('Chip', () => {
     expect(screen.getByRole('button').getAttribute('aria-pressed')).toBe('false')
     rerender(<Chip selected>bike</Chip>)
     expect(screen.getByRole('button').getAttribute('aria-pressed')).toBe('true')
+  })
+})
+describe('RequestButton', () => {
+  it('acts once, then says Requested and stays still', async () => {
+    const ask = vi.fn()
+    const { rerender } = render(<RequestButton requested={false} onClick={ask} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Request pickup' }))
+    rerender(<RequestButton requested onClick={ask} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Requested' }))
+    expect(ask).toHaveBeenCalledOnce()
   })
 })
