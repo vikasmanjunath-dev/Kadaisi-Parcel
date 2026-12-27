@@ -1,4 +1,4 @@
-import { DETENTS, cluster, codeMessage, snapDetent, transition } from '../../src/lib/domain'
+import { COOLDOWN_MS, DETENTS, cluster, codeMessage, cooldownLeft, rateLimited, snapDetent, transition } from '../../src/lib/domain'
 import { describe, expect, it } from 'vitest'
 
 describe('a cluster', () => {
@@ -29,5 +29,13 @@ describe('who may act', () => {
     expect(transition('pending', 'accept', 'customer')).toBeNull()
     expect(transition('pending', 'decline', 'customer')).toBeNull()
     expect(transition('accepted', 'complete', 'customer')).toBeNull()
+  })
+})
+describe('time limits at the boundary', () => {
+  it('end on the dot', () => {
+    expect(cooldownLeft(0, COOLDOWN_MS)).toBe(0)
+    expect(cooldownLeft(0, COOLDOWN_MS - 1)).toBe(1)
+    expect(rateLimited(Array(20).fill(0), 3600_000)).toBe(false)
+    expect(rateLimited(Array(20).fill(0), 3600_000 - 1)).toBe(true)
   })
 })
