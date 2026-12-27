@@ -19,6 +19,7 @@ beforeAll(() => {
 })
 const open = (path: string, url: string, page: React.ReactNode) => render(
   <MemoryRouter initialEntries={[url]}><Routes><Route path={path} element={page} /><Route path="*" element={<p>somewhere else</p>} /></Routes></MemoryRouter>)
+const hrefs = () => screen.getAllByRole('link').map((a) => a.getAttribute('href'))
 const live = OFFERINGS.find((o) => o.status === 'live')!
 const planned = OFFERINGS.find((o) => o.status === 'planned')!
 
@@ -58,5 +59,11 @@ describe('an area page', () => {
     const area = Object.keys(AREAS)[1]
     open('/areas/:slug', `/areas/${slugify(area)}`, <M.AreaDetail />)
     expect(screen.getByRole('region', { name: `Fare table for ${area}` })).toBeTruthy()
+  })
+})
+describe('the areas list', () => {
+  it('links to each area page', () => {
+    open('/areas', '/areas', <M.Areas />)
+    for (const a of Object.keys(AREAS)) expect(hrefs()).toContain(`/areas/${slugify(a)}`)
   })
 })
