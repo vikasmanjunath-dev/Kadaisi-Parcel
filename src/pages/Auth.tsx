@@ -112,7 +112,7 @@ export default function Auth({ mode }: { mode: AuthMode }) {
         )}
         {mode !== 'reset' && <TextField label="Email" type="email" autoComplete={mode === 'login' ? 'username' : 'email'} {...field('email')} />}
         {mode !== 'forgot' && <TextField label={mode === 'reset' ? 'New password' : 'Password'} type={shown ? 'text' : 'password'} autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} {...field('password')} />}
-        {mode !== 'forgot' && <label className="flex min-h-11 items-center gap-2 text-subhead"><input type="checkbox" className="h-5 w-5" checked={shown} onChange={(e) => setShown(e.target.checked)} />Show password</label>}
+        {mode !== 'forgot' && <button type="button" aria-pressed={shown} onClick={() => setShown(!shown)} className="press inline-flex min-h-11 items-center text-subhead text-[var(--blue-text)]">{shown ? 'Hide password' : 'Show password'}</button>}
         {mode === 'reset' && session === null && <p role="status" className="text-footnote text-[var(--orange-text)]">This reset link is not active. <Link className="underline" to="/forgot">Ask for a new one</Link>.</p>}
         {form && <p role="alert" className="text-footnote text-[var(--red-text)]">{form}</p>}
         <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : mode === 'reset' ? 'Save password' : 'Log in'}</Button>

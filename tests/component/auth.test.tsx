@@ -88,11 +88,13 @@ describe('after logging in', () => {
 })
 
 describe('the password', () => {
-  it('can be shown while typing, and is hidden to begin with', async () => {
+  it('can be shown while typing and hidden again, and is hidden to begin with', async () => {
     show('login')
     const box = screen.getByLabelText('Password')
     expect(box.getAttribute('type')).toBe('password')
-    await userEvent.click(screen.getByLabelText('Show password'))
+    await userEvent.click(screen.getByRole('button', { name: 'Show password' }))
     expect(box.getAttribute('type')).toBe('text')
+    await userEvent.click(screen.getByRole('button', { name: 'Hide password' }))
+    expect(box.getAttribute('type')).toBe('password')
   })
 })
