@@ -3,6 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import * as M from '../../src/pages/site/More'
+import { Sitemap } from '../../src/pages/site/Extra'
 import { GUIDES } from '../../src/content/library'
 import { OFFERINGS, slugify } from '../../src/content/services'
 import { AREAS } from '../../src/lib/config'
@@ -97,6 +98,12 @@ describe('partners', () => {
 describe('services', () => {
   it('links to each offering, live or planned', () => {
     open('/services', '/services', <M.Services />)
+    for (const o of OFFERINGS) expect(hrefs()).toContain(`/services/${o.slug}`)
+  })
+})
+describe('sitemap services', () => {
+  it('has a link for each offering', () => {
+    open('/sitemap', '/sitemap', <Sitemap />)
     for (const o of OFFERINGS) expect(hrefs()).toContain(`/services/${o.slug}`)
   })
 })
