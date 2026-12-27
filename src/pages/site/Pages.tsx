@@ -4,7 +4,7 @@ import { Ban, MessageSquare, Search, ShieldAlert, Users, XCircle } from 'lucide-
 import { Block, Cards, Checklist, CtaBand, FaqList, FareTable, Hero, Quote, Steps, Tiles, eyebrowClass, panel, type Tile } from '../../components/site-blocks'
 import * as c from '../../content/site'
 import { APP_NAME, AREAS, SUPPORT, VEHICLES } from '../../lib/config'
-import { EXTRA_KG_PAISE, SERVICES, rupees, type Service } from '../../lib/domain'
+import { EXTRA_KG_PAISE, GST_NOTE, SERVICES, rupees, type Service } from '../../lib/domain'
 import { CANCELLATION, COOKIES, STANDARDS } from '../../content/library'
 import { OfferingGrid, PlannedList } from '../../components/offerings'
 import { OFFERINGS } from '../../content/services'
@@ -49,7 +49,7 @@ export function Pricing() {
   return (
     <>
       <Hero title="Pricing" headline="Simple fares, fixed before you book"
-        lead={`Base fare for the speed, plus distance, plus ${rupees(EXTRA_KG_PAISE)} for each kilogram after the first. You see the whole fare before you confirm, and it does not change after.`}
+        lead={`Base fare for the speed, plus distance, plus ${rupees(EXTRA_KG_PAISE)} for each kilogram after the first. You see the whole fare before you confirm, and it does not change after. ${GST_NOTE}`}
         facts={[...SPEEDS.map((k): [string, string] => [rupees(SERVICES[k].base), `${SERVICES[k].label} base, ${SERVICES[k].eta.toLowerCase()}`]), [rupees(EXTRA_KG_PAISE), 'Each kg after the first']]} />
       <SectionNav items={[['fare-explorer', 'Fare explorer'], ['rates', 'Rate card'], ['quote', 'Quote by area'], ['example', 'Worked example'], ['table', 'Sample fares'], ['price-faq', 'Questions']]} />
       <Block id="fare-explorer" eyebrow="Fare explorer" title="See your fare move as you change the trip" lead="Drag the distance and the weight. All three speeds update together; pick one to see how its fare is made.">

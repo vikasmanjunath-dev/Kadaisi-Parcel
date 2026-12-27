@@ -170,7 +170,7 @@ export function FareExplorer() {
           {[[`${s.label} base fare`, rupees(s.base)], [`${km} km at ${rupees(s.perKm)} a km`, rupees(Math.round(km * s.perKm))], [`${extra} extra kg at ${rupees(EXTRA_KG_PAISE)}`, rupees(extra * EXTRA_KG_PAISE)]].map(([a, b]) => (
             <div key={a} className="flex justify-between gap-4 py-2.5"><dt className="text-label-2">{a}</dt><dd className="tnum">{b}</dd></div>
           ))}
-          <div className="flex justify-between gap-4 py-3 text-size-body font-semibold"><dt>Total for this trip<span className="block text-size-caption font-normal text-label-2">to the nearest rupee</span></dt><dd className="tnum">{rupees(farePaise(km, kg, pick))}</dd></div>
+          <div className="flex justify-between gap-4 py-3 text-size-body font-semibold"><dt>Total for this trip<span className="block text-size-caption font-normal text-label-2">to the nearest rupee, GST included</span></dt><dd className="tnum">{rupees(farePaise(km, kg, pick))}</dd></div>
         </dl>
       </div>
     </div>
