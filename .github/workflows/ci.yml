@@ -61,14 +61,14 @@ jobs:
           xvfb-run -a --server-args="-screen 0 1920x1080x24" npx playwright test --headed --reporter=list,github
           --project=firefox --project=webkit --grep-invert "$NEEDS_GPU"
         env:
-          NEEDS_GPU: desktop home|film reaches|film waits|weather is off
+          NEEDS_GPU: desktop home|film reaches|film waits|weather is off|3D picture is real
       - if: success() || failure()
         continue-on-error: true
         run: >-
           xvfb-run -a --server-args="-screen 0 1920x1080x24" npx playwright test --headed --reporter=list
           --project=firefox --project=webkit --grep "$NEEDS_GPU" --output=test-results-gpu
         env:
-          NEEDS_GPU: desktop home|film reaches|film waits|weather is off
+          NEEDS_GPU: desktop home|film reaches|film waits|weather is off|3D picture is real
       # the pictures and traces of what failed
       - if: failure()
         uses: actions/upload-artifact@v4

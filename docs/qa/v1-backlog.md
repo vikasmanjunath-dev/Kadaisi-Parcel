@@ -182,3 +182,16 @@ Branch `v1/backlog` (not released). Status: ⬜ to check, ✅ passes, 🔧 fixed
 | V-126 | live rider polling pauses in a hidden tab | 🔧 | map already did; dashboard count now does too; component: dashboard |
 | V-127 | no memory growth over 20 page changes | ⬜ |  |
 | V-128 | slow 3G: heading within 3 s on /services | ⬜ |  |
+
+## Round 3 (2026-12-27): merge, release, sign-up path
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-129 | bring in the other V1 session's live and unreleased commits | ✅ | merged; 631 unit and component tests passed |
+| V-130 | fix that session's 2 failing tests | ✅ | test mistakes: letter case; a read counted as a save |
+| V-131 | app icon number cleared on leaving the app | 🔧 | component: appshell |
+| V-132 | sign-in returns to the page asked for, or to the priced booking | 🔧 | component: auth |
+| V-133 | password can be shown | 🔧 | component: auth; 44 px button |
+| V-134 | browser tests run on every push | 🔧 | CI `browser` job |
+| V-135 | Firefox and Safari 3D road and video on a current build | 🟥 | CI Linux has no GPU; this Mac's test browsers are out of date |
+| V-136 | release and check live | ⬜ | |
+
