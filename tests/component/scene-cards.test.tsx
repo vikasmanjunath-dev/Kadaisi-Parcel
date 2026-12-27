@@ -2,8 +2,8 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { AreasBeat, HomeBeat, PriceBeat, PrivacyBeat, RiderBeat } from '../../src/components/scene-beats'
-import { SAFETY, SEND_STEPS, VEHICLE_GUIDE } from '../../src/content/site'
+import { AreasBeat, HomeBeat, PriceBeat, PrivacyBeat, RiderBeat, WhoBeat } from '../../src/components/scene-beats'
+import { SAFETY, SEND_STEPS, SOLUTIONS, VEHICLE_GUIDE } from '../../src/content/site'
 import { FLOW, SERVICES, STATUS_LABEL, rupees } from '../../src/lib/domain'
 
 beforeAll(() => {
@@ -50,5 +50,12 @@ describe('safety card', () => {
     wrap(<PrivacyBeat />)
     expect(rows()).toHaveLength(SAFETY.length)
     expect(screen.getByRole('link', { name: /Read/ }).getAttribute('href')).toMatch(/^\//)
+  })
+})
+describe('audience card', () => {
+  it('has a row per solution under one heading', () => {
+    wrap(<WhoBeat />)
+    expect(rows()).toHaveLength(SOLUTIONS.length)
+    expect(screen.getByRole('heading', { level: 2 })).toBeTruthy()
   })
 })
