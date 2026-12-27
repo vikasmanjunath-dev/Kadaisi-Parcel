@@ -3,7 +3,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { SectionNav, ServiceFinder } from '../../src/components/interactive'
+import { AudiencePicker, SectionNav, ServiceFinder } from '../../src/components/interactive'
 import { SERVICES, rupees } from '../../src/lib/domain'
 
 beforeAll(() => {
@@ -67,5 +67,12 @@ describe('ServiceFinder answers', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Several cartons' }))
     await userEvent.click(screen.getByRole('button', { name: 'Tomorrow is fine' }))
     expect(pressed()).toEqual(['Several cartons', 'Tomorrow is fine'])
+  })
+})
+describe('AudiencePicker for riders', () => {
+  it('links to sign up with the rider role', async () => {
+    wrap(<AudiencePicker />)
+    await userEvent.click(screen.getByRole('tab', { name: 'I want to deliver' }))
+    expect(screen.getByRole('link', { name: /^Sign/ }).getAttribute('href')).toBe('/signup?role=rider')
   })
 })
