@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { Button, Select, Switch, TextField } from '../../src/components/ui'
+import { Button, Chip, Select, Switch, TextField } from '../../src/components/ui'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -54,5 +54,13 @@ describe('Switch', () => {
     render(<Switch label="On duty" checked={false} disabled onChange={change} />)
     await userEvent.click(screen.getByRole('switch'))
     expect(change).not.toHaveBeenCalled()
+  })
+})
+describe('Chip', () => {
+  it('carries its selection in aria-pressed', () => {
+    const { rerender } = render(<Chip>bike</Chip>)
+    expect(screen.getByRole('button').getAttribute('aria-pressed')).toBe('false')
+    rerender(<Chip selected>bike</Chip>)
+    expect(screen.getByRole('button').getAttribute('aria-pressed')).toBe('true')
   })
 })
