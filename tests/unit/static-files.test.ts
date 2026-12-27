@@ -21,3 +21,10 @@ describe('app shortcuts', () => {
     }
   })
 })
+describe('README test table', () => {
+  it('names folders that are there', () => {
+    const folders = [...readFileSync('README.md', 'utf8').matchAll(/^\| `(tests\/[a-z0-9]+)` \|/gm)].map((m) => m[1])
+    expect(folders.length).toBeGreaterThanOrEqual(4)
+    for (const f of folders) expect(existsSync(f)).toBe(true)
+  })
+})
