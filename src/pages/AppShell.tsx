@@ -29,6 +29,8 @@ function TabBar() {
     const badge = navigator as Navigator & { setAppBadge?: (n: number) => Promise<void>; clearAppBadge?: () => Promise<void> }
     void (pending ? badge.setAppBadge?.(pending) : badge.clearAppBadge?.())?.catch(() => {})
   }, [pending])
+  // signed out, nothing is waiting: the number must not stay on the icon
+  useEffect(() => () => { void (navigator as Navigator & { clearAppBadge?: () => Promise<void> }).clearAppBadge?.()?.catch(() => {}) }, [])
   return (
     // the bar is fixed: measure its underline against the bar (layoutRoot), and only when the tab changes (layoutDependency),
     // or content arriving above a scrolled page sends the underline flying

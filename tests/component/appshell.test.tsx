@@ -78,6 +78,16 @@ describe('app shell', () => {
     expect(badge.textContent).toContain('2')
     expect(badge.textContent).toContain('pending requests')
   })
+  it('takes the number off the app icon when the person leaves the app', async () => {
+    const clear = vi.fn(async () => {})
+    Object.assign(navigator, { setAppBadge: async () => {}, clearAppBadge: clear })
+    app.data.requests = [{ status: 'pending', rider_id: 'u1' }]
+    const view = show()
+    await screen.findByTestId('badge')
+    expect(clear).not.toHaveBeenCalled()
+    view.unmount()
+    expect(clear).toHaveBeenCalledTimes(1)
+  })
   it('shows no badge when nothing is waiting', async () => {
     show()
     await screen.findByText('dashboard page')
