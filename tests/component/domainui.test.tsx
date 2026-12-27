@@ -27,8 +27,8 @@ describe('Contact', () => {
     reply = async () => ({ phone: '9876543210', email: 'a@b.in' })
     wrap(<Contact userId="u2" />)
     await userEvent.click(screen.getByRole('button'))
-    expect(await screen.findByRole('button', { name: 'Copy Phone number' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Copy Email' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Copy phone number' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Copy email' })).toBeTruthy()
   })
   it('asks for the details only when pressed, then shows a call link and a mail link', async () => {
     reply = async () => ({ phone: '9876543210', email: 'a@b.in' })
