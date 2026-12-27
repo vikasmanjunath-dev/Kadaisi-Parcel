@@ -52,4 +52,7 @@ jobs:
       - run: >-
           npx playwright test --reporter=list,github
           --project='flow-*' --project=a11y --project=account --project=site --project=responsive
-          --project=hardening --project=world --project=firefox --project=webkit
+          --project=hardening --project=world
+      # headless Firefox and WebKit have no 3D on a machine without a graphics card; a virtual screen gives them one in software
+      - if: success() || failure()
+        run: xvfb-run -a npx playwright test --headed --reporter=list,github --project=firefox --project=webkit

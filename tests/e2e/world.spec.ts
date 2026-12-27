@@ -39,10 +39,9 @@ test('weather is off until switched on, and the choice is remembered', async ({ 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const rain = page.getByRole('button', { name: 'Rain and light effects' })
-  // a phone shows its light theme: no weather to switch
-  await page.getByRole('heading', { level: 1 }).waitFor()
-  if (await page.getByTestId('phone-theme').count()) await expect(rain).toHaveCount(0)
-  else await expect(rain).toHaveAttribute('aria-pressed', 'false')
+  // a phone shows its light theme: no weather to switch. Wait for that theme: it can arrive after the heading
+  await expect(page.getByTestId('phone-theme')).toBeVisible()
+  await expect(rain).toHaveCount(0)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
   await expect(rain).toHaveAttribute('aria-pressed', 'false')
