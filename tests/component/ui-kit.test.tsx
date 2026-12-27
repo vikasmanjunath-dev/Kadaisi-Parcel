@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { Avatar, Button, Chip, Group, RequestButton, Select, Switch, TextField, avatarGradient } from '../../src/components/ui'
+import { Avatar, Button, Chip, Group, RequestButton, Row, Select, Switch, TextField, avatarGradient } from '../../src/components/ui'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -93,5 +93,20 @@ describe('Group', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Account' })).toBeTruthy()
     rerender(<Group>x</Group>)
     expect(screen.queryByRole('heading')).toBeNull()
+  })
+})
+describe('Row', () => {
+  it('is plain text without an action', () => {
+    render(<Row title="Area" subtitle="Adyar" />)
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+  it('keeps its trailing control outside its own button', async () => {
+    const open = vi.fn(), remove = vi.fn()
+    render(<Row title="Ravi" onClick={open} trailing={<button onClick={remove}>Unblock</button>} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Unblock' }))
+    expect(remove).toHaveBeenCalledOnce()
+    expect(open).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Ravi' }))
+    expect(open).toHaveBeenCalledOnce()
   })
 })
