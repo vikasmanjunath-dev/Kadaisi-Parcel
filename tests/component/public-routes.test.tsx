@@ -3,6 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import * as M from '../../src/pages/site/More'
+import { GUIDES } from '../../src/content/library'
 import { OFFERINGS } from '../../src/content/services'
 
 beforeAll(() => {
@@ -41,5 +42,13 @@ describe('unknown addresses', () => {
   it.each([['/services/:slug', '/services/none', <M.ServiceDetail key="s" />], ['/guides/:slug', '/guides/none', <M.Guide key="g" />], ['/areas/:slug', '/areas/none', <M.AreaDetail key="a" />]])('%s leaves %s', (path, url, page) => {
     open(path, url, page)
     expect(screen.getByText('somewhere else')).toBeTruthy()
+  })
+})
+describe('a guide', () => {
+  it('has its sections as headings, in order, and a way back', () => {
+    const g = GUIDES[0]
+    const { container } = open('/guides/:slug', `/guides/${g.slug}`, <M.Guide />)
+    expect([...container.querySelectorAll('article h2')].map((h) => h.textContent)).toEqual(g.sections.map((s) => s.heading))
+    expect(screen.getByRole('link', { name: 'All guides' }).getAttribute('href')).toBe('/guides')
   })
 })
