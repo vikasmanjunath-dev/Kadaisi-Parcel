@@ -76,3 +76,11 @@ describe('AudiencePicker for riders', () => {
     expect(screen.getByRole('link', { name: /^Sign/ }).getAttribute('href')).toBe('/signup?role=rider')
   })
 })
+describe('AudiencePicker panel', () => {
+  it('is labelled by the selected tab and offers three services', async () => {
+    wrap(<AudiencePicker />)
+    await userEvent.click(screen.getByRole('tab', { name: 'An office' }))
+    const panel = screen.getByRole('tabpanel', { name: 'An office' })
+    expect([...panel.querySelectorAll('a[href^="/services/"]')]).toHaveLength(3)
+  })
+})
