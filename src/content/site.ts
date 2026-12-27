@@ -58,6 +58,9 @@ export const CANNOT_SEND: { group: string; items: string }[] = [
 
 export type Faq = { q: string; a: string }
 export const FAQ_SEND: Faq[] = [
+  { q: 'Can I keep a rider I liked?', a: 'Tap the star beside their name in Find. Starred riders come first and have their own filter. The stars are kept on this device only.' },
+  { q: 'Where are the tracking numbers I looked up?', a: 'The tracking page lists the last five found on this device, with the status each had then. Clear removes them.' },
+  { q: 'Can I print a record of a delivery?', a: 'Yes. Open a delivered parcel and choose Print delivery record. It shows the tracking number, route, weight, fare with GST, rider and delivery time, without addresses or phone numbers. It is not a tax invoice.' },
   { q: 'Where do you deliver?', a: 'Within Chennai. Both pickup and drop must be inside the service area.' },
   { q: 'How heavy can a parcel be?', a: 'Up to 30 kg for each booking.' },
   { q: 'How is the price worked out?', a: 'A base fare for the speed you choose, a per-km charge on the estimated road distance, and ₹15 for each kilogram after the first. Fares include GST.' },
