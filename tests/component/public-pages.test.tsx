@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import * as P from '../../src/pages/site/Pages'
-import { VEHICLE_GUIDE } from '../../src/content/site'
+import { BUSINESS_USE, VEHICLE_GUIDE } from '../../src/content/site'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -37,5 +37,13 @@ describe('riders page vehicles', () => {
   it('has a card for each', () => {
     open(<P.Riders />)
     for (const v of VEHICLE_GUIDE) expect(headings()).toContain(v.title)
+  })
+})
+describe('business page', () => {
+  it('links to sign up and to contact, and lists each use', () => {
+    open(<P.Business />)
+    expect(hrefs()).toContain('/signup')
+    expect(hrefs().some((h) => h.startsWith('/contact'))).toBe(true)
+    for (const [title] of BUSINESS_USE) expect(headings()).toContain(title)
   })
 })
