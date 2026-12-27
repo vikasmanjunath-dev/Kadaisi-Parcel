@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Button, Group, Page, Roll, Segmented, Select, TextField } from '../components/ui'
 import { useAct } from '../components/domain-ui'
@@ -9,14 +9,18 @@ import { useToast } from '../components/Toast'
 import { friendly } from '../lib/errors'
 import { focusFirstError } from '../lib/forms'
 import { AREAS } from '../lib/config'
-import { SERVICES, normalizePhone, quotePaise, validPhone, type Service } from '../lib/domain'
+import { dropQuote, keptQuote } from '../lib/quote'
+import { EXTRA_KG_PAISE, SERVICES, distanceKm, normalizePhone, rupees, quotePaise, validPhone, type Service } from '../lib/domain'
 
 export default function Book() {
   const { me, data } = useApp()
   const toast = useToast()
   const nav = useNavigate()
   const { act, busy } = useAct()
-  const again = useLocation().state as Again | null // "Book again" from an earlier parcel; the sender still confirms
+  const passed = useLocation().state as Again | null // "Book again" from an earlier parcel; the sender still confirms
+  const [kept] = useState(keptQuote) // or the price worked out on the public pages
+  useEffect(dropQuote, [])
+  const again: Again | null = passed ?? kept
   const [v, setV] = useState(() => ({ from: again?.from && AREAS[again.from] ? again.from : 'Adyar', pickup: again?.pickup ?? '', to: again?.to && AREAS[again.to] ? again.to : 'Anna Nagar', drop: again?.drop ?? '', name: again?.name ?? '', phone: again?.phone ?? '', weight: again?.weight ?? '1' }))
   const [service, setService] = useState<Service>(again?.service ?? 'express')
   // R-015: the same details sent again book once; changed details are a new booking, with a new key
@@ -24,7 +28,7 @@ export default function Book() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   if (me.role !== 'customer') return <Navigate to="/app" replace />
   // a shop sends from the same counter every time: take the pickup from the last booking, no new storage
-  const last = again ? undefined : data?.shipments[0]
+  const last = passed ? undefined : data?.shipments[0]
   const useLast = () => shipmentExtras(last!.id)
     .then(({ contacts }) => { if (!contacts) return toast('That pickup address is no longer available'); setV((x) => ({ ...x, from: AREAS[last!.pickup_area] ? last!.pickup_area : x.from, pickup: contacts.pickup_address })); setErrors((x) => ({ ...x, pickup: '' })) })
     .catch((e: Error) => toast(friendly(e)))
@@ -64,6 +68,7 @@ export default function Book() {
   }
   const areas = Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)
   const priced = v.weight === '' || (weight >= 0.1 && weight <= 30)
+  const km = distanceKm(AREAS[v.from], AREAS[v.to]) * 1.3, extra = Math.max(Math.ceil(weight || 1) - 1, 0), rate = SERVICES[service]
   const price = quotePaise(AREAS[v.from], AREAS[v.to], weight || 1, service) / 100
 
   return (
@@ -84,6 +89,7 @@ export default function Book() {
           </div>
         </Group>
         <p className="text-title2" aria-live="polite">{priced ? <>Total ₹<Roll value={price} /></> : 'Total: enter 0.1 to 30 kg'}</p>
+        {priced && <p className="text-footnote text-label-2">About {km.toFixed(1)} km: {rupees(rate.base)} base + {rupees(Math.round(km * rate.perKm))} distance{extra > 0 && ` + ${rupees(extra * EXTRA_KG_PAISE)} for ${extra} extra kg`}, to the nearest rupee.</p>}
         <Button type="submit" className="w-full" disabled={busy}>Confirm booking</Button>
         <p className="text-footnote text-label-2">Payment is collected in person. Online payment is not included.</p>
       </form>

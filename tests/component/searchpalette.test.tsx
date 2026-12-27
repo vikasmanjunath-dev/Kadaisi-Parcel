@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import SearchPalette from '../../src/components/SearchPalette'
+import SearchPalette, { searchEntries } from '../../src/components/SearchPalette'
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', '') }
@@ -59,5 +59,11 @@ describe('site search palette', () => {
   it('declares an autocomplete list', () => {
     open()
     expect(box().getAttribute('aria-autocomplete')).toBe('list')
+  })
+})
+
+describe('things to do', () => {
+  it.each([['book', '/signup'], ['send', '/signup'], ['log in', '/login'], ['sign up', '/signup']])('finds "%s"', (q, to) => {
+    expect(searchEntries(q).map((e) => e.to)).toContain(to)
   })
 })

@@ -32,6 +32,22 @@ const fill = async (over: Record<string, string> = {}) => {
 const confirm = () => userEvent.click(screen.getByRole('button', { name: 'Confirm booking' }))
 
 describe('book a parcel', () => {
+  it('starts from the price worked out on the public pages, once', () => {
+    sessionStorage.setItem('kp-quote', JSON.stringify({ from: 'Porur', to: 'Egmore', weight: '4', service: 'same_day' }))
+    show()
+    expect((screen.getByLabelText('Pickup area') as HTMLSelectElement).value).toBe('Porur')
+    expect((screen.getByLabelText('Drop area') as HTMLSelectElement).value).toBe('Egmore')
+    expect((screen.getByLabelText('Weight (kg)') as HTMLInputElement).value).toBe('4')
+    expect(sessionStorage.getItem('kp-quote')).toBeNull()
+  })
+  it('explains the total, and the extra weight only when there is some', async () => {
+    show()
+    expect(screen.getByText(/^About 10\.\d km: ₹99 base \+ ₹\d+(\.\d+)? distance, to the nearest rupee\.$|^About \d+\.\d km: ₹99 base/)).toBeTruthy()
+    expect(screen.queryByText(/extra kg/)).toBeNull()
+    const box = screen.getByLabelText('Weight (kg)')
+    await userEvent.clear(box); await userEvent.type(box, '3')
+    expect(screen.getByText(/\+ ₹30 for 2 extra kg/)).toBeTruthy()
+  })
   it('refuses a drop that is the pickup, but not another address in the same area', async () => {
     show()
     await fill({ 'Pickup address': '12 Lake View Road', 'Drop address': '12 lake view  road' })

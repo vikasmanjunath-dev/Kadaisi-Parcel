@@ -33,6 +33,7 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
   const [error, setError] = useState('')
   const [duty, setDuty] = useState<Duty>({ on: false, ghost: false, position: null, error: '' })
   const seen = useRef<Map<string, string> | null>(null)
+  const parcels = useRef<Map<string, string> | null>(null)
   const latest = useRef(0)
 
   const reloadMe = useCallback(async () => {
@@ -50,10 +51,17 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
       if (prev) for (const r of requests) {
         if (prev.get(r.id) === r.status) continue
         const name = people.get(r.rider_id === userId ? r.customer_id : r.rider_id)?.full_name ?? 'Someone'
-        if (r.status === 'pending' && r.rider_id === userId) toast(`New pickup request from ${name}`)
+        if (r.status === 'pending' && r.rider_id === userId) { toast(`New pickup request from ${name}`); navigator.vibrate?.([200, 100, 200]) }
         if (r.status === 'accepted' && r.customer_id === userId) { toast(`${name} accepted your request`); navigator.vibrate?.(10) }
         if (r.status === 'declined' && r.customer_id === userId) toast(`${name} declined the request`)
       }
+      for (const s of shipments) {
+        const was = parcels.current?.get(s.id)
+        if (s.customer_id !== userId || !was || was === s.status) continue
+        const news = { picked_up: 'picked up', in_transit: 'on the way', delivered: 'delivered' }[s.status as 'picked_up']
+        if (news) toast(`Parcel ${s.awb} is ${news}`)
+      }
+      parcels.current = new Map(shipments.map((s) => [s.id, s.status]))
       seen.current = new Map(requests.map((r) => [r.id, r.status]))
       setData({ shipments, requests, people })
       setError('')

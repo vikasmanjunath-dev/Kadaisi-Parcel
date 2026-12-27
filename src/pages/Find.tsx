@@ -3,7 +3,7 @@ import { SearchX } from 'lucide-react'
 import { Avatar, Button, Chip, Empty, Item, Loading, Page, Row, Select, TextField } from '../components/ui'
 import { Sheet } from '../components/Sheet'
 import { RiderCard, ShipmentRow, riderState } from '../components/domain-ui'
-import { listRiders, type Profile } from '../lib/api'
+import { listRiders, liveRiders, type Profile } from '../lib/api'
 import { useApp } from '../lib/session'
 import { friendly } from '../lib/errors'
 import { AREAS, TAGS, VEHICLES } from '../lib/config'
@@ -20,9 +20,14 @@ function Riders() {
   const [error, setError] = useState('')
   const [f, setF] = useState<RiderFilter>({})
   const [open, setOpen] = useState<Profile | null>(null)
-  const load = () => { setError(''); listRiders().then(setRiders).catch((e) => setError(friendly(e))) }
+  const [live, setLive] = useState<ReadonlySet<string>>(new Set())
+  const load = () => {
+    setError('')
+    listRiders().then(setRiders).catch((e) => setError(friendly(e)))
+    liveRiders().then((l) => setLive(new Set(l.map((r) => r.id)))).catch(() => {})
+  }
   useEffect(load, [])
-  const shown = filterRiders(riders ?? [], f)
+  const shown = filterRiders(riders ?? [], f).sort((a, b) => Number(live.has(b.id)) - Number(live.has(a.id)))
   const label = { none: 'Connect', pending: 'Requested', accepted: 'Connected', declined: 'Declined', cancelled: 'Connect', completed: 'Connect' }
   return (
     <Page title="Find riders">
@@ -48,7 +53,7 @@ function Riders() {
               const s = riderState(data?.requests ?? [], r.id).status
               return (
                 <li key={r.id}><Item i={i}>
-                  <Row leading={<Avatar name={r.full_name} src={r.photo} />} title={r.full_name} subtitle={<span className="capitalize">{r.vehicle_type} · {r.area}</span>}
+                  <Row leading={<Avatar name={r.full_name} src={r.photo} />} title={r.full_name} subtitle={<><span className="capitalize">{r.vehicle_type} · {r.area}</span>{live.has(r.id) && <span className="text-[var(--green-text)]"> · On duty now</span>}</>}
                     trailing={<Button small variant={s === 'accepted' || s === 'pending' ? 'success' : 'secondary'} onClick={() => setOpen(r)} aria-label={`${label[s]}: ${r.full_name}`}>{label[s]}</Button>} />
                 </Item></li>
               )

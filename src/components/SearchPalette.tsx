@@ -23,6 +23,8 @@ const ENTRIES: Entry[] = (() => {
   for (const c of FOOTER) for (const [to, label] of c.links) if (!to.includes('?') && !to.includes('#')) add(to, label, c.title)
   for (const a of Object.keys(AREAS)) add(`/areas/${slugify(a)}`, `Delivery in ${a}`, 'Areas we serve', 'chennai neighbourhood')
   for (const g of GUIDES) add(`/guides/${g.slug}`, g.title, 'Guides', g.summary)
+  add('/signup', 'Book a parcel', 'Tools', 'send new booking sign up register create account')
+  add('/login', 'Log in', 'Account', 'sign in my account dashboard')
   add('/track', 'Track a parcel', 'Tools', 'tracking number status where is my parcel')
   add('/pricing', 'Rate calculator', 'Tools', 'price fare cost how much rates')
   add('/support', 'Support and FAQ', 'Help', 'help question refund late damaged lost')

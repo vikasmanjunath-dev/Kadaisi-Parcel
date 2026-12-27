@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { m } from 'framer-motion'
 import { Ban, Flag, Mail, Phone, Radio } from 'lucide-react'
-import { Avatar, Button, Row, Select, Switch, Tag, TextField, buttonClass } from './ui'
+import { Avatar, Button, CopyButton, Row, Select, Switch, Tag, TextField, buttonClass } from './ui'
 import { Sheet } from './Sheet'
 import { useToast } from './Toast'
 import { friendly } from '../lib/errors'
 import { rpc, type PickupRequest, type Profile, type Shipment } from '../lib/api'
 import { useApp } from '../lib/session'
-import { STATUS_LABEL, cooldownLeft, rupees, type RequestStatus, type Rider } from '../lib/domain'
+import { STATUS_LABEL, SERVICES, cooldownLeft, distanceKm, rupees, shortDate, type RequestStatus, type Rider } from '../lib/domain'
 
 /** Run a server action, show its error as a toast, then refresh. */
 export function useAct() {
@@ -36,12 +36,14 @@ export function ShipmentRow({ s }: { s: Shipment }) {
     <Link to={`/app/shipment/${s.id}`} className="press flex min-h-14 items-center gap-3 px-4 py-2">
       <span className="min-w-0 flex-1">
         <span className="block">{s.pickup_area} → {s.drop_area}</span>
-        <span className="tnum block text-subhead text-label-2">{s.awb} · {rupees(s.price_paise)}</span>
+        <span className="tnum block text-subhead text-label-2">{s.awb} · {rupees(s.price_paise)} · {shortDate(s.created_at)}</span>
       </span>
       <span className={`shrink-0 text-footnote font-semibold ${s.status === 'delivered' || s.status === 'accepted' ? 'text-[var(--green-text)]' : s.status === 'cancelled' ? 'text-[var(--red-text)]' : 'text-[var(--blue-text)]'}`}>{STATUS_LABEL[s.status]}</span>
     </Link>
   )
 }
+
+const roadKm = (s: Shipment) => distanceKm({ lat: s.pickup_lat, lng: s.pickup_lng }, { lat: s.drop_lat, lng: s.drop_lng }) * 1.3
 
 export function RequestCard({ request }: { request: PickupRequest }) {
   const { data } = useApp()
@@ -60,6 +62,7 @@ export function RequestCard({ request }: { request: PickupRequest }) {
         <div className="min-w-0">
           <p className="truncate text-headline">{who?.full_name ?? 'Customer'}</p>
           {s && <p className="text-subhead text-label-2">{s.pickup_area} → {s.drop_area} · {Number(s.weight_kg)} kg · {rupees(s.price_paise)}</p>}
+          {s && <p className="text-footnote text-label-2">About {roadKm(s).toFixed(1)} km · {SERVICES[s.service].label}, {SERVICES[s.service].eta.toLowerCase()}</p>}
         </div>
       </div>
       <div className="flex gap-2">
@@ -78,8 +81,8 @@ export function Contact({ userId }: { userId: string }) {
   if (!c || (!c.phone && !c.email)) return <p className="text-subhead text-label-2">No contact details shared.</p>
   return (
     <div className="flex flex-wrap gap-2">
-      {c.phone && <a className={buttonClass('secondary')} href={`tel:+91${c.phone}`}><Phone size={20} strokeWidth={1.75} aria-hidden />{c.phone}</a>}
-      {c.email && <a className={buttonClass('secondary')} href={`mailto:${c.email}`}><Mail size={20} strokeWidth={1.75} aria-hidden />{c.email}</a>}
+      {c.phone && <span className="inline-flex items-center gap-1"><a className={buttonClass('secondary')} href={`tel:+91${c.phone}`}><Phone size={20} strokeWidth={1.75} aria-hidden />{c.phone}</a><CopyButton value={`+91${c.phone}`} what="Phone number" /></span>}
+      {c.email && <span className="inline-flex items-center gap-1"><a className={buttonClass('secondary')} href={`mailto:${c.email}`}><Mail size={20} strokeWidth={1.75} aria-hidden />{c.email}</a><CopyButton value={c.email} what="Email" /></span>}
     </div>
   )
 }

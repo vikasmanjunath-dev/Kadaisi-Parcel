@@ -7,6 +7,7 @@ import { db, getContacts, rpc, updateContacts, updateProfile, type Contacts } fr
 import { useApp } from '../lib/session'
 import { signOut } from '../lib/signOut'
 import { friendly } from '../lib/errors'
+import { focusFirstError } from '../lib/forms'
 import { AREAS, TAGS, VEHICLES } from '../lib/config'
 import { normalizePhone, validPhone } from '../lib/domain'
 import { getTheme, setTheme, type Theme } from '../lib/theme'
@@ -34,6 +35,7 @@ export default function Profile() {
   const [blocks, setBlocks] = useState<{ id: string; full_name: string }[]>([])
   const [theme, set] = useState<Theme>(getTheme())
   const [confirm, setConfirm] = useState('')
+  const [errors, setErrors] = useState<{ name?: string; phone?: string }>({})
   const savedContacts = useRef<string>('')
   const [deleting, setDeleting] = useState(false)
   const loadBlocks = useCallback(() => { rpc<{ id: string; full_name: string }[]>('my_blocks').then((b) => setBlocks(Array.isArray(b) ? b : [])).catch(() => {}) }, [])
@@ -57,8 +59,12 @@ export default function Profile() {
   }
   const save = async (e: FormEvent) => {
     e.preventDefault()
-    if (form.full_name.trim().length < 2) return toast('Enter your name')
-    if (contacts && !validPhone(normalizePhone(contacts.phone))) return toast('Enter a 10-digit mobile number')
+    const wrong = {
+      name: form.full_name.trim().length < 2 ? 'Enter your name.' : undefined,
+      phone: contacts && !validPhone(normalizePhone(contacts.phone)) ? 'Enter a 10-digit mobile number.' : undefined,
+    }
+    setErrors(wrong)
+    if (wrong.name || wrong.phone) return void focusFirstError(e.target as HTMLElement)
     await act(async () => {
       await updateProfile(userId, { ...form, full_name: form.full_name.trim() })
       if (contacts) await updateContacts(userId, { phone: normalizePhone(contacts.phone), share_phone: contacts.share_phone, share_email: contacts.share_email })
@@ -93,7 +99,7 @@ export default function Profile() {
             </label>
             {form.photo && <button type="button" className="press inline-flex min-h-11 items-center text-body text-[var(--red-text)]" onClick={() => setForm({ ...form, photo: null })}>Remove</button>}
           </div>
-          <TextField label="Full name" value={form.full_name} maxLength={60} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+          <TextField label="Full name" value={form.full_name} maxLength={60} error={errors.name} onChange={(e) => { setForm({ ...form, full_name: e.target.value }); setErrors({ ...errors, name: undefined }) }} />
           <Select label="Area" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })}>{Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)}</Select>
           {me.role === 'rider' && (
             <>
@@ -103,12 +109,13 @@ export default function Profile() {
                 <div className="flex flex-wrap gap-2">{TAGS.map((t) => <Chip key={t} selected={form.tags.includes(t)} onClick={() => toggleTag(t)}>{t}</Chip>)}</div>
               </fieldset>
               <TextField label="Bio" value={form.bio} maxLength={240} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
+              {form.bio.length >= 200 && <p className="text-caption text-label-2">{240 - form.bio.length} characters left</p>}
             </>
           )}
         </div>
         {!contacts ? (contactsError ? <div className="card flex items-center justify-between gap-3 p-4"><p className="text-subhead">Contact details could not be loaded.</p><Button small variant="secondary" onClick={loadContacts}>Try again</Button></div> : <Loading rows={2} />) : (
           <Group title="Contact details">
-            <div className="p-4"><TextField label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" value={contacts.phone} onChange={(e) => setContacts({ ...contacts, phone: e.target.value })} /></div>
+            <div className="p-4"><TextField label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" value={contacts.phone} error={errors.phone} onChange={(e) => { setContacts({ ...contacts, phone: e.target.value }); setErrors({ ...errors, phone: undefined }) }} /></div>
             <Row title="Share phone" subtitle="Only after a request is accepted" trailing={<Switch label="Share phone" checked={contacts.share_phone} onChange={(v) => setContacts({ ...contacts, share_phone: v })} />} />
             <Row title="Share email" subtitle={contacts.email} trailing={<Switch label="Share email" checked={contacts.share_email} onChange={(v) => setContacts({ ...contacts, share_email: v })} />} />
             {contacts.vehicle_reg && <Row title={contacts.vehicle_reg} subtitle="Vehicle number · never shown to others" />}

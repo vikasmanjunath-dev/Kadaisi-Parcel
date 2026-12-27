@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Download, Inbox, Map as MapIcon, PackagePlus, Search } from 'lucide-react'
-import { Avatar, Button, Empty, Group, Item, Loading, Page, Roll, Row, TextField, buttonClass } from '../components/ui'
+import { Avatar, Button, Empty, Group, Item, Loading, Page, Roll, Row, Segmented, TextField, buttonClass } from '../components/ui'
 import { Contact, DutyCard, RequestCard, ShipmentRow } from '../components/domain-ui'
 import { LISTED, allShipments, countLiveRiders, deliveredSince, listShipments, type Shipment } from '../lib/api'
 import { useToast } from '../components/Toast'
@@ -35,9 +35,10 @@ export default function Dashboard() {
   const nav = useNavigate()
   const customer = me.role === 'customer'
   const [active, setActive] = useState<number | null>(null)
+  const [countFailed, setCountFailed] = useState(false)
   useEffect(() => {
     if (!customer) return
-    const load = () => countLiveRiders().then(setActive).catch(() => {})
+    const load = () => countLiveRiders().then((n) => { setActive(n); setCountFailed(false) }).catch(() => setCountFailed(true))
     load()
     const back = () => { if (!document.hidden) load() }
     const t = setInterval(back, 10000)
@@ -56,12 +57,14 @@ export default function Dashboard() {
   const all = [...listed, ...older.filter((s) => !seen.has(s.id))]
   const shipments = all.filter((s) => (customer ? true : s.rider_id === userId))
   const [q, setQ] = useState('')
+  const [which, setWhich] = useState<'all' | 'active' | 'finished'>('all')
   const [pages, setPages] = useState(1) // the list grows twenty at a time
   const [exporting, setExporting] = useState(false)
   const toast = useToast()
   // a tracking number is often typed or pasted with spaces or dashes
   const needle = q.trim(), code = normalizeAwb(q)
-  const found = needle ? shipments.filter((s) => matchesWords(`${s.awb} ${s.pickup_area} ${s.drop_area} ${STATUS_LABEL[s.status]}`, needle) || (/[0-9]/.test(code) && s.awb.includes(code))) : shipments
+  const kept = which === 'all' ? shipments : shipments.filter((s) => (s.status === 'delivered' || s.status === 'cancelled') === (which === 'finished'))
+  const found = needle ? kept.filter((s) => matchesWords(`${s.awb} ${s.pickup_area} ${s.drop_area} ${STATUS_LABEL[s.status]}`, needle) || (/[0-9]/.test(code) && s.awb.includes(code))) : kept
   const shown = found.slice(0, pages * 20)
   const loadOlder = async () => {
     setFetching(true)
@@ -87,7 +90,7 @@ export default function Dashboard() {
       {error && <p role="alert" className="text-footnote text-[var(--red-text)]">{error} <Button small variant="secondary" onClick={refresh}>Retry</Button></p>}
       {customer ? (
         <>
-          <p className="text-body text-label-2">{active == null ? 'Checking riders…' : <><strong className="text-label"><Roll value={active} /></strong> riders active now</>}</p>
+          <p className="text-body text-label-2">{active == null ? (countFailed ? 'Rider count is not available right now.' : 'Checking riders…') : <><strong className="text-label"><Roll value={active} /></strong> riders active now</>}</p>
           <div className="grid grid-cols-3 gap-3">
             {[{ to: '/app/book', icon: PackagePlus, label: 'Book' }, { to: '/app/map', icon: MapIcon, label: 'Live map' }, { to: '/app/find', icon: Search, label: 'Riders' }].map(({ to, icon: Icon, label }) => (
               <Link key={to} to={to} className="card press lift flex flex-col items-center gap-2 p-4 text-subhead"><Icon strokeWidth={1.75} className="text-[var(--blue-text)]" aria-hidden />{label}</Link>
@@ -119,6 +122,7 @@ export default function Dashboard() {
             </Group>
           )}
           {(shipments.length > 5 || q) && <TextField label={customer ? 'Find a parcel' : 'Find a job'} placeholder="Tracking number, area or status" value={q} onChange={(e) => { setQ(e.target.value); setPages(1) }} />}
+          {shipments.length > 5 && <Segmented label="Which parcels" value={which} onChange={(w) => { setWhich(w); setPages(1) }} options={[{ value: 'all', label: 'All' }, { value: 'active', label: 'Active' }, { value: 'finished', label: 'Finished' }]} />}
           {shipments.length > 0 ? (
             <>
               <Group title={customer ? 'Your parcels' : 'Your jobs'}>{shown.map((s, i) => <Item key={s.id} i={i % 20}><ShipmentRow s={s} /></Item>)}{found.length === 0 && <p className="px-4 py-4 text-subhead text-label-2">Nothing matches “{q.trim()}”.</p>}</Group>

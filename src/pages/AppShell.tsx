@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { m } from 'framer-motion'
 import { LayoutDashboard, Map as MapIcon, Search, User, WifiOff } from 'lucide-react'
@@ -25,6 +25,10 @@ function TabBar() {
   const { data, userId } = useApp()
   const pending = data?.requests.filter((r) => r.status === 'pending' && r.rider_id === userId).length ?? 0
   const path = useLocation().pathname.replace(/\/$/, '')
+  useEffect(() => {
+    const badge = navigator as Navigator & { setAppBadge?: (n: number) => Promise<void>; clearAppBadge?: () => Promise<void> }
+    void (pending ? badge.setAppBadge?.(pending) : badge.clearAppBadge?.())?.catch(() => {})
+  }, [pending])
   return (
     // the bar is fixed: measure its underline against the bar (layoutRoot), and only when the tab changes (layoutDependency),
     // or content arriving above a scrolled page sends the underline flying
@@ -53,12 +57,39 @@ function TabBar() {
   )
 }
 
+/** The browser's own word on whether there is a network at all. */
+function useOnline() {
+  const [online, set] = useState(() => navigator.onLine)
+  useEffect(() => {
+    const on = () => set(true), off = () => set(false)
+    addEventListener('online', on); addEventListener('offline', off)
+    return () => { removeEventListener('online', on); removeEventListener('offline', off) }
+  }, [])
+  return online
+}
+
 function Screens() {
+  const online = useOnline()
   const location = useLocation()
   const type = useNavigationType()
+  const arrived = useRef(false)
+  useEffect(() => {
+    if (!arrived.current) { arrived.current = true; return }
+    let tries = 0
+    const find = setInterval(() => {
+      if (document.activeElement !== document.body || ++tries > 20) return clearInterval(find)
+      const heading = document.querySelector<HTMLElement>('main h1')
+      if (!heading) return
+      heading.tabIndex = -1
+      heading.focus({ preventScroll: true })
+      clearInterval(find)
+    }, 50)
+    return () => clearInterval(find)
+  }, [location.pathname])
   const tab = TABS.some((t) => t.to === location.pathname.replace(/\/$/, ''))
   return (
     <>
+      {!online && <p role="status" className="glass fixed inset-x-0 top-[env(safe-area-inset-top)] z-[950] px-4 py-1.5 text-center text-footnote font-semibold lg:top-[60px]">You are offline. This may be out of date.</p>}
       <m.div key={location.pathname} className="lg:pt-[60px]" initial={{ opacity: 0, x: tab ? 0 : type === 'POP' ? -24 : 24 }} animate={{ opacity: 1, x: 0 }}
         transition={tab ? { duration: 0.18 } : { duration: 0.32, ease: [0.32, 0.72, 0, 1] }}>
         <Suspense fallback={<div className="p-5"><Loading /></div>}>
