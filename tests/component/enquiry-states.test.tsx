@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import EnquiryForm from '../../src/components/EnquiryForm'
@@ -38,5 +38,12 @@ describe('without a server', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('The server is not configured.')
     expect((screen.getByLabelText('Your name') as HTMLInputElement).value).toBe('Asha')
     configured = true
+  })
+})
+describe('a form with problems', () => {
+  it('focuses the first invalid box', async () => {
+    render(<EnquiryForm />)
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Your name')))
   })
 })
