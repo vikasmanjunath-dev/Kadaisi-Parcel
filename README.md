@@ -38,6 +38,8 @@ Open http://localhost:5173.
 - **Public website:** home, a service catalogue with a page for each service, solutions and industries, pricing and quote calculator, a fare page for each area, partners, riders, business, about, careers, guides, contact, support and FAQ, policies, tracking.
 - **Desktop home page:** a 3D night road with the film's story acted in thirteen staged scenes (depot, the boss, the lorry, the tea stall, the mirror, his men, the sunglasses close-up, the glasses held up, the coin, sunset, sunrise, the handover, the end). People move with recorded human motion (Microsoft Rocketbox). Each scene's meaning and rules are in [PLAN-3D.md](PLAN-3D.md). Scrolling moves a directed camera from shot to shot. No film clips; always dark.
 - **Customers:** book (the price worked out on a public page carries into the form, which shows how it is made up), search and filter parcels, find riders with those on duty first, live map with the nearest first, request a pickup, delivery code, contact after acceptance, a message when a parcel is picked up, on the way and delivered.
+- **Also for customers:** star riders and filter to them; reopen recently tracked numbers, pasting a whole link if that is what you have; see how long a delivery took and print a record of it.
+- **Also for riders:** one-tap directions to the pickup and drop of an accepted job.
 - **Riders:** go on duty (with consent), ghost mode, see each request's distance and speed, a buzz and an app-icon count for new ones, accept or decline, update status, close a delivery with the receiver's code.
 - **Offline:** the app says when there is no connection, and re-reads when it returns.
 - **Safety:** block, report, account deletion, row-level security on every table.
