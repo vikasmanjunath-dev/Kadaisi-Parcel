@@ -59,3 +59,13 @@ describe('ServiceFinder speed', () => {
     }
   })
 })
+describe('ServiceFinder answers', () => {
+  it('moves the pressed state to the new answer', async () => {
+    wrap(<ServiceFinder />)
+    const pressed = () => screen.getAllByRole('button', { pressed: true }).map((b) => b.textContent)
+    expect(pressed()).toEqual(['Documents', 'Today'])
+    await userEvent.click(screen.getByRole('button', { name: 'Several cartons' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Tomorrow is fine' }))
+    expect(pressed()).toEqual(['Several cartons', 'Tomorrow is fine'])
+  })
+})
