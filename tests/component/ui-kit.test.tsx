@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { Button, Select, TextField } from '../../src/components/ui'
+import { Button, Select, Switch, TextField } from '../../src/components/ui'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -35,5 +35,24 @@ describe('Select', () => {
     render(<><Select label="From"><option>a</option></Select><Select label="To"><option>b</option></Select></>)
     expect(screen.getByLabelText('From')).not.toBe(screen.getByLabelText('To'))
     expect(screen.getByLabelText('From').id).not.toBe(screen.getByLabelText('To').id)
+  })
+})
+describe('Switch', () => {
+  it('reports on or off and asks to flip', async () => {
+    const change = vi.fn()
+    const { rerender } = render(<Switch label="On duty" checked={false} onChange={change} />)
+    const sw = screen.getByRole('switch', { name: 'On duty' })
+    expect(sw.getAttribute('aria-checked')).toBe('false')
+    await userEvent.click(sw)
+    expect(change).toHaveBeenLastCalledWith(true)
+    rerender(<Switch label="On duty" checked onChange={change} />)
+    await userEvent.click(sw)
+    expect(change).toHaveBeenLastCalledWith(false)
+  })
+  it('does nothing while disabled', async () => {
+    const change = vi.fn()
+    render(<Switch label="On duty" checked={false} disabled onChange={change} />)
+    await userEvent.click(screen.getByRole('switch'))
+    expect(change).not.toHaveBeenCalled()
   })
 })
