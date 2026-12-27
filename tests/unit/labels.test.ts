@@ -1,4 +1,4 @@
-import { dot, labelBox, overlaps } from '../../src/components/phoneLabels'
+import { declutter, dot, labelBox, overlaps } from '../../src/components/phoneLabels'
 import { describe, expect, it } from 'vitest'
 
 describe('label box', () => {
@@ -19,5 +19,11 @@ describe('overlap', () => {
     expect(overlaps(near, a)).toBe(true)
     expect(overlaps(a, far)).toBe(false)
     expect(overlaps(a, near, 0)).toBe(false)
+  })
+})
+describe('declutter', () => {
+  const item = (id: string, x: number, rank: number) => ({ id, rank, box: dot(x, 0, 5) })
+  it('keeps the lower rank number of two that collide, and everything that is clear', () => {
+    expect([...declutter([item('village', 0, 3), item('city', 2, 1), item('town', 40, 2)], [])].sort()).toEqual(['city', 'town'])
   })
 })
