@@ -2,8 +2,9 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { HomeBeat } from '../../src/components/scene-beats'
+import { HomeBeat, PriceBeat } from '../../src/components/scene-beats'
 import { SEND_STEPS } from '../../src/content/site'
+import { SERVICES, rupees } from '../../src/lib/domain'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -19,5 +20,15 @@ describe('booking card', () => {
     expect(rows()).toHaveLength(SEND_STEPS.length)
     SEND_STEPS.forEach(([title], i) => expect(rows()[i]).toContain(title))
     expect(screen.getByRole('link', { name: /How it works/ }).getAttribute('href')).toBe('/how-it-works')
+  })
+})
+describe('fare card', () => {
+  it('shows each speed with its base fare and a note that times are targets', () => {
+    wrap(<PriceBeat />)
+    for (const s of Object.values(SERVICES)) {
+      expect(screen.getByText(`${s.label}: ${s.eta}`)).toBeTruthy()
+      expect(screen.getByText(new RegExp(`From ${rupees(s.base)} plus`))).toBeTruthy()
+    }
+    expect(screen.getByText('Times are targets, not guarantees.')).toBeTruthy()
   })
 })
