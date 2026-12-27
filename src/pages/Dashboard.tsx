@@ -125,7 +125,7 @@ export default function Dashboard() {
           {shipments.length > 5 && <Segmented label="Which parcels" value={which} onChange={(w) => { setWhich(w); setPages(1) }} options={[{ value: 'all', label: 'All' }, { value: 'active', label: 'Active' }, { value: 'finished', label: 'Finished' }]} />}
           {shipments.length > 0 ? (
             <>
-              <Group title={customer ? 'Your parcels' : 'Your jobs'}>{shown.map((s, i) => <Item key={s.id} i={i % 20}><ShipmentRow s={s} /></Item>)}{found.length === 0 && <p className="px-4 py-4 text-subhead text-label-2">Nothing matches “{q.trim()}”.</p>}</Group>
+              <Group title={customer ? 'Your parcels' : 'Your jobs'}>{shown.map((s, i) => <Item key={s.id} i={i % 20}><ShipmentRow s={s} /></Item>)}{found.length === 0 && <p className="px-4 py-4 text-subhead text-label-2">{needle ? `Nothing matches “${needle}”.` : `No ${which} ${customer ? 'parcels' : 'jobs'} yet.`}</p>}</Group>
               {found.length > shown.length && <Button variant="secondary" className="w-full" onClick={() => setPages(pages + 1)}>Show more ({shown.length} of {found.length})</Button>}
               {found.length <= shown.length && listed.length >= LISTED && !end && <Button variant="secondary" className="w-full" disabled={fetching} onClick={loadOlder}>{fetching ? 'Loading…' : customer ? 'Load older parcels' : 'Load older jobs'}</Button>}
               {customer && <Button variant="secondary" className="w-full" disabled={exporting} onClick={exportAll}><Download size={17} aria-hidden /> {exporting ? 'Preparing…' : 'Download my parcels (CSV)'}</Button>}
