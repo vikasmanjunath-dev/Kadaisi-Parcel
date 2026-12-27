@@ -2,8 +2,8 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { HomeBeat, PriceBeat } from '../../src/components/scene-beats'
-import { SEND_STEPS } from '../../src/content/site'
+import { HomeBeat, PriceBeat, RiderBeat } from '../../src/components/scene-beats'
+import { SEND_STEPS, VEHICLE_GUIDE } from '../../src/content/site'
 import { SERVICES, rupees } from '../../src/lib/domain'
 
 beforeAll(() => {
@@ -30,5 +30,12 @@ describe('fare card', () => {
       expect(screen.getByText(new RegExp(`From ${rupees(s.base)} plus`))).toBeTruthy()
     }
     expect(screen.getByText('Times are targets, not guarantees.')).toBeTruthy()
+  })
+})
+describe('vehicle card', () => {
+  it('has one row for each vehicle', () => {
+    wrap(<RiderBeat />)
+    expect(rows()).toHaveLength(VEHICLE_GUIDE.length)
+    VEHICLE_GUIDE.forEach((v, i) => expect(rows()[i]).toContain(v.title))
   })
 })
