@@ -1,6 +1,6 @@
 import { VEHICLES } from '../../src/lib/config'
-import { CANNOT_SEND, CAN_SEND, VEHICLE_GUIDE, WHAT_YOU_SEE } from '../../src/content/site'
-import { GUIDES } from '../../src/content/library'
+import { CANNOT_SEND, CAN_SEND, PRIVACY, TERMS, VEHICLE_GUIDE, WHAT_YOU_SEE } from '../../src/content/site'
+import { CANCELLATION, COOKIES, GUIDES, STANDARDS } from '../../src/content/library'
 import { slugify } from '../../src/content/services'
 import { FLOW } from '../../src/lib/domain'
 import { describe, expect, it } from 'vitest'
@@ -29,5 +29,12 @@ describe('guides', () => {
       expect(g.sections.length).toBeGreaterThan(0)
       for (const s of g.sections) expect(Math.min(s.heading.trim().length, s.body.trim().length)).toBeGreaterThan(0)
     }
+  })
+})
+describe('policy pages', () => {
+  it.each([['privacy', PRIVACY], ['terms', TERMS], ['cancellation', CANCELLATION], ['cookies', COOKIES], ['standards', STANDARDS]])('%s is filled in', (_name, doc) => {
+    const sections = Array.isArray(doc) ? doc : (doc as { sections: unknown[] }).sections
+    expect(sections.length).toBeGreaterThan(0)
+    for (const s of sections as { heading: string; body: string }[]) expect(Math.min(s.heading.length, s.body.length)).toBeGreaterThan(0)
   })
 })
