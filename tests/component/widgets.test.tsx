@@ -3,7 +3,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { AudiencePicker, SectionNav, ServiceFinder } from '../../src/components/interactive'
+import { AudiencePicker, SectionNav, ServiceFinder, VehiclePicker } from '../../src/components/interactive'
 import { SERVICES, rupees } from '../../src/lib/domain'
 
 beforeAll(() => {
@@ -82,5 +82,14 @@ describe('AudiencePicker panel', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'An office' }))
     const panel = screen.getByRole('tabpanel', { name: 'An office' })
     expect([...panel.querySelectorAll('a[href^="/services/"]')]).toHaveLength(3)
+  })
+})
+describe('VehiclePicker links', () => {
+  it('points each vehicle at a service page', async () => {
+    wrap(<VehiclePicker />)
+    for (const radio of screen.getAllByRole('radio')) {
+      await userEvent.click(radio)
+      expect(screen.getByRole('link', { name: /What customers book/ }).getAttribute('href')).toMatch(/^\/services\/(two-wheeler|auto|van-and-mini-truck)$/)
+    }
   })
 })
