@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -35,5 +35,15 @@ describe('SectionNav press', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Second' }))
     expect(scrolled).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
     expect(current()).toBe('Second')
+  })
+})
+describe('SectionNav while scrolling', () => {
+  it('highlights the first section still in view', () => {
+    page()
+    const [one, two] = [...document.querySelectorAll('section')]
+    act(() => seen([{ target: one, isIntersecting: false }, { target: two, isIntersecting: true }]))
+    expect(current()).toBe('Second')
+    act(() => seen([{ target: one, isIntersecting: true }]))
+    expect(current()).toBe('First')
   })
 })
