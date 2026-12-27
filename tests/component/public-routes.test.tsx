@@ -37,3 +37,9 @@ describe('a planned service', () => {
     expect(screen.getByRole('form', { name: 'Register interest' })).toBeTruthy()
   })
 })
+describe('unknown addresses', () => {
+  it.each([['/services/:slug', '/services/none', <M.ServiceDetail key="s" />], ['/guides/:slug', '/guides/none', <M.Guide key="g" />], ['/areas/:slug', '/areas/none', <M.AreaDetail key="a" />]])('%s leaves %s', (path, url, page) => {
+    open(path, url, page)
+    expect(screen.getByText('somewhere else')).toBeTruthy()
+  })
+})
