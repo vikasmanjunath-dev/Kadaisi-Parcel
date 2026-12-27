@@ -18,6 +18,7 @@ beforeAll(() => {
 const open = (path: string, url: string, page: React.ReactNode) => render(
   <MemoryRouter initialEntries={[url]}><Routes><Route path={path} element={page} /><Route path="*" element={<p>somewhere else</p>} /></Routes></MemoryRouter>)
 const live = OFFERINGS.find((o) => o.status === 'live')!
+const planned = OFFERINGS.find((o) => o.status === 'planned')!
 
 describe('a live service', () => {
   it('has Book now and the fare link, and no interest form', () => {
@@ -25,5 +26,14 @@ describe('a live service', () => {
     expect(screen.getByRole('link', { name: 'Book now' }).getAttribute('href')).toBe('/signup')
     expect(screen.getByRole('link', { name: 'Check the fare' }).getAttribute('href')).toBe('/pricing')
     expect(screen.queryByRole('button', { name: 'Send' })).toBeNull()
+  })
+})
+describe('a planned service', () => {
+  it('says it is not available and takes interest instead', () => {
+    open('/services/:slug', `/services/${planned.slug}`, <M.ServiceDetail />)
+    expect(screen.getByText('Not available to book yet.')).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'Book now' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Register interest' }).getAttribute('href')).toBe('#interest')
+    expect(screen.getByRole('form', { name: 'Register interest' })).toBeTruthy()
   })
 })
