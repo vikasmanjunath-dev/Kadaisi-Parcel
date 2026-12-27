@@ -4,7 +4,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import * as M from '../../src/pages/site/More'
 import { GUIDES } from '../../src/content/library'
-import { OFFERINGS } from '../../src/content/services'
+import { OFFERINGS, slugify } from '../../src/content/services'
+import { AREAS } from '../../src/lib/config'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -50,5 +51,12 @@ describe('a guide', () => {
     const { container } = open('/guides/:slug', `/guides/${g.slug}`, <M.Guide />)
     expect([...container.querySelectorAll('article h2')].map((h) => h.textContent)).toEqual(g.sections.map((s) => s.heading))
     expect(screen.getByRole('link', { name: 'All guides' }).getAttribute('href')).toBe('/guides')
+  })
+})
+describe('an area page', () => {
+  it('has the fare table of its own area', () => {
+    const area = Object.keys(AREAS)[1]
+    open('/areas/:slug', `/areas/${slugify(area)}`, <M.AreaDetail />)
+    expect(screen.getByRole('region', { name: `Fare table for ${area}` })).toBeTruthy()
   })
 })
