@@ -7,7 +7,8 @@ import Timeline from '../components/Timeline'
 import { ShareTracking } from '../components/shipment-actions'
 import type { Tracking } from '../lib/api'
 import { trackParcel } from '../lib/publicApi'
-import { SERVICES, STATUS_LABEL, clock, findAwb, normalizeAwb, validAwb } from '../lib/domain'
+import { forgetAwbs, recentAwbs, rememberAwb } from '../lib/recent'
+import { SERVICES, STATUS_LABEL, clock, findAwb, normalizeAwb, tookText, validAwb } from '../lib/domain'
 
 export default function Track() {
   const { awb } = useParams()
@@ -57,6 +58,8 @@ export default function Track() {
     nav(`/track/${number}`)
   }
   const d = state.data
+  const [recent, setRecent] = useState(recentAwbs)
+  useEffect(() => { if (d) { rememberAwb(d.awb); setRecent(recentAwbs()) } }, [d])
   useEffect(() => { document.title = `${d ? `${d.awb} · ${STATUS_LABEL[d.status]}` : 'Track'} · Kadaisi Parcel` }, [d])
   return (
     <Page title="Track" gate>
@@ -65,6 +68,15 @@ export default function Track() {
         <Button type="submit" className="w-full">Track</Button>
         {!awb && <p className="text-footnote text-label-2">The number is KP followed by 10 digits. Names, phones and addresses are never shown here. <Link className="underline" to="/how-it-works">How tracking works</Link></p>}
       </form>
+      {!awb && recent.length > 0 && (
+        <section aria-labelledby="recent-parcels">
+          <div className="flex items-center justify-between">
+            <h2 id="recent-parcels" className="text-headline">Looked up on this device</h2>
+            <button type="button" className="press inline-flex min-h-11 items-center text-subhead text-[var(--blue-text)]" onClick={() => { forgetAwbs(); setRecent([]) }}>Clear</button>
+          </div>
+          <ul className="rows">{recent.map((n) => <li key={n}><Link to={`/track/${n}`} className="tnum flex min-h-11 items-center text-body">{n}</Link></li>)}</ul>
+        </section>
+      )}
       {state.loading && <Loading />}
       {state.error && <Empty icon={PackageSearch} title="Something went wrong" text={state.error} action={<Button onClick={() => setTick(tick + 1)}>Try again</Button>} />}
       {awb && !state.loading && !state.error && !d && <Empty icon={PackageSearch} title="Not found" text="Check the tracking number and try again." action={<Link to="/" className={buttonClass('secondary')}>Back home</Link>} />}
@@ -76,6 +88,7 @@ export default function Track() {
             <p className="text-subhead text-label-2">{d.pickup_area} → {d.drop_area}</p>
           </div>
           <Timeline events={d.events} status={d.status} />
+          {d.status === 'delivered' && tookText(d.events) && <p className="text-subhead text-label-2">Delivered in {tookText(d.events)}</p>}
           {['picked_up', 'in_transit'].includes(d.status) && <p className="rounded-btn bg-fill p-3 text-subhead">Receiving this parcel? Keep the 4-digit code from the sender ready, and give it to the rider only when the parcel is in your hands.</p>}
           <ShareTracking awb={d.awb} />
         </section>

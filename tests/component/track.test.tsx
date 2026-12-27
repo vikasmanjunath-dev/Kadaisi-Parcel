@@ -20,6 +20,14 @@ describe('clock', () => {
 const open = () => render(<MemoryRouter initialEntries={['/track/KP0000000001']}><ToastProvider><Routes><Route path="/track/:awb" element={<Track />} /></Routes></ToastProvider></MemoryRouter>)
 
 describe('tracking page freshness', () => {
+  it('says how long a delivered parcel took', async () => {
+    parcel.status = 'delivered'
+    parcel.events = [{ status: 'booked', at: '2026-12-23T06:00:00Z' }, { status: 'delivered', at: '2026-12-23T08:15:00Z' }] as never
+    open()
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    expect(screen.getByText('Delivered in 2 h 15 min')).toBeTruthy()
+    parcel.events = []
+  })
   it('says "No connection" when that is the reason', async () => {
     fails = true
     open()
@@ -57,5 +65,19 @@ describe('tracking page freshness', () => {
     await act(() => vi.advanceTimersByTimeAsync(60_000))
     // the last good status stays, with its own time, not the time of the failed attempt
     expect(screen.getByText(/^Could not refresh\. Status as of/).textContent).toMatch(/2:30\s?pm/i)
+  })
+})
+
+describe('parcels looked up before', () => {
+  const blank = () => render(<MemoryRouter initialEntries={['/track']}><ToastProvider><Routes><Route path="/track" element={<Track />} /></Routes></ToastProvider></MemoryRouter>)
+  it('are kept once found, listed on an empty tracking page, and cleared on request', async () => {
+    localStorage.clear()
+    open()
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    cleanup()
+    blank()
+    expect(screen.getByRole('link', { name: 'KP0000000001' }).getAttribute('href')).toBe('/track/KP0000000001')
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(screen.queryByRole('link', { name: 'KP0000000001' })).toBeNull()
   })
 })

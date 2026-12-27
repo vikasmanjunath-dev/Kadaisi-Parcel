@@ -4,7 +4,7 @@ import { MessageSquare, Printer, RotateCcw, Share2 } from 'lucide-react'
 import { Button, CopyButton, buttonClass } from './ui'
 import { useToast } from './Toast'
 import { APP_NAME } from '../lib/config'
-import { SERVICES, codeMessage, type Service } from '../lib/domain'
+import { SERVICES, codeMessage, rupees, tookText, type Service } from '../lib/domain'
 
 /** Sends the public tracking link: the phone's share sheet where there is one, the clipboard elsewhere. */
 export function ShareTracking({ awb }: { awb: string }) {
@@ -29,6 +29,24 @@ export function BookAgain({ again }: { again: Again }) {
 export type Label = { awb: string; service: Service; weight: number; from: string; to: string; address: string; receiver: string }
 
 /** A label to stick on the box. It sits outside the app and is the only thing the printer gets. */
+export function DeliveryRecord({ record }: { record: { awb: string; service: Service; weight: number; from: string; to: string; fare: number; rider?: string; events: { status: string; at: string }[] } }) {
+  const done = [...record.events].reverse().find((e) => e.status === 'delivered')?.at
+  return (
+    <>
+      <Button variant="secondary" className="w-full" onClick={() => window.print()}><Printer size={17} aria-hidden /> Print delivery record</Button>
+      {createPortal(
+        <div className="parcel-label" data-testid="delivery-record">
+          <p><b>{APP_NAME}</b> · Delivery record</p>
+          <p className="parcel-awb">{record.awb}</p>
+          <p>{record.from} to {record.to}, Chennai</p>
+          <p>{SERVICES[record.service].label} · {record.weight} kg · {rupees(record.fare)} incl. GST</p>
+          {record.rider && <p>Rider: {record.rider}</p>}
+          {done && <p>Delivered {new Date(done).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })}{tookText(record.events) && ` · took ${tookText(record.events)}`}</p>}
+        </div>, document.body)}
+    </>
+  )
+}
+
 export function ParcelLabel({ label }: { label: Label }) {
   return (
     <>

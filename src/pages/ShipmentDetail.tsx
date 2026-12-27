@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Phone, PackageX } from 'lucide-react'
+import { Navigation, Phone, PackageX } from 'lucide-react'
 import { Avatar, Button, ConfirmButton, CopyButton, Empty, Group, Loading, Page, Row, TextField, buttonClass } from '../components/ui'
 import { Contact, RequestCard, Safety, useAct } from '../components/domain-ui'
 import Timeline from '../components/Timeline'
-import { BookAgain, ParcelLabel, SendCode, ShareTracking } from '../components/shipment-actions'
+import { BookAgain, DeliveryRecord, ParcelLabel, SendCode, ShareTracking } from '../components/shipment-actions'
 import { getShipment, rpc, shipmentExtras, type Shipment } from '../lib/api'
+import { directionsUrl } from '../lib/maps'
 import { useApp } from '../lib/session'
 import { friendly } from '../lib/errors'
-import { NEXT_STATUS, SERVICES, STATUS_LABEL, rupees } from '../lib/domain'
+import { NEXT_STATUS, SERVICES, STATUS_LABEL, rupees, tookText } from '../lib/domain'
+
+const Directions = ({ address, area, to }: { address: string; area: string; to: string }) => (
+  <a className="press grid h-11 w-11 place-items-center rounded-full text-[var(--blue-text)]" href={directionsUrl(address, area)} target="_blank" rel="noopener noreferrer" aria-label={`Directions to ${to}`}><Navigation size={18} aria-hidden /></a>
+)
 
 export default function ShipmentDetail() {
   const { id = '' } = useParams()
@@ -70,6 +75,7 @@ export default function ShipmentDetail() {
         </div>
         {loadError && <p role="alert" className="text-footnote text-[var(--red-text)]">{loadError} <Button small variant="secondary" onClick={load}>Retry</Button></p>}
         {extra ? <Timeline events={extra.events} status={s.status} /> : !loadError && <Loading rows={2} />}
+        {extra && s.status === 'delivered' && tookText(extra.events) && <p className="text-subhead text-label-2">Delivered in {tookText(extra.events)}</p>}
       </section>
 
       {customer && extra?.otp && !['delivered', 'cancelled'].includes(s.status) && (
@@ -85,13 +91,14 @@ export default function ShipmentDetail() {
         <div className="space-y-2">
           {!['delivered', 'cancelled'].includes(s.status) && <ShareTracking awb={s.awb} />}
           {extra?.contacts && !['delivered', 'cancelled'].includes(s.status) && <ParcelLabel label={{ awb: s.awb, service: s.service, weight: Number(s.weight_kg), from: s.pickup_area, to: s.drop_area, address: extra.contacts.drop_address, receiver: extra.contacts.receiver_name }} />}
+          {s.status === 'delivered' && extra && <DeliveryRecord record={{ awb: s.awb, service: s.service, weight: Number(s.weight_kg), from: s.pickup_area, to: s.drop_area, fare: s.price_paise, rider: s.rider_id ? data?.people.get(s.rider_id)?.full_name : undefined, events: extra.events }} />}
           {['delivered', 'cancelled'].includes(s.status) && extra && <BookAgain again={{ from: s.pickup_area, to: s.drop_area, weight: String(Number(s.weight_kg)), service: s.service, pickup: extra.contacts?.pickup_address, drop: extra.contacts?.drop_address, name: extra.contacts?.receiver_name, phone: extra.contacts?.receiver_phone }} />}
         </div>
       )}
 
       <Group title="Route">
-        <Row title={s.pickup_area} subtitle={extra?.contacts?.pickup_address ?? noAddress} trailing={mine && extra?.contacts && <CopyButton value={`${extra.contacts.pickup_address}, ${s.pickup_area}, Chennai`} what="Pickup address" />} />
-        <Row title={s.drop_area} subtitle={extra?.contacts?.drop_address ?? noAddress} trailing={mine && extra?.contacts && <CopyButton value={`${extra.contacts.drop_address}, ${s.drop_area}, Chennai`} what="Drop address" />} />
+        <Row title={s.pickup_area} subtitle={extra?.contacts?.pickup_address ?? noAddress} trailing={mine && extra?.contacts && <><CopyButton value={`${extra.contacts.pickup_address}, ${s.pickup_area}, Chennai`} what="Pickup address" />{!['delivered', 'cancelled'].includes(s.status) && <Directions address={extra.contacts.pickup_address} area={s.pickup_area} to="pickup" />}</>} />
+        <Row title={s.drop_area} subtitle={extra?.contacts?.drop_address ?? noAddress} trailing={mine && extra?.contacts && <><CopyButton value={`${extra.contacts.drop_address}, ${s.drop_area}, Chennai`} what="Drop address" />{!['delivered', 'cancelled'].includes(s.status) && <Directions address={extra.contacts.drop_address} area={s.drop_area} to="drop" />}</>} />
         {extra?.contacts && <Row title={extra.contacts.receiver_name} subtitle={`Receiver · ${extra.contacts.receiver_phone}`}
           trailing={mine && <a className={buttonClass('secondary', true)} href={`tel:+91${extra.contacts.receiver_phone}`} aria-label={`Call ${extra.contacts.receiver_name}`}><Phone size={16} aria-hidden />Call</a>} />}
       </Group>

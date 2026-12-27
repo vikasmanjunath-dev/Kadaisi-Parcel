@@ -205,3 +205,12 @@ describe('initials with wide characters', () => {
 describe('booking day', () => {
   it('is the Chennai date, also just after midnight there', () => expect(d.shortDate('2026-12-24T19:00:00Z')).toBe('25 Dec'))
 })
+
+describe('delivery time', () => {
+  const run = (end: string) => d.tookText([{ status: 'booked', at: '2026-12-01T10:00:00Z' }, { status: 'delivered', at: end }])
+  it.each([['2026-12-01T10:00:20Z', '1 min'], ['2026-12-01T10:45:00Z', '45 min'], ['2026-12-01T12:15:00Z', '2 h 15 min'], ['2026-12-01T13:00:00Z', '3 h'], ['2026-12-04T10:00:00Z', '3 days']])('to %s is %s', (end, text) => expect(run(end)).toBe(text))
+  it('says nothing before delivery or for impossible times', () => {
+    expect(d.tookText([{ status: 'booked', at: '2026-12-01T10:00:00Z' }])).toBeNull()
+    expect(run('2026-11-30T10:00:00Z')).toBeNull()
+  })
+})

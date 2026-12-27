@@ -76,6 +76,15 @@ export const quotePaise = (from: Point, to: Point, weight: number, service: Serv
 export const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' })
 /** The day a parcel was booked, as a list shows it: "25 Dec". */
 export const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' })
+/** How long a delivered parcel took from booking to handover, in words; null while there is nothing to say. */
+export function tookText(events: { status: string; at: string }[]): string | null {
+  const at = (s: string) => Date.parse([...events].reverse().find((e) => e.status === s)?.at ?? '')
+  const min = Math.round((at('delivered') - at('booked')) / 60_000)
+  if (!(min >= 0)) return null
+  if (min < 60) return `${Math.max(min, 1)} min`
+  if (min < 48 * 60) return `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`
+  return `${Math.round(min / 1440)} days`
+}
 export const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN')}`
 
 export type Rider = { id: string; full_name: string; area: string; vehicle_type: string | null; tags: string[]; bio: string; photo: string | null; lat?: number; lng?: number; heartbeat_at?: string }

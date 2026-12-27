@@ -13,13 +13,22 @@ vi.mock('../../src/lib/api', async (orig) => ({ ...(await orig<object>()), listR
 import Find from '../../src/pages/Find'
 
 beforeAll(() => { window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList })
-beforeEach(() => { riders = []; live = []; app.me = { role: 'customer' }; app.data = { shipments: [], requests: [], people: new Map() } })
+beforeEach(() => { localStorage.clear(); riders = []; live = []; app.me = { role: 'customer' }; app.data = { shipments: [], requests: [], people: new Map() } })
 afterEach(cleanup)
 const show = () => render(<MemoryRouter><Find /></MemoryRouter>)
 const rider = (id: string, full_name: string, extra = {}) => ({ id, full_name, area: 'Adyar', vehicle_type: 'bike', tags: [], bio: '', photo: null, ...extra })
 const job = (id: string, awb: string, status = 'booked') => ({ id, awb, rider_id: 'r1', customer_id: 'c1', pickup_area: 'Adyar', drop_area: 'Porur', price_paise: 12000, status, service: 'express' })
 
 describe('find riders (customer)', () => {
+  it('lists a starred rider first, ahead of one on duty, and remembers it', async () => {
+    riders = [rider('a', 'Arun Raj'), rider('b', 'Bala Kumar')]; live = ['a']
+    show()
+    await userEvent.click(await screen.findByRole('button', { name: 'Favourite Bala Kumar' }))
+    expect(screen.getByRole('button', { name: 'Favourite Bala Kumar' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getAllByRole('listitem')[0].textContent).toContain('Bala Kumar')
+    cleanup(); show()
+    expect((await screen.findByRole('button', { name: 'Favourite Bala Kumar' })).getAttribute('aria-pressed')).toBe('true')
+  })
   it('reads who is on duty again when the connection returns', async () => {
     riders = [rider('a', 'Arun Raj')]; live = ['a']
     show()
