@@ -67,3 +67,9 @@ describe('the areas list', () => {
     for (const a of Object.keys(AREAS)) expect(hrefs()).toContain(`/areas/${slugify(a)}`)
   })
 })
+describe('contact with a topic', () => {
+  it('preselects the topic from the address', () => {
+    open('/contact', '/contact?topic=Business%20delivery', <M.Contact />)
+    expect((screen.getByLabelText('Topic') as HTMLSelectElement).value).toBe('Business delivery')
+  })
+})
