@@ -21,3 +21,10 @@ describe('a repeated step', () => {
     expect(container.querySelector('time')?.getAttribute('dateTime')).toBe('2026-12-02T05:00:00Z')
   })
 })
+describe('steps read aloud', () => {
+  it('marks reached steps done and the rest not yet', () => {
+    render(<Timeline status="accepted" events={[]} />)
+    const spoken = screen.getAllByRole('listitem').map((li) => li.textContent)
+    expect(spoken).toEqual(['Booked, done', 'Rider assigned, done', 'Picked up, not yet', 'On the way, not yet', 'Delivered, not yet'])
+  })
+})
