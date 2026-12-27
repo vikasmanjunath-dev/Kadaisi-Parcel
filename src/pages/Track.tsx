@@ -8,12 +8,12 @@ import { ShareTracking } from '../components/shipment-actions'
 import type { Tracking } from '../lib/api'
 import { trackParcel } from '../lib/publicApi'
 import { forgetAwbs, recentAwbs, recentStatus, rememberAwb } from '../lib/recent'
-import { SERVICES, STATUS_LABEL, clock, normalizeAwb, tookText, validAwb } from '../lib/domain'
+import { SERVICES, STATUS_LABEL, clock, awbFromText, normalizeAwb, tookText, validAwb } from '../lib/domain'
 
 export default function Track() {
   const { awb } = useParams()
   const nav = useNavigate()
-  const [code, setCode] = useState(awb ?? '')
+  const [typed, setCode] = useState(awb ?? '')
   const [invalid, setInvalid] = useState('')
   const [state, setState] = useState<{ loading: boolean; data: Tracking | null; error: string; at?: number; stale?: boolean }>({ loading: false, data: null, error: '' })
   const [tick, setTick] = useState(0)
@@ -51,6 +51,7 @@ export default function Track() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    const code = awbFromText(typed)
     if (!validAwb(code)) return setInvalid('A tracking number is KP followed by 10 digits.')
     if (normalizeAwb(code) === normalizeAwb(awb ?? '')) return setTick((t) => t + 1)
     nav(`/track/${normalizeAwb(code)}`)
@@ -62,7 +63,7 @@ export default function Track() {
   return (
     <Page title="Track" gate>
       <form onSubmit={submit} noValidate className="space-y-3">
-        <TextField label="Tracking number" value={code} error={invalid} onChange={(e) => { setCode(e.target.value); setInvalid('') }} placeholder="KP0000000000" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} />
+        <TextField label="Tracking number" value={typed} error={invalid} onChange={(e) => { setCode(e.target.value); setInvalid('') }} placeholder="KP0000000000" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} />
         <Button type="submit" className="w-full">Track</Button>
         {!awb && <p className="text-footnote text-label-2">The number is KP followed by 10 digits. Names, phones and addresses are never shown here. <Link className="underline" to="/how-it-works">How tracking works</Link></p>}
       </form>
