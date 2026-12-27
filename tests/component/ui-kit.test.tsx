@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { Avatar, Button, Chip, Group, RequestButton, Row, Select, Switch, TextField, avatarGradient } from '../../src/components/ui'
+import { Avatar, Button, Chip, Group, Loading, RequestButton, Row, Select, Switch, TextField, avatarGradient } from '../../src/components/ui'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -108,5 +108,12 @@ describe('Row', () => {
     expect(open).not.toHaveBeenCalled()
     await userEvent.click(screen.getByRole('button', { name: 'Ravi' }))
     expect(open).toHaveBeenCalledOnce()
+  })
+})
+describe('Loading', () => {
+  it('is one status with the asked number of hidden bars', () => {
+    render(<Loading rows={5} />)
+    const status = screen.getByRole('status', { name: 'Loading' })
+    expect(status.querySelectorAll('[aria-hidden="true"]')).toHaveLength(5)
   })
 })
