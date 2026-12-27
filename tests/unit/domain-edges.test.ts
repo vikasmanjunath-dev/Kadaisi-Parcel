@@ -1,4 +1,4 @@
-import { cluster } from '../../src/lib/domain'
+import { DETENTS, cluster, snapDetent } from '../../src/lib/domain'
 import { describe, expect, it } from 'vitest'
 
 describe('a cluster', () => {
@@ -9,5 +9,11 @@ describe('a cluster', () => {
     expect(groups).toHaveLength(1)
     expect(groups[0].lat).toBeCloseTo(13.041, 6)
     expect(groups[0].lng).toBeCloseTo(80.231, 6)
+  })
+})
+describe('a flicked sheet', () => {
+  it('closes on a fast flick down and opens fully on a flick up', () => {
+    expect(snapDetent(DETENTS[1], -2.5)).toBeNull()
+    expect(snapDetent(DETENTS[1], 2)).toBe(DETENTS[2])
   })
 })
