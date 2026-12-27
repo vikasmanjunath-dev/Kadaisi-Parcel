@@ -7,7 +7,7 @@ import Timeline from '../components/Timeline'
 import { ShareTracking } from '../components/shipment-actions'
 import type { Tracking } from '../lib/api'
 import { trackParcel } from '../lib/publicApi'
-import { SERVICES, STATUS_LABEL, clock, normalizeAwb, validAwb } from '../lib/domain'
+import { SERVICES, STATUS_LABEL, clock, findAwb, normalizeAwb, validAwb } from '../lib/domain'
 
 export default function Track() {
   const { awb } = useParams()
@@ -50,9 +50,11 @@ export default function Track() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!validAwb(code)) return setInvalid('A tracking number is KP followed by 10 digits.')
-    if (normalizeAwb(code) === normalizeAwb(awb ?? '')) return setTick((t) => t + 1)
-    nav(`/track/${normalizeAwb(code)}`)
+    const number = findAwb(code)
+    if (!validAwb(number)) return setInvalid('A tracking number is KP followed by 10 digits.')
+    setCode(number)
+    if (number === normalizeAwb(awb ?? '')) return setTick((t) => t + 1)
+    nav(`/track/${number}`)
   }
   const d = state.data
   useEffect(() => { document.title = `${d ? `${d.awb} · ${STATUS_LABEL[d.status]}` : 'Track'} · Kadaisi Parcel` }, [d])

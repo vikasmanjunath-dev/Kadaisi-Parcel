@@ -195,3 +195,13 @@ Branch `v1/backlog` (not released). Status: ⬜ to check, ✅ passes, 🔧 fixed
 | V-135 | Firefox and Safari 3D road and video on a current build | 🟥 | CI Linux has no GPU; this Mac's test browsers are out of date |
 | V-136 | release and check live | ⬜ | |
 
+
+## Round 4 (2026-12-27): after release 9fa8b40
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-137 | release the merged branch and check live | ✅ | live 9fa8b40; 31 pages at 360 and 1280 px: 0 axe violations, 0 console errors, 0 sideways scroll |
+| V-138 | footer and 3D tests wait for what they need | 🔧 | CI timing failures on WebKit |
+| V-139 | half-filled booking survives a tab switch; asks before a reload | 🔧 | component: book |
+| V-140 | password button announces its own label, not "pressed" | 🔧 | component: auth |
+| V-141 | a pasted link or message finds its tracking number | 🔧 | unit: find-awb |
+| V-142 | dependency update pull requests (7 open, 3 major) | ⬜ | minor group first; vite 8 and TypeScript 7 need their own pass |
