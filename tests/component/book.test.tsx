@@ -55,6 +55,8 @@ describe('book a parcel', () => {
     await confirm()
     expect(screen.getByText('This is the pickup address.')).toBeTruthy()
     expect(calls).toHaveLength(0)
+    // the form moves the cursor to the refused box a moment later: typing before it lands would be split between two boxes
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Drop address')))
     await fill({ 'Drop address': '14 Lake View Road' })
     await confirm()
     await waitFor(() => expect(calls).toHaveLength(1))
