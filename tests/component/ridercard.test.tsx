@@ -123,3 +123,23 @@ describe('RequestCard', () => {
     expect(screen.getByText('Customer')).toBeTruthy()
   })
 })
+
+describe('releasing from the rider card', () => {
+  it('does not offer booking while the parcels are still loading', () => {
+    const was = app.data
+    app.data = null as never
+    wrap(<RiderCard rider={rider} />)
+    expect(screen.queryByRole('link', { name: 'Book a parcel first' })).toBeNull()
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeTruthy()
+    app.data = was
+  })
+  it('asks first and releases only on the answer', async () => {
+    app.data.shipments = [parcel(1, 'accepted')]
+    app.data.requests = [req('accepted')]
+    wrap(<RiderCard rider={rider} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Release rider' }))
+    expect(calls).toHaveLength(0)
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, release' }))
+    await waitFor(() => expect(calls.map((c) => c.fn)).toEqual(['cancel_request']))
+  })
+})

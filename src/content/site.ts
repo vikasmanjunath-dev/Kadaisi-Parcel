@@ -60,7 +60,7 @@ export type Faq = { q: string; a: string }
 export const FAQ_SEND: Faq[] = [
   { q: 'Where do you deliver?', a: 'Within Chennai. Both pickup and drop must be inside the service area.' },
   { q: 'How heavy can a parcel be?', a: 'Up to 30 kg for each booking.' },
-  { q: 'How is the price worked out?', a: 'A base fare for the speed you choose, a per-km charge on the estimated road distance, and ₹15 for each kilogram after the first.' },
+  { q: 'How is the price worked out?', a: 'A base fare for the speed you choose, a per-km charge on the estimated road distance, and ₹15 for each kilogram after the first. Fares include GST.' },
   { q: 'How do I pay?', a: 'In person. Online payment is not available yet.' },
   { q: 'Who picks up my parcel?', a: 'A rider you choose from the live map or the rider list. The rider can accept or decline.' },
   { q: 'What if a rider declines?', a: 'Ask another rider straight away. You can ask the same rider again after 24 hours.' },
@@ -118,7 +118,7 @@ export const PRIVACY: Doc = [
 export const TERMS: Doc = [
   { heading: 'The service', body: 'Kadaisi Parcel connects people sending parcels in Chennai with riders. Delivery times shown are targets, not guarantees.' },
   { heading: 'Your responsibilities', body: 'Pack parcels securely, declare weight honestly, give correct details and never send prohibited items. Riders must hold a valid licence and the documents their vehicle requires.' },
-  { heading: 'Fares and payment', body: 'The fare is fixed at booking and is paid in person.' },
+  { heading: 'Fares and payment', body: 'The fare is fixed at booking, includes GST and is paid in person.' },
   { heading: 'Liability', body: 'No insurance cover is offered at present.' },
   { heading: 'Accounts', body: 'Abuse, fraud or unsafe conduct can lead to an account being removed.' },
 ]

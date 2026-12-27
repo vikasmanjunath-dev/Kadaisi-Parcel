@@ -27,6 +27,12 @@ function Riders() {
     liveRiders().then((l) => setLive(new Set(l.map((r) => r.id)))).catch(() => {})
   }
   useEffect(load, [])
+  useEffect(() => {
+    const back = () => { if (!document.hidden) liveRiders().then((l) => setLive(new Set(l.map((r) => r.id)))).catch(() => {}) }
+    document.addEventListener('visibilitychange', back)
+    addEventListener('online', back)
+    return () => { document.removeEventListener('visibilitychange', back); removeEventListener('online', back) }
+  }, [])
   const shown = filterRiders(riders ?? [], f).sort((a, b) => Number(live.has(b.id)) - Number(live.has(a.id)))
   const label = { none: 'Connect', pending: 'Requested', accepted: 'Connected', declined: 'Declined', cancelled: 'Connect', completed: 'Connect' }
   return (
@@ -34,7 +40,7 @@ function Riders() {
       <div className="space-y-3">
         <TextField label="Search" type="search" placeholder="Name, area, vehicle or tag" value={f.q ?? ''} onChange={(e) => setF({ ...f, q: e.target.value })} />
         <div className="grid grid-cols-2 gap-3">
-          <Select label="Vehicle" value={f.vehicle ?? ''} onChange={(e) => setF({ ...f, vehicle: e.target.value })}><option value="">Any</option>{VEHICLES.map((v) => <option key={v} value={v}>{v}</option>)}</Select>
+          <Select label="Vehicle" value={f.vehicle ?? ''} onChange={(e) => setF({ ...f, vehicle: e.target.value })}><option value="">Any</option>{VEHICLES.map((v) => <option key={v} value={v}>{v[0].toUpperCase() + v.slice(1)}</option>)}</Select>
           <Select label="Area" value={f.area ?? ''} onChange={(e) => setF({ ...f, area: e.target.value })}><option value="">Any</option>{Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)}</Select>
         </div>
         <div className="flex gap-2 overflow-x-auto py-1" role="group" aria-label="Tags">

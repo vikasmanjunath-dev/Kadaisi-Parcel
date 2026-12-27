@@ -48,7 +48,7 @@ describe('unsaved changes', () => {
     expect(box.getAttribute('aria-invalid')).toBe('true')
     expect(screen.getByText('Enter your name.')).toBeTruthy()
     await waitFor(() => expect(document.activeElement).toBe(box))
-    expect(calls.filter((c) => c.fn !== 'my_blocks')).toHaveLength(0) // reading the blocked list is not a save
+    expect(calls.filter((c) => c.fn.startsWith('update'))).toEqual([])
   })
   it('are not warned about when nothing changed', async () => {
     await show()

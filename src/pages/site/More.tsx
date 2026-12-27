@@ -230,7 +230,7 @@ export function Areas() {
       <Block id="list" title="Choose an area">
         <Cards columns="sm:grid-cols-2 lg:grid-cols-3" items={Object.keys(AREAS).map((a) => ({
           title: a,
-          text: `Express fares from ${rupees(Math.min(...Object.keys(AREAS).filter((b) => b !== a).map((b) => quotePaise(AREAS[a], AREAS[b], 1, 'express'))))} to a nearby area.`,
+          text: `Express fares from ${rupees(Math.min(...Object.keys(AREAS).filter((b) => b !== a).map((b) => quotePaise(AREAS[a], AREAS[b], 1, 'express'))))} to a nearby area, GST included.`,
           extra: more(`/areas/${slugify(a)}`, `Fares from ${a}`),
         }))} />
       </Block>

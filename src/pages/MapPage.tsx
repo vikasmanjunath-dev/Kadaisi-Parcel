@@ -27,7 +27,7 @@ function Pin({ lat, lng, name, status, live, photo, selected, dimmed, onSelect }
     const el = ref.current?.getElement()
     if (!el) return
     el.setAttribute('role', 'button')
-    el.setAttribute('aria-label', `${name}${status === 'none' ? '' : `, ${status}`}`)
+    el.setAttribute('aria-label', `${name}${status === 'none' ? '' : `, ${status === 'me' ? 'you' : status}`}`)
     el.firstElementChild?.classList.toggle('selected', selected)
     el.firstElementChild?.classList.toggle('dimmed', dimmed)
   })

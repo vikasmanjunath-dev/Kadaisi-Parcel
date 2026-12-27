@@ -133,3 +133,14 @@ describe('which parcels', () => {
     expect(rows()).toBe(4)
   })
 })
+
+describe('an empty filter', () => {
+  it('names what there is none of', async () => {
+    const p = (n: number) => ({ id: `e${n}`, awb: `KP00000001${10 + n}`, customer_id: 'u1', rider_id: null, pickup_area: 'Adyar', drop_area: 'Porur', price_paise: 100, status: 'booked', service: 'express', created_at: '2026-12-01T10:00:00Z' })
+    app.me = { ...app.me, role: 'customer' }
+    app.data = { shipments: [1, 2, 3, 4, 5, 6].map(p), requests: [], people: new Map() }
+    show()
+    await userEvent.click(screen.getByRole('radio', { name: 'Finished' }))
+    expect(screen.getByText('No finished parcels yet.')).toBeTruthy()
+  })
+})

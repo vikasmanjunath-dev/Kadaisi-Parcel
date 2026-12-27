@@ -142,7 +142,7 @@ test('deliver with code, track publicly, block, stay signed in, delete account',
   // the sender can take their parcel list away
   await customer.goto('/app')
   const [file] = await Promise.all([customer.waitForEvent('download'), customer.getByRole('button', { name: 'Download my parcels (CSV)' }).click()])
-  expect(file.suggestedFilename()).toMatch(/^kadaisi-parcels-\d{4}-\d{2}-\d{2}\.csv$/) // the day is in the name, so files do not overwrite
+  expect(file.suggestedFilename()).toMatch(/^kadaisi-parcels-\d{4}-\d{2}-\d{2}\.csv$/)
   const csv = readFileSync(await file.path(), 'utf8')
   expect(csv).toContain('"Delivered"')
   expect(csv).toContain('"Cancelled"')

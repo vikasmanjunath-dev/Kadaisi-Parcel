@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { m } from 'framer-motion'
 import { Ban, Flag, Mail, Phone, Radio } from 'lucide-react'
-import { Avatar, Button, CopyButton, Row, Select, Switch, Tag, TextField, buttonClass } from './ui'
+import { Avatar, Button, ConfirmButton, CopyButton, Loading, Row, Select, Switch, Tag, TextField, buttonClass } from './ui'
 import { Sheet } from './Sheet'
 import { useToast } from './Toast'
 import { friendly } from '../lib/errors'
@@ -91,6 +91,7 @@ export function Safety({ user, onBlocked }: { user: Pick<Profile, 'id' | 'full_n
   const { act, busy } = useAct()
   const [mode, setMode] = useState<'none' | 'block' | 'report'>('none')
   const [reason, setReason] = useState('safety')
+  const asked = useId()
   const [details, setDetails] = useState('')
   return (
     <div className="space-y-3">
@@ -99,18 +100,18 @@ export function Safety({ user, onBlocked }: { user: Pick<Profile, 'id' | 'full_n
         <Button small variant="destructive" onClick={() => setMode('report')}><Flag size={16} strokeWidth={1.75} aria-hidden />Report</Button>
       </div>
       {mode === 'block' && (
-        <div className="space-y-2">
-          <p className="text-subhead">Block {user.full_name}? You will not see each other, and open requests are cancelled.</p>
+        <div className="space-y-2" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setMode('none') } }}>
+          <p className="text-subhead" id={asked}>Block {user.full_name}? You will not see each other, and open requests are cancelled.</p>
           <div className="flex gap-2">
             <Button small variant="destructive" disabled={busy} onClick={async () => { if (await act(() => rpc('block_user', { other: user.id }), 'Blocked')) onBlocked?.() }}>Confirm block</Button>
-            <Button small variant="secondary" onClick={() => setMode('none')}>Keep</Button>
+            <Button small variant="secondary" autoFocus aria-describedby={asked} onClick={() => setMode('none')}>Keep</Button>
           </div>
         </div>
       )}
       {mode === 'report' && (
         <div className="space-y-2">
           <Select label="Reason" value={reason} onChange={(e) => setReason(e.target.value)}>
-            {['safety', 'abuse', 'fraud', 'spam', 'other'].map((r) => <option key={r} value={r}>{r}</option>)}
+            {['safety', 'abuse', 'fraud', 'spam', 'other'].map((r) => <option key={r} value={r}>{r[0].toUpperCase() + r.slice(1)}</option>)}
           </Select>
           <TextField label="Details (optional)" maxLength={500} value={details} onChange={(e) => setDetails(e.target.value)} />
           <Button small disabled={busy} onClick={async () => { if (await act(() => rpc('report_user', { other: user.id, reason, details }), 'Report sent')) { setMode('none'); setReason('safety'); setDetails('') } }}>Send report</Button>
@@ -182,7 +183,7 @@ export function RiderCard({ rider, onBlocked }: { rider: Rider; onBlocked?: () =
           <>
             <p className="text-headline text-[var(--green-text)]">Connected</p>
             <Contact userId={rider.id} />
-            {releasable && <Button className="w-full" variant="destructive" disabled={busy} onClick={() => act(() => rpc('cancel_request', { request: request.id }), 'Rider released')}>Release rider</Button>}
+            {releasable && <ConfirmButton label="Release rider" question={`Release ${rider.full_name} from your parcel? You can then ask another rider.`} yes="Yes, release" disabled={busy} onConfirm={() => void act(() => rpc('cancel_request', { request: request.id }), 'Rider released')} />}
           </>
         ) : status === 'pending' && request ? (
           <>
@@ -191,7 +192,7 @@ export function RiderCard({ rider, onBlocked }: { rider: Rider; onBlocked?: () =
           </>
         ) : status === 'declined' ? (
           <p className="text-subhead text-label-2">This rider declined. You can ask again in {hoursLeft === 1 ? '1 hour' : `${hoursLeft} hours`}.</p>
-        ) : open.length === 0 ? (
+        ) : !data ? <Loading rows={1} /> : open.length === 0 ? (
           <Link to="/app/book" className={`${buttonClass('primary')} w-full`}>Book a parcel first</Link>
         ) : (
           <>

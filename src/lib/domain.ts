@@ -60,6 +60,8 @@ export function distanceKm(a: Point, b: Point) {
 }
 /** The charge for each whole kilogram after the first; the booking function in the database uses the same number. */
 export const EXTRA_KG_PAISE = 1500
+/** Said wherever a fare is quoted or explained (owner, 2026-12-27): the fare already includes the tax. */
+export const GST_NOTE = 'Fares include GST.'
 /** The fare for a road distance: base for the speed, plus per km, plus ₹15 for each kg after the first, to the nearest rupee. */
 export function farePaise(roadKm: number, weight: number, service: Service) {
   const s = SERVICES[service]
