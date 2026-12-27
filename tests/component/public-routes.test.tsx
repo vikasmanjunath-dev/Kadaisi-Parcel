@@ -86,3 +86,11 @@ describe('careers', () => {
     expect((screen.getByLabelText('Topic') as HTMLSelectElement).value).toBe('Careers')
   })
 })
+describe('partners', () => {
+  it('uses the rider sign-up address throughout', () => {
+    open('/partners', '/partners', <M.Partners />)
+    const signups = hrefs().filter((h) => h?.startsWith('/signup'))
+    expect(signups.length).toBeGreaterThan(0)
+    expect(new Set(signups)).toEqual(new Set(['/signup?role=rider']))
+  })
+})
