@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { Button, Chip, RequestButton, Select, Switch, TextField } from '../../src/components/ui'
+import { Avatar, Button, Chip, RequestButton, Select, Switch, TextField, avatarGradient } from '../../src/components/ui'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -72,5 +72,18 @@ describe('RequestButton', () => {
     rerender(<RequestButton requested onClick={ask} />)
     await userEvent.click(screen.getByRole('button', { name: 'Requested' }))
     expect(ask).toHaveBeenCalledOnce()
+  })
+})
+describe('Avatar', () => {
+  it('shows the photo with an empty description', () => {
+    const { container } = render(<Avatar name="Asha Devi" src="data:image/png;base64,AAAA" />)
+    expect(container.querySelector('img')?.getAttribute('alt')).toBe('')
+  })
+  it('falls back to hidden initials on a steady colour', () => {
+    const { container } = render(<Avatar name="Asha Devi" />)
+    expect(container.textContent).toBe('AD')
+    expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe('true')
+    expect(avatarGradient('Asha Devi')).toBe(avatarGradient('Asha Devi'))
+    expect(avatarGradient('Asha Devi')).toMatch(/^linear-gradient\(135deg, hsl\(\d+/)
   })
 })
