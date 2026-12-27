@@ -81,6 +81,7 @@ export const FAQ_MORE: Faq[] = [
   { q: 'How do I delete my account?', a: 'Open Profile, type DELETE and confirm. It cannot be undone, and waits if a parcel is in transit.' },
 ]
 export const FAQ_RIDE: Faq[] = [
+  { q: 'How do I get to an address?', a: 'On a job you have accepted, the arrow beside each address opens directions in Google Maps.' },
   { q: 'What do I need to sign up?', a: 'An email address, an Indian mobile number, and the type and registration number of your vehicle.' },
   { q: 'When is my location shared?', a: 'Only while you are on duty with the app open. It is rounded to about 10 m and only your latest position is kept.' },
   { q: 'Can I browse without being seen?', a: 'Yes. Ghost mode hides your pin.' },
