@@ -19,7 +19,7 @@ export default function Timeline({ events, status }: { events: { status: Shipmen
           <li key={s} className="flex items-center gap-3" aria-current={s === status ? 'step' : undefined}>
             <span aria-hidden className={`h-3 w-3 rounded-full ${done ? (s === 'cancelled' ? 'bg-red' : 'bg-green') : 'bg-fill'}`} />
             <span className={`flex-1 text-body ${done ? '' : 'text-label-2'}`}>{STATUS_LABEL[s]}<span className="sr-only">{done ? ', done' : ', not yet'}</span></span>
-            {done && at && <time className="tnum text-footnote text-label-2" dateTime={at}>{new Date(at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</time>}
+            {done && at && <time className="tnum text-footnote text-label-2" dateTime={at}>{new Date(at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</time>}
           </li>
         )
       })}

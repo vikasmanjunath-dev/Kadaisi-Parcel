@@ -36,3 +36,10 @@ describe('timeline', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
   })
 })
+
+describe('timeline times', () => {
+  it('are Chennai times wherever the page is read', () => {
+    const { container } = render(<Timeline status="booked" events={[{ status: 'booked', at: '2026-12-24T19:00:00Z' }]} />)
+    expect(container.querySelector('time')?.textContent).toBe('25 Dec, 12:30 am')
+  })
+})
