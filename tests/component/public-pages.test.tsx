@@ -3,6 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import * as P from '../../src/pages/site/Pages'
+import { VEHICLE_GUIDE } from '../../src/content/site'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -16,6 +17,7 @@ beforeAll(() => {
 })
 const open = (page: React.ReactNode) => render(<MemoryRouter>{page}</MemoryRouter>)
 const hrefs = () => screen.getAllByRole('link').map((a) => a.getAttribute('href')!)
+const headings = () => screen.getAllByRole('heading').map((h) => h.textContent)
 
 describe('pricing anchor', () => {
   it('has a section with the id fare-explorer', () => {
@@ -29,5 +31,11 @@ describe('riders page sign-up', () => {
     const signups = hrefs().filter((h) => h.startsWith('/signup'))
     expect(signups.length).toBeGreaterThan(0)
     expect(new Set(signups)).toEqual(new Set(['/signup?role=rider']))
+  })
+})
+describe('riders page vehicles', () => {
+  it('has a card for each', () => {
+    open(<P.Riders />)
+    for (const v of VEHICLE_GUIDE) expect(headings()).toContain(v.title)
   })
 })
