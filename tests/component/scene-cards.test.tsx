@@ -2,9 +2,9 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { HomeBeat, PriceBeat, RiderBeat } from '../../src/components/scene-beats'
+import { AreasBeat, HomeBeat, PriceBeat, RiderBeat } from '../../src/components/scene-beats'
 import { SEND_STEPS, VEHICLE_GUIDE } from '../../src/content/site'
-import { SERVICES, rupees } from '../../src/lib/domain'
+import { FLOW, SERVICES, STATUS_LABEL, rupees } from '../../src/lib/domain'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -37,5 +37,11 @@ describe('vehicle card', () => {
     wrap(<RiderBeat />)
     expect(rows()).toHaveLength(VEHICLE_GUIDE.length)
     VEHICLE_GUIDE.forEach((v, i) => expect(rows()[i]).toContain(v.title))
+  })
+})
+describe('follow card', () => {
+  it('uses the app status labels, in the order a parcel passes them', () => {
+    wrap(<AreasBeat />)
+    FLOW.forEach((s, i) => expect(rows()[i]).toContain(STATUS_LABEL[s]))
   })
 })
