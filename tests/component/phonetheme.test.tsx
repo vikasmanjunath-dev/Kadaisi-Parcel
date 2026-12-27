@@ -1,0 +1,23 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import PhoneTheme from '../../src/components/PhoneTheme'
+
+beforeAll(() => {
+  window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
+})
+afterEach(cleanup)
+
+beforeAll(() => {
+  Element.prototype.animate = (() => ({ cancel() {}, pause() {}, play() {}, finish() {} })) as never // jsdom has no animations
+})
+beforeAll(() => { vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} }); vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} }) })
+const root = () => screen.getByTestId('phone-theme')
+
+describe('phone map', () => {
+  it('opens on the country view for the home scene', () => {
+    render(<PhoneTheme scene="home" />)
+    expect(root().getAttribute('data-scene')).toBe('home')
+    expect(root().getAttribute('data-zoom')).toBe('country')
+  })
+})
