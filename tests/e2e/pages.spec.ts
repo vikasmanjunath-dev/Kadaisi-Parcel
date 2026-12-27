@@ -12,6 +12,7 @@ test('sitemap links to the main pages, and the footer reaches it', async ({ page
   await page.goto('/sitemap')
   for (const name of ['How it works', 'Track a parcel', 'Support & FAQ', 'Privacy']) await expect(page.getByRole('main').getByRole('link', { name, exact: true }).first()).toBeVisible()
   await page.goto('/about')
+  await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible() // until the page arrives, the footer is still moving down
   await page.getByRole('contentinfo').getByRole('link', { name: 'Sitemap', exact: true }).click()
   await expect(page).toHaveURL(/\/sitemap$/)
 })

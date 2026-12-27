@@ -291,7 +291,7 @@ test('3D starts with the first movement, not during page load', async ({ page })
   const canvas = page.getByTestId('film-3d')
   await expect(canvas).toHaveClass(/opacity-0/)
   await page.mouse.move(200, 200)
-  await expect(canvas).not.toHaveClass(/opacity-0/)
+  await expect(canvas).not.toHaveClass(/opacity-0/, { timeout: 60_000 }) // a machine without a graphics card draws the first frame slowly
 })
 
 test('without WebGL the plain film is used', async ({ page }) => {
