@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { SearchX } from 'lucide-react'
+import { SearchX, Star } from 'lucide-react'
 import { Avatar, Button, Chip, Empty, Item, Loading, Page, Row, Select, TextField } from '../components/ui'
 import { Sheet } from '../components/Sheet'
 import { RiderCard, ShipmentRow, riderState } from '../components/domain-ui'
 import { listRiders, liveRiders, type Profile } from '../lib/api'
+import { favouriteIds, toggleFavourite } from '../lib/favourites'
 import { useApp } from '../lib/session'
 import { friendly } from '../lib/errors'
 import { AREAS, TAGS, VEHICLES } from '../lib/config'
@@ -33,7 +34,9 @@ function Riders() {
     addEventListener('online', back)
     return () => { document.removeEventListener('visibilitychange', back); removeEventListener('online', back) }
   }, [])
-  const shown = filterRiders(riders ?? [], f).sort((a, b) => Number(live.has(b.id)) - Number(live.has(a.id)))
+  const [starred, setStarred] = useState(favouriteIds)
+  const rank = (id: string) => (starred.has(id) ? 2 : 0) + (live.has(id) ? 1 : 0)
+  const shown = filterRiders(riders ?? [], f).sort((a, b) => rank(b.id) - rank(a.id))
   const label = { none: 'Connect', pending: 'Requested', accepted: 'Connected', declined: 'Declined', cancelled: 'Connect', completed: 'Connect' }
   return (
     <Page title="Find riders">
@@ -60,7 +63,7 @@ function Riders() {
               return (
                 <li key={r.id}><Item i={i}>
                   <Row leading={<Avatar name={r.full_name} src={r.photo} />} title={r.full_name} subtitle={<><span className="capitalize">{r.vehicle_type} · {r.area}</span>{live.has(r.id) && <span className="text-[var(--green-text)]"> · On duty now</span>}</>}
-                    trailing={<Button small variant={s === 'accepted' || s === 'pending' ? 'success' : 'secondary'} onClick={() => setOpen(r)} aria-label={`${label[s]}: ${r.full_name}`}>{label[s]}</Button>} />
+                    trailing={<><button type="button" aria-pressed={starred.has(r.id)} aria-label={`Favourite ${r.full_name}`} onClick={() => setStarred(toggleFavourite(r.id))} className="press grid h-11 w-11 place-items-center rounded-full"><Star size={18} aria-hidden className={starred.has(r.id) ? 'fill-[var(--orange)] text-[var(--orange)]' : 'text-label-3'} /></button><Button small variant={s === 'accepted' || s === 'pending' ? 'success' : 'secondary'} onClick={() => setOpen(r)} aria-label={`${label[s]}: ${r.full_name}`}>{label[s]}</Button></>} />
                 </Item></li>
               )
             })}
