@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -97,5 +97,17 @@ describe('StatusTimeline steps', () => {
   it('lists every status in the order a parcel passes them', () => {
     wrap(<StatusTimeline />)
     expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(FLOW.map((s, i) => `Step ${i + 1}: ${STATUS_LABEL[s]}`))
+  })
+})
+describe('StatusTimeline pick', () => {
+  it('keeps the chosen step while time passes', () => {
+    vi.useFakeTimers()
+    try {
+      wrap(<StatusTimeline />)
+      act(() => seen([{ target: document.querySelector('ol')!, isIntersecting: true }]))
+      fireEvent.click(screen.getByRole('button', { name: /^Step 3/ }))
+      act(() => { vi.advanceTimersByTime(20_000) })
+      expect(screen.getByRole('button', { pressed: true }).getAttribute('aria-label')).toMatch(/^Step 3/)
+    } finally { vi.useRealTimers() }
   })
 })
