@@ -2,7 +2,8 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { Avatar, Button, Chip, Group, Loading, RequestButton, Row, Select, Switch, TextField, avatarGradient } from '../../src/components/ui'
+import { Inbox } from 'lucide-react'
+import { Avatar, Button, Chip, Empty, Group, Loading, RequestButton, Row, Select, Switch, TextField, avatarGradient } from '../../src/components/ui'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -115,5 +116,12 @@ describe('Loading', () => {
     render(<Loading rows={5} />)
     const status = screen.getByRole('status', { name: 'Loading' })
     expect(status.querySelectorAll('[aria-hidden="true"]')).toHaveLength(5)
+  })
+})
+describe('Empty', () => {
+  it('shows the title as a heading and the action under it', () => {
+    render(<Empty icon={Inbox} title="No parcels yet" text="Book your first one." action={<button>Book</button>} />)
+    expect(screen.getByRole('heading', { name: 'No parcels yet' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Book' })).toBeTruthy()
   })
 })
