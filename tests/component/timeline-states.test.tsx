@@ -15,3 +15,9 @@ describe('progress bar', () => {
     expect(screen.getByTestId('track-progress').getAttribute('data-total')).toBe('5')
   })
 })
+describe('a repeated step', () => {
+  it('uses the newest time', () => {
+    const { container } = render(<Timeline status="accepted" events={[{ status: 'accepted', at: '2026-12-01T05:00:00Z' }, { status: 'accepted', at: '2026-12-02T05:00:00Z' }]} />)
+    expect(container.querySelector('time')?.getAttribute('dateTime')).toBe('2026-12-02T05:00:00Z')
+  })
+})
