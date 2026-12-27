@@ -10,22 +10,33 @@ import { friendly } from '../lib/errors'
 import { focusFirstError } from '../lib/forms'
 import { AREAS } from '../lib/config'
 import { dropQuote, keptQuote } from '../lib/quote'
+import { keepDraft, keptDraft } from '../lib/draft'
 import { EXTRA_KG_PAISE, GST_NOTE, SERVICES, distanceKm, normalizePhone, rupees, quotePaise, validPhone, type Service } from '../lib/domain'
 
 export default function Book() {
-  const { me, data } = useApp()
+  const { me, data, userId } = useApp()
   const toast = useToast()
   const nav = useNavigate()
   const { act, busy } = useAct()
   const passed = useLocation().state as Again | null // "Book again" from an earlier parcel; the sender still confirms
   const [kept] = useState(keptQuote) // or the price worked out on the public pages
   useEffect(dropQuote, [])
-  const again: Again | null = passed ?? kept
+  const [drafted] = useState(() => keptDraft(userId))
+  const again: Again | null = passed ?? kept ?? drafted
   const [v, setV] = useState(() => ({ from: again?.from && AREAS[again.from] ? again.from : 'Adyar', pickup: again?.pickup ?? '', to: again?.to && AREAS[again.to] ? again.to : 'Anna Nagar', drop: again?.drop ?? '', name: again?.name ?? '', phone: again?.phone ?? '', weight: again?.weight ?? '1' }))
   const [service, setService] = useState<Service>(again?.service ?? 'express')
   // R-015: the same details sent again book once; changed details are a new booking, with a new key
   const sent = useRef({ key: '', body: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const typed = !!(v.pickup || v.drop || v.name || v.phone), booked = useRef(false)
+  useEffect(() => {
+    if (booked.current) return
+    keepDraft(userId, typed ? { ...v, service } : null)
+    if (!typed) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault() // a reload or a closed tab would lose it
+    addEventListener('beforeunload', warn)
+    return () => removeEventListener('beforeunload', warn)
+  }, [userId, typed, v, service])
   if (me.role !== 'customer') return <Navigate to="/app" replace />
   // a shop sends from the same counter every time: take the pickup from the last booking, no new storage
   const last = passed ? undefined : data?.shipments[0]
@@ -64,7 +75,10 @@ export default function Book() {
         return rpc<string>('create_shipment', parcel)
       })
     }, 'Parcel booked')
-    if (id) nav(`/app/shipment/${id}`, { replace: true })
+    if (!id) return
+    booked.current = true
+    keepDraft(userId, null)
+    nav(`/app/shipment/${id}`, { replace: true })
   }
   const areas = Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)
   const priced = v.weight === '' || (weight >= 0.1 && weight <= 30)

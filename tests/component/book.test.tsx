@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { keepDraft } from '../../src/lib/draft'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
@@ -17,7 +18,7 @@ import Book from '../../src/pages/Book'
 import { ToastProvider } from '../../src/components/Toast'
 
 beforeAll(() => { window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList })
-beforeEach(() => { calls.length = 0; reply = async () => 'new-id'; app.me = { role: 'customer', full_name: 'Asha Devi' }; app.data = { shipments: [], requests: [], people: new Map() } })
+beforeEach(() => { keepDraft(app.userId, null); calls.length = 0; reply = async () => 'new-id'; app.me = { role: 'customer', full_name: 'Asha Devi' }; app.data = { shipments: [], requests: [], people: new Map() } })
 afterEach(cleanup)
 
 const Where = () => <p data-testid="where">{useLocation().pathname}</p>
@@ -178,5 +179,42 @@ describe('book a parcel', () => {
     app.data = { shipments: [{ id: 's1', pickup_area: 'Velachery' }], requests: [], people: new Map() }
     show({ from: 'Adyar', to: 'Porur', weight: '1', service: 'express' })
     expect(screen.queryByRole('button', { name: 'Use my last pickup' })).toBeNull()
+  })
+})
+
+describe('a half-filled booking', () => {
+  const value = (label: string) => (screen.getByLabelText(label) as HTMLInputElement).value
+  const leaveAndReturn = async () => {
+    show()
+    await fill({ 'Pickup address': '12 Lake View Road', 'Receiver name': 'Meena' })
+    cleanup() // a look at another tab of the app
+    show()
+  }
+  it('is still there after a look at another tab', async () => {
+    await leaveAndReturn()
+    expect([value('Pickup address'), value('Receiver name')]).toEqual(['12 Lake View Road', 'Meena'])
+  })
+  it('is not shown to another account', async () => {
+    const mine = app.userId
+    show(); await fill({ 'Pickup address': '12 Lake View Road' }); cleanup()
+    app.userId = 'someone-else'
+    show()
+    expect(value('Pickup address')).toBe('')
+    app.userId = mine
+  })
+  it('asks before a reload only once something is typed', async () => {
+    const leaving = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
+    show()
+    expect(leaving()).toBe(false)
+    await fill({ 'Drop address': '14 Lake View Road' })
+    expect(leaving()).toBe(true)
+  })
+  it('is forgotten once booked', async () => {
+    show()
+    await fill({ 'Pickup address': '12 Lake View Road', 'Drop address': '14 Lake View Road', 'Receiver name': 'Meena', 'Receiver mobile': '9876543210' })
+    await confirm()
+    await waitFor(() => expect(screen.getByTestId('where')).toBeTruthy())
+    cleanup(); show()
+    expect(value('Pickup address')).toBe('')
   })
 })
