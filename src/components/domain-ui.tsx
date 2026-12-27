@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { m } from 'framer-motion'
 import { Ban, Flag, Mail, Phone, Radio } from 'lucide-react'
-import { Avatar, Button, ConfirmButton, CopyButton, Row, Select, Switch, Tag, TextField, buttonClass } from './ui'
+import { Avatar, Button, ConfirmButton, CopyButton, Loading, Row, Select, Switch, Tag, TextField, buttonClass } from './ui'
 import { Sheet } from './Sheet'
 import { useToast } from './Toast'
 import { friendly } from '../lib/errors'
@@ -191,7 +191,7 @@ export function RiderCard({ rider, onBlocked }: { rider: Rider; onBlocked?: () =
           </>
         ) : status === 'declined' ? (
           <p className="text-subhead text-label-2">This rider declined. You can ask again in {hoursLeft === 1 ? '1 hour' : `${hoursLeft} hours`}.</p>
-        ) : open.length === 0 ? (
+        ) : !data ? <Loading rows={1} /> : open.length === 0 ? (
           <Link to="/app/book" className={`${buttonClass('primary')} w-full`}>Book a parcel first</Link>
         ) : (
           <>

@@ -125,6 +125,14 @@ describe('RequestCard', () => {
 })
 
 describe('releasing from the rider card', () => {
+  it('does not offer booking while the parcels are still loading', () => {
+    const was = app.data
+    app.data = null as never
+    wrap(<RiderCard rider={rider} />)
+    expect(screen.queryByRole('link', { name: 'Book a parcel first' })).toBeNull()
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeTruthy()
+    app.data = was
+  })
   it('asks first and releases only on the answer', async () => {
     app.data.shipments = [parcel(1, 'accepted')]
     app.data.requests = [req('accepted')]
