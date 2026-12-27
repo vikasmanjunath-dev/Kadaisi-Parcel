@@ -1,4 +1,4 @@
-import { DETENTS, cluster, snapDetent } from '../../src/lib/domain'
+import { DETENTS, cluster, codeMessage, snapDetent } from '../../src/lib/domain'
 import { describe, expect, it } from 'vitest'
 
 describe('a cluster', () => {
@@ -15,5 +15,12 @@ describe('a flicked sheet', () => {
   it('closes on a fast flick down and opens fully on a flick up', () => {
     expect(snapDetent(DETENTS[1], -2.5)).toBeNull()
     expect(snapDetent(DETENTS[1], 2)).toBe(DETENTS[2])
+  })
+})
+describe('the code message', () => {
+  it('is at most 160 plain characters with the live address', () => {
+    const m = codeMessage('KP0000000000', '4827', 'https://kadaisi-parcel.vercel.app')
+    expect(m.length).toBeLessThanOrEqual(160)
+    expect(m).toMatch(/^[\x20-\x7E]+$/)
   })
 })
