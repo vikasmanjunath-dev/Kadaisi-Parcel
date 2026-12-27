@@ -32,3 +32,10 @@ describe('phone map scenes', () => {
     expect(root()).toBe(first)
   })
 })
+describe('phone map for screen readers', () => {
+  it('hides its drawings and has nothing to focus', () => {
+    render(<PhoneTheme scene="home" />)
+    for (const svg of root().querySelectorAll('svg')) expect(svg.closest('[aria-hidden="true"]')).toBeTruthy()
+    expect(root().querySelectorAll('a[href], button, input, [tabindex]')).toHaveLength(0)
+  })
+})
