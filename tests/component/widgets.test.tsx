@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { SectionNav } from '../../src/components/interactive'
+import { SectionNav, ServiceFinder } from '../../src/components/interactive'
+import { SERVICES, rupees } from '../../src/lib/domain'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -45,5 +46,16 @@ describe('SectionNav while scrolling', () => {
     expect(current()).toBe('Second')
     act(() => seen([{ target: one, isIntersecting: true }]))
     expect(current()).toBe('First')
+  })
+})
+describe('ServiceFinder speed', () => {
+  it('shows the target and base fare of the speed picked', async () => {
+    wrap(<ServiceFinder />)
+    for (const [answer, speed] of [['Tomorrow is fine', 'standard'], ['Within 2 hours', 'same_day'], ['Today', 'express']] as const) {
+      await userEvent.click(screen.getByRole('button', { name: answer }))
+      const suggestion = within(screen.getByText('We suggest').closest<HTMLElement>('[aria-live]')!)
+      expect(suggestion.getByText(SERVICES[speed].eta)).toBeTruthy()
+      expect(suggestion.getByText(rupees(SERVICES[speed].base))).toBeTruthy()
+    }
   })
 })
