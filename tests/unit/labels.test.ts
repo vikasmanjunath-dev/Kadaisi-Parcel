@@ -27,3 +27,8 @@ describe('declutter', () => {
     expect([...declutter([item('village', 0, 3), item('city', 2, 1), item('town', 40, 2)], [])].sort()).toEqual(['city', 'town'])
   })
 })
+describe('declutter around obstacles', () => {
+  it('drops a name that covers an obstacle', () => {
+    expect(declutter([{ id: 'city', rank: 1, box: dot(0, 0, 5) }], [dot(3, 0, 1)]).size).toBe(0)
+  })
+})
