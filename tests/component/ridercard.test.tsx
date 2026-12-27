@@ -34,6 +34,20 @@ describe('riderState', () => {
 })
 
 describe('RiderCard', () => {
+  it('counts down the hours after a decline', () => {
+    app.data.requests = [req('declined', { responded_at: new Date(Date.now() - 22.5 * 3600_000).toISOString() })]
+    wrap(<RiderCard rider={rider} />)
+    expect(screen.getByText('This rider declined. You can ask again in 2 hours.')).toBeTruthy()
+  })
+  it('falls back to an open parcel when the chosen one is taken meanwhile', async () => {
+    app.data.shipments = [parcel(1), parcel(2), parcel(3)]
+    const view = wrap(<RiderCard rider={rider} />)
+    await userEvent.selectOptions(screen.getByLabelText('Parcel'), 's2')
+    app.data.shipments = [parcel(1), parcel(2, 'accepted'), parcel(3)]
+    view.rerender(<MemoryRouter><ToastProvider><RiderCard rider={rider} /></ToastProvider></MemoryRouter>)
+    await userEvent.click(screen.getByRole('button', { name: 'Request pickup' }))
+    await waitFor(() => expect(calls[0].args).toEqual({ shipment: 's1', rider: 'r1' }))
+  })
   it('shows the rider, the tags and the bio', () => {
     wrap(<RiderCard rider={rider} />)
     expect(screen.getByRole('heading', { name: 'Ravi Kumar' })).toBeTruthy()
@@ -79,7 +93,7 @@ describe('RiderCard', () => {
   it('explains a recent decline instead of offering the request again', () => {
     app.data.requests = [req('declined', { responded_at: new Date().toISOString() })]
     wrap(<RiderCard rider={rider} />)
-    expect(screen.getByText(/declined\. You can ask again after 24 hours/)).toBeTruthy()
+    expect(screen.getByText(/declined\. You can ask again in 24 hours/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Request pickup' })).toBeNull()
   })
 })

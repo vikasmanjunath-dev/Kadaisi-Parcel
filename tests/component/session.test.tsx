@@ -36,6 +36,15 @@ const fix = (lat: number, lng: number) => ({ coords: { latitude: lat, longitude:
 const state = () => screen.getByTestId('duty').textContent
 
 describe('going on duty', () => {
+  it('sends the position again when the app is shown again', async () => {
+    await mount()
+    act(() => go(true))
+    await waitFor(() => expect(watch).not.toBeNull())
+    act(() => watch!.ok(fix(13.0012, 80.2565)))
+    await waitFor(() => expect(sent.filter((s) => s.fn === 'set_presence')).toHaveLength(1))
+    act(() => { document.dispatchEvent(new Event('visibilitychange')) })
+    await waitFor(() => expect(sent.filter((s) => s.fn === 'set_presence')).toHaveLength(2))
+  })
   it('stays on duty when the GPS signal is slow or lost, and says it is waiting', async () => {
     await mount()
     act(() => go(true))
@@ -71,6 +80,12 @@ describe('going on duty', () => {
 })
 
 describe('refreshing the dashboard', () => {
+  it('refreshes when the connection returns', async () => {
+    await mount()
+    const before = lists
+    act(() => { dispatchEvent(new Event('online')) })
+    await waitFor(() => expect(lists).toBe(before + 1))
+  })
   const hidden = (v: boolean) => Object.defineProperty(document, 'hidden', { configurable: true, get: () => v })
   afterEach(() => { hidden(false); vi.useRealTimers() })
   it('pauses every 8 seconds while the tab is hidden, and catches up when it is shown again', async () => {

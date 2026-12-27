@@ -9,9 +9,9 @@ async function request(code: string): Promise<Tracking | null> {
   if (!url || !key) throw new Error('The server is not set up.')
   const res = await fetch(`${url}/rest/v1/rpc/track`, {
     method: 'POST',
+    signal: AbortSignal.timeout?.(15_000),
     headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ code }),
-    signal: AbortSignal.timeout?.(15_000), // a lookup that never answers would leave the page spinning
   })
   if (!res.ok) throw new Error(`Tracking failed (${res.status})`)
   return (await res.json()) as Tracking | null

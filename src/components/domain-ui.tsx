@@ -110,7 +110,7 @@ export function Safety({ user, onBlocked }: { user: Pick<Profile, 'id' | 'full_n
             {['safety', 'abuse', 'fraud', 'spam', 'other'].map((r) => <option key={r} value={r}>{r}</option>)}
           </Select>
           <TextField label="Details (optional)" maxLength={500} value={details} onChange={(e) => setDetails(e.target.value)} />
-          <Button small disabled={busy} onClick={async () => { if (await act(() => rpc('report_user', { other: user.id, reason, details }), 'Report sent')) setMode('none') }}>Send report</Button>
+          <Button small disabled={busy} onClick={async () => { if (await act(() => rpc('report_user', { other: user.id, reason, details }), 'Report sent')) { setMode('none'); setReason('safety'); setDetails('') } }}>Send report</Button>
         </div>
       )}
     </div>
@@ -160,7 +160,8 @@ export function RiderCard({ rider, onBlocked }: { rider: Rider; onBlocked?: () =
   const [chosen, setChosen] = useState('')
   const { status, request } = riderState(data?.requests ?? [], rider.id)
   const open = data?.shipments.filter((s) => s.status === 'booked') ?? []
-  const shipment = chosen || open[0]?.id
+  const shipment = open.some((s) => s.id === chosen) ? chosen : open[0]?.id
+  const hoursLeft = status === 'declined' ? Math.ceil(cooldownLeft(Date.parse(request!.responded_at!), Date.now()) / 3600_000) : 0
   const releasable = data?.shipments.find((s) => s.id === request?.shipment_id)?.status === 'accepted'
   return (
     <div className="space-y-4">
@@ -186,7 +187,7 @@ export function RiderCard({ rider, onBlocked }: { rider: Rider; onBlocked?: () =
             <Button className="w-full" variant="secondary" disabled={busy} onClick={() => act(() => rpc('cancel_request', { request: request.id }), 'Request cancelled')}>Cancel request</Button>
           </>
         ) : status === 'declined' ? (
-          <p className="text-subhead text-label-2">This rider declined. You can ask again after 24 hours.</p>
+          <p className="text-subhead text-label-2">This rider declined. You can ask again in {hoursLeft === 1 ? '1 hour' : `${hoursLeft} hours`}.</p>
         ) : open.length === 0 ? (
           <Link to="/app/book" className={`${buttonClass('primary')} w-full`}>Book a parcel first</Link>
         ) : (

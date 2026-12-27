@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PackageSearch } from 'lucide-react'
 import { Button, CopyButton, Empty, Loading, Page, TextField, buttonClass } from '../components/ui'
@@ -15,8 +15,6 @@ export default function Track() {
   const [invalid, setInvalid] = useState('')
   const [state, setState] = useState<{ loading: boolean; data: Tracking | null; error: string; at?: number; stale?: boolean }>({ loading: false, data: null, error: '' })
   const [tick, setTick] = useState(0)
-  // a finished parcel cannot change again
-  const closed = useRef('')
 
   // one address and one description for the page, whichever parcel number it was opened with; restored on leaving
   useEffect(() => {
@@ -35,23 +33,24 @@ export default function Track() {
     if (!awb) return
     // a number that cannot exist is answered here: no lookup, and no "could not reach the server" for an address typed by hand
     if (!validAwb(awb)) { setState({ loading: false, data: null, error: '' }); return }
-    let live = true
+    let live = true, final = false
     const load = () => trackParcel(awb)
-      .then((data) => live && (closed.current = data && ['delivered', 'cancelled'].includes(data.status) ? data.awb : '', setState({ loading: false, data, error: '', at: Date.now() })))
+      .then((data) => { if (!live) return; final = data?.status === 'delivered' || data?.status === 'cancelled'; setState({ loading: false, data, error: '', at: Date.now() }) })
       .catch(() => live && setState((s) => (s.data ? { ...s, stale: true } : { loading: false, data: null, error: 'We could not reach the server.' })))
     setState({ loading: true, data: null, error: '' })
     load()
     // refreshed every 10 s while someone is looking, and at once when they come back
-    const refresh = () => { if (!document.hidden && closed.current !== normalizeAwb(awb)) load() }
-    const t = setInterval(refresh, 10000)
-    const back = refresh
+    const back = () => { if (!document.hidden && !final) load() }
+    const t = setInterval(back, 10000)
     document.addEventListener('visibilitychange', back)
-    return () => { live = false; clearInterval(t); document.removeEventListener('visibilitychange', back) }
+    addEventListener('online', back)
+    return () => { live = false; clearInterval(t); document.removeEventListener('visibilitychange', back); removeEventListener('online', back) }
   }, [awb, tick])
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!validAwb(code)) return setInvalid('A tracking number is KP followed by 10 digits.')
+    if (normalizeAwb(code) === normalizeAwb(awb ?? '')) return setTick((t) => t + 1)
     nav(`/track/${normalizeAwb(code)}`)
   }
   const d = state.data

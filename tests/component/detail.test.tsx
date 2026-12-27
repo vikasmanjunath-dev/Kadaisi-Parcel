@@ -34,6 +34,25 @@ const show = (id = parcel().id) => render(<MemoryRouter initialEntries={[`/app/s
 const accepted = { id: 'q1', shipment_id: parcel().id, customer_id: 'c1', rider_id: 'r1', status: 'accepted' }
 
 describe('parcel page: rider', () => {
+  it('gives the rider a call button for the receiver', async () => {
+    set([parcel()], [accepted]); show()
+    expect((await screen.findByRole('link', { name: /^Call / })).getAttribute('href')).toBe('tel:+919123456789')
+  })
+  it('marks the box as a one-time code', async () => {
+    set([parcel({ status: 'in_transit' })], [accepted]); show()
+    expect((await screen.findByLabelText('Delivery code')).getAttribute('autocomplete')).toBe('one-time-code')
+  })
+  it('delivers when Enter is pressed in the code box', async () => {
+    set([parcel({ status: 'in_transit' })], [accepted]); show()
+    await userEvent.type(await screen.findByLabelText('Delivery code'), '4821{Enter}')
+    await waitFor(() => expect(calls.find((c) => c.fn === 'advance_shipment')?.args).toMatchObject({ next_status: 'delivered', code: '4821' }))
+  })
+  it('reads a pasted code with spaces and letters around it', async () => {
+    set([parcel({ status: 'in_transit' })], [accepted]); show()
+    const box = await screen.findByLabelText('Delivery code')
+    await userEvent.click(box); await userEvent.paste(' 48 21 is the code')
+    expect((box as HTMLInputElement).value).toBe('4821')
+  })
   it('moves the parcel on with one tap', async () => {
     set([parcel()], [accepted]); show()
     await userEvent.click(await screen.findByRole('button', { name: 'Mark picked up' }))

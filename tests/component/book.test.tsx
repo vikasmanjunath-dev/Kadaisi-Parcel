@@ -32,6 +32,43 @@ const fill = async (over: Record<string, string> = {}) => {
 const confirm = () => userEvent.click(screen.getByRole('button', { name: 'Confirm booking' }))
 
 describe('book a parcel', () => {
+  it('refuses a drop that is the pickup, but not another address in the same area', async () => {
+    show()
+    await fill({ 'Pickup address': '12 Lake View Road', 'Drop address': '12 lake view  road' })
+    await userEvent.selectOptions(screen.getByLabelText('Drop area'), 'Adyar')
+    await confirm()
+    expect(screen.getByText('This is the pickup address.')).toBeTruthy()
+    expect(calls).toHaveLength(0)
+    await fill({ 'Drop address': '14 Lake View Road' })
+    await confirm()
+    await waitFor(() => expect(calls).toHaveLength(1))
+  })
+  it('asks for a decimal keypad and gives the range', () => {
+    show()
+    const box = screen.getByLabelText('Weight (kg)')
+    expect(['inputmode', 'min', 'max'].map((a) => box.getAttribute(a))).toEqual(['decimal', '0.1', '30'])
+  })
+  it('shows no total for a weight that cannot be booked', async () => {
+    show()
+    const box = screen.getByLabelText('Weight (kg)')
+    await userEvent.clear(box); await userEvent.type(box, '100')
+    expect(screen.getByText('Total: enter 0.1 to 30 kg')).toBeTruthy()
+    await userEvent.clear(box); await userEvent.type(box, '2')
+    expect(screen.queryByText('Total: enter 0.1 to 30 kg')).toBeNull()
+  })
+  it('moves to the first wrong field', async () => {
+    show()
+    await confirm()
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Pickup address')))
+  })
+  it('does not offer the sender their own details for the receiver', () => {
+    show()
+    for (const l of ['Receiver name', 'Receiver mobile']) expect(screen.getByLabelText(l).getAttribute('autocomplete')).toBe('off')
+  })
+  it('stops the boxes at the database limits', () => {
+    show()
+    expect(['Pickup address', 'Drop address', 'Receiver name'].map((l) => screen.getByLabelText(l).getAttribute('maxlength'))).toEqual(['200', '200', '60'])
+  })
   it('sends a rider to the dashboard instead', () => {
     app.me = { role: 'rider', full_name: 'Ravi' }
     show()
@@ -45,7 +82,7 @@ describe('book a parcel', () => {
     expect(screen.getByText('Enter a 10-digit mobile number.')).toBeTruthy()
     expect(calls).toHaveLength(0)
   })
-  it.each(['0', '30.1', '', '-2'])('refuses a weight of "%s"', async (w) => {
+  it.each(['0', '0.001', '0.09', '30.1', '', '-2'])('refuses a weight of "%s"', async (w) => {
     show()
     await fill(); await userEvent.clear(screen.getByLabelText('Weight (kg)'))
     if (w) await userEvent.type(screen.getByLabelText('Weight (kg)'), w)

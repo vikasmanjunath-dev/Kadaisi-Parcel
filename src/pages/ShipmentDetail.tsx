@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { PackageX } from 'lucide-react'
+import { Phone, PackageX } from 'lucide-react'
 import { Avatar, Button, ConfirmButton, CopyButton, Empty, Group, Loading, Page, Row, TextField, buttonClass } from '../components/ui'
 import { Contact, RequestCard, Safety, useAct } from '../components/domain-ui'
 import Timeline from '../components/Timeline'
@@ -92,7 +92,8 @@ export default function ShipmentDetail() {
       <Group title="Route">
         <Row title={s.pickup_area} subtitle={extra?.contacts?.pickup_address ?? noAddress} trailing={mine && extra?.contacts && <CopyButton value={`${extra.contacts.pickup_address}, ${s.pickup_area}, Chennai`} what="Pickup address" />} />
         <Row title={s.drop_area} subtitle={extra?.contacts?.drop_address ?? noAddress} trailing={mine && extra?.contacts && <CopyButton value={`${extra.contacts.drop_address}, ${s.drop_area}, Chennai`} what="Drop address" />} />
-        {extra?.contacts && <Row title={extra.contacts.receiver_name} subtitle={`Receiver · ${extra.contacts.receiver_phone}`} />}
+        {extra?.contacts && <Row title={extra.contacts.receiver_name} subtitle={`Receiver · ${extra.contacts.receiver_phone}`}
+          trailing={mine && <a className={buttonClass('secondary', true)} href={`tel:+91${extra.contacts.receiver_phone}`} aria-label={`Call ${extra.contacts.receiver_name}`}><Phone size={16} aria-hidden />Call</a>} />}
       </Group>
 
       {!customer && pending.map((r) => <div key={r.id} className="card"><RequestCard request={r} /></div>)}
@@ -117,10 +118,10 @@ export default function ShipmentDetail() {
       )}
 
       {mine && next && (
-        <div className="space-y-3">
-          {next === 'delivered' && <TextField label="Delivery code" inputMode="numeric" maxLength={4} value={code} error={codeError} onChange={(e) => { setCode(e.target.value); setCodeError('') }} />}
-          <Button className="w-full" disabled={busy} onClick={advance}>Mark {STATUS_LABEL[next].toLowerCase()}</Button>
-        </div>
+        <form className="space-y-3" noValidate onSubmit={(e) => { e.preventDefault(); void advance() }}>
+          {next === 'delivered' && <TextField label="Delivery code" inputMode="numeric" autoComplete="one-time-code" enterKeyHint="done" value={code} error={codeError} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 4)); setCodeError('') }} />}
+          <Button type="submit" className="w-full" disabled={busy}>Mark {STATUS_LABEL[next].toLowerCase()}</Button>
+        </form>
       )}
 
       {customer && s.status === 'booked' && <Link to="/app/map" className={`${buttonClass()} w-full`}>Find a rider on the map</Link>}

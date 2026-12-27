@@ -54,3 +54,15 @@ describe('trackParcel', () => {
     await expect(trackParcel('KP0000000000')).rejects.toThrow('not set up')
   })
 })
+
+describe('a stalled connection', () => {
+  it('sends the lookup with a time limit', async () => {
+    vi.resetModules()
+    vi.stubEnv('VITE_SUPABASE_URL', 'http://127.0.0.1:54321'); vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'test')
+    const send = vi.fn<typeof fetch>(async () => new Response('null'))
+    vi.stubGlobal('fetch', send)
+    const { trackParcel } = await import('../../src/lib/publicApi')
+    await trackParcel('KP0000000001')
+    expect(send.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal)
+  })
+})

@@ -58,9 +58,9 @@ export function distanceKm(a: Point, b: Point) {
   const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2
   return 2 * 6371 * Math.asin(Math.sqrt(h))
 }
-/** The fare for a road distance: base for the speed, plus per km, plus ₹15 for each kg after the first, to the nearest rupee. */
 /** The charge for each whole kilogram after the first; the booking function in the database uses the same number. */
 export const EXTRA_KG_PAISE = 1500
+/** The fare for a road distance: base for the speed, plus per km, plus ₹15 for each kg after the first, to the nearest rupee. */
 export function farePaise(roadKm: number, weight: number, service: Service) {
   const s = SERVICES[service]
   const raw = s.base + roadKm * s.perKm + Math.max(Math.ceil(weight) - 1, 0) * EXTRA_KG_PAISE
@@ -74,10 +74,12 @@ export const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-
 
 export type Rider = { id: string; full_name: string; area: string; vehicle_type: string | null; tags: string[]; bio: string; photo: string | null; lat?: number; lng?: number; heartbeat_at?: string }
 export type RiderFilter = { q?: string; vehicle?: string; area?: string; tag?: string }
+/** True when every word typed is somewhere in the text, in any order. */
+export const matchesWords = (text: string, q: string) => { const t = text.toLowerCase(); return q.toLowerCase().split(/\s+/).every((w) => t.includes(w)) }
 export function filterRiders<T extends Rider>(list: T[], f: RiderFilter): T[] {
-  const q = f.q?.trim().toLowerCase()
+  const q = f.q?.trim()
   return list.filter((r) =>
-    (!q || [r.full_name, r.area, r.vehicle_type ?? '', ...r.tags].join(' ').toLowerCase().includes(q)) &&
+    (!q || matchesWords([r.full_name, r.area, r.vehicle_type ?? '', ...r.tags].join(' '), q)) &&
     (!f.vehicle || r.vehicle_type === f.vehicle) && (!f.area || r.area === f.area) && (!f.tag || r.tags.includes(f.tag)))
 }
 
@@ -98,7 +100,7 @@ export function snapDetent(height: number, velocity: number): number | null {
   if (projected < 0.2) return null
   return DETENTS.reduce((best, d) => (Math.abs(d - projected) < Math.abs(best - projected) ? d : best))
 }
-export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')
+export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => [...w][0]?.toUpperCase()).join('')
 
 export type Totals = { count: number; paise: number }
 /** What a rider delivered today (Chennai date) and in the last seven days: counts and fares of those parcels. */

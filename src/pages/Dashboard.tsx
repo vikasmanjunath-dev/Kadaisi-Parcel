@@ -3,9 +3,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Download, Inbox, Map as MapIcon, PackagePlus, Search } from 'lucide-react'
 import { Avatar, Button, Empty, Group, Item, Loading, Page, Roll, Row, TextField, buttonClass } from '../components/ui'
 import { Contact, DutyCard, RequestCard, ShipmentRow } from '../components/domain-ui'
-import { LISTED, allShipments, deliveredSince, listShipments, liveRiders, type Shipment } from '../lib/api'
+import { LISTED, allShipments, countLiveRiders, deliveredSince, listShipments, type Shipment } from '../lib/api'
 import { useToast } from '../components/Toast'
-import { STATUS_LABEL, normalizeAwb, parcelsCsv, riderTotals, rupees } from '../lib/domain'
+import { STATUS_LABEL, matchesWords, normalizeAwb, parcelsCsv, riderTotals, rupees } from '../lib/domain'
 import { useApp } from '../lib/session'
 import { friendly } from '../lib/errors'
 
@@ -37,13 +37,13 @@ export default function Dashboard() {
   const [active, setActive] = useState<number | null>(null)
   useEffect(() => {
     if (!customer) return
-    const load = () => liveRiders().then((r) => setActive(r.length)).catch(() => {})
+    const load = () => countLiveRiders().then(setActive).catch(() => {})
     load()
-    // nothing is asked while the tab is hidden; the count is read again as soon as it is shown
-    const shown = () => { if (!document.hidden) load() }
-    const t = setInterval(shown, 10000)
-    document.addEventListener('visibilitychange', shown)
-    return () => { clearInterval(t); document.removeEventListener('visibilitychange', shown) }
+    const back = () => { if (!document.hidden) load() }
+    const t = setInterval(back, 10000)
+    document.addEventListener('visibilitychange', back)
+    addEventListener('online', back)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', back); removeEventListener('online', back) }
   }, [customer])
 
   const pending = data?.requests.filter((r) => r.status === 'pending') ?? []
@@ -60,8 +60,8 @@ export default function Dashboard() {
   const [exporting, setExporting] = useState(false)
   const toast = useToast()
   // a tracking number is often typed or pasted with spaces or dashes
-  const needle = q.trim().toLowerCase(), code = normalizeAwb(q)
-  const found = needle ? shipments.filter((s) => `${s.awb} ${s.pickup_area} ${s.drop_area} ${STATUS_LABEL[s.status]}`.toLowerCase().includes(needle) || (/[0-9]/.test(code) && s.awb.includes(code))) : shipments
+  const needle = q.trim(), code = normalizeAwb(q)
+  const found = needle ? shipments.filter((s) => matchesWords(`${s.awb} ${s.pickup_area} ${s.drop_area} ${STATUS_LABEL[s.status]}`, needle) || (/[0-9]/.test(code) && s.awb.includes(code))) : shipments
   const shown = found.slice(0, pages * 20)
   const loadOlder = async () => {
     setFetching(true)
@@ -76,7 +76,7 @@ export default function Dashboard() {
   }
   const exportAll = async () => {
     setExporting(true)
-    try { download('kadaisi-parcels.csv', parcelsCsv(await allShipments(userId))) }
+    try { download(`kadaisi-parcels-${new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })}.csv`, parcelsCsv(await allShipments(userId))) }
     catch { toast('Could not make the file. Please try again.') }
     finally { setExporting(false) }
   }

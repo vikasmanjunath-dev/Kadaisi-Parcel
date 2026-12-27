@@ -189,3 +189,15 @@ describe('shipment flow', () => {
   })
   it('has a label for every step', () => { for (const s of [...d.FLOW, 'cancelled' as const]) expect(d.STATUS_LABEL[s]).toBeTruthy() })
 })
+
+describe('search words', () => {
+  it('needs every word, in any order and any case', () => {
+    expect(d.matchesWords('Ravi Kumar Adyar van', 'VAN ravi')).toBe(true)
+    expect(d.matchesWords('Ravi Kumar Adyar van', 'ravi bike')).toBe(false)
+    expect(d.matchesWords('anything', '')).toBe(true)
+  })
+})
+
+describe('initials with wide characters', () => {
+  it('keeps the whole character', () => expect(d.initials('\u{1F69A} Ravi')).toBe('\u{1F69A}R'))
+})

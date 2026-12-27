@@ -7,6 +7,7 @@ import type { Again } from '../components/shipment-actions'
 import { useApp } from '../lib/session'
 import { useToast } from '../components/Toast'
 import { friendly } from '../lib/errors'
+import { focusFirstError } from '../lib/forms'
 import { AREAS } from '../lib/config'
 import { SERVICES, normalizePhone, quotePaise, validPhone, type Service } from '../lib/domain'
 
@@ -39,8 +40,10 @@ export default function Book() {
     const phone = normalizePhone(v.phone)
     if (!validPhone(phone)) x.phone = 'Enter a 10-digit mobile number.'
     if (!(weight >= 0.1 && weight <= 30)) x.weight = 'Weight must be between 0.1 and 30 kg.'
+    const flat = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase()
+    if (!x.drop && v.from === v.to && flat(v.pickup) === flat(v.drop)) x.drop = 'This is the pickup address.'
     setErrors(x)
-    if (Object.keys(x).length) return
+    if (Object.keys(x).length) return void focusFirstError(e.target as HTMLElement)
     let id = ''
     await act(async () => {
       const a = AREAS[v.from], b = AREAS[v.to]
@@ -60,6 +63,7 @@ export default function Book() {
     if (id) nav(`/app/shipment/${id}`, { replace: true })
   }
   const areas = Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)
+  const priced = v.weight === '' || (weight >= 0.1 && weight <= 30)
   const price = quotePaise(AREAS[v.from], AREAS[v.to], weight || 1, service) / 100
 
   return (
@@ -69,17 +73,17 @@ export default function Book() {
         <Group title="Drop">
           <div className="space-y-3 p-4">
             <Select label="Drop area" {...field('to')}>{areas}</Select><TextField label="Drop address" maxLength={200} {...field('drop')} />
-            <TextField label="Receiver name" maxLength={60} {...field('name')} /><TextField label="Receiver mobile" type="tel" inputMode="numeric" {...field('phone')} />
+            <TextField label="Receiver name" autoComplete="off" maxLength={60} {...field('name')} /><TextField label="Receiver mobile" autoComplete="off" type="tel" inputMode="numeric" {...field('phone')} />
           </div>
         </Group>
         <Group title="Parcel">
           <div className="space-y-3 p-4">
-            <TextField label="Weight (kg)" type="number" step="0.1" {...field('weight')} />
+            <TextField label="Weight (kg)" type="number" inputMode="decimal" min="0.1" max="30" step="0.1" {...field('weight')} />
             <Segmented label="Speed" value={service} onChange={setService} options={(Object.keys(SERVICES) as Service[]).map((s) => ({ value: s, label: SERVICES[s].label }))} />
             <p className="text-subhead text-label-2">{SERVICES[service].eta}</p>
           </div>
         </Group>
-        <p className="text-title2" aria-live="polite">Total ₹<Roll value={price} /></p>
+        <p className="text-title2" aria-live="polite">{priced ? <>Total ₹<Roll value={price} /></> : 'Total: enter 0.1 to 30 kg'}</p>
         <Button type="submit" className="w-full" disabled={busy}>Confirm booking</Button>
         <p className="text-footnote text-label-2">Payment is collected in person. Online payment is not included.</p>
       </form>

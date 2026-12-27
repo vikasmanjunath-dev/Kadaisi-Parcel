@@ -3,7 +3,7 @@ import L from 'leaflet'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MapContainer, useMap, useMarker } from '../components/leaflet-react'
 import { List, LocateFixed, SlidersHorizontal, Users } from 'lucide-react'
-import { Chip, Empty, Row, Avatar, Roll, avatarGradient } from '../components/ui'
+import { Button, Chip, Empty, Row, Avatar, Roll, avatarGradient } from '../components/ui'
 import { Sheet } from '../components/Sheet'
 import { DutyCard, RequestCard, RiderCard, riderState, ShipmentRow } from '../components/domain-ui'
 import { useToast } from '../components/Toast'
@@ -105,7 +105,8 @@ export default function MapPage() {
     const poll = setInterval(() => { if (!document.hidden) load() }, 8000) // also expires stale pins
     const back = () => { if (!document.hidden) load() }
     document.addEventListener('visibilitychange', back)
-    return () => { clearTimeout(timer); clearInterval(poll); document.removeEventListener('visibilitychange', back); db.removeChannel(ch) }
+    addEventListener('online', back)
+    return () => { clearTimeout(timer); clearInterval(poll); document.removeEventListener('visibilitychange', back); removeEventListener('online', back); db.removeChannel(ch) }
   }, [customer])
 
   const shown = useMemo(() => filterRiders(riders, filter), [riders, filter])
@@ -135,7 +136,7 @@ export default function MapPage() {
         <div className="pointer-events-auto">
           {customer ? (
             <p role="status" className="glass mx-auto w-fit rounded-full px-4 py-2 text-subhead font-semibold shadow-float">
-              {failed ? (seen ? `Reconnecting… last updated ${clock(seen)}` : 'Reconnecting…') : <><Roll value={shown.length} /> {shown.length === 1 ? 'rider' : 'riders'} active</>}
+              {failed ? (seen ? `Reconnecting… last updated ${clock(seen)}` : 'Reconnecting…') : !seen ? 'Looking for riders…' : <><Roll value={shown.length} /> {shown.length === 1 ? 'rider' : 'riders'} active</>}
             </p>
           ) : <div className="glass rounded-card shadow-float"><DutyCard /></div>}
         </div>
@@ -159,7 +160,7 @@ export default function MapPage() {
         <h2 className="mb-3 text-title2">Active riders</h2>
         {shown.length ? (
           <ul className="card rows overflow-hidden">{shown.map((r) => <li key={r.id}><Row leading={<Avatar name={r.full_name} src={r.photo} />} title={r.full_name} subtitle={<span className="capitalize">{r.vehicle_type} · {r.area}</span>} chevron onClick={() => select(r)} /></li>)}</ul>
-        ) : <Empty icon={Users} title="No riders right now" text="Try again in a few minutes or clear your filters." />}
+        ) : <Empty icon={Users} title="No riders right now" text="Try again in a few minutes or clear your filters." action={active ? <Button variant="secondary" onClick={() => setFilter({})}>Clear filters</Button> : undefined} />}
       </Sheet>
       <Sheet open={panel === 'jobs'} onClose={() => setPanel('none')} label="Requests and jobs">
         <h2 className="mb-3 text-title2">Requests and jobs</h2>

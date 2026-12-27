@@ -62,14 +62,17 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
 
   useEffect(() => {
     reloadMe(); refresh()
+    let pending: number | undefined
+    const soon = () => { clearTimeout(pending); pending = window.setTimeout(refresh, 250) }
     const ch = db.channel(`me-${userId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'pickup_requests' }, () => refresh())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'shipments' }, () => refresh())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'pickup_requests' }, soon)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'shipments' }, soon)
       .subscribe()
     const poll = setInterval(() => { if (!document.hidden) refresh() }, 8000) // fallback when realtime drops
     const back = () => { if (!document.hidden) refresh() }
     document.addEventListener('visibilitychange', back)
-    return () => { clearInterval(poll); document.removeEventListener('visibilitychange', back); db.removeChannel(ch) }
+    addEventListener('online', back)
+    return () => { clearTimeout(pending); removeEventListener('online', back); clearInterval(poll); document.removeEventListener('visibilitychange', back); db.removeChannel(ch) }
   }, [userId, refresh, reloadMe])
 
   // Go live: heartbeat every 30 s. Off by default; nothing is sent until switched on.
@@ -83,7 +86,7 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
       try {
         const inside = await rpc<boolean>('set_presence', { lat: last.lat, lng: last.lng, ghost: duty.ghost })
         if (!over) setDuty((d) => ({ ...d, position: last, error: inside ? '' : 'You are outside the service area, so your location is not shared.' }))
-      } catch (e) { if (!over) setDuty((d) => ({ ...d, error: (e as Error).message })) }
+      } catch (e) { if (!over) setDuty((d) => ({ ...d, error: friendly(e) })) }
     }
     const watch = navigator.geolocation.watchPosition(
       (p) => { last = { lat: p.coords.latitude, lng: p.coords.longitude }; setDuty((d) => (d.error === NO_FIX ? { ...d, error: '' } : d)); if (!sentFirst) { sentFirst = true; send() } },
@@ -92,7 +95,9 @@ export function AppProvider({ userId, fallback, children }: { userId: string; fa
         : { ...d, error: NO_FIX }), // signal lost or slow: stay on duty and keep trying
       { enableHighAccuracy: true, maximumAge: 15000 })
     const beat = setInterval(send, HEARTBEAT_MS)
-    return () => { over = true; navigator.geolocation.clearWatch(watch); clearInterval(beat) }
+    const back = () => { if (!document.hidden) void send() }
+    document.addEventListener('visibilitychange', back)
+    return () => { over = true; navigator.geolocation.clearWatch(watch); clearInterval(beat); document.removeEventListener('visibilitychange', back) }
   }, [duty.on, duty.ghost])
 
   const setOnDuty = useCallback((on: boolean) => {
