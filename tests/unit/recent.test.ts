@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest'
-import { RECENT_MAX, forgetAwbs, recentAwbs, rememberAwb } from '../../src/lib/recent'
+import { RECENT_MAX, forgetAwbs, recentAwbs, recentStatus, rememberAwb } from '../../src/lib/recent'
 
 beforeEach(() => localStorage.clear())
 const awb = (n: number) => `KP${String(n).padStart(10, '0')}`
@@ -19,6 +19,15 @@ describe('recent tracking numbers', () => {
     expect(recentAwbs()).toEqual([])
     localStorage.setItem('kp-recent', '["x",5,"KP0000000009"]')
     expect(recentAwbs()).toEqual([awb(9)])
+  })
+  it('keeps the last seen status only while the number is listed', () => {
+    rememberAwb(awb(1), 'booked')
+    rememberAwb(awb(1), 'delivered')
+    expect(recentStatus(awb(1))).toBe('delivered')
+    for (let i = 2; i <= 6; i++) rememberAwb(awb(i), 'booked')
+    expect(recentStatus(awb(1))).toBeUndefined()
+    forgetAwbs()
+    expect(recentStatus(awb(6))).toBeUndefined()
   })
   it('can be cleared', () => {
     rememberAwb(awb(1))
