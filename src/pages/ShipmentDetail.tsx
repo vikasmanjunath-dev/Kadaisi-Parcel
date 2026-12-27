@@ -4,7 +4,7 @@ import { Navigation, Phone, PackageX } from 'lucide-react'
 import { Avatar, Button, ConfirmButton, CopyButton, Empty, Group, Loading, Page, Row, TextField, buttonClass } from '../components/ui'
 import { Contact, RequestCard, Safety, useAct } from '../components/domain-ui'
 import Timeline from '../components/Timeline'
-import { BookAgain, ParcelLabel, SendCode, ShareTracking } from '../components/shipment-actions'
+import { BookAgain, DeliveryRecord, ParcelLabel, SendCode, ShareTracking } from '../components/shipment-actions'
 import { getShipment, rpc, shipmentExtras, type Shipment } from '../lib/api'
 import { directionsUrl } from '../lib/maps'
 import { useApp } from '../lib/session'
@@ -91,6 +91,7 @@ export default function ShipmentDetail() {
         <div className="space-y-2">
           {!['delivered', 'cancelled'].includes(s.status) && <ShareTracking awb={s.awb} />}
           {extra?.contacts && !['delivered', 'cancelled'].includes(s.status) && <ParcelLabel label={{ awb: s.awb, service: s.service, weight: Number(s.weight_kg), from: s.pickup_area, to: s.drop_area, address: extra.contacts.drop_address, receiver: extra.contacts.receiver_name }} />}
+          {s.status === 'delivered' && extra && <DeliveryRecord record={{ awb: s.awb, service: s.service, weight: Number(s.weight_kg), from: s.pickup_area, to: s.drop_area, fare: s.price_paise, rider: s.rider_id ? data?.people.get(s.rider_id)?.full_name : undefined, events: extra.events }} />}
           {['delivered', 'cancelled'].includes(s.status) && extra && <BookAgain again={{ from: s.pickup_area, to: s.drop_area, weight: String(Number(s.weight_kg)), service: s.service, pickup: extra.contacts?.pickup_address, drop: extra.contacts?.drop_address, name: extra.contacts?.receiver_name, phone: extra.contacts?.receiver_phone }} />}
         </div>
       )}

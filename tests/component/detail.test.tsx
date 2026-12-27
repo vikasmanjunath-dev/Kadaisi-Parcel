@@ -178,3 +178,16 @@ describe('directions for the rider', () => {
     expect(screen.queryByRole('link', { name: /Directions/ })).toBeNull()
   })
 })
+
+describe('delivery record', () => {
+  it('can be printed for a delivered parcel and carries no address or phone', async () => {
+    app.me = { role: 'customer', full_name: 'Asha Devi' }; app.userId = 'c1'
+    set([parcel({ status: 'delivered' })]); show()
+    expect(await screen.findByRole('button', { name: /Print delivery record/ })).toBeTruthy()
+    const sheet = screen.getByTestId('delivery-record').textContent!
+    expect(sheet).toContain('KP0000000001')
+    expect(sheet).toContain('incl. GST')
+    expect(sheet).not.toMatch(/[6-9]\d{9}/)
+    app.me = { role: 'rider', full_name: 'Ravi' }; app.userId = 'r1'
+  })
+})
