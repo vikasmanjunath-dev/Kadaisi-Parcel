@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { AreasBeat, HomeBeat, PriceBeat, PrivacyBeat, RiderBeat, WhoBeat } from '../../src/components/scene-beats'
-import { TrackingPanel, VehiclePanel } from '../../src/components/scene-panels'
+import { CodePanel, TrackingPanel, VehiclePanel } from '../../src/components/scene-panels'
 import { SAFETY, SEND_STEPS, SOLUTIONS, VEHICLE_GUIDE } from '../../src/content/site'
 import { FLOW, SERVICES, STATUS_LABEL, rupees } from '../../src/lib/domain'
 
@@ -71,5 +71,13 @@ describe('tracking panel', () => {
     wrap(<TrackingPanel />)
     expect(screen.getByText('Example parcel')).toBeTruthy()
     expect(rows()).toEqual(FLOW.map((s, i) => `${i + 1}${STATUS_LABEL[s]}`))
+  })
+})
+describe('code panel', () => {
+  it('speaks the spaced digits and hides the boxes', () => {
+    const { container } = wrap(<CodePanel />)
+    expect(screen.getByText('4 8 2 7').className).toBe('sr-only')
+    expect([...container.querySelectorAll('span[aria-hidden="true"]')].map((b) => b.textContent).join('')).toBe('4827')
+    expect(screen.getByText('Example delivery code')).toBeTruthy()
   })
 })
