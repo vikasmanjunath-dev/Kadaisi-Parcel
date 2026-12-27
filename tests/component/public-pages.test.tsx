@@ -3,7 +3,8 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import * as P from '../../src/pages/site/Pages'
-import { BUSINESS_USE, CANNOT_SEND, CAN_SEND, FAQ_RIDE, VEHICLE_GUIDE } from '../../src/content/site'
+import { BUSINESS_USE, CANNOT_SEND, CAN_SEND, FAQ_RIDE, PRIVACY, TERMS, VEHICLE_GUIDE } from '../../src/content/site'
+import { CANCELLATION, COOKIES, STANDARDS } from '../../src/content/library'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -60,5 +61,11 @@ describe('support page', () => {
     open(<P.Support />)
     for (const f of FAQ_RIDE) expect(text()).toContain(f.q)
     expect(hrefs()).toContain('/contact')
+  })
+})
+describe('policy pages render', () => {
+  it.each([['Privacy', P.Privacy, PRIVACY], ['Terms', P.Terms, TERMS], ['Cancellation', P.Cancellation, CANCELLATION], ['Cookies', P.Cookies, COOKIES], ['Standards', P.Standards, STANDARDS]] as const)('%s', (_name, Page, doc) => {
+    open(<Page />)
+    for (const s of doc) { expect(headings()).toContain(s.heading); expect(text()).toContain(s.body) }
   })
 })
