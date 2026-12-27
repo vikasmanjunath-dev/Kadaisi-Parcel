@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { Inbox } from 'lucide-react'
-import { Avatar, Button, Chip, Empty, Group, Loading, RequestButton, Row, Select, Switch, TextField, avatarGradient } from '../../src/components/ui'
+import { Avatar, Button, Chip, Empty, Group, Loading, Page, RequestButton, Row, Select, Switch, TextField, avatarGradient } from '../../src/components/ui'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -123,5 +124,19 @@ describe('Empty', () => {
     render(<Empty icon={Inbox} title="No parcels yet" text="Book your first one." action={<button>Book</button>} />)
     expect(screen.getByRole('heading', { name: 'No parcels yet' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Book' })).toBeTruthy()
+  })
+})
+describe('Page', () => {
+  it('has one heading, a hidden copy in the bar and a tab title', () => {
+    render(<MemoryRouter><Page title="Dashboard">body</Page></MemoryRouter>)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getAllByText('Dashboard')[0].getAttribute('aria-hidden')).toBe('true')
+    expect(document.title).toBe('Dashboard · Kadaisi Parcel')
+  })
+  it('gives log in and sign up the brand bar with ways out', () => {
+    render(<MemoryRouter><Page gate title="Log in">form</Page></MemoryRouter>)
+    const nav = screen.getByRole('navigation', { name: 'Site' })
+    expect(within(nav).getByRole('link', { name: 'Pricing' }).getAttribute('href')).toBe('/pricing')
+    expect(within(nav).getByRole('link', { name: 'Support' }).getAttribute('href')).toBe('/support')
   })
 })
