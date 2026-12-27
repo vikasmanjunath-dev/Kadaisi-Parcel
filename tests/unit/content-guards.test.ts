@@ -17,8 +17,8 @@ describe('status explanations', () => {
 })
 describe('what can be sent', () => {
   it('keeps the two lists apart', () => {
-    const banned = new Set(CANNOT_SEND.map((x) => JSON.stringify(x).toLowerCase()))
-    expect(CAN_SEND.filter((x) => banned.has(JSON.stringify(x).toLowerCase()))).toEqual([])
+    const banned = CANNOT_SEND.map((x) => x.items).join(' ').toLowerCase()
+    expect(CAN_SEND.filter((x) => banned.includes(x.toLowerCase()))).toEqual([])
   })
 })
 describe('guides', () => {
