@@ -113,9 +113,10 @@ function Screens() {
 
 export default function AppShell() {
   const session = useAuth()
+  const { pathname } = useLocation()
   if (!configured) return <div className="p-6"><Empty icon={WifiOff} title="Server not configured" text="Add the Supabase URL and key to .env.local, then restart." /></div>
   if (session === undefined) return <div className="p-5"><Loading /></div>
-  if (!session) return <Navigate to="/login" replace />
+  if (!session) return <Navigate to="/login" replace state={{ from: pathname }} />
   return (
     <AppProvider userId={session.user.id} fallback={(error, retry) => (
       <div className="p-5">{error

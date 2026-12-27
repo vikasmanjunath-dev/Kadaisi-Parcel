@@ -14,7 +14,7 @@ export async function signUp(page: Page, role: 'customer' | 'rider', name: strin
   if (role === 'rider') await page.getByLabel('Vehicle registration').fill(`TN${String(Math.random()).slice(2, 4)}ZZ${String(Math.random()).slice(2, 6)}`)
   const email = `t-${unique()}@example.test`
   await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill(PASSWORD)
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Good')
   return email

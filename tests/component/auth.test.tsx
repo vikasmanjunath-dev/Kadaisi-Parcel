@@ -70,3 +70,29 @@ describe('forgot password', () => {
     expect(args[1]).toEqual({ redirectTo: `${location.origin}/reset` })
   })
 })
+
+describe('after logging in', () => {
+  const at = (state?: unknown) => render(<MemoryRouter initialEntries={[{ pathname: '/login', state }]}><ToastProvider><Auth mode="login" /><Where /></ToastProvider></MemoryRouter>)
+  const goes = async (state?: unknown) => {
+    auth.signInWithPassword = async () => ({ data: {}, error: null })
+    at(state); await logIn()
+    return screen.getByTestId('where').textContent
+  }
+  afterEach(() => sessionStorage.clear())
+  it('returns to the page that asked for the sign-in', async () => expect(await goes({ from: '/app/shipment/abc' })).toBe('/app/shipment/abc'))
+  it('opens the booking form when a price was worked out first', async () => {
+    sessionStorage.setItem('kp-quote', JSON.stringify({ from: 'Adyar', to: 'Porur', weight: '2', service: 'express' }))
+    expect(await goes()).toBe('/app/book')
+  })
+  it('ignores a way back that leaves the app', async () => expect(await goes({ from: '//elsewhere.example' })).toBe('/app'))
+})
+
+describe('the password', () => {
+  it('can be shown while typing, and is hidden to begin with', async () => {
+    show('login')
+    const box = screen.getByLabelText('Password')
+    expect(box.getAttribute('type')).toBe('password')
+    await userEvent.click(screen.getByLabelText('Show password'))
+    expect(box.getAttribute('type')).toBe('text')
+  })
+})

@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { Button, Page, Segmented, Select, TextField } from '../components/ui'
 import { useToast } from '../components/Toast'
 import { db } from '../lib/api'
+import { keptQuote } from '../lib/quote'
 import { useAuth } from '../lib/session'
 import { friendly } from '../lib/errors'
 import { focusFirstError } from '../lib/forms'
@@ -45,6 +46,10 @@ export default function Auth({ mode }: { mode: AuthMode }) {
   const nav = useNavigate()
   const toast = useToast()
   const session = useAuth()
+  // where to go once signed in: the page that asked for the sign-in, or the booking a visitor had priced
+  const from = (useLocation().state as { from?: string } | null)?.from
+  const onward = () => (from?.startsWith('/app/') ? from : keptQuote() ? '/app/book' : '/app')
+  const [shown, setShown] = useState(false) // the password, on request
   const [params] = useSearchParams()
   const [v, setV] = useState<SignupValues>({ name: '', email: '', phone: '', password: '', role: params.get('role') === 'rider' ? 'rider' : 'customer', reg: '' })
   const [area, setArea] = useState('Adyar')
@@ -54,7 +59,7 @@ export default function Auth({ mode }: { mode: AuthMode }) {
   const [busy, setBusy] = useState(false)
   useEffect(() => { setErrors({}); setForm('') }, [mode])
 
-  if (session && (mode === 'login' || mode === 'signup')) return <Navigate to="/app" replace />
+  if (session && (mode === 'login' || mode === 'signup')) return <Navigate to={onward()} replace />
   const field = (k: keyof SignupValues) => ({ value: v[k], error: errors[k], onChange: (e: { target: { value: string } }) => { setV({ ...v, [k]: e.target.value }); setErrors({ ...errors, [k]: '' }) } })
 
   const submit = async (e: FormEvent) => {
@@ -67,14 +72,14 @@ export default function Auth({ mode }: { mode: AuthMode }) {
       if (mode === 'login') {
         const { error } = await db.auth.signInWithPassword({ email: v.email.trim(), password: v.password })
         if (error) throw error
-        nav('/app')
+        nav(onward())
       } else if (mode === 'signup') {
         const { data, error } = await db.auth.signUp({
           email: v.email.trim(), password: v.password,
           options: { data: { role: v.role, full_name: v.name.trim(), phone: normalizePhone(v.phone), area, ...(v.role === 'rider' && { vehicle_type: vehicle, vehicle_reg: normalizeReg(v.reg) }) } },
         })
         if (error) throw new Error(/database error/i.test(error.message) ? 'That vehicle number is already registered.' : error.message)
-        if (data.session) nav('/app'); else { toast('Check your email to confirm your account'); nav('/login') }
+        if (data.session) nav(onward()); else { toast('Check your email to confirm your account'); nav('/login') }
       } else if (mode === 'forgot') {
         const { error } = await db.auth.resetPasswordForEmail(v.email.trim(), { redirectTo: `${location.origin}/reset` })
         if (error) throw error
@@ -106,7 +111,8 @@ export default function Auth({ mode }: { mode: AuthMode }) {
           </>
         )}
         {mode !== 'reset' && <TextField label="Email" type="email" autoComplete={mode === 'login' ? 'username' : 'email'} {...field('email')} />}
-        {mode !== 'forgot' && <TextField label={mode === 'reset' ? 'New password' : 'Password'} type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} {...field('password')} />}
+        {mode !== 'forgot' && <TextField label={mode === 'reset' ? 'New password' : 'Password'} type={shown ? 'text' : 'password'} autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} {...field('password')} />}
+        {mode !== 'forgot' && <label className="flex min-h-11 items-center gap-2 text-subhead"><input type="checkbox" className="h-5 w-5" checked={shown} onChange={(e) => setShown(e.target.checked)} />Show password</label>}
         {mode === 'reset' && session === null && <p role="status" className="text-footnote text-[var(--orange-text)]">This reset link is not active. <Link className="underline" to="/forgot">Ask for a new one</Link>.</p>}
         {form && <p role="alert" className="text-footnote text-[var(--red-text)]">{form}</p>}
         <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : mode === 'reset' ? 'Save password' : 'Log in'}</Button>
