@@ -80,3 +80,9 @@ describe('contact with a made-up topic', () => {
     expect(screen.queryByRole('option', { name: 'Free money' })).toBeNull()
   })
 })
+describe('careers', () => {
+  it('sends with the Careers topic', () => {
+    open('/careers', '/careers', <M.Careers />)
+    expect((screen.getByLabelText('Topic') as HTMLSelectElement).value).toBe('Careers')
+  })
+})
