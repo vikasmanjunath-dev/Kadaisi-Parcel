@@ -2,8 +2,8 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { AreasBeat, HomeBeat, PriceBeat, RiderBeat } from '../../src/components/scene-beats'
-import { SEND_STEPS, VEHICLE_GUIDE } from '../../src/content/site'
+import { AreasBeat, HomeBeat, PriceBeat, PrivacyBeat, RiderBeat } from '../../src/components/scene-beats'
+import { SAFETY, SEND_STEPS, VEHICLE_GUIDE } from '../../src/content/site'
 import { FLOW, SERVICES, STATUS_LABEL, rupees } from '../../src/lib/domain'
 
 beforeAll(() => {
@@ -43,5 +43,12 @@ describe('follow card', () => {
   it('uses the app status labels, in the order a parcel passes them', () => {
     wrap(<AreasBeat />)
     FLOW.forEach((s, i) => expect(rows()[i]).toContain(STATUS_LABEL[s]))
+  })
+})
+describe('safety card', () => {
+  it('lists each statement and links to the safety page', () => {
+    wrap(<PrivacyBeat />)
+    expect(rows()).toHaveLength(SAFETY.length)
+    expect(screen.getByRole('link', { name: /Read/ }).getAttribute('href')).toMatch(/^\//)
   })
 })
