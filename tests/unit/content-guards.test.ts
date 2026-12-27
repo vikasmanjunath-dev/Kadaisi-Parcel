@@ -1,7 +1,7 @@
 import { AREAS, VEHICLES } from '../../src/lib/config'
 import { CANNOT_SEND, CAN_SEND, PRIVACY, TERMS, VEHICLE_GUIDE, WHAT_YOU_SEE } from '../../src/content/site'
 import { CANCELLATION, COOKIES, GUIDES, STANDARDS } from '../../src/content/library'
-import { slugify } from '../../src/content/services'
+import { offering, slugify } from '../../src/content/services'
 import { FLOW } from '../../src/lib/domain'
 import { describe, expect, it } from 'vitest'
 
@@ -44,4 +44,8 @@ describe('area addresses', () => {
     expect(new Set(slugs).size).toBe(slugs.length)
     for (const s of slugs) expect(s).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
   })
+})
+describe('slugify', () => {
+  it.each([['T. Nagar', 't-nagar'], ['Business & supply chain', 'business-supply-chain'], ['  Anna Nagar  ', 'anna-nagar']])('%s', (name, slug) => expect(slugify(name)).toBe(slug))
+  it('finds no service for an unknown address', () => expect(offering('teleport')).toBeUndefined())
 })
