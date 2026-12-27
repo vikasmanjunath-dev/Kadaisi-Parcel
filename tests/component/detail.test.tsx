@@ -163,3 +163,18 @@ describe('parcel page: contacts after delivery (B-030)', () => {
     expect(await screen.findAllByText('Address shown after you accept')).toHaveLength(2)
   })
 })
+
+describe('directions for the rider', () => {
+  it('are offered for both addresses on an active job', async () => {
+    set([parcel()], [accepted]); show()
+    const drop = await screen.findByRole('link', { name: 'Directions to drop' })
+    expect(drop.getAttribute('href')).toContain('https://www.google.com/maps/dir/')
+    expect(drop.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(screen.getByRole('link', { name: 'Directions to pickup' })).toBeTruthy()
+  })
+  it('are gone once delivered', async () => {
+    set([parcel({ status: 'delivered' })]); show()
+    await screen.findByRole('button', { name: /Copy drop address/i })
+    expect(screen.queryByRole('link', { name: /Directions/ })).toBeNull()
+  })
+})

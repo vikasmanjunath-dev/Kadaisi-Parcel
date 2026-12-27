@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Phone, PackageX } from 'lucide-react'
+import { Navigation, Phone, PackageX } from 'lucide-react'
 import { Avatar, Button, ConfirmButton, CopyButton, Empty, Group, Loading, Page, Row, TextField, buttonClass } from '../components/ui'
 import { Contact, RequestCard, Safety, useAct } from '../components/domain-ui'
 import Timeline from '../components/Timeline'
 import { BookAgain, ParcelLabel, SendCode, ShareTracking } from '../components/shipment-actions'
 import { getShipment, rpc, shipmentExtras, type Shipment } from '../lib/api'
+import { directionsUrl } from '../lib/maps'
 import { useApp } from '../lib/session'
 import { friendly } from '../lib/errors'
 import { NEXT_STATUS, SERVICES, STATUS_LABEL, rupees, tookText } from '../lib/domain'
+
+const Directions = ({ address, area, to }: { address: string; area: string; to: string }) => (
+  <a className="press grid h-11 w-11 place-items-center rounded-full text-[var(--blue-text)]" href={directionsUrl(address, area)} target="_blank" rel="noopener noreferrer" aria-label={`Directions to ${to}`}><Navigation size={18} aria-hidden /></a>
+)
 
 export default function ShipmentDetail() {
   const { id = '' } = useParams()
@@ -91,8 +96,8 @@ export default function ShipmentDetail() {
       )}
 
       <Group title="Route">
-        <Row title={s.pickup_area} subtitle={extra?.contacts?.pickup_address ?? noAddress} trailing={mine && extra?.contacts && <CopyButton value={`${extra.contacts.pickup_address}, ${s.pickup_area}, Chennai`} what="Pickup address" />} />
-        <Row title={s.drop_area} subtitle={extra?.contacts?.drop_address ?? noAddress} trailing={mine && extra?.contacts && <CopyButton value={`${extra.contacts.drop_address}, ${s.drop_area}, Chennai`} what="Drop address" />} />
+        <Row title={s.pickup_area} subtitle={extra?.contacts?.pickup_address ?? noAddress} trailing={mine && extra?.contacts && <><CopyButton value={`${extra.contacts.pickup_address}, ${s.pickup_area}, Chennai`} what="Pickup address" />{!['delivered', 'cancelled'].includes(s.status) && <Directions address={extra.contacts.pickup_address} area={s.pickup_area} to="pickup" />}</>} />
+        <Row title={s.drop_area} subtitle={extra?.contacts?.drop_address ?? noAddress} trailing={mine && extra?.contacts && <><CopyButton value={`${extra.contacts.drop_address}, ${s.drop_area}, Chennai`} what="Drop address" />{!['delivered', 'cancelled'].includes(s.status) && <Directions address={extra.contacts.drop_address} area={s.drop_area} to="drop" />}</>} />
         {extra?.contacts && <Row title={extra.contacts.receiver_name} subtitle={`Receiver · ${extra.contacts.receiver_phone}`}
           trailing={mine && <a className={buttonClass('secondary', true)} href={`tel:+91${extra.contacts.receiver_phone}`} aria-label={`Call ${extra.contacts.receiver_name}`}><Phone size={16} aria-hidden />Call</a>} />}
       </Group>
