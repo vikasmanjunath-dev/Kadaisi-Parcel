@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { Avatar, Button, Chip, RequestButton, Select, Switch, TextField, avatarGradient } from '../../src/components/ui'
+import { Avatar, Button, Chip, Group, RequestButton, Select, Switch, TextField, avatarGradient } from '../../src/components/ui'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -85,5 +85,13 @@ describe('Avatar', () => {
     expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe('true')
     expect(avatarGradient('Asha Devi')).toBe(avatarGradient('Asha Devi'))
     expect(avatarGradient('Asha Devi')).toMatch(/^linear-gradient\(135deg, hsl\(\d+/)
+  })
+})
+describe('Group', () => {
+  it('adds a heading only when it has a title', () => {
+    const { rerender } = render(<Group title="Account">x</Group>)
+    expect(screen.getByRole('heading', { level: 2, name: 'Account' })).toBeTruthy()
+    rerender(<Group>x</Group>)
+    expect(screen.queryByRole('heading')).toBeNull()
   })
 })
