@@ -63,7 +63,7 @@ function Riders() {
               return (
                 <li key={r.id}><Item i={i}>
                   <Row leading={<Avatar name={r.full_name} src={r.photo} />} title={r.full_name} subtitle={<><span className="capitalize">{r.vehicle_type} · {r.area}</span>{live.has(r.id) && <span className="text-[var(--green-text)]"> · On duty now</span>}</>}
-                    trailing={<><button type="button" aria-pressed={starred.has(r.id)} aria-label={`Favourite ${r.full_name}`} onClick={() => setStarred(toggleFavourite(r.id))} className="press grid h-11 w-11 place-items-center rounded-full"><Star size={18} aria-hidden className={starred.has(r.id) ? 'fill-[var(--orange)] text-[var(--orange)]' : 'text-label-3'} /></button><Button small variant={s === 'accepted' || s === 'pending' ? 'success' : 'secondary'} onClick={() => setOpen(r)} aria-label={`${label[s]}: ${r.full_name}`}>{label[s]}</Button></>} />
+                    trailing={<span className="flex flex-col-reverse items-end min-[400px]:flex-row min-[400px]:items-center"><button type="button" aria-pressed={starred.has(r.id)} aria-label={`Favourite ${r.full_name}`} onClick={() => setStarred(toggleFavourite(r.id))} className="press grid h-11 w-11 place-items-center rounded-full"><Star size={18} aria-hidden className={starred.has(r.id) ? 'fill-[var(--orange)] text-[var(--orange)]' : 'text-label-3'} /></button><Button small variant={s === 'accepted' || s === 'pending' ? 'success' : 'secondary'} onClick={() => setOpen(r)} aria-label={`${label[s]}: ${r.full_name}`}>{label[s]}</Button></span>} />
                 </Item></li>
               )
             })}
