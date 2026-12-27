@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { m } from 'framer-motion'
 import { Ban, Flag, Mail, Phone, Radio } from 'lucide-react'
-import { Avatar, Button, CopyButton, Row, Select, Switch, Tag, TextField, buttonClass } from './ui'
+import { Avatar, Button, ConfirmButton, CopyButton, Row, Select, Switch, Tag, TextField, buttonClass } from './ui'
 import { Sheet } from './Sheet'
 import { useToast } from './Toast'
 import { friendly } from '../lib/errors'
@@ -182,7 +182,7 @@ export function RiderCard({ rider, onBlocked }: { rider: Rider; onBlocked?: () =
           <>
             <p className="text-headline text-[var(--green-text)]">Connected</p>
             <Contact userId={rider.id} />
-            {releasable && <Button className="w-full" variant="destructive" disabled={busy} onClick={() => act(() => rpc('cancel_request', { request: request.id }), 'Rider released')}>Release rider</Button>}
+            {releasable && <ConfirmButton label="Release rider" question={`Release ${rider.full_name} from your parcel? You can then ask another rider.`} yes="Yes, release" disabled={busy} onConfirm={() => void act(() => rpc('cancel_request', { request: request.id }), 'Rider released')} />}
           </>
         ) : status === 'pending' && request ? (
           <>
