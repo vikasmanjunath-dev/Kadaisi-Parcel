@@ -1,5 +1,5 @@
 import { AREAS, VEHICLES } from '../../src/lib/config'
-import { CANNOT_SEND, CAN_SEND, PRIVACY, TERMS, VEHICLE_GUIDE, WHAT_YOU_SEE } from '../../src/content/site'
+import { CANNOT_SEND, CAN_SEND, FOOTER, PRIVACY, TERMS, VEHICLE_GUIDE, WHAT_YOU_SEE } from '../../src/content/site'
 import { CANCELLATION, COOKIES, GUIDES, STANDARDS } from '../../src/content/library'
 import { offering, slugify } from '../../src/content/services'
 import { FLOW } from '../../src/lib/domain'
@@ -48,4 +48,10 @@ describe('area addresses', () => {
 describe('slugify', () => {
   it.each([['T. Nagar', 't-nagar'], ['Business & supply chain', 'business-supply-chain'], ['  Anna Nagar  ', 'anna-nagar']])('%s', (name, slug) => expect(slugify(name)).toBe(slug))
   it('finds no service for an unknown address', () => expect(offering('teleport')).toBeUndefined())
+})
+describe('footer', () => {
+  it('has only columns with links', () => {
+    expect(FOOTER.length).toBeGreaterThan(0)
+    for (const column of FOOTER) expect(column.links.length).toBeGreaterThan(0)
+  })
 })
