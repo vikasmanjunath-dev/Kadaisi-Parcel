@@ -1,4 +1,4 @@
-import { VEHICLES } from '../../src/lib/config'
+import { AREAS, VEHICLES } from '../../src/lib/config'
 import { CANNOT_SEND, CAN_SEND, PRIVACY, TERMS, VEHICLE_GUIDE, WHAT_YOU_SEE } from '../../src/content/site'
 import { CANCELLATION, COOKIES, GUIDES, STANDARDS } from '../../src/content/library'
 import { slugify } from '../../src/content/services'
@@ -36,5 +36,12 @@ describe('policy pages', () => {
     const sections = Array.isArray(doc) ? doc : (doc as { sections: unknown[] }).sections
     expect(sections.length).toBeGreaterThan(0)
     for (const s of sections as { heading: string; body: string }[]) expect(Math.min(s.heading.length, s.body.length)).toBeGreaterThan(0)
+  })
+})
+describe('area addresses', () => {
+  it('are unique and contain only letters, digits and dashes', () => {
+    const slugs = Object.keys(AREAS).map(slugify)
+    expect(new Set(slugs).size).toBe(slugs.length)
+    for (const s of slugs) expect(s).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
   })
 })
