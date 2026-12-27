@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { Inbox } from 'lucide-react'
-import { Avatar, Button, Chip, Empty, Group, Loading, Page, RequestButton, Row, Select, Switch, TextField, avatarGradient } from '../../src/components/ui'
+import { Avatar, Button, Chip, CopyButton, Empty, Group, Loading, Page, RequestButton, Row, Select, Switch, TextField, avatarGradient } from '../../src/components/ui'
+import { ToastProvider } from '../../src/components/Toast'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -138,5 +139,22 @@ describe('Page', () => {
     const nav = screen.getByRole('navigation', { name: 'Site' })
     expect(within(nav).getByRole('link', { name: 'Pricing' }).getAttribute('href')).toBe('/pricing')
     expect(within(nav).getByRole('link', { name: 'Support' }).getAttribute('href')).toBe('/support')
+  })
+})
+describe('CopyButton', () => {
+  const show = () => render(<ToastProvider><CopyButton value="KP0000000001" what="Tracking number" /></ToastProvider>)
+  it('copies the value and says so on the button', async () => {
+    const user = userEvent.setup()
+    show()
+    await user.click(screen.getByRole('button', { name: 'Copy tracking number' }))
+    expect(await navigator.clipboard.readText()).toBe('KP0000000001')
+    expect(screen.getByRole('button', { name: 'Tracking number copied' })).toBeTruthy()
+  })
+  it('shows the value itself when it cannot copy', async () => {
+    const user = userEvent.setup()
+    show()
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'))
+    await user.click(screen.getByRole('button', { name: 'Copy tracking number' }))
+    expect(await screen.findByText('Could not copy. Tracking number: KP0000000001')).toBeTruthy()
   })
 })
