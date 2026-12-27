@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { SectionNav } from '../../src/components/interactive'
@@ -25,5 +26,14 @@ describe('SectionNav', () => {
     page()
     expect(current()).toBe('First')
     expect(screen.getByRole('link', { name: 'Second' }).getAttribute('href')).toBe('#two')
+  })
+})
+describe('SectionNav press', () => {
+  it('scrolls the section into view and highlights it', async () => {
+    scrolled.mockClear()
+    page()
+    await userEvent.click(screen.getByRole('link', { name: 'Second' }))
+    expect(scrolled).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
+    expect(current()).toBe('Second')
   })
 })
