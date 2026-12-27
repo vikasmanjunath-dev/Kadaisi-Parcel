@@ -1,4 +1,4 @@
-import { DETENTS, cluster, codeMessage, snapDetent } from '../../src/lib/domain'
+import { DETENTS, cluster, codeMessage, snapDetent, transition } from '../../src/lib/domain'
 import { describe, expect, it } from 'vitest'
 
 describe('a cluster', () => {
@@ -22,5 +22,12 @@ describe('the code message', () => {
     const m = codeMessage('KP0000000000', '4827', 'https://kadaisi-parcel.vercel.app')
     expect(m.length).toBeLessThanOrEqual(160)
     expect(m).toMatch(/^[\x20-\x7E]+$/)
+  })
+})
+describe('who may act', () => {
+  it('refuses a customer accepting, declining or completing', () => {
+    expect(transition('pending', 'accept', 'customer')).toBeNull()
+    expect(transition('pending', 'decline', 'customer')).toBeNull()
+    expect(transition('accepted', 'complete', 'customer')).toBeNull()
   })
 })
