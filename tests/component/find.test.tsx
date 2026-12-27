@@ -20,6 +20,14 @@ const rider = (id: string, full_name: string, extra = {}) => ({ id, full_name, a
 const job = (id: string, awb: string, status = 'booked') => ({ id, awb, rider_id: 'r1', customer_id: 'c1', pickup_area: 'Adyar', drop_area: 'Porur', price_paise: 12000, status, service: 'express' })
 
 describe('find riders (customer)', () => {
+  it('reads who is on duty again when the connection returns', async () => {
+    riders = [rider('a', 'Arun Raj')]; live = ['a']
+    show()
+    await screen.findByText('On duty now', { exact: false })
+    live = []
+    dispatchEvent(new Event('online'))
+    await waitFor(() => expect(screen.queryByText('On duty now', { exact: false })).toBeNull())
+  })
   it('puts the rider who is on duty first and says so', async () => {
     riders = [rider('a', 'Arun Raj'), rider('b', 'Bala Kumar')]; live = ['b']
     show()

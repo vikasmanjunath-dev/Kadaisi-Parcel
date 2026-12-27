@@ -27,6 +27,12 @@ function Riders() {
     liveRiders().then((l) => setLive(new Set(l.map((r) => r.id)))).catch(() => {})
   }
   useEffect(load, [])
+  useEffect(() => {
+    const back = () => { if (!document.hidden) liveRiders().then((l) => setLive(new Set(l.map((r) => r.id)))).catch(() => {}) }
+    document.addEventListener('visibilitychange', back)
+    addEventListener('online', back)
+    return () => { document.removeEventListener('visibilitychange', back); removeEventListener('online', back) }
+  }, [])
   const shown = filterRiders(riders ?? [], f).sort((a, b) => Number(live.has(b.id)) - Number(live.has(a.id)))
   const label = { none: 'Connect', pending: 'Requested', accepted: 'Connected', declined: 'Declined', cancelled: 'Connect', completed: 'Connect' }
   return (
