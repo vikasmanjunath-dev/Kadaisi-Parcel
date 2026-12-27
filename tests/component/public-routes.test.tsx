@@ -73,3 +73,10 @@ describe('contact with a topic', () => {
     expect((screen.getByLabelText('Topic') as HTMLSelectElement).value).toBe('Business delivery')
   })
 })
+describe('contact with a made-up topic', () => {
+  it('stays on the general question', () => {
+    open('/contact', '/contact?topic=Free%20money', <M.Contact />)
+    expect((screen.getByLabelText('Topic') as HTMLSelectElement).value).toBe('General question')
+    expect(screen.queryByRole('option', { name: 'Free money' })).toBeNull()
+  })
+})
