@@ -3,8 +3,8 @@ import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { AudiencePicker, SectionNav, ServiceFinder, VehiclePicker } from '../../src/components/interactive'
-import { SERVICES, rupees } from '../../src/lib/domain'
+import { AudiencePicker, SectionNav, ServiceFinder, StatusTimeline, VehiclePicker } from '../../src/components/interactive'
+import { FLOW, SERVICES, STATUS_LABEL, rupees } from '../../src/lib/domain'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -91,5 +91,11 @@ describe('VehiclePicker links', () => {
       await userEvent.click(radio)
       expect(screen.getByRole('link', { name: /What customers book/ }).getAttribute('href')).toMatch(/^\/services\/(two-wheeler|auto|van-and-mini-truck)$/)
     }
+  })
+})
+describe('StatusTimeline steps', () => {
+  it('lists every status in the order a parcel passes them', () => {
+    wrap(<StatusTimeline />)
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(FLOW.map((s, i) => `Step ${i + 1}: ${STATUS_LABEL[s]}`))
   })
 })
