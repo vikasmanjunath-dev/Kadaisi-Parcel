@@ -146,3 +146,14 @@ describe('ConfirmButton', () => {
     expect((screen.getByRole('button', { name: 'Delete it' }) as HTMLButtonElement).disabled).toBe(true)
   })
 })
+
+describe('the block question', () => {
+  it('takes the cursor to the safe answer and closes on Escape', async () => {
+    wrap(<Safety user={{ id: 'u2', full_name: 'Ravi' }} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Block' }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep' }))
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('button', { name: 'Confirm block' })).toBeNull()
+    expect(calls).toHaveLength(0)
+  })
+})

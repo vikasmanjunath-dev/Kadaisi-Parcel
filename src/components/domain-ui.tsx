@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { m } from 'framer-motion'
 import { Ban, Flag, Mail, Phone, Radio } from 'lucide-react'
@@ -91,6 +91,7 @@ export function Safety({ user, onBlocked }: { user: Pick<Profile, 'id' | 'full_n
   const { act, busy } = useAct()
   const [mode, setMode] = useState<'none' | 'block' | 'report'>('none')
   const [reason, setReason] = useState('safety')
+  const asked = useId()
   const [details, setDetails] = useState('')
   return (
     <div className="space-y-3">
@@ -99,11 +100,11 @@ export function Safety({ user, onBlocked }: { user: Pick<Profile, 'id' | 'full_n
         <Button small variant="destructive" onClick={() => setMode('report')}><Flag size={16} strokeWidth={1.75} aria-hidden />Report</Button>
       </div>
       {mode === 'block' && (
-        <div className="space-y-2">
-          <p className="text-subhead">Block {user.full_name}? You will not see each other, and open requests are cancelled.</p>
+        <div className="space-y-2" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setMode('none') } }}>
+          <p className="text-subhead" id={asked}>Block {user.full_name}? You will not see each other, and open requests are cancelled.</p>
           <div className="flex gap-2">
             <Button small variant="destructive" disabled={busy} onClick={async () => { if (await act(() => rpc('block_user', { other: user.id }), 'Blocked')) onBlocked?.() }}>Confirm block</Button>
-            <Button small variant="secondary" onClick={() => setMode('none')}>Keep</Button>
+            <Button small variant="secondary" autoFocus aria-describedby={asked} onClick={() => setMode('none')}>Keep</Button>
           </div>
         </div>
       )}
