@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import * as P from '../../src/pages/site/Pages'
-import { BUSINESS_USE, CANNOT_SEND, CAN_SEND, VEHICLE_GUIDE } from '../../src/content/site'
+import { BUSINESS_USE, CANNOT_SEND, CAN_SEND, FAQ_RIDE, VEHICLE_GUIDE } from '../../src/content/site'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -53,5 +53,12 @@ describe('prohibited items', () => {
     open(<P.Prohibited />)
     for (const g of CANNOT_SEND) { expect(headings()).toContain(g.group); expect(text()).toContain(g.items) }
     for (const item of CAN_SEND) expect(text()).toContain(item)
+  })
+})
+describe('support page', () => {
+  it('includes each rider question and a way to write', () => {
+    open(<P.Support />)
+    for (const f of FAQ_RIDE) expect(text()).toContain(f.q)
+    expect(hrefs()).toContain('/contact')
   })
 })
