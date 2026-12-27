@@ -169,3 +169,14 @@ describe('ConfirmButton', () => {
     expect(yes).toHaveBeenCalledOnce()
   })
 })
+describe('ConfirmButton with a keyboard', () => {
+  it('starts on Keep it and returns to where it was', async () => {
+    const yes = vi.fn()
+    render(<ConfirmButton label="Block" question="Block this rider?" yes="Block them" onConfirm={yes} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Block' }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it' }))
+    await userEvent.keyboard('{Escape}')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Block' }))
+    expect(yes).not.toHaveBeenCalled()
+  })
+})
