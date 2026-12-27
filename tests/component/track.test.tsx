@@ -76,8 +76,10 @@ describe('parcels looked up before', () => {
     await act(() => vi.advanceTimersByTimeAsync(0))
     cleanup()
     blank()
-    expect(screen.getByRole('link', { name: 'KP0000000001' }).getAttribute('href')).toBe('/track/KP0000000001')
+    const link = screen.getByRole('link', { name: /^KP0000000001/ })
+    expect(link.getAttribute('href')).toBe('/track/KP0000000001')
+    expect(link.textContent!.length).toBeGreaterThan('KP0000000001'.length) // the status seen last
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
-    expect(screen.queryByRole('link', { name: 'KP0000000001' })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^KP0000000001/ })).toBeNull()
   })
 })
