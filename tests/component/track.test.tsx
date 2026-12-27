@@ -20,6 +20,14 @@ describe('clock', () => {
 const open = () => render(<MemoryRouter initialEntries={['/track/KP0000000001']}><ToastProvider><Routes><Route path="/track/:awb" element={<Track />} /></Routes></ToastProvider></MemoryRouter>)
 
 describe('tracking page freshness', () => {
+  it('says how long a delivered parcel took', async () => {
+    parcel.status = 'delivered'
+    parcel.events = [{ status: 'booked', at: '2026-12-23T06:00:00Z' }, { status: 'delivered', at: '2026-12-23T08:15:00Z' }] as never
+    open()
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    expect(screen.getByText('Delivered in 2 h 15 min')).toBeTruthy()
+    parcel.events = []
+  })
   it('says "No connection" when that is the reason', async () => {
     fails = true
     open()

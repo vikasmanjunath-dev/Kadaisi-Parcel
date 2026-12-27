@@ -8,7 +8,7 @@ import { ShareTracking } from '../components/shipment-actions'
 import type { Tracking } from '../lib/api'
 import { trackParcel } from '../lib/publicApi'
 import { forgetAwbs, recentAwbs, rememberAwb } from '../lib/recent'
-import { SERVICES, STATUS_LABEL, clock, normalizeAwb, validAwb } from '../lib/domain'
+import { SERVICES, STATUS_LABEL, clock, normalizeAwb, tookText, validAwb } from '../lib/domain'
 
 export default function Track() {
   const { awb } = useParams()
@@ -86,6 +86,7 @@ export default function Track() {
             <p className="text-subhead text-label-2">{d.pickup_area} → {d.drop_area}</p>
           </div>
           <Timeline events={d.events} status={d.status} />
+          {d.status === 'delivered' && tookText(d.events) && <p className="text-subhead text-label-2">Delivered in {tookText(d.events)}</p>}
           {['picked_up', 'in_transit'].includes(d.status) && <p className="rounded-btn bg-fill p-3 text-subhead">Receiving this parcel? Keep the 4-digit code from the sender ready, and give it to the rider only when the parcel is in your hands.</p>}
           <ShareTracking awb={d.awb} />
         </section>

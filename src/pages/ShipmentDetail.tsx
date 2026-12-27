@@ -8,7 +8,7 @@ import { BookAgain, ParcelLabel, SendCode, ShareTracking } from '../components/s
 import { getShipment, rpc, shipmentExtras, type Shipment } from '../lib/api'
 import { useApp } from '../lib/session'
 import { friendly } from '../lib/errors'
-import { NEXT_STATUS, SERVICES, STATUS_LABEL, rupees } from '../lib/domain'
+import { NEXT_STATUS, SERVICES, STATUS_LABEL, rupees, tookText } from '../lib/domain'
 
 export default function ShipmentDetail() {
   const { id = '' } = useParams()
@@ -70,6 +70,7 @@ export default function ShipmentDetail() {
         </div>
         {loadError && <p role="alert" className="text-footnote text-[var(--red-text)]">{loadError} <Button small variant="secondary" onClick={load}>Retry</Button></p>}
         {extra ? <Timeline events={extra.events} status={s.status} /> : !loadError && <Loading rows={2} />}
+        {extra && s.status === 'delivered' && tookText(extra.events) && <p className="text-subhead text-label-2">Delivered in {tookText(extra.events)}</p>}
       </section>
 
       {customer && extra?.otp && !['delivered', 'cancelled'].includes(s.status) && (
