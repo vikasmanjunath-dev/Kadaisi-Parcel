@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { Inbox } from 'lucide-react'
-import { Avatar, Button, Chip, CopyButton, Empty, Group, Loading, Page, RequestButton, Row, Select, Switch, TextField, avatarGradient } from '../../src/components/ui'
+import { Avatar, Button, Chip, ConfirmButton, CopyButton, Empty, Group, Loading, Page, RequestButton, Row, Select, Switch, TextField, avatarGradient } from '../../src/components/ui'
 import { ToastProvider } from '../../src/components/Toast'
 
 beforeAll(() => {
@@ -156,5 +156,16 @@ describe('CopyButton', () => {
     vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'))
     await user.click(screen.getByRole('button', { name: 'Copy tracking number' }))
     expect(await screen.findByText('Could not copy. Tracking number: KP0000000001')).toBeTruthy()
+  })
+})
+describe('ConfirmButton', () => {
+  const show = (yes = vi.fn()) => { render(<ConfirmButton label="Cancel parcel" question="Cancel this parcel?" yes="Cancel it" onConfirm={yes} />); return yes }
+  it('acts only on the answer, not on the first press', async () => {
+    const yes = show()
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel parcel' }))
+    expect(yes).not.toHaveBeenCalled()
+    expect(screen.getByRole('group', { name: 'Cancel parcel' })).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel it' }))
+    expect(yes).toHaveBeenCalledOnce()
   })
 })
