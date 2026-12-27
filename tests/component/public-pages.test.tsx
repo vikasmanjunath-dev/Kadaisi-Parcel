@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import * as P from '../../src/pages/site/Pages'
-import { BUSINESS_USE, VEHICLE_GUIDE } from '../../src/content/site'
+import { BUSINESS_USE, CANNOT_SEND, CAN_SEND, VEHICLE_GUIDE } from '../../src/content/site'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -18,6 +18,7 @@ beforeAll(() => {
 const open = (page: React.ReactNode) => render(<MemoryRouter>{page}</MemoryRouter>)
 const hrefs = () => screen.getAllByRole('link').map((a) => a.getAttribute('href')!)
 const headings = () => screen.getAllByRole('heading').map((h) => h.textContent)
+const text = () => document.body.textContent!
 
 describe('pricing anchor', () => {
   it('has a section with the id fare-explorer', () => {
@@ -45,5 +46,12 @@ describe('business page', () => {
     expect(hrefs()).toContain('/signup')
     expect(hrefs().some((h) => h.startsWith('/contact'))).toBe(true)
     for (const [title] of BUSINESS_USE) expect(headings()).toContain(title)
+  })
+})
+describe('prohibited items', () => {
+  it('shows every banned group with its items, and every allowed kind', () => {
+    open(<P.Prohibited />)
+    for (const g of CANNOT_SEND) { expect(headings()).toContain(g.group); expect(text()).toContain(g.items) }
+    for (const item of CAN_SEND) expect(text()).toContain(item)
   })
 })
