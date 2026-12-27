@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { Button } from '../../src/components/ui'
+import { Button, TextField } from '../../src/components/ui'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -17,5 +17,16 @@ describe('Button', () => {
     expect(sent).not.toHaveBeenCalled()
     await userEvent.click(screen.getByRole('button', { name: 'Send' }))
     expect(sent).toHaveBeenCalledOnce()
+  })
+})
+describe('TextField', () => {
+  it('names the box, marks it invalid and reads the reason with it', () => {
+    const { rerender } = render(<TextField label="Email" />)
+    const box = screen.getByLabelText('Email')
+    expect(box.getAttribute('aria-invalid')).toBe('false')
+    expect(box.hasAttribute('aria-describedby')).toBe(false)
+    rerender(<TextField label="Email" error="Enter a valid email." />)
+    expect(box.getAttribute('aria-invalid')).toBe('true')
+    expect(document.getElementById(box.getAttribute('aria-describedby')!)?.textContent).toBe('Enter a valid email.')
   })
 })
