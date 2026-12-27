@@ -3,6 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { AreasBeat, HomeBeat, PriceBeat, PrivacyBeat, RiderBeat, WhoBeat } from '../../src/components/scene-beats'
+import { VehiclePanel } from '../../src/components/scene-panels'
 import { SAFETY, SEND_STEPS, SOLUTIONS, VEHICLE_GUIDE } from '../../src/content/site'
 import { FLOW, SERVICES, STATUS_LABEL, rupees } from '../../src/lib/domain'
 
@@ -57,5 +58,11 @@ describe('audience card', () => {
     wrap(<WhoBeat />)
     expect(rows()).toHaveLength(SOLUTIONS.length)
     expect(screen.getByRole('heading', { level: 2 })).toBeTruthy()
+  })
+})
+describe('vehicle panel', () => {
+  it('lists each vehicle with its description', () => {
+    wrap(<VehiclePanel />)
+    VEHICLE_GUIDE.forEach((v, i) => expect(rows()[i]).toBe(v.title + v.text))
   })
 })
