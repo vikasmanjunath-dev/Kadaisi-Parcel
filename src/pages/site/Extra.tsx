@@ -5,7 +5,7 @@ import { Block, Cards, Checklist, CtaBand, FaqList, Hero, Steps, panel } from '.
 import * as c from '../../content/site'
 import { StatusTimeline } from '../../components/interactive'
 import { GUIDES } from '../../content/library'
-import { slugify } from '../../content/services'
+import { OFFERINGS, slugify } from '../../content/services'
 import { AREAS } from '../../lib/config'
 import { EXTRA_KG_PAISE, SERVICES, distanceKm, quotePaise, rupees, type Service } from '../../lib/domain'
 
@@ -60,6 +60,11 @@ export function Sitemap() {
           </ul>
         </Block>
       ))}
+      <Block id="map-all-services" title="All services">
+        <ul className={`${panel} narrow grid gap-1 sm:grid-cols-2`}>
+          {OFFERINGS.map((o) => <li key={o.slug}><Link className="inline-flex min-h-11 items-center underline" to={`/services/${o.slug}`}>{o.name}</Link></li>)}
+        </ul>
+      </Block>
       <Block id="map-areas" title="Areas">
         <ul className={`${panel} narrow grid gap-1 sm:grid-cols-2`}>
           {Object.keys(AREAS).map((a) => <li key={a}><Link className="inline-flex min-h-11 items-center underline" to={`/areas/${slugify(a)}`}>Parcels from {a}</Link></li>)}
