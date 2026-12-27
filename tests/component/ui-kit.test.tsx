@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { Button, TextField } from '../../src/components/ui'
+import { Button, Select, TextField } from '../../src/components/ui'
 
 beforeAll(() => {
   window.matchMedia = (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
@@ -28,5 +28,12 @@ describe('TextField', () => {
     rerender(<TextField label="Email" error="Enter a valid email." />)
     expect(box.getAttribute('aria-invalid')).toBe('true')
     expect(document.getElementById(box.getAttribute('aria-describedby')!)?.textContent).toBe('Enter a valid email.')
+  })
+})
+describe('Select', () => {
+  it('connects each label to its own control', () => {
+    render(<><Select label="From"><option>a</option></Select><Select label="To"><option>b</option></Select></>)
+    expect(screen.getByLabelText('From')).not.toBe(screen.getByLabelText('To'))
+    expect(screen.getByLabelText('From').id).not.toBe(screen.getByLabelText('To').id)
   })
 })
