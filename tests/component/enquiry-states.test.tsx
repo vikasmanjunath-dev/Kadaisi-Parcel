@@ -30,3 +30,13 @@ describe('while sending', () => {
     answer = async () => {}
   })
 })
+describe('without a server', () => {
+  it('keeps the form and explains', async () => {
+    configured = false
+    await fill()
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect((await screen.findByRole('alert')).textContent).toBe('The server is not configured.')
+    expect((screen.getByLabelText('Your name') as HTMLInputElement).value).toBe('Asha')
+    configured = true
+  })
+})
