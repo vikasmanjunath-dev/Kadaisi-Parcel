@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PackageSearch } from 'lucide-react'
 import { Button, CopyButton, Empty, Loading, Page, TextField, buttonClass } from '../components/ui'
+import { OFFLINE, OFFLINE_MESSAGE } from '../lib/errors'
 import Timeline from '../components/Timeline'
 import { ShareTracking } from '../components/shipment-actions'
 import type { Tracking } from '../lib/api'
@@ -36,7 +37,7 @@ export default function Track() {
     let live = true, final = false
     const load = () => trackParcel(awb)
       .then((data) => { if (!live) return; final = data?.status === 'delivered' || data?.status === 'cancelled'; setState({ loading: false, data, error: '', at: Date.now() }) })
-      .catch(() => live && setState((s) => (s.data ? { ...s, stale: true } : { loading: false, data: null, error: 'We could not reach the server.' })))
+      .catch((e: Error) => live && setState((s) => (s.data ? { ...s, stale: true } : { loading: false, data: null, error: OFFLINE.test(e.message) ? OFFLINE_MESSAGE : 'We could not reach the server.' })))
     setState({ loading: true, data: null, error: '' })
     load()
     // refreshed every 10 s while someone is looking, and at once when they come back

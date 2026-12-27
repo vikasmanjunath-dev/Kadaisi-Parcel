@@ -20,6 +20,12 @@ describe('clock', () => {
 const open = () => render(<MemoryRouter initialEntries={['/track/KP0000000001']}><ToastProvider><Routes><Route path="/track/:awb" element={<Track />} /></Routes></ToastProvider></MemoryRouter>)
 
 describe('tracking page freshness', () => {
+  it('says "No connection" when that is the reason', async () => {
+    fails = true
+    open()
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    expect(screen.getByText('No connection. Check your internet and try again.')).toBeTruthy()
+  })
   it('names the parcel and its status in the tab title', async () => {
     open()
     await act(() => vi.advanceTimersByTimeAsync(0))
