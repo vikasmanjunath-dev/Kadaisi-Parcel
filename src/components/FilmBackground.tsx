@@ -318,6 +318,9 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
     // again whenever a picture is really shown (where the browser says so).
     let keepAsking = 0, shownCall = 0
     const changed = () => { fresh = true; keepAsking = performance.now() + 1200 }
+    // WebKit can leave a film that has never played with its size known but no picture held, until it is moved
+    let nudged = performance.now()
+    const nudge = (now: number) => { if (v.readyState === 1 && !v.seeking && now - nudged > 1000) { nudged = now; v.currentTime += 0.001 } }
     const events = ['loadeddata', 'seeked', 'timeupdate', 'play', 'pause']
     events.forEach((name) => v.addEventListener(name, changed))
     const onShown = () => { fresh = true; keepAsking = Math.max(keepAsking, performance.now() + 300); shownCall = v.requestVideoFrameCallback(onShown) }
@@ -327,7 +330,7 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
       frame = requestAnimationFrame(render)
       if (now < keepAsking) fresh = true
       const newPicture = fresh || !v.paused
-      if (newPicture) { if (!film.upload()) return; fresh = v.seeking }
+      if (newPicture) { if (!film.upload()) return nudge(now); fresh = v.seeking }
       const shot = still ? { x: 0, y: 0, dolly: 0, still: false, dof: 0 } : filmCamera(v.currentTime)
       const ending = v.currentTime >= TITLE_FROM
       // eased by time, not by frame count, so slow devices feel the same
