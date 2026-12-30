@@ -214,3 +214,12 @@ describe('delivery time', () => {
     expect(run('2026-11-30T10:00:00Z')).toBeNull()
   })
 })
+
+describe('pasted tracking numbers', () => {
+  it.each([
+    ['https://kadaisi-parcel.vercel.app/track/KP0123456789', 'KP0123456789'],
+    ['Your parcel kp 01234-56789 is on the way', 'KP0123456789'],
+    ['KP0123456789 and again KP0123456789', 'KP0123456789'],
+  ])('reads %s', (text, awb) => expect(d.awbFromText(text)).toBe(awb))
+  it.each(['KP01234567890', 'KP0123456789 or KP9876543210', 'SKP0123456789', 'hello'])('leaves %s as typed', (text) => expect(d.awbFromText(text)).toBe(text))
+})

@@ -58,6 +58,9 @@ export const CANNOT_SEND: { group: string; items: string }[] = [
 
 export type Faq = { q: string; a: string }
 export const FAQ_SEND: Faq[] = [
+  { q: 'Can I keep a rider I liked?', a: 'Tap the star beside their name in Find. Starred riders come first and have their own filter. The stars are kept on this device only.' },
+  { q: 'Where are the tracking numbers I looked up?', a: 'The tracking page lists the last five found on this device, with the status each had then. Clear removes them.' },
+  { q: 'Can I print a record of a delivery?', a: 'Yes. Open a delivered parcel and choose Print delivery record. It shows the tracking number, route, weight, fare with GST, rider and delivery time, without addresses or phone numbers. It is not a tax invoice.' },
   { q: 'Where do you deliver?', a: 'Within Chennai. Both pickup and drop must be inside the service area.' },
   { q: 'How heavy can a parcel be?', a: 'Up to 30 kg for each booking.' },
   { q: 'How is the price worked out?', a: 'A base fare for the speed you choose, a per-km charge on the estimated road distance, and ₹15 for each kilogram after the first. Fares include GST.' },
@@ -78,6 +81,7 @@ export const FAQ_MORE: Faq[] = [
   { q: 'How do I delete my account?', a: 'Open Profile, type DELETE and confirm. It cannot be undone, and waits if a parcel is in transit.' },
 ]
 export const FAQ_RIDE: Faq[] = [
+  { q: 'How do I get to an address?', a: 'On a job you have accepted, the arrow beside each address opens directions in Google Maps.' },
   { q: 'What do I need to sign up?', a: 'An email address, an Indian mobile number, and the type and registration number of your vehicle.' },
   { q: 'When is my location shared?', a: 'Only while you are on duty with the app open. It is rounded to about 10 m and only your latest position is kept.' },
   { q: 'Can I browse without being seen?', a: 'Yes. Ghost mode hides your pin.' },
@@ -110,7 +114,7 @@ export type Doc = { heading: string; body: string }[]
 export const PRIVACY: Doc = [
   { heading: 'What we collect', body: 'Your name, email, mobile number, area and role. Riders also give a vehicle type and registration and may add a photo, specialities and a short bio. Bookings hold addresses, receiver name and phone, weight and status.' },
   { heading: 'Location', body: 'Only riders share location, only after agreeing, and only while on duty. Positions are rounded to about 10 m, limited to the service area, and each new one replaces the last. A pin stops showing within 3 minutes.' },
-  { heading: 'Who can see what', body: 'Riders’ names, vehicle type, area, specialities and bio are visible to signed-in users. Addresses and receiver details are visible to the sender and the assigned rider. Anyone who has a parcel’s tracking number can see its status, service, the two areas (not street addresses) and the time of each step; nothing else. Phone and email appear only between an accepted pair, and only if you allow it. The map is drawn with OpenStreetMap tiles, so your browser requests them from OpenStreetMap.' },
+  { heading: 'Who can see what', body: 'Riders’ names, vehicle type, area, specialities and bio are visible to signed-in users. Addresses and receiver details are visible to the sender and the assigned rider. If the rider taps the directions button, that one address is opened in Google Maps. Anyone who has a parcel’s tracking number can see its status, service, the two areas (not street addresses) and the time of each step; nothing else. Phone and email appear only between an accepted pair, and only if you allow it. The map is drawn with OpenStreetMap tiles, so your browser requests them from OpenStreetMap.' },
   { heading: 'Enquiries', body: 'If you send the contact or register-interest form, we store the name, mobile number, email and message you typed, to reply to you. It is not linked to an account, so deleting an account does not remove it. Ask us and we will.' },
   { heading: 'Error reports', body: 'If a page fails in your browser, it sends us the error message, the page address without anything after the question mark, and the site version. No name, account or IP address is stored with it; email addresses, sign-in tokens, link parameters, phone numbers and other long numbers are removed, and reports are deleted after 30 days.' },
   { heading: 'Deleting your data', body: 'Delete your account from your profile. Your profile, location, requests and the parcels you booked are removed. A rider’s name is detached from past deliveries. Deletion waits while a parcel is in transit.' },

@@ -43,8 +43,11 @@ export const normalizeReg = (s: string) => s.replace(/[\s-]/g, '').toUpperCase()
 export const validVehicleReg = (s: string) => /^[A-Z]{2}[0-9]{2}[A-Z]{1,3}[0-9]{4}$/.test(normalizeReg(s))
 export const normalizeAwb = (s: string) => s.replace(/[\s-]/g, '').toUpperCase()
 export const validAwb = (s: string) => /^KP[0-9]{10}$/.test(normalizeAwb(s))
-/** The number inside a pasted link or message; anything else is returned as typed, to be judged by validAwb. */
-export const findAwb = (s: string) => normalizeAwb(/KP(?:[\s-]*[0-9]){10}(?![0-9])/i.exec(s)?.[0] ?? s)
+/** The tracking number inside a pasted link or message; the input itself when there is not exactly one. */
+export function awbFromText(s: string): string {
+  const found = new Set((s.match(/(?<![A-Za-z0-9])kp[\s-]*(?:\d[\s-]*){9}\d(?![\s-]*\d)/gi) ?? []).map(normalizeAwb))
+  return found.size === 1 ? [...found][0] : s
+}
 export const validEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)
 export const validPassword = (s: string) => s.length >= 8
 

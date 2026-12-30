@@ -36,7 +36,8 @@ function Riders() {
   }, [])
   const [starred, setStarred] = useState(favouriteIds)
   const rank = (id: string) => (starred.has(id) ? 2 : 0) + (live.has(id) ? 1 : 0)
-  const shown = filterRiders(riders ?? [], f).sort((a, b) => rank(b.id) - rank(a.id))
+  const [only, setOnly] = useState(false)
+  const shown = filterRiders(riders ?? [], f).filter((r) => !only || !starred.size || starred.has(r.id)).sort((a, b) => rank(b.id) - rank(a.id))
   const label = { none: 'Connect', pending: 'Requested', accepted: 'Connected', declined: 'Declined', cancelled: 'Connect', completed: 'Connect' }
   return (
     <Page title="Find riders">
@@ -47,6 +48,7 @@ function Riders() {
           <Select label="Area" value={f.area ?? ''} onChange={(e) => setF({ ...f, area: e.target.value })}><option value="">Any</option>{Object.keys(AREAS).map((a) => <option key={a}>{a}</option>)}</Select>
         </div>
         <div className="flex gap-2 overflow-x-auto py-1" role="group" aria-label="Tags">
+          {starred.size > 0 && <Chip selected={only} onClick={() => setOnly(!only)}>Starred</Chip>}
           {TAGS.map((t) => <Chip key={t} selected={f.tag === t} onClick={() => setF({ ...f, tag: f.tag === t ? '' : t })}>{t}</Chip>)}
         </div>
       </div>

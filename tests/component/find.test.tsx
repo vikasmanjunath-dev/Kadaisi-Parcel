@@ -20,6 +20,16 @@ const rider = (id: string, full_name: string, extra = {}) => ({ id, full_name, a
 const job = (id: string, awb: string, status = 'booked') => ({ id, awb, rider_id: 'r1', customer_id: 'c1', pickup_area: 'Adyar', drop_area: 'Porur', price_paise: 12000, status, service: 'express' })
 
 describe('find riders (customer)', () => {
+  it('can show only starred riders, and shows all again when none is left', async () => {
+    riders = [rider('a', 'Arun Raj'), rider('b', 'Bala Kumar')]
+    show()
+    expect(screen.queryByRole('button', { name: 'Starred' })).toBeNull()
+    await userEvent.click(await screen.findByRole('button', { name: 'Favourite Bala Kumar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Starred' }))
+    expect(screen.queryByText('Arun Raj')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Favourite Bala Kumar' }))
+    expect(screen.getByText('Arun Raj')).toBeTruthy()
+  })
   it('lists a starred rider first, ahead of one on duty, and remembers it', async () => {
     riders = [rider('a', 'Arun Raj'), rider('b', 'Bala Kumar')]; live = ['a']
     show()

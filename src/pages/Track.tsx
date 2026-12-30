@@ -7,13 +7,13 @@ import Timeline from '../components/Timeline'
 import { ShareTracking } from '../components/shipment-actions'
 import type { Tracking } from '../lib/api'
 import { trackParcel } from '../lib/publicApi'
-import { forgetAwbs, recentAwbs, rememberAwb } from '../lib/recent'
-import { SERVICES, STATUS_LABEL, clock, findAwb, normalizeAwb, tookText, validAwb } from '../lib/domain'
+import { forgetAwbs, recentAwbs, recentStatus, rememberAwb } from '../lib/recent'
+import { SERVICES, STATUS_LABEL, clock, awbFromText, normalizeAwb, tookText, validAwb } from '../lib/domain'
 
 export default function Track() {
   const { awb } = useParams()
   const nav = useNavigate()
-  const [code, setCode] = useState(awb ?? '')
+  const [typed, setCode] = useState(awb ?? '')
   const [invalid, setInvalid] = useState('')
   const [state, setState] = useState<{ loading: boolean; data: Tracking | null; error: string; at?: number; stale?: boolean }>({ loading: false, data: null, error: '' })
   const [tick, setTick] = useState(0)
@@ -51,20 +51,19 @@ export default function Track() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    const number = findAwb(code)
-    if (!validAwb(number)) return setInvalid('A tracking number is KP followed by 10 digits.')
-    setCode(number)
-    if (number === normalizeAwb(awb ?? '')) return setTick((t) => t + 1)
-    nav(`/track/${number}`)
+    const code = awbFromText(typed)
+    if (!validAwb(code)) return setInvalid('A tracking number is KP followed by 10 digits.')
+    if (normalizeAwb(code) === normalizeAwb(awb ?? '')) return setTick((t) => t + 1)
+    nav(`/track/${normalizeAwb(code)}`)
   }
   const d = state.data
   const [recent, setRecent] = useState(recentAwbs)
-  useEffect(() => { if (d) { rememberAwb(d.awb); setRecent(recentAwbs()) } }, [d])
+  useEffect(() => { if (d) { rememberAwb(d.awb, d.status); setRecent(recentAwbs()) } }, [d])
   useEffect(() => { document.title = `${d ? `${d.awb} · ${STATUS_LABEL[d.status]}` : 'Track'} · Kadaisi Parcel` }, [d])
   return (
     <Page title="Track" gate>
       <form onSubmit={submit} noValidate className="space-y-3">
-        <TextField label="Tracking number" value={code} error={invalid} onChange={(e) => { setCode(e.target.value); setInvalid('') }} placeholder="KP0000000000" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} />
+        <TextField label="Tracking number" value={typed} error={invalid} onChange={(e) => { setCode(e.target.value); setInvalid('') }} placeholder="KP0000000000" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} />
         <Button type="submit" className="w-full">Track</Button>
         {!awb && <p className="text-footnote text-label-2">The number is KP followed by 10 digits. Names, phones and addresses are never shown here. <Link className="underline" to="/how-it-works">How tracking works</Link></p>}
       </form>
@@ -72,9 +71,10 @@ export default function Track() {
         <section aria-labelledby="recent-parcels">
           <div className="flex items-center justify-between">
             <h2 id="recent-parcels" className="text-headline">Looked up on this device</h2>
+            <span className="sr-only">Status is as of the last look.</span>
             <button type="button" className="press inline-flex min-h-11 items-center text-subhead text-[var(--blue-text)]" onClick={() => { forgetAwbs(); setRecent([]) }}>Clear</button>
           </div>
-          <ul className="rows">{recent.map((n) => <li key={n}><Link to={`/track/${n}`} className="tnum flex min-h-11 items-center text-body">{n}</Link></li>)}</ul>
+          <ul className="rows">{recent.map((n) => <li key={n}><Link to={`/track/${n}`} className="tnum flex min-h-11 items-center justify-between gap-3 text-body">{n}{STATUS_LABEL[recentStatus(n) as keyof typeof STATUS_LABEL] && <span className="text-subhead text-label-2">{STATUS_LABEL[recentStatus(n) as keyof typeof STATUS_LABEL]}</span>}</Link></li>)}</ul>
         </section>
       )}
       {state.loading && <Loading />}
