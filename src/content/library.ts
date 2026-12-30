@@ -94,7 +94,7 @@ export const COOKIES: Doc = [
   { heading: 'What this site stores', body: 'Your browser’s local storage holds your sign-in session and your light or dark theme choice. If you press \u201cBook this parcel\u201d under a price, the two areas, weight and speed are held until the booking form opens, for that tab only. The last five tracking numbers you looked up are kept, each with the status it had then, so you can open them again; \u201cClear\u201d on the tracking page removes them. Riders you mark with a star are remembered as ids only. The installable app also caches its own files so it opens offline.' },
   { heading: 'What it does not use', body: 'There are no advertising or analytics cookies.' },
   { heading: 'Third parties', body: 'The map requests tiles from OpenStreetMap, which receives your IP address as any website you visit does. A rider who taps the directions button on a job opens that one address in Google Maps.' },
-  { heading: 'Clearing it', body: 'Signing out removes the session. Your browser’s site settings clear everything else.' },
+  { heading: 'Clearing it', body: 'Signing out removes the session, your starred riders and the looked-up tracking numbers. Your browser’s site settings clear everything else.' },
 ]
 export const STANDARDS: Doc = [
   { heading: 'Respect', body: 'Abuse, threats, harassment and discrimination are not tolerated from senders, receivers or riders.' },

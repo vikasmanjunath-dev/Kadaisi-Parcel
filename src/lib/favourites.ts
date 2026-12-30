@@ -7,6 +7,9 @@ export function favouriteIds(): ReadonlySet<string> {
     return new Set(Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : [])
   } catch { return new Set() }
 }
+export function forgetFavourites() {
+  try { localStorage.removeItem(KEY) } catch { /* nothing kept */ }
+}
 /** Stars or unstars, and returns the new set. */
 export function toggleFavourite(id: string): ReadonlySet<string> {
   const next = new Set(favouriteIds())
