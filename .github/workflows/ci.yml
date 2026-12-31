@@ -75,5 +75,5 @@ jobs:
           NEEDS_GPU: desktop home|film reaches|film waits|weather is off|3D picture is real
       # the pictures and traces of what failed
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: browser-failures, path: test-results, retention-days: 7, if-no-files-found: ignore }
