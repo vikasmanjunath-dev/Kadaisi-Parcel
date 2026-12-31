@@ -33,6 +33,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
+      # the local database listens on 54320-54329, inside the range Linux hands to outgoing connections: keep them free
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329 && (sudo ss -tanp | grep ':5432' || true)
       - run: npm run db:start
       # the local stack's own demo keys, not secrets
       - run: npx supabase status -o env | sed -n 's/^API_URL=/VITE_SUPABASE_URL=/p; s/^ANON_KEY=/VITE_SUPABASE_ANON_KEY=/p' | tr -d '"' > .env.local
@@ -45,6 +47,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
+      # the local database listens on 54320-54329, inside the range Linux hands to outgoing connections: keep them free
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329 && (sudo ss -tanp | grep ':5432' || true)
       - run: npm run db:start
       - run: npx supabase status -o env | sed -n 's/^API_URL=/VITE_SUPABASE_URL=/p; s/^ANON_KEY=/VITE_SUPABASE_ANON_KEY=/p' | tr -d '"' > .env.local
       - run: npx playwright install --with-deps
