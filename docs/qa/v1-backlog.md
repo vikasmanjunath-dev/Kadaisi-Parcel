@@ -213,5 +213,5 @@ Branch `v1/backlog` (not released). Status: ⬜ to check, ✅ passes, 🔧 fixed
 | ID | Finding | Status | Evidence |
 |---|---|---|---|
 | V-143 | home tracking box | ⬜ delivered case open | box opens /track and the lookup answers "Not found" for an unused number; a delivered parcel needs live data |
-| V-145 | /track can open scrolled, its header under the status bar, after typing on the home page | ⬜ | seen once; fresh load is correct; likely the scroll position is not reset |
+| V-145 | /track can open scrolled after the home page was scrolled | 🔧 | reproduced on live (159 px), 0 px after; component: track; not released |
 | V-146 | "Film" button: sound plays, picture black in the Simulator | ✅ no fault | owner checked on a real iPhone 2026-12-31: picture shows |
