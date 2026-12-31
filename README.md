@@ -4,7 +4,7 @@ Website and installable web app for same-day parcel delivery in Chennai. Your 60
 
 ## Run it on this Mac
 
-Needs Node 20+, Docker (running) and `psql`.
+Needs Node 22 or newer (see `.nvmrc`), Docker (running) and `psql`.
 
 ```bash
 npm install
