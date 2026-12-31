@@ -214,4 +214,4 @@ Branch `v1/backlog` (not released). Status: ⬜ to check, ✅ passes, 🔧 fixed
 |---|---|---|---|
 | V-143 | home tracking box | ⬜ delivered case open | box opens /track and the lookup answers "Not found" for an unused number; a delivered parcel needs live data |
 | V-145 | /track can open scrolled, its header under the status bar, after typing on the home page | ⬜ | seen once; fresh load is correct; likely the scroll position is not reset |
-| V-146 | "Film" button: sound plays, picture black | ⬜ check on a real iPhone | simulator only; the .mp4 opened alone was blank too, so the simulator may be the cause |
+| V-146 | "Film" button: sound plays, picture black in the Simulator | ✅ no fault | owner checked on a real iPhone 2026-12-31: picture shows |
