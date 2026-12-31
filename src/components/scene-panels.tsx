@@ -5,7 +5,7 @@ import { FLOW, STATUS_LABEL } from '../lib/domain'
 
 export function VehiclePanel() {
   return (
-    <ul className="grid gap-3 text-left sm:grid-cols-2">
+    <ul className="vehicle-panel grid gap-3 text-left sm:grid-cols-2">
       {VEHICLE_GUIDE.map((v) => (
         <li key={v.type} className="rounded-control bg-fill p-3">
           <p className="text-headline">{v.title}</p>
@@ -18,7 +18,7 @@ export function VehiclePanel() {
 
 export function TrackingPanel() {
   return (
-    <div>
+    <div className="tracking-panel">
       <p className="text-footnote text-label-2">Example parcel</p>
       <ol className="mt-2 grid grid-cols-5 gap-1">
         {FLOW.map((s, i) => (
