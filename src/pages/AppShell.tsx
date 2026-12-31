@@ -39,7 +39,7 @@ function TabBar() {
                 <Icon className="lg:h-[18px] lg:w-[18px]" size={24} strokeWidth={1.75} fill={active ? 'currentColor' : 'none'} fillOpacity={0.25} aria-hidden />
                 {label}
                 {to === '/app' && pending > 0 && (
-                  <span data-testid="badge" className="absolute left-1/2 top-0.5 ml-2 grid lg:static lg:ml-0 h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--red-solid)] px-1 text-[11px] font-semibold text-white">
+                  <span data-testid="badge" className="absolute left-1/2 top-0.5 ml-2 grid lg:static lg:ml-0 h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--red-solid)] px-1 text-size-caption font-semibold text-white">
                     <Roll value={pending} /><span className="sr-only"> pending requests</span>
                   </span>
                 )}
