@@ -1,0 +1,29 @@
+# Which documents to touch when something changes. Read by people and agents; mirrored in docs/specs/DELIVERY.md.
+# Header comment only; no checker reads this file yet (see docs/reports/AUDIT_2026-12-20.md).
+count_version_or_date:
+  owner: docs/STATE.md
+  update: [docs/STATE.md]
+fare_or_limit:
+  owner: src/lib/domain.ts
+  update: [supabase/migrations, docs/operations/ENV_SWITCHES.md, docs/specs/FRD.md, docs/NOT_MEASURED.md, src/content]
+table_or_function:
+  owner: supabase/migrations
+  update: [docs/specs/API.md, docs/specs/DATA_MODEL.md, docs/specs/DATA_PRIVACY_SECURITY.md, docs/security/THREAT_MODEL.md, tests/security]
+screen_or_route:
+  owner: src/main.tsx
+  update: [docs/specs/UX.md, docs/specs/FRD.md, public/sitemap.xml]
+test_run:
+  owner: command output
+  update: [docs/STATE.md, docs/specs/TRACEABILITY.md]
+release:
+  owner: tracker.md
+  update: [CHANGELOG.md, docs/STATE.md, docs/RELEASE.md]
+claim:
+  owner: docs/NOT_MEASURED.md
+  update: [docs/NOT_MEASURED.md, src/content]
+dependency_or_asset:
+  owner: package.json
+  update: [docs/LICENCES.md]
+decision_or_question:
+  owner: docs/DECISIONS.md
+  update: [docs/DECISIONS.md, docs/SHIP_READINESS.md]
