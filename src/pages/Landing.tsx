@@ -30,7 +30,7 @@ function Scene({ id, film, eyebrow, title, text, action, top, beat, children }: 
       <div className="scene-column">
         <Still name={id} />
         <div className={`${panel} space-y-4 text-center`}>
-          <p><span className={`${eyebrowClass} inline-block rounded-full bg-fill px-3 py-1`}>{eyebrow}</span></p>
+          <p><span className={`${eyebrowClass} inline-block rounded-full bg-fill px-3 py-1 max-[379px]:!tracking-normal`}>{eyebrow}</span></p>
           <Title id={`${id}-h`} className={`text-balance ${top ? 'text-large' : 'text-title1'}`}>{title}</Title>
           <p className="mx-auto max-w-[46ch] text-balance text-body text-label-2">{text}</p>
           {children}
@@ -57,9 +57,9 @@ export default function Landing() {
     <div className="home">
       <Scene id="home" film={0.75} top eyebrow="Chennai · Parcel delivery" title="Every parcel arrives. Even the last one."
         text="Same-day delivery with a fixed price, a 4-digit code at the door and private phone numbers." action={['/signup', 'Send a parcel']} beat={<HomeBeat />}>
-        <form onSubmit={track} noValidate aria-label="Track a parcel" className="mx-auto flex max-w-[440px] items-start gap-2 text-left">
-          <div className="min-w-0 flex-1"><TextField label="Tracking number" placeholder="KP0000000000" value={awb} error={error} autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => { setAwb(e.target.value); setError('') }} /></div>
-          <Button type="submit" variant="secondary" className="mt-[21px] shrink-0">Track parcel</Button>
+        <form onSubmit={track} noValidate aria-label="Track a parcel" className="mx-auto flex max-w-[440px] items-start gap-2 text-left max-[379px]:flex-col max-[379px]:items-stretch">
+          <div className="min-w-0 flex-1 max-[379px]:flex-none"><TextField label="Tracking number" placeholder="KP0000000000" value={awb} error={error} autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => { setAwb(e.target.value); setError('') }} /></div>
+          <Button type="submit" variant="secondary" className="mt-[21px] shrink-0 max-[379px]:mt-0">Track parcel</Button>
         </form>
       </Scene>
 
