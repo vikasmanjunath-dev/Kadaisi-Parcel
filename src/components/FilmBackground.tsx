@@ -210,6 +210,25 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
     addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask)
     return () => { cancelAnimationFrame(frame); removeEventListener('scroll', ask); removeEventListener('resize', ask) }
   }, [road])
+  // a phone with the stills: the film button steps aside while a card's own button or field is under it
+  useEffect(() => {
+    if (!stills) return
+    let frame = 0
+    const check = () => {
+      frame = 0
+      // the buttons themselves: on a phone their container is as wide as the screen
+      const own = Array.from(document.querySelectorAll('[data-testid=film-controls] > *'), (e) => e.getBoundingClientRect())
+      setCrowded(Array.from(document.querySelectorAll('main :is(a, button, input, select)'), (e) => e.getBoundingClientRect())
+        .some((r) => r.width > 0 && own.some((o) => r.right > o.left && r.left < o.right && r.bottom > o.top && r.top < o.bottom)))
+    }
+    const ask = () => { if (!frame) frame = requestAnimationFrame(check) }
+    check()
+    // the cards arrive after the first paint: a page that grows is checked again without waiting for a scroll
+    const grown = new ResizeObserver(ask)
+    grown.observe(document.body)
+    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask)
+    return () => { grown.disconnect(); cancelAnimationFrame(frame); removeEventListener('scroll', ask); removeEventListener('resize', ask); setCrowded(false) }
+  }, [stills])
   const words = `transition-opacity duration-300 ${clear && !ended ? '' : 'pointer-events-none invisible opacity-0'}`
 
   useEffect(() => () => { if (src) URL.revokeObjectURL(src) }, [src])
@@ -469,15 +488,18 @@ export default function FilmBackground({ watching, setWatching, pin, light, onRo
           </button>
         )}
         {loading && <span role="status" className={btn}>Loading film…</span>}
-        {threeD && !calmPage && !stills && (
+        {(pin || watching) && threeD && !calmPage && !stills && (
           <button type="button" className={`${btn} ${airOn ? '' : 'opacity-70'}`} onClick={toggleAir} aria-pressed={airOn} aria-label="Rain and light effects">
             <CloudRain size={20} strokeWidth={1.75} className={airOn ? 'text-[var(--blue-text)]' : ''} aria-hidden />
           </button>
         )}
         {watching && <button type="button" className={btn} onClick={toggleSound} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>{muted ? <VolumeX size={20} strokeWidth={1.75} /> : <Volume2 size={20} strokeWidth={1.75} />}</button>}
-        <button type="button" className={btn} onClick={() => watch(!watching)} aria-label={watching ? 'Back to site' : 'Watch the film'}>
-          {watching ? <X size={20} strokeWidth={1.75} /> : <><Film size={20} strokeWidth={1.75} aria-hidden /><span className="sm:hidden">Film</span><span className="hidden sm:inline">Watch the film</span></>}
-        </button>
+        {/* the film belongs to the home page: on the inner pages this button only covered their cards */}
+        {(pin || watching) && (
+          <button type="button" className={btn} onClick={() => watch(!watching)} aria-label={watching ? 'Back to site' : 'Watch the film'}>
+            {watching ? <X size={20} strokeWidth={1.75} /> : <><Film size={20} strokeWidth={1.75} aria-hidden /><span className="sm:hidden">Film</span><span className="hidden sm:inline">Watch the film</span></>}
+          </button>
+        )}
       </div>
     </>
   )
