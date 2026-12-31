@@ -201,7 +201,10 @@ Branch `v1/backlog` (not released). Status: ⬜ to check, ✅ passes, 🔧 fixed
 |---|---|---|---|
 | V-137 | release the merged branch and check live | ✅ | live 9fa8b40; 31 pages at 360 and 1280 px: 0 axe violations, 0 console errors, 0 sideways scroll |
 | V-138 | footer and 3D tests wait for what they need | 🔧 | CI timing failures on WebKit |
-| V-139 | half-filled booking survives a tab switch; asks before a reload | 🔧 | component: book |
-| V-140 | password button announces its own label, not "pressed" | 🔧 | component: auth |
-| V-141 | a pasted link or message finds its tracking number | 🔧 | unit: find-awb |
+| V-139 | half-filled booking survives a tab switch; asks before a reload | ✅ | live 961c6c4; component: book |
+| V-140 | password button announces its own label, not "pressed" | ✅ | live 961c6c4 |
+| V-141 | a pasted link or message finds its tracking number | ✅ | live, the other V1 session's version |
 | V-142 | dependency update pull requests (7 open, 3 major) | ⬜ | minor group first; vite 8 and TypeScript 7 need their own pass |
+| V-143 | CI, Safari engine: home tracking box never shows "Delivered" (account delivery test) | ⬜ | fails on main dc948b6 too; check in real Safari; released anyway, owner's choice 2026-12-31 |
+| V-144 | CI, Safari engine: 3D does not appear on the first mouse movement | ⬜ | fails on main dc948b6 too; a first-frame seek did not fix it; owner's choice to release |
+
