@@ -9,9 +9,9 @@ import { radioKeys } from '../lib/radio'
 import { describePage } from '../lib/seo'
 
 export const panel = 'glass rounded-card p-6 shadow-float lg:p-8'
-export const eyebrowClass = 'text-[13px] font-semibold uppercase tracking-[.14em] text-[var(--orange-text)]'
+export const eyebrowClass = 'text-size-footnote font-semibold uppercase tracking-[.14em] text-[var(--orange-text)]'
 /** Apple-scale marketing type for the inner pages */
-export const type = { hero: 'text-[40px] font-semibold leading-[1.06] tracking-[-0.025em] lg:text-[60px]', h2: 'text-[30px] font-semibold leading-[1.12] tracking-[-0.02em] lg:text-[44px]', lead: 'text-[17px] leading-[1.55] text-label-2 lg:text-[20px]', h3: 'text-[19px] font-semibold leading-[1.3] tracking-[-0.01em]', text: 'text-[15px] leading-[1.6] text-label-2 lg:text-[16px]' }
+export const type = { hero: 'text-[40px] font-semibold leading-[1.06] tracking-[-0.025em] lg:text-[60px]', h2: 'text-size-title1 font-semibold leading-[1.12] tracking-[-0.02em] lg:text-[44px]', lead: 'text-size-body leading-[1.55] text-label-2 lg:text-size-title3', h3: 'text-size-title3 font-semibold leading-[1.3] tracking-[-0.01em]', text: 'text-size-subhead leading-[1.6] text-label-2 lg:text-size-callout' }
 export function useTitle(title: string) { useEffect(() => { document.title = `${title} · ${APP_NAME}` }, [title]) }
 
 export type Fact = [value: string, label: string]
@@ -39,8 +39,8 @@ export function Hero({ title, headline, lead, description, eyebrow, facts, child
         <dl className="grid grid-cols-2 gap-3">
           {facts.map(([value, label]) => (
             <div key={label} className="glass flex flex-col-reverse gap-1.5 rounded-card p-5 lg:p-6">
-              <dt className="text-[14px] leading-snug text-label-2">{label}</dt>
-              <dd className="tnum text-[30px] font-semibold leading-none tracking-[-0.02em] text-[var(--orange-text)] lg:text-[34px]">{value}</dd>
+              <dt className="text-size-subhead leading-snug text-label-2">{label}</dt>
+              <dd className="tnum text-size-title1 font-semibold leading-none tracking-[-0.02em] text-[var(--orange-text)] lg:text-size-large">{value}</dd>
             </div>
           ))}
         </dl>
@@ -67,7 +67,7 @@ export function CtaBand({ title, text, children }: { title: string; text: string
   return (
     <section aria-label={title} className={`${panel} flex flex-col gap-6 !p-8 lg:flex-row lg:items-center lg:justify-between lg:!p-12`}>
       <div className="space-y-3">
-        <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] lg:text-[34px]">{title}</h2>
+        <h2 className="text-size-title1 font-semibold leading-tight tracking-[-0.02em] lg:text-size-large">{title}</h2>
         <p className={`max-w-[40rem] ${type.text}`}>{text}</p>
       </div>
       <div className="flex shrink-0 flex-wrap gap-3">{children}</div>
@@ -81,7 +81,7 @@ export function Checklist({ items, title, columns = 2 }: { items: readonly React
   return (
     <div className={panel}>
       {title && <h3 className={`mb-4 ${type.h3}`}>{title}</h3>}
-      <ul className={`grid gap-x-8 gap-y-3 text-[15px] leading-[1.55] lg:text-[16px] ${cols}`}>
+      <ul className={`grid gap-x-8 gap-y-3 text-size-subhead leading-[1.55] lg:text-size-callout ${cols}`}>
         {items.map((x, i) => <li key={i} className="flex gap-3"><Check size={18} strokeWidth={2.25} className="mt-0.5 shrink-0 text-[var(--green-text)]" aria-hidden /><span>{x}</span></li>)}
       </ul>
     </div>
@@ -128,7 +128,7 @@ export function Steps({ steps }: { steps: string[][] }) {
     <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map(([title, text], i) => (
         <li key={title} className={`${panel} space-y-3`}>
-          <span className="tnum grid h-10 w-10 place-items-center rounded-full bg-fill text-[17px] font-semibold text-[var(--orange-text)]">{i + 1}</span>
+          <span className="tnum grid h-10 w-10 place-items-center rounded-full bg-fill text-size-body font-semibold text-[var(--orange-text)]">{i + 1}</span>
           <h3 className={type.h3}>{title}</h3>
           <p className={type.text}>{text}</p>
         </li>
@@ -142,7 +142,7 @@ export function FaqList({ items, bare }: { items: Faq[]; bare?: boolean }) {
     <div className={`${bare ? '' : `${panel} narrow !py-0`} rows`}>
       {items.map((f) => (
         <details key={f.q} className="group">
-          <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 py-3 text-[17px] font-medium">
+          <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 py-3 text-size-body font-medium">
             <span className="flex-1">{f.q}</span>
             <ChevronDown size={20} strokeWidth={1.75} className="text-label-2 group-open:rotate-180" aria-hidden />
           </summary>
