@@ -223,3 +223,9 @@ describe('pasted tracking numbers', () => {
   ])('reads %s', (text, awb) => expect(d.awbFromText(text)).toBe(awb))
   it.each(['KP01234567890', 'KP0123456789 or KP9876543210', 'SKP0123456789', 'hello'])('leaves %s as typed', (text) => expect(d.awbFromText(text)).toBe(text))
 })
+
+describe('the code message pasted into the tracking box', () => {
+  it('yields its own tracking number, though it names it twice', () => {
+    expect(d.awbFromText(d.codeMessage('KP0123456789', '4827', 'https://kadaisi-parcel.vercel.app'))).toBe('KP0123456789')
+  })
+})
