@@ -208,3 +208,10 @@ Branch `v1/backlog` (not released). Status: ⬜ to check, ✅ passes, 🔧 fixed
 | V-143 | CI, Safari engine: home tracking box never shows "Delivered" (account delivery test) | ⬜ | fails on main dc948b6 too; check in real Safari; released anyway, owner's choice 2026-12-31 |
 | V-144 | CI, Safari engine: 3D does not appear on the first mouse movement | ⬜ | fails on main dc948b6 too; a first-frame seek did not fix it; owner's choice to release |
 
+
+## Safari check, 2026-12-31 (iOS 27.2 Simulator, iPhone 17e, live 961c6c4)
+| ID | Finding | Status | Evidence |
+|---|---|---|---|
+| V-143 | home tracking box | ⬜ delivered case open | box opens /track and the lookup answers "Not found" for an unused number; a delivered parcel needs live data |
+| V-145 | /track can open scrolled, its header under the status bar, after typing on the home page | ⬜ | seen once; fresh load is correct; likely the scroll position is not reset |
+| V-146 | "Film" button: sound plays, picture black | ⬜ check on a real iPhone | simulator only; the .mp4 opened alone was blank too, so the simulator may be the cause |
