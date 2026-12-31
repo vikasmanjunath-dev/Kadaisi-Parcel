@@ -1,0 +1,376 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* The accent is the film's lamp gold; its tokens keep the name "blue". AA text colours: label-2 and the *-text accents are darker/lighter than the raw system hues. */
+:root, .force-light {
+  color-scheme: light;
+  --bg: #F2F2F7; --surface: #FFFFFF; --surface-2: #F9F9FB; --fill: rgba(118,118,128,.12);
+  --label: #000000; --label-2: rgba(60,60,67,.82); --label-3: rgba(60,60,67,.30); --separator: rgba(60,60,67,.18);
+  --blue: #B26B00; --green: #34C759; --red: #FF3B30; --orange: #FF9500; --purple: #AF52DE; --pink: #FF2D55;
+  --blue-solid: #F2AE3D; --blue-text: #7F4700; --on-accent: #1B1204; --green-text: #146C2C; --red-text: #C11B12; --orange-text: #8A4B00; --red-solid: #D70015;
+  --glass: rgba(255,255,255,.72);
+  --shadow-card: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+  --shadow-float: 0 12px 32px rgba(0,0,0,.14);
+  --shadow-sheet: 0 -8px 40px rgba(0,0,0,.18);
+  --ease-standard: cubic-bezier(.25,.1,.25,1); --ease-out-expo: cubic-bezier(.32,.72,0,1);
+}
+:root[data-theme='dark'], .force-dark {
+  color-scheme: dark;
+  --bg: #000000; --surface: #1C1C1E; --surface-2: #2C2C2E; --fill: rgba(118,118,128,.24);
+  --label: #FFFFFF; --label-2: rgba(235,235,245,.68); --label-3: rgba(235,235,245,.30); --separator: rgba(84,84,88,.55);
+  --blue: #F5B544; --green: #30D158; --red: #FF453A; --orange: #FF9F0A; --purple: #BF5AF2; --pink: #FF375F;
+  --blue-solid: #F5B544; --blue-text: #FFCB70; --on-accent: #1B1204; --green-text: #4CE073; --red-text: #FF8A82; --orange-text: #FFB84D; --red-solid: #C9251C;
+  --glass: rgba(28,28,30,.72);
+  --shadow-card: 0 1px 2px rgba(0,0,0,.02), 0 8px 24px rgba(0,0,0,.025);
+  --shadow-float: 0 12px 32px rgba(0,0,0,.06);
+  --shadow-sheet: 0 -8px 40px rgba(0,0,0,.07);
+}
+.force-dark, .force-light { color: var(--label); }
+/* Public website. Type, radius and control sizes come from the shared tokens (Apple scale); only the
+   surfaces differ between themes, so both have the same layout. */
+.force-dark.site { --glass: rgba(14,12,10,.72); --label-2: rgba(245,245,250,.84); --fill: rgba(140,140,150,.26); }
+/* light: the film is relit in the renderer (film3d.ts); words sit on warm frosted "paper" */
+.force-light.site { --glass: rgba(238,232,222,.8); --surface: #F1ECE2; --label: #17130D; --label-2: rgba(38,32,22,.86); --fill: rgba(92,70,36,.09); --separator: rgba(60,45,20,.14); --blue-text: #5E3300; --orange-text: #5F3100; --green-text: #0C461B; --red-text: #850D07; }
+.force-light.site :is(.film-veil, .film-vignette) { display: none; }
+.site :is(main, aside) { overflow-x: clip; line-height: 1.375rem; }
+.site :is(main, aside) .glass:not(button):not(.rounded-btn), .site .section-head {
+  background: var(--glass); border: .5px solid var(--separator); box-shadow: 0 12px 40px rgba(0,0,0,.14); }
+.site .section-head { padding: 20px 24px; border-radius: 20px; text-align: left; /* page and section heads: left-aligned with the content below */
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site .section-head { background: var(--surface); } }
+.site main [role='radio'] { height: auto; min-height: 44px; flex: 1 1 auto; white-space: nowrap; }
+.site footer h2 { font-size: .8125rem; text-transform: uppercase; letter-spacing: .08em; }
+
+/* Inner pages: a calm canvas over the film so every word reads clearly. Apple-style surfaces, with two soft
+   glows behind the frosted cards; section heads sit on the canvas itself, not in boxes. */
+.page-canvas { position: fixed; inset: 0; z-index: -5; pointer-events: none; overflow: hidden; background: var(--canvas); }
+/* the glows are soft gradients, not blurred shapes: a live blur this large is costly to paint on a phone */
+.page-canvas::before, .page-canvas::after { content: ''; position: absolute; border-radius: 50%; opacity: var(--orb); }
+.page-canvas::before { width: 90vw; height: 90vw; top: -45vw; right: -38vw; background: radial-gradient(closest-side, #F2AE3D, rgba(242,174,61,.45) 45%, rgba(242,174,61,0)); }
+.page-canvas::after { width: 76vw; height: 76vw; bottom: -42vw; left: -36vw; background: radial-gradient(closest-side, #6E7BFF, rgba(110,123,255,.45) 45%, rgba(110,123,255,0)); }
+.force-light.site.page { --canvas: #F5F5F7; --orb: .2; --surface: #FFFFFF; --glass: rgba(255,255,255,.74); --label: #1D1D1F; --label-2: #515154;
+  --fill: rgba(0,0,0,.045); --separator: rgba(0,0,0,.09); --blue-text: #8A4B00; --orange-text: #9A4A00; --green-text: #0F5B26; --red-text: #C11B12; }
+.force-dark.site.page { --canvas: #000000; --orb: .13; --surface: #121214; --glass: rgba(28,28,30,.66); --label: #F5F5F7; --label-2: #A1A1A6;
+  --fill: rgba(255,255,255,.07); --separator: rgba(255,255,255,.1); }
+.site.page :is(main, aside) { line-height: 1.5; }
+/* Cards on the calm canvas: the canvas behind them is already soft, so a backdrop blur would add nothing you can
+   see while costing every frame of a scroll. The frosted look comes from the translucent fill alone. */
+.site.page :is(main, aside) .glass:not(button):not(.rounded-btn) { border-radius: 24px;
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.06); }
+.force-light.site.page :is(main, aside) .glass:not(button):not(.rounded-btn) { background: rgba(255,255,255,.8); }
+.force-dark.site.page :is(main, aside) .glass:not(button):not(.rounded-btn) { background: rgba(28,28,30,.72); }
+.force-dark.site.page :is(main, aside) .glass:not(button):not(.rounded-btn) { box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.site.page .section-head { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* phones, inner pages: the film is not on screen, so its floating buttons would only cover the words and links */
+@media (max-width: 767px) { .site.page:not([data-watching]) .film-controls { display: none; } }
+
+/* jumping to a section leaves room for the header and the section bar */
+.site.page main section { scroll-margin-top: 140px; }
+
+/* range sliders on the inner pages: the brand colour, a comfortable hit area */
+.site .range { accent-color: var(--blue-solid); height: 44px; cursor: pointer; touch-action: pan-y; }
+
+/* a solid site header: nothing behind it shows through or smudges it */
+.site header.glass { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* home: one film moment per scene, its card centred over the picture */
+.scene { min-height: 180svh; }
+.scene-column { min-height: calc(100svh - 60px); display: flex; align-items: center; justify-content: center; padding-block: 16px; }
+.scene-column > div { width: min(100%, 600px); }
+.end-card { height: 200svh; }
+.still { display: none; }
+/* desktop home: one screen per scene, so a panel is always in view and the scroll has no empty stretches */
+@media (min-width: 1024px) and (orientation: landscape) {
+  .scene { min-height: 0; }
+  .end-card { height: 170svh; position: relative; }
+  .scene-column { position: relative; }
+  .home { margin-inline: -20px; padding-inline: 20px; }
+  /* the film layer is one screen tall even if a capture tool unpins it, so it is never stretched over the page */
+  .site .film-stage { bottom: auto; height: 100vh; }
+  .still { display: block; position: absolute; z-index: -20; top: 0; left: -20px; width: calc(100% + 40px); max-width: none; height: 100%; object-fit: contain; background: #03060f; }
+  .end-card .still { left: 0; width: 100%; height: 100%; object-fit: contain; background: #03060f; }
+}
+/* wide screens, home: the film as made, whole, under the header. No crop, dimming or relighting. */
+@media (orientation: landscape) {
+  .site .film-stage.pinned { top: 60px; bottom: auto; height: calc(100vh - 60px); background: #03060f; }
+  .site .film-stage.pinned :is(video, canvas, img) { height: auto; margin-block: auto; max-height: 100%; aspect-ratio: 1920 / 804; object-fit: contain; }
+  .site .film-stage.pinned :is(.film-veil, .film-vignette) { display: none; }
+  .site .film-cue.pinned { top: auto; bottom: 12px; } /* subtitles below the picture, not across it */
+  .site .film-controls.pinned button { border: 1px solid rgba(160,150,135,.42); } /* readable on the dark bar */
+}
+/* home with the 3D world: it fills the window, and each part of the page has a card, then a stretch of
+   scroll where the camera moves through that scene of the story */
+.site .film-stage.pinned.road { top: 0; height: 100vh; }
+.site .film-stage.pinned.road :is(canvas, img) { height: 100%; max-height: none; margin: 0; aspect-ratio: auto; object-fit: cover; }
+.site .film-stage.pinned.road video { opacity: 0; }
+.site[data-road] .scene { min-height: 250svh; }
+.site[data-road] .end-card { height: 220svh; }
+.site[data-road] .still { height: calc(100svh - 60px); }
+.site[data-road] .film-controls.pinned { bottom: 12px; }
+.film-caption { text-shadow: 0 1px 10px rgba(0,0,0,.85); }
+.road-hint { display: none; }
+.site[data-road] .road-hint { display: flex; }
+/* a scene's second card: it fills the long stretch of road after the first, to one side of the picture's subject */
+.scene-beat { display: none; }
+.site[data-road] .scene { display: flex; flex-direction: column; }
+.site[data-road] .scene-beat { display: flex; flex: 1 1 auto; align-items: center; padding: 16px 5vw; }
+.site[data-road] .scene-beat-left { justify-content: flex-start; }
+.site[data-road] .scene-beat-right { justify-content: flex-end; }
+.site[data-road] .scene-beat > div { width: min(100%, 420px); }
+/* the captions are fixed to the screen and the cards scroll past them: a card is always on top, and a caption it covers steps aside */
+[data-caption] { transition: opacity .25s ease-out; }
+[data-caption][data-covered] { opacity: 0; transition-duration: .1s; }
+.site[data-road] .scene-column > div, .site[data-road] .scene-beat > div { position: relative; z-index: 2; }
+@media (max-width: 899px), (orientation: portrait) { .site[data-road] .scene-beat { justify-content: center; } .site[data-road] .scene-beat > div { width: min(100%, 520px); } }
+/* the 3D road shows only once its first scene is fully built; until then the poster stays, never a half-built set */
+[data-testid='home-road'] { transition: opacity .6s ease-out; }
+[data-testid='home-road']:not([data-ready]) { opacity: 0; }
+/* portrait: the whole, uncropped frame stays at the top and the content passes underneath */
+@media (orientation: portrait) {
+  .site .film-stage.pinned { top: calc(60px + env(safe-area-inset-top)); bottom: auto; height: calc(100vw * 804 / 1920); z-index: 20; }
+  .site .film-stage.pinned :is(.film-veil, .film-vignette) { display: none; }
+  .site .film-cue.pinned { top: calc(68px + env(safe-area-inset-top) + 100vw * 804 / 1920); }
+  .home { padding-top: calc(100vw * 804 / 1920); }
+  .scene { min-height: 120svh; }
+  .scene-column { padding-bottom: 80px; }
+  .scene-column { min-height: calc(100svh - 60px - 100vw * 804 / 1920); align-items: flex-start; justify-content: center; }
+}
+
+/* portrait with the 3D road (phones): the world fills the screen behind the cards, as on a wide screen */
+@media (orientation: portrait) {
+  .site .film-stage.pinned.road { top: 0; bottom: 0; height: auto; z-index: -10; }
+  .site[data-road] .home { padding-top: 0; }
+  .site[data-road] .scene { min-height: 200svh; }
+  .site[data-road] .scene-column { min-height: calc(100svh - 60px); align-items: center; padding-bottom: 16px; }
+  .site[data-road] .film-controls.pinned { background: transparent; border-top: 0; }
+  html:has(.film-stage.pinned.road) { scroll-padding: calc(68px + env(safe-area-inset-top)) 0 88px; }
+}
+
+/* phones and tablets, home: each scene's still fills the screen behind the cards, as the road does on a desktop.
+   A stretch of scroll per scene shows the picture between cards; the fade between stills is done by the compositor. */
+.site .film-stage.pinned.stills { top: 0; bottom: 0; height: auto; z-index: -10; background: #03060f; }
+
+.site .film-stage.pinned.stills .film-veil { display: block; }
+.site[data-stills] .home { padding-top: 0; }
+.site[data-stills] .scene { min-height: 150svh; }
+.site[data-stills] .scene-column { min-height: calc(100svh - 60px); align-items: center; padding-bottom: 16px; }
+.site[data-stills] .film-controls.pinned { background: transparent; border-top: 0; }
+html:has(.film-stage.pinned.stills) { scroll-padding: calc(68px + env(safe-area-inset-top)) 0 88px; }
+
+/* wide screens keep a bar below the picture for the film buttons, so they never sit on it */
+@media (orientation: landscape) and (min-width: 900px) { .site .film-controls.pinned { left: 20px; right: auto; bottom: 4px; } }
+@media (orientation: landscape) and (min-height: 600px) { .site .film-stage.pinned :is(video, canvas, img) { max-height: calc(100% - 112px); } }
+
+/* B-007: what the keyboard reaches must never land under the pinned frame or the bar below */
+@media (orientation: portrait) {
+  html:has(.film-stage.pinned) { scroll-padding: calc(68px + env(safe-area-inset-top) + 100vw * 804 / 1920) 0 88px; }
+  /* the film buttons are a solid bar, so nothing shows half-covered between them */
+  .site .film-controls.pinned { left: 0; right: 0; bottom: 0; justify-content: flex-end; padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+    background: var(--bg); border-top: .5px solid var(--separator); }
+}
+/* B-008: a phone on its side has no room beside the panel: the buttons go to the picture's top corner */
+@media (orientation: landscape) and (max-height: 500px) {
+  .site .film-controls.pinned { left: max(12px, env(safe-area-inset-left)); right: auto; bottom: auto; top: calc(68px + env(safe-area-inset-top)); }
+  .scene-column { justify-content: flex-end; padding-right: env(safe-area-inset-right); } /* the camera cutout on the right edge */
+  .scene-column > div { width: min(100%, 400px); }
+}
+
+/* phones and tablets: no backdrop blur anywhere on the site. Blurring what moves behind a panel is redone on every
+   frame of a scroll, and a phone's graphics chip drops frames doing it. Slightly denser fills keep words as readable. */
+@media (pointer: coarse), (max-width: 900px) {
+  .site .glass, .site .section-head { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .force-dark.site:not(.page) { --glass: rgba(14,12,10,.9); }
+  .force-light.site:not(.page) { --glass: rgba(238,232,222,.94); }
+}
+
+/* no graphics chip: solid panels, no blur */
+.site[data-plain] .glass, .site[data-plain] .section-head { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.force-dark.site[data-plain] { --glass: rgba(14,12,10,.92); }
+.force-light.site[data-plain] { --glass: rgba(238,232,222,.95); }
+
+/* other pages */
+@media (min-width: 1024px) {
+  .site .hug { width: fit-content; max-width: 44rem; }
+  .site .hug { margin-inline: auto; }
+  .site .hug [role='radio'] { min-width: 9rem; }
+  /* two sections side by side: each heading stacks its lead under the title */
+  .site .pair .section-head { display: block; }
+  .site .pair .section-head > p { margin-top: .75rem; }
+  .site .pair > section { height: 100%; display: flex; flex-direction: column; }
+  .site .pair > section > :last-child { flex: 1; }
+  /* cards keep an even grid, aligned to the same left edge as the headings */
+  .site main ul.cards { gap: 1.25rem; }
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--label);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem; line-height: 1.375rem; -webkit-font-smoothing: antialiased;
+}
+/* no lone last words, evenly broken headings */
+h1, h2, h3 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.tnum { font-variant-numeric: tabular-nums; }
+.glass { background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--surface); } }
+.gutter { padding-left: 16px; padding-right: 16px; }
+@media (min-width: 428px) { .gutter { padding-left: 20px; padding-right: 20px; } }
+.card { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-card); }
+:root[data-theme='dark'] .card .card { background: var(--surface-2); }
+.rows > * + * { position: relative; }
+.rows > * + *::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--separator); }
+.press { transition: transform .1s var(--ease-standard), opacity .1s; }
+.press:active:not(:disabled) { transform: scale(.97); opacity: .85; }
+@media (hover: hover) { .lift { transition: transform .2s, box-shadow .2s; } .lift:hover { transform: translateY(-1px); box-shadow: var(--shadow-float); } }
+.field { height: 48px; width: 100%; border: 0; border-radius: 12px; background: var(--fill); color: var(--label); padding: 0 16px; font: inherit; }
+.field:focus { outline: none; box-shadow: 0 0 0 3px var(--blue); }
+.field::placeholder { color: var(--label-2); }
+select.field option { background: var(--surface); color: var(--label); }
+.shake { animation: shake .24s var(--ease-standard); }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.skeleton { background: var(--fill); border-radius: 12px; position: relative; overflow: hidden; }
+.skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, var(--fill), transparent); animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* map */
+.leaflet-container.leaflet-container { background: var(--bg); font: inherit; }
+.tiles-muted { filter: saturate(.85) contrast(.95); }
+:root[data-theme='dark'] .tiles-muted { filter: invert(1) hue-rotate(180deg) saturate(.5) brightness(.85) contrast(.9); }
+.leaflet-marker-icon.pin-wrap { transition: transform .6s ease-out; background: none; border: 0; }
+.leaflet-zoom-anim .leaflet-marker-icon.pin-wrap { transition: transform .25s cubic-bezier(0,0,.25,1); }
+.pin { position: relative; width: 40px; height: 40px; margin: 2px; border-radius: 50%; border: 3px solid #fff; box-shadow: var(--shadow-float); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; background-size: cover; animation: drop .45s ease-out both; transition: transform .2s, opacity .2s; }
+.pin-wrap:focus-visible { outline: none; } .pin-wrap:focus-visible .pin { outline: 3px solid var(--blue); outline-offset: 4px; }
+.pin.live::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--green); animation: pulse 2s ease-out infinite; }
+.pin::after { content: attr(data-initials); }
+.pin.selected { transform: scale(1.25) translateY(-4px); } .pin.dimmed { opacity: .7; }
+.pin .dot { position: absolute; right: -3px; bottom: -3px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; }
+.pin .dot.me { background: #0A84FF; } .pin .dot.connected { background: var(--green); } .pin .dot.requested { background: var(--orange); }
+.pin-cluster { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--label); box-shadow: var(--shadow-float); }
+@keyframes drop { 0% { opacity: 0; scale: .3; } 60% { opacity: 1; scale: 1.12; } 100% { scale: 1; } }
+@keyframes pulse { from { transform: scale(.85); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
+
+.leaflet-control-attribution { font-size: 10px; }
+/* pages fade in, controls answer the pointer at once, and loading shows the shape of what is coming */
+.page-in { animation: page-in .3s var(--ease-standard) both; }
+@keyframes page-in { from { opacity: 0; } }
+a, button, .field, summary { transition: background-color .15s, color .15s, border-color .15s, box-shadow .2s, opacity .15s; }
+.skeleton { border-radius: 20px; background: linear-gradient(100deg, var(--fill) 30%, var(--surface-2) 50%, var(--fill) 70%) 0 0 / 220% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  .press:active:not(:disabled), .lift:hover { transform: none; }
+  .leaflet-marker-icon.pin-wrap { transition: none; }
+  .pin.live::before { display: none; }
+}
+
+/* the glasses shot: on a wide screen the delivery-code card steps to the right so the held-up specs and the road seen through them stay clear */
+@media (orientation: landscape) and (min-width: 900px) {
+  .site[data-road] #handover .scene-column { justify-content: flex-end; padding-right: 5vw; }
+  .site[data-road] #handover .scene-column > div { width: min(100%, 420px); }
+}
+
+/* a policy or guide printed on paper: no navigation, no film, black on white */
+@media print {
+  .site header, .site footer, .film-stage, .film-caption, .road-hint, .site nav, [data-testid=home-road] { display: none !important; }
+  .site, .site main { background: #fff !important; color: #000 !important; }
+  .glass { background: none !important; box-shadow: none !important; backdrop-filter: none !important; border: 0 !important; }
+  a[href^='/']::after { content: none; }
+}
+
+/* the animation file failed to load (main.tsx): show what would have faded in */
+:root[data-still] [data-appear] { opacity: 1 !important; transform: none !important; }
+
+/* search palette (the native dialog gives the focus trap, Esc and the backdrop) */
+.palette { margin: 12vh auto auto; width: min(640px, calc(100vw - 24px)); padding: 0; border: .5px solid var(--separator); border-radius: 20px; background: var(--surface); color: var(--label); box-shadow: 0 30px 80px rgba(0,0,0,.45); overflow: hidden; }
+.palette::backdrop { background: rgba(0,0,0,.5); backdrop-filter: blur(6px); }
+.palette[open] { animation: palette-in .16s ease-out; }
+@keyframes palette-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .palette[open] { animation: none; } }
+
+/* FAQ rows open and close smoothly where the browser can animate to auto height; elsewhere they just snap */
+:root { interpolate-size: allow-keywords; }
+details::details-content { block-size: 0; overflow: hidden; transition: block-size .25s var(--ease-standard, ease), content-visibility .25s allow-discrete; }
+details[open]::details-content { block-size: auto; }
+details > summary svg { transition: transform .25s var(--ease-standard, ease); }
+@media (prefers-reduced-motion: reduce) { details::details-content, details > summary svg { transition: none; } }
+.palette input:focus-visible { outline: none; } /* the highlighted result is the focus cue here; a ring around the whole field looks like a box in a box */
+
+.progress-fill { transition: transform .7s var(--ease-standard, ease-out); }
+@media (prefers-reduced-motion: reduce) { .progress-fill { transition: none; } }
+
+/* The phone's background (PhoneTheme): a tracking map, the camera following one truck; Chennai at city zoom. Only transforms and opacity move. */
+.phone-theme { background: #070c17; contain: strict; }
+.phone-map, .phone-city { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; transition: transform .8s cubic-bezier(.22,.7,.2,1), opacity .5s linear; }
+.phone-map { width: 1032px; height: 1368px; } .phone-city { width: 690px; height: 800px; }
+.phone-svg { position: absolute; inset: 0; display: block; }
+.phone-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.phone-driven { transition: stroke-dashoffset 1s cubic-bezier(.3,.7,.2,1); }
+.phone-rig { position: absolute; left: 0; top: 0; width: 5px; height: 13px; border-radius: 1.5px; background: #8196bd; box-shadow: 0 -2px 0 -.5px #e6eeff; margin: -6.5px 0 0 -2.5px; will-change: transform; }
+.phone-rig-fleet { background: #d9a042; box-shadow: 0 -2px 0 -.5px #fff1cc, 0 0 8px #f2b04077; }
+.phone-rider { width: 3.4px; height: 8px; margin: -4px 0 0 -1.7px; }
+.phone-parcel-track { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.phone-van { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: transform .6s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+.phone-heading { position: absolute; left: -12px; top: -62px; width: 24px; height: 100px; transform-origin: 12px 62px; transition: transform .6s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+.phone-truck { display: block; overflow: visible; } .phone-city .phone-truck { transform: scale(.72); transform-origin: 12px 62px; }
+.phone-geofence { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; border: 1px solid #f2b04070; background: radial-gradient(circle, #f2b04030, transparent 68%); animation: phone-pulse 3.2s ease-out infinite; }
+.phone-city .phone-geofence { left: -18px; top: -18px; width: 36px; height: 36px; }
+.phone-tag { position: absolute; left: 20px; top: -28px; display: flex; align-items: center; gap: 5px; white-space: nowrap; padding: 3px 7px; border: 1px solid #2c3d63; border-radius: 4px; background: #0a1220ea; color: #d6e0f6; font-size: 8.5px; font-weight: 700; letter-spacing: .8px; }
+.phone-van.flip .phone-tag { left: auto; right: 22px; }
+.phone-tag b, .phone-hud b { width: 5px; height: 5px; border-radius: 50%; background: #3ddc97; }
+.phone-range i { position: absolute; border-radius: 50%; border: 1px dashed #f2b04033; }
+.phone-range i:nth-child(1) { left: -65px; top: -65px; width: 130px; height: 130px; } .phone-range i:nth-child(2) { left: -130px; top: -130px; width: 260px; height: 260px; border-color: #f2b04020; }
+.phone-range b { position: absolute; left: 44px; top: -63px; font: 700 7px ui-monospace, Menlo, monospace; letter-spacing: 1px; color: #f2b04088; }
+.phone-sweep { position: absolute; left: -130px; top: -130px; width: 260px; height: 260px; border-radius: 50%; background: conic-gradient(from 0deg, #f2b04000 0 280deg, #f2b04012 350deg, #f2b04033 360deg); animation: phone-spin 7s linear infinite; will-change: transform; -webkit-mask-image: radial-gradient(circle, transparent 12%, #000 40%); mask-image: radial-gradient(circle, transparent 12%, #000 40%); }
+.phone-hud { position: absolute; left: max(12px, env(safe-area-inset-left)); top: 72px; width: calc(100% - 108px); padding: 6px 9px 6px; border: 1px solid #243556; border-radius: 8px; background: #08101ee8; font-size: 8px; font-weight: 700; letter-spacing: .6px; color: #8ea0c8; pointer-events: none; white-space: nowrap; overflow: hidden; }
+.phone-hud-top { display: flex; align-items: center; gap: 6px; color: #6f82a8; } .phone-hud-top em { margin-left: auto; font-style: normal; color: #e3ebff; }
+.phone-note { margin-top: 4px; color: #ffd27a; font-size: 8.6px; }
+.phone-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin: 6px 0 5px; padding: 0; list-style: none; font-size: 6.4px; letter-spacing: .3px; color: #4d608c; }
+.phone-steps li { display: grid; gap: 3px; text-align: left; white-space: nowrap; }
+/* a phone on its side: the film buttons sit in the picture's top corner (B-008), so the route panel starts below them */
+@media (orientation: landscape) and (max-height: 500px) { .phone-hud { top: calc(128px + env(safe-area-inset-top)); width: calc(100% - 440px - env(safe-area-inset-left) - env(safe-area-inset-right)); min-width: 224px; white-space: normal; } .phone-hud-row { white-space: normal; } }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 640px) { .scene-column > div { width: min(100%, 340px); } .phone-hud { width: calc(100% - 372px - env(safe-area-inset-left) - env(safe-area-inset-right)); min-width: 188px; } }
+@media (max-width: 359px) { .phone-steps { font-size: 5.4px; letter-spacing: 0; gap: 2px; } .phone-hud { font-size: 7px; letter-spacing: .2px; } .phone-note { font-size: 7.4px; } } .phone-steps i { display: block; height: 3px; border-radius: 2px; background: #1d2b49; }
+.phone-steps .done { color: #8ea0c8; } .phone-steps .done i { background: #f2b040; } .phone-steps .now { color: #ffd27a; } .phone-steps .now i { background: linear-gradient(90deg, #f2b040, #f2b04055); animation: phone-pop .5s cubic-bezier(.2,.8,.2,1); }
+.phone-hud-row { color: #e3ebff; font-variant-numeric: tabular-nums; } .phone-hud-row i { margin: 0 4px; color: #4d608c; font-style: normal; }
+.phone-code { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: 98px; display: flex; align-items: center; gap: 4px; padding: 5px 8px; border: 1px solid #f2b04066; border-radius: 8px; background: #08101ee8; color: #ffd27a; font-size: 7.6px; font-weight: 700; letter-spacing: 1px; pointer-events: none; animation: phone-pop .5s cubic-bezier(.2,.8,.2,1); }
+.phone-code span { margin-right: 4px; color: #8ea0c8; } .phone-code em { margin-left: 4px; font-style: normal; color: #5b6f99; }
+.phone-code i { display: grid; place-items: center; width: 16px; height: 20px; border: 1px solid #f2b04088; border-radius: 4px; background: #f2b04014; color: #fff1cc; font-size: 11px; font-style: normal; opacity: 0; animation: phone-pop .35s cubic-bezier(.2,.8,.2,1) forwards; }
+.phone-toast { position: absolute; left: 50%; top: 196px; padding: 5px 10px; border-radius: 99px; border: 1px solid #f2b04088; background: #0a1220f2; color: #ffd27a; font-size: 9.5px; font-weight: 700; letter-spacing: 1.3px; white-space: nowrap; opacity: 0; pointer-events: none; transform: translateX(-50%); animation: phone-toast 3.4s ease-out; }
+.phone-legend { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: 98px; display: flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid #243556; border-radius: 8px; background: #08101ee8; color: #8ea0c8; font-size: 7.2px; font-weight: 700; letter-spacing: .6px; pointer-events: none; animation: phone-pop .5s cubic-bezier(.2,.8,.2,1); }
+.phone-legend i { width: 8px; height: 8px; border-radius: 50%; } .phone-legend .a { border: 1.5px solid #f2b040; background: #f2b040; box-shadow: 0 0 0 2px #0a1220 inset; } .phone-legend .b { margin-left: 6px; background: #40557f; }
+.phone-mini { position: absolute; right: max(12px, env(safe-area-inset-right)); top: 72px; width: 72px; height: 88px; border: 1px solid #243556; border-radius: 8px; background: #08101ee8; overflow: hidden; pointer-events: none; }
+.phone-mini svg { display: block; } .phone-mini i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #f2b040; box-shadow: 0 0 0 2px #f2b04044, 0 0 8px #f2b040; will-change: transform; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.phone-scale { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: 74px; display: flex; align-items: center; gap: 7px; font-size: 8.5px; font-weight: 700; letter-spacing: 1px; color: #8ea0c8; }
+.phone-scale i { display: block; width: calc(65px * var(--k, 1.5)); height: 5px; border: 1px solid #8ea0c8; border-top: 0; }
+/* sideways there is no bottom button bar: the scale bar, legend and code card sit at the bottom edge; on the shortest screens the scale bar goes */
+@media (orientation: landscape) and (max-height: 500px) { .phone-scale { bottom: calc(10px + env(safe-area-inset-bottom)); } .phone-legend, .phone-code { bottom: calc(34px + env(safe-area-inset-bottom)); } }
+@media (orientation: landscape) and (max-height: 360px) { .phone-scale { display: none; } }
+.phone-theme[data-zoom=city] .phone-scale i { width: 58px; }
+.phone-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 52%, transparent 55%, #05080fcc), linear-gradient(#070c17 0, transparent 14%); }
+@keyframes phone-pulse { 0% { transform: scale(.7); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+@keyframes phone-spin { to { transform: rotate(360deg); } }
+@keyframes phone-pop { from { transform: translateY(5px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes phone-toast { 0% { opacity: 0; transform: translate(-50%, -6px); } 12%, 70% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .phone-geofence, .phone-sweep, .phone-steps .now i, .phone-toast, .phone-code, .phone-legend { animation: none; } .phone-toast { opacity: 1; } .phone-code i { opacity: 1; } .phone-van, .phone-heading, .phone-driven, .phone-map, .phone-city, .phone-mini i { transition: none; } }
+
+/* the parcel label: never on screen, and the only thing on paper when it is on the page */
+.parcel-label { display: none; }
+@media print {
+  body:has(> .parcel-label) { background: #fff !important; }
+  body:has(> .parcel-label) > :not(.parcel-label) { display: none !important; }
+  body > .parcel-label { display: block; max-width: 9.5cm; overflow-wrap: anywhere; padding: 6mm; border: 2px solid #000; color: #000; background: #fff; font: 14px/1.5 system-ui, sans-serif; }
+  .parcel-label .parcel-awb { font-size: 26px; font-weight: 700; letter-spacing: 2px; margin: 4mm 0; }
+}
+/* hover polish for the information cards, only where there is a pointer */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cards > li { transition: transform .2s, box-shadow .2s; }
+  .cards > li:hover { transform: translateY(-2px); box-shadow: var(--shadow-float); }
+}
+/* mid-zoom the India map's names step aside, so no two names print over each other */
+.phone-map text { transition: opacity .25s linear; }
+.phone-theme[data-fade="1"] .phone-map text { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .phone-map text { transition: none; } }
