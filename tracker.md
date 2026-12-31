@@ -138,3 +138,4 @@ Status: ⬜ todo · 🟦 doing · ✅ done · 🟥 blocked · ⏸ parked. Progre
 - 2026-12-23 T-076 ✅ dependabot minor group taken; @playwright/test held at 1.65.1 (1.66 needs browser downloads); playwright-core deduped.
 - 2026-12-23 T-077 (F-14, B-030) ✅ local; production needs the owner's yes.
 - 2026-12-23 T-078 (F-07) ✅ react-leaflet replaced by src/components/leaflet-react.tsx; (F-12) "Verified" removed from a planned service. Full browser suite 281 passed, 1 skipped.
+- 2026-12-23 v2 step 1 in `_fixes/v2-a` (branch design/v2-a, uncommitted): smaller centre cards on the desktop road. site+responsive+a11y: side cards narrowed too. site+responsive+a11y: all pass (1 skipped); 2 failed in the loaded full run and passed re-run alone.
