@@ -23,9 +23,11 @@ export default function SiteLayout() {
   const [watching, setWatching] = useState(() => new URLSearchParams(window.location.search).has('watch'))
   const [menu, setMenu] = useState(false)
   const [finding, setFinding] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenu(false)
+      // closing the menu from inside it would otherwise drop the keyboard back to the top of the page
+      if (e.key === 'Escape') { if (document.getElementById('menu')?.contains(document.activeElement)) menuButton.current?.focus(); setMenu(false) }
       const typing = e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')
       if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey)) { e.preventDefault(); setFinding(true) }
     }
@@ -98,7 +100,7 @@ export default function SiteLayout() {
             </button>
             <Link to="/login" className="press inline-flex h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap px-3 text-subhead font-semibold text-label max-[439px]:px-2">Log in</Link>
             <Link to="/signup" className={`${buttonClass('primary', true)} !h-11 whitespace-nowrap max-[511px]:!hidden`}>Sign up</Link>
-            <button type="button" className="grid h-11 w-11 shrink-0 place-items-center text-label lg:hidden" aria-expanded={menu} aria-controls="menu" aria-label="Menu" onClick={() => setMenu(!menu)}>
+            <button ref={menuButton} type="button" className="grid h-11 w-11 shrink-0 place-items-center text-label lg:hidden" aria-expanded={menu} aria-controls="menu" aria-label="Menu" onClick={() => setMenu(!menu)}>
               {menu ? <X strokeWidth={1.75} /> : <Menu strokeWidth={1.75} />}
             </button>
           </div>

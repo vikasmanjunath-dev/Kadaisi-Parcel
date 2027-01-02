@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import SiteLayout from '../../src/components/SiteLayout'
@@ -26,5 +26,16 @@ describe('footer line', () => {
   it('has this year', () => {
     at('/about')
     expect(screen.getByRole('contentinfo').textContent).toContain(`© ${new Date().getFullYear()} ${APP_NAME} · Chennai`)
+  })
+})
+describe('phone menu', () => {
+  it('gives the keyboard back to its button when Escape closes it', () => {
+    at('/about')
+    const button = screen.getByRole('button', { name: 'Menu' })
+    fireEvent.click(button)
+    document.querySelector<HTMLElement>('#menu a')!.focus()
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(button)
   })
 })

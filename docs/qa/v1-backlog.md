@@ -217,3 +217,4 @@ Branch `v1/backlog` (not released). Status: ⬜ to check, ✅ passes, 🔧 fixed
 | V-146 | "Film" button: sound plays, picture black in the Simulator | ✅ no fault | owner checked on a real iPhone 2026-12-31: picture shows |
 | V-147 | log-in, sign-up and password reset stay on "Please wait…" for good when the server never answers | 🔧 | browser with requests held: all four pages now say "We could not reach the server" after 20 s; unit: patient; not released |
 | V-148 | a long one-word name in a heading widens the page; the phone zooms out and everything turns tiny | 🔧 | 320 px: page was 602 px wide, now 320; e2e account: long one-word name; not released |
+| V-149 | closing the phone menu with Escape drops the keyboard to the top of the page | 🔧 | browser: focus returns to Menu; component: layout-nav; not released |
