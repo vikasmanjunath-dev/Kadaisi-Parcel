@@ -206,7 +206,7 @@ Branch `v1/backlog` (not released). Status: ⬜ to check, ✅ passes, 🔧 fixed
 | V-141 | a pasted link or message finds its tracking number | ✅ | live, the other V1 session's version |
 | V-142 | dependency update pull requests (7 open, 3 major) | ⬜ | minor group first; vite 8 and TypeScript 7 need their own pass |
 | V-143 | CI, Safari engine: home tracking box never shows "Delivered" (account delivery test) | ⬜ | fails on main dc948b6 too; check in real Safari; released anyway, owner's choice 2026-12-31 |
-| V-144 | CI, Safari engine: 3D does not appear on the first mouse movement | ⬜ | fails on main dc948b6 too; a first-frame seek did not fix it; owner's choice to release |
+| V-144 | CI, Safari engine: 3D does not appear on the first mouse movement | ⬜ | fails on main dc948b6 too; a first-frame seek did not fix it; owner's choice to release. Blocked: reproducing needs Playwright WebKit 2388 (have 2311, which hangs); download needs the owner's yes |
 
 
 ## Safari check, 2026-12-31 (iOS 27.2 Simulator, iPhone 17e, live 961c6c4)
