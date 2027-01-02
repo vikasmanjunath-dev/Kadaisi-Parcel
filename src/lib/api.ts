@@ -5,7 +5,14 @@ import type { Rider, RequestStatus, Service, ShipmentStatus } from './domain'
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 export const configured = !!(url && key)
-export const db = createClient(url || 'http://localhost:54321', key || 'missing')
+// A server that never answers would leave "Please wait…" on screen for good. Sign-in and reads give up after 20 s;
+// other writes are left to finish, so nobody is told that something failed when it was saved.
+export function patient(input: RequestInfo | URL, init?: RequestInit) {
+  const read = /^(GET|HEAD)?$/i.test(init?.method ?? '')
+  const limit = !init?.signal && (read || String(input).includes('/auth/v1/'))
+  return fetch(input, limit ? { ...init, signal: AbortSignal.timeout?.(20_000) } : init)
+}
+export const db = createClient(url || 'http://localhost:54321', key || 'missing', { global: { fetch: patient } })
 
 export type Profile = Rider & { role: 'customer' | 'rider'; consented_at: string | null }
 export type Contacts = { email: string; phone: string; vehicle_reg: string | null; share_phone: boolean; share_email: boolean }
