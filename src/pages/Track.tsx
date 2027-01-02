@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useNavigationType, useParams } from 'react-router-dom'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PackageSearch } from 'lucide-react'
 import { Button, CopyButton, Empty, Loading, Page, TextField, buttonClass } from '../components/ui'
 import { OFFLINE, OFFLINE_MESSAGE } from '../lib/errors'
@@ -13,9 +13,6 @@ import { SERVICES, STATUS_LABEL, clock, awbFromText, normalizeAwb, tookText, val
 export default function Track() {
   const { awb } = useParams()
   const nav = useNavigate()
-  // arriving from a scrolled page starts at the top; back and forward keep the reader's place
-  const arrived = useNavigationType()
-  useLayoutEffect(() => { if (arrived !== 'POP') window.scrollTo(0, 0) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [typed, setCode] = useState(awb ?? '')
   const [invalid, setInvalid] = useState('')
   const [state, setState] = useState<{ loading: boolean; data: Tracking | null; error: string; at?: number; stale?: boolean }>({ loading: false, data: null, error: '' })

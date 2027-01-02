@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const parcel = { awb: 'KP0000000001', status: 'in_transit', pickup_area: 'Adyar', drop_area: 'Porur', service: 'standard', events: [] }
@@ -92,27 +92,5 @@ describe('pasted text in the tracking box', () => {
     await act(() => vi.advanceTimersByTimeAsync(0))
     expect(screen.getByRole('button', { name: /copy/i })).toBeTruthy()
     expect(screen.queryByText('A tracking number is KP followed by 10 digits.')).toBeNull()
-  })
-})
-
-describe('arriving on the tracking page', () => {
-  const at = (path: string) => render(<MemoryRouter initialEntries={[path]}><ToastProvider><Routes>
-    <Route path="/" element={<Link to="/track/KP0000000001">go</Link>} />
-    <Route path="/track/:awb" element={<Track />} />
-  </Routes></ToastProvider></MemoryRouter>)
-  it('starts at the top when a link or the home tracking box brought the reader', async () => {
-    const top = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
-    at('/')
-    fireEvent.click(screen.getByText('go'))
-    await act(() => vi.advanceTimersByTimeAsync(0))
-    expect(top).toHaveBeenCalledWith(0, 0)
-    top.mockRestore()
-  })
-  it('leaves the place alone on a first load, and on back or forward', async () => {
-    const top = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
-    at('/track/KP0000000001')
-    await act(() => vi.advanceTimersByTimeAsync(0))
-    expect(top).not.toHaveBeenCalled()
-    top.mockRestore()
   })
 })

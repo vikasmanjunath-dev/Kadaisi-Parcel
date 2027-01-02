@@ -13,6 +13,7 @@ import { followOtherTabs, applyTheme } from './lib/theme'
 import { ToastProvider } from './components/Toast'
 import ErrorBoundary from './components/ErrorBoundary'
 import SiteLayout from './components/SiteLayout'
+import { TopOnArrival } from './components/TopOnArrival'
 import Landing from './pages/Landing'
 
 const page = (name: keyof typeof import('./pages/site/Pages')) => lazy(() => import('./pages/site/Pages').then((m) => ({ default: m[name] })))
@@ -85,6 +86,7 @@ createRoot(document.getElementById('root')!).render(
     <MotionConfig reducedMotion="user">
       <ToastProvider>
         <BrowserRouter>
+          <TopOnArrival />
           <ErrorBoundary>
           <Suspense fallback={<div className="p-6" role="status"><span className="skeleton block h-40" /><span className="sr-only">Loading…</span></div>}>
             <Routes>
