@@ -212,8 +212,8 @@ body {
   font-size: 1.0625rem; line-height: 1.375rem; -webkit-font-smoothing: antialiased;
 }
 /* no lone last words, evenly broken headings */
-h1, h2, h3 { text-wrap: balance; }
-p, li, dd { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; overflow-wrap: anywhere; }  /* a long one-word name must not widen the page */
+p, li, dd { text-wrap: pretty; overflow-wrap: break-word; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .tnum { font-variant-numeric: tabular-nums; }
 .glass { background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }

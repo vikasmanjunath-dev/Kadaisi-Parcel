@@ -375,3 +375,10 @@ test('R-015: the retry key stays with the same details and changes with them', a
   expect(keys[1]).toBe(keys[0])
   expect(keys[2]).not.toBe(keys[0])
 })
+
+test('a long one-word name does not widen the page on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await signUp(page, 'customer', 'Wolfeschlegelsteinhausenbergerdorff Venkatanarasimharajuvaripeta')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Wolfeschlegel')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
